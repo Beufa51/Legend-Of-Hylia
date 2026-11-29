@@ -39,7 +39,7 @@ const NOMS_VILLAGE := {
 	"Parvis": "Le parvis", "Queue": "La queue de la Forteresse", "Verger": "Le verger",
 	"GrandChemin": "Le grand chemin", "TerrainGarde": "Terrain de la Garde",
 	"VillageOuest": "Village, côté ouest", "PlaceDuCoq": "Place du Coq", "VillageEst": "Village, côté est",
-	"MaisonHeros": "Ma maison", "Riviere": "La rivière", "Ferme": "La ferme", "RouteSud": "La route du sud",
+	"MaisonHeros": "Ma maison", "Riviere": "La rivière", "Ferme": "La ferme", "Champ": "Le grand champ", "RouteSud": "La route du sud",
 }
 const NOMS_CORPS := {"Vestibule": "La queue", "Couloir": "Le couloir", "Arene": "L'arène"}
 

@@ -104,6 +104,9 @@ const ANIMAUX := {
 @export var secrets: PackedStringArray
 @export var terrasses: PackedStringArray
 @export var escaliers: PackedStringArray
+# HERBES À COUPER : "x y largeur hauteur" = un champ rectangulaire de touffes (1 case sur 1, sauf obstacles). POTS : "x y" = un pot cassable à rubis.
+@export var herbes: PackedStringArray
+@export var pots_village: PackedStringArray
 
 var _solides := {}   # cases bloquées par un objet
 var _couvertes := {} # cases recouvertes par un objet (bloquant ou non) : pas de touffe d'herbe dessus
@@ -128,6 +131,7 @@ func _ready() -> void:
 	_poser_passages()
 	_poser_minijeu()
 	_poser_coffres()
+	_poser_herbes_et_pots()
 
 
 # Le vent : les petites plantes se décalent d'un pixel selon une vague qui traverse l'écran.
@@ -146,7 +150,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if grille != Etat.salle_courante:
+		_vu = false
 		return   # inutile d'animer un écran qu'on ne voit pas
+	if not _vu:   # on vient d'entrer dans l'écran : l'herbe coupée a repoussé (comme dans Zelda)
+		_vu = true
+		repousser_herbes()
 	# Les grands objets passent DEVANT le héros quand il est derrière eux (plus haut à l'écran), sinon derrière lui
 	var acteurs: Array = get_tree().get_nodes_in_group("joueur") + get_tree().get_nodes_in_group("animaux") + get_tree().get_nodes_in_group("pnj")
 	for a in acteurs:
@@ -267,6 +275,74 @@ func ouvrir_porte(case: Vector2i, duree := 1.4) -> void:
 	t.tween_callback(ouverture.queue_free)
 
 
+# HERBE QUI REPOUSSE : chaque case d'herbe garde son image ; une touffe coupée repousse quand on revient dans l'écran
+# (ou quand un mini-jeu le demande, voir mini_champ.gd), jamais sous les pieds du joueur.
+var _places_herbes := {}   # case -> image
+var _touffes := {}         # case -> Herbe (ou objet libéré si coupée)
+var _vu := false
+
+
+func _planter(c: Vector2i) -> Herbe:
+	var h := Herbe.new()
+	h.position = Vector2(c * TUILE)
+	add_child(h)
+	h.initialiser(_places_herbes[c])
+	_touffes[c] = h
+	return h
+
+
+func repousser_herbes() -> void:
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	for c in _places_herbes:
+		var h = _touffes.get(c)
+		if h != null and is_instance_valid(h) and not h.is_queued_for_deletion():
+			continue
+		if joueur != null and joueur.global_position.distance_to(global_position + Vector2(c * TUILE) + Vector2(8, 8)) < 14.0:
+			continue
+		_planter(c)
+
+
+# Les touffes debout dont la case est dans `zone` (en cases).
+func touffes_dans(zone: Rect2i) -> Array:
+	var liste := []
+	for c in _touffes:
+		var h = _touffes[c]
+		if zone.has_point(c) and h != null and is_instance_valid(h) and not h.is_queued_for_deletion():
+			liste.append(h)
+	return liste
+
+
+# HERBES et POTS À RUBIS (voir les exports `herbes` et `pots_village`) : on les coupe / casse à la lance, ils laissent parfois un rubis ou un cœur.
+func _poser_herbes_et_pots() -> void:
+	var images: Array[Texture2D] = []
+	for nom in Herbe.VARIANTES:
+		images.append(_image(nom))
+	for ligne in herbes:
+		var t := ligne.strip_edges().split(" ", false)
+		if t.size() != 4:
+			push_warning("Exterieur : champ d'herbe mal écrit : " + ligne)
+			continue
+		for y in range(int(t[1]), int(t[1]) + int(t[3])):
+			for x in range(int(t[0]), int(t[0]) + int(t[2])):
+				var c := Vector2i(x, y)
+				if _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c) or layout[y][x] == ":":   # jamais sur un chemin ni une porte
+					continue
+				_places_herbes[c] = images[(x * 3 + y * 5) % images.size()]
+				_planter(c)
+	for ligne in pots_village:
+		var t := ligne.strip_edges().split(" ", false)
+		if t.size() != 2:
+			continue
+		var c := Vector2i(int(t[0]), int(t[1]))
+		if _solides.has(c) or _couvertes.has(c) or layout[c.y][c.x] == ":":
+			continue
+		var pot := Pot.new()
+		pot.position = Vector2(c * TUILE)
+		add_child(pot)
+		pot.initialiser(_image("pot_%d" % (1 + (c.x * 7 + c.y * 3) % 6)), Pot.COULEURS[(c.x + c.y) % 3])
+		pot.butin = true
+
+
 # COFFRES et SECRETS (voir les exports `coffres` et `secrets`).
 func _poser_coffres() -> void:
 	var images: Array[Texture2D] = []
@@ -336,6 +412,9 @@ func _poser_relief() -> void:
 		for j in 4:
 			for i in 2:
 				_solides.erase(Vector2i(x0 + i, y0 + j))   # on monte l'escalier
+				_couvertes[Vector2i(x0 + i, y0 + j)] = true   # (pas d'herbe sur les marches)
+		for i in 2:
+			_couvertes[Vector2i(x0 + i, y0 + 4)] = true   # ni juste au pied de l'escalier
 
 
 # De l'eau (ou un pont au-dessus de l'eau) ici ? Hors de l'écran, on prolonge la cellule du bord.

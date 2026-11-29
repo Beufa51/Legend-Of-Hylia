@@ -194,6 +194,7 @@ func _poser_minijeu() -> void:
 	match minijeu:
 		"tir": jeu = MiniTir.new()
 		"poules": jeu = MiniPoules.new()
+		"champ": jeu = MiniChamp.new()
 	if jeu != null:
 		jeu.initialiser(self)
 		add_child(jeu)
