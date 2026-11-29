@@ -79,8 +79,54 @@ func position_bloquee(_pos: Vector2) -> bool:
 	return false
 
 
+# IMAGES « HD » (belle 2D, moins pixelisée) : si `Assets/HD/<nom>.png` existe, c'est elle qu'on prend. Elle est dessinée
+# FACTEUR_HD fois plus grande (ex. un tonneau de 15x22 -> 45x66) ; la texture annonce sa taille « jeu » (set_size_override),
+# donc tout le placement reste identique, mais la fenêtre (1200x672 = 3 fois l'écran de jeu) affiche tous ses détails, lissés.
+# Fabriquées par Outils/traiter_hd.py. Une image sans version HD reste en pixels nets.
+const DOSSIER_HD := "res://Assets/HD/"
+const FACTEUR_HD := 3
+static var _textures_hd := {}
+
+
+static func charger_hd(nom: String) -> Texture2D:
+	var chemin := DOSSIER_HD + nom + ".png"
+	var img: Image = null
+	if ResourceLoader.exists(chemin):
+		var t = load(chemin)
+		if t != null:
+			img = t.get_image()
+	if img == null and FileAccess.file_exists(chemin):
+		img = Image.load_from_file(ProjectSettings.globalize_path(chemin))
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_size_override(Vector2i(maxi(1, roundi(img.get_width() / float(FACTEUR_HD))), maxi(1, roundi(img.get_height() / float(FACTEUR_HD)))))
+	_textures_hd[tex] = true
+	return tex
+
+
+static func est_hd(tex: Texture2D) -> bool:
+	return tex != null and _textures_hd.has(tex)
+
+
+# Lisse (filtre linéaire + mipmaps) toutes les images HD posées sous `racine` (le reste du jeu garde ses pixels nets).
+static func lisser_hd(racine: Node) -> void:
+	for n in racine.get_children():
+		if n is Sprite2D and est_hd(n.texture):
+			n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		if n.get_child_count() > 0:
+			lisser_hd(n)
+
+
 func _image(nom: String) -> Texture2D:
 	if not _cache.has(nom):
+		var hd := charger_hd(nom)
+		if hd != null:
+			_cache[nom] = hd
+			return hd
 		var chemin := DOSSIER + nom + ".png"
 		var tex = load(chemin) if ResourceLoader.exists(chemin) else null
 		if tex == null:
@@ -98,6 +144,8 @@ func _image(nom: String) -> Texture2D:
 func _poser(nom: String, pos: Vector2) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = _image(nom)
+	if est_hd(sprite.texture):
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.centered = false
 	sprite.position = pos
 	add_child(sprite)

@@ -155,6 +155,7 @@ func _construire() -> void:
 	_poser_passages()
 	_poser_minijeu()
 	_creer_collisions()
+	lisser_hd(self)
 
 
 func _creer_collisions() -> void:
@@ -205,6 +206,8 @@ func poser_decors() -> void:
 		var calque := _calque_decors if def["bloque"] else _calque_tapis
 		var sprite := Sprite2D.new()
 		sprite.texture = _image(def["image"])
+		if est_hd(sprite.texture):
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sprite.centered = false
 		var emprise: Vector2i = def["emprise"]
 		var taille := Vector2(sprite.texture.get_size())

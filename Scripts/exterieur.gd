@@ -132,6 +132,7 @@ func _ready() -> void:
 	_poser_minijeu()
 	_poser_coffres()
 	_poser_herbes_et_pots()
+	lisser_hd(self)   # images HD (Assets/HD/) : lissées
 
 
 # Le vent : les petites plantes se décalent d'un pixel selon une vague qui traverse l'écran.

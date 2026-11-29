@@ -907,6 +907,13 @@
   Carte : « Le grand champ ». Branche `village-rubis-poules` FUSIONNÉE dans `main` par Claude (demande de l'utilisateur).
   RESTE de la liste du village : C) quêtes de PNJ ; D) secrets ; E) mini-poules selon retour.
 
+- 2026-11-29 (suite) : **VILLAGE EN « BELLE 2D » (HD), DÉBUT** (demande : uniformiser le village, moins pixelisé, héros en plus haute résolution). Rien n'existait encore en HD.
+  MÉCANISME : `Scripts/ecran.gd::charger_hd` : si `Assets/HD/<nom>.png` existe (image 3 FOIS plus grande, `FACTEUR_HD`), `_image(nom)` la prend ; la texture annonce sa taille « jeu » (`ImageTexture.set_size_override`) donc tout le placement est inchangé ;
+  la fenêtre (1200x672 = 3 x 400x224, stretch canvas_items) en montre tous les détails, lissés (`TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`, `lisser_hd`, aussi dans `_poser`, `interieur.gd`). Une image SANS version HD reste en pixels nets. Retour arrière = supprimer le fichier HD.
+  FAIT (`Outils/traiter_hd.py`, À LANCER APRÈS les autres outils du village) : objets du village (tonneaux, caisses, étal, panneau, clôture, poteau, banc, puits, bannière, seau, foin, pot de fleurs), façades des ailes (1200x576), pierres-stèles. Captures réelles vérifiées. La façade de la QUEUE n'est pas en HD (elle vient de l'image de la cinématique : `traiter_facade_queue.py`).
+  RESTE EN PIXELS (il faut des planches Gemini, prompts donnés à l'utilisateur le 2026-11-29) : SOL (herbe/chemin), ARBRES/buissons/fleurs/herbe haute, MAISONS/caserne/grange, PNJ, HÉROS (Tiny 20 px, aucune source HD). À réception : ajouter les découpes dans `traiter_hd.py` (sortie Assets/HD/ à la taille jeu x3).
+  Personnages : Gemini ne sait pas faire des cycles de marche cohérents (essais 2026-11-15/16) -> planches de POSES fixes (repos, 2 pas, coup) animées par le code (rebond), ou pack HD itch.io.
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.
