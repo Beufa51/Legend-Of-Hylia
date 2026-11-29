@@ -8,6 +8,8 @@ Sources (originaux Gemini, grands) :
 - pierres_steles.jpg : les 2 pierres-stèles du Parvis (via Outils/traiter_pierres.py)
 - village_sol_hd.jpg : herbe unie / fleurie / à touffes, terre, terre tassée -> sol du village (herbe + 31 tuiles de chemin, fabriquées ici, raccords sans couture)
 - village_nature_hd.jpg : arbres, buissons, fleurs, touffes d'herbe, rochers, souche
+- village_riviere_hd.jpg / village_eau_hd.jpg : pont de bois ; eau scintillante -> 32 tuiles de rivière (2 images chacune) à rive de terre mouillée
+- village_relief_hd.jpg : collines (falaise de terre et de roches) et escalier de pierre -> 12 morceaux de terrasse + escalier
 - village_maisons_hd.jpg : maisons orange / bleue / verte / chaume, caserne, grange (porte recalée sur la case de porte du jeu)
 À lancer APRÈS les autres outils du village (il lit les tailles des images jeu dans Assets/Gemini/tuiles/).
 Usage : python3 Outils/traiter_hd.py
@@ -318,6 +320,137 @@ def pnj():
         print("pnj", nom)
 
 
+# --- BORDS DOUX (chemin, rivière) : masque 0..1 d'une tuile selon ses voisins (bits 1 N, 2 S, 4 O, 8 E ; coins 1 NE, 2 NO, 4 SE, 8 SO).
+# Le bord ondule avec une fonction périodique de la position dans la tuile : deux tuiles voisines se raccordent toujours.
+def masque_bord(bits, coins=0, M=10.0):
+    n = T3
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    def onde(t):
+        return M + 2.2 * np.sin(2 * np.pi * 2 * t / n) + 1.2 * np.sin(2 * np.pi * 3 * t / n + 1.3)
+    m = np.ones((n, n))
+    if not bits & 1: m = np.minimum(m, np.clip((yy - onde(xx)) / 2.0 + 0.5, 0, 1))
+    if not bits & 2: m = np.minimum(m, np.clip(((n - 1 - yy) - onde(xx)) / 2.0 + 0.5, 0, 1))
+    if not bits & 4: m = np.minimum(m, np.clip((xx - onde(yy)) / 2.0 + 0.5, 0, 1))
+    if not bits & 8: m = np.minimum(m, np.clip(((n - 1 - xx) - onde(yy)) / 2.0 + 0.5, 0, 1))
+    for bit, (cx, cy) in ((1, (n, 0)), (2, (0, 0)), (4, (n, n)), (8, (0, n))):
+        if coins & bit:
+            d = np.hypot(xx - cx, yy - cy)
+            m = np.minimum(m, np.clip((d - M - 1) / 2.0 + 0.5, 0, 1))
+    return m
+
+
+def herbe_hd():
+    return np.array(Image.open(HD + "v_herbe_sol.png").convert("RGB")).astype(float)
+
+
+def sauver_rgb(arr, nom):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA").save(HD + nom + ".png")
+
+
+def riviere():
+    """Eau de la planche village_eau_hd (2 morceaux différents = 2 images qui alternent : l'eau scintille), rive de terre mouillée,
+    herbe du village autour. Noms attendus par Scripts/exterieur.gd::_nom_eau : v_eau_<bits>_<1|2>, v_eau_f<coins>_<1|2>."""
+    herbe = herbe_hd()
+    e = np.array(Image.open(O + "village_eau_hd.jpg").convert("RGB"))
+    eaux = []
+    for (x, y) in ((700, 700), (1060, 820)):
+        c = Image.fromarray(e[y:y + 300, x:x + 300]).resize((T3, T3), Image.LANCZOS)
+        eaux.append(sans_couture(np.array(c).astype(float)))
+    terre = np.array([92, 64, 44], float)
+    trait = np.array([42, 32, 40], float)
+    clair = np.array([120, 205, 215], float)
+    def tuile(m_rive, m_eau, m_clair, eau):
+        out = herbe.copy()
+        r = m_rive[..., None]
+        out = out * (1 - r) + terre * r
+        w = m_eau[..., None]
+        out = out * (1 - w) + trait * w                            # liseré sombre au bord de l'eau
+        w2 = m_clair[..., None]
+        eau_bord = eau * 0.65 + clair * 0.35                       # eau plus claire près de la rive
+        out = out * (1 - w2) + eau_bord * w2
+        w3 = masque_coeur[..., None]
+        return out * (1 - w3) + eau * w3
+    global masque_coeur
+    for bits in list(range(15)) + [("f", c) for c in range(16)]:
+        if isinstance(bits, tuple):
+            b, coins, nom = 15, bits[1], "v_eau_f%d" % bits[1]
+        else:
+            b, coins, nom = bits, 0, "v_eau_%d" % bits
+        m_rive = masque_bord(b, coins, 7.0)
+        m_eau = masque_bord(b, coins, 10.0)
+        m_clair = masque_bord(b, coins, 11.5)
+        masque_coeur = masque_bord(b, coins, 15.0)
+        for k, eau in enumerate(eaux):
+            sauver_rgb(tuile(m_rive, m_eau, m_clair, eau), "%s_%d" % (nom, k + 1))
+    # PONT : les 3 colonnes (gauche, milieu, droite) d'une tranche du pont de bois, raccordable de haut en bas
+    a = np.array(Image.open(O + "village_riviere_hd.jpg").convert("RGB")).astype(int)
+    pont = piece(a, (1229, 1088, 1612, 1489), 2)
+    pont = reduire_hd(pont, 3 * T3, max(1, round(pont.height * 3 * T3 / pont.width)))
+    y0 = pont.height // 2 - T3 // 2
+    tranche = np.array(pont.crop((0, y0, 3 * T3, y0 + T3))).astype(float)
+    # raccord vertical : mélange avec la tranche voisine décalée d'une demi-tuile
+    r = np.roll(tranche, T3 // 2, 0)
+    c = np.abs(np.arange(T3) - (T3 - 1) / 2) / ((T3 - 1) / 2)
+    w = np.clip(c * 1.6 - 0.6, 0, 1)[:, None, None]
+    tranche = tranche * (1 - w) + r * w
+    for k, cote in enumerate("gmd"):
+        Image.fromarray(np.clip(tranche[:, k * T3:(k + 1) * T3], 0, 255).astype(np.uint8), "RGBA").save(HD + "v_pont_%s.png" % cote)
+    print("rivière : 62 tuiles d'eau + pont")
+
+
+def relief():
+    """Terrasses : 12 morceaux v_ter_<rangée><colonne> (rangées : 0 bord du haut, 1 milieu, 2-3 la falaise ; colonnes : 0 gauche, 1 milieu, 2 droite),
+    tirés des collines de village_relief_hd ; l'herbe (vert foncé de la planche) est remplacée par l'herbe HD du village."""
+    a = np.array(Image.open(O + "village_relief_hd.jpg").convert("RGB")).astype(int)
+    herbe = herbe_hd()
+    falaise = 198                      # px de planche : du haut de la falaise (frange d'herbe comprise) au bas
+    e = 2 * T3 / falaise               # la falaise fait 2 cases
+    def colline(boite):
+        im = piece(a, boite, 0)
+        return reduire_hd(im, max(1, round(im.width * e)), max(1, round(im.height * e)))
+    c1 = colline((40, 28, 2760, 498))       # colline sans escalier (bout gauche + milieu)
+    c2 = colline((40, 562, 2741, 1018))     # colline avec escalier (bout droit complet)
+    def morceau(img, x0, y0):
+        m = np.array(img.crop((x0, y0, x0 + T3, y0 + T3))).astype(float)
+        rgb, al = m[..., :3], m[..., 3:4]
+        vert = (rgb[..., 1] > rgb[..., 0] + 28) & (rgb[..., 1] > rgb[..., 2] + 28)   # l'herbe de la planche
+        vert = ndimage.gaussian_filter(vert.astype(float), 0.6)[..., None]
+        rgb = rgb * (1 - vert) + herbe * vert
+        # hors de la colline : transparent (l'herbe du village est déjà posée dessous)
+        return np.concatenate([rgb, al], axis=2)
+    def sauver(arr, nom):
+        Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA").save(HD + nom + ".png")
+    def rangees(img):   # y de chaque rangée de morceaux
+        bas = img.height
+        return {0: 0, 1: T3, 2: bas - 2 * T3, 3: bas - T3}
+    ra, rb = rangees(c1), rangees(c2)
+    milieu = c1.width // 2
+    for r in range(4):
+        sauver(morceau(c1, 0, ra[r]), "v_ter_%d0" % r)
+        m = morceau(c1, milieu, ra[r])
+        c = np.abs(np.arange(T3) - (T3 - 1) / 2) / ((T3 - 1) / 2)   # raccord horizontal du morceau du milieu (répété)
+        w = np.clip(c * 1.6 - 0.6, 0, 1)[None, :, None]
+        sauver(m * (1 - w) + np.roll(m, T3 // 2, 1) * w, "v_ter_%d1" % r)
+        for k, dx in ((2, -5 * T3), (3, 7 * T3)):   # 2 VARIANTES du milieu (prises ailleurs sur la falaise) : le motif ne se répète pas
+            mv = morceau(c1, milieu + dx, ra[r])
+            sauver(mv * (1 - w) + np.roll(mv, T3 // 2, 1) * w, "v_ter_%d1_%d" % (r, k))
+        sauver(morceau(c2, c2.width - T3, rb[r]), "v_ter_%d2" % r)
+    # ESCALIER : 2 cases de large, 4 de haut ; les marches du milieu sont répétées
+    esc = piece(a, (1218, 1171, 1595, 1467), 2)
+    esc = reduire_hd(esc, 2 * T3, max(1, round(esc.height * 2 * T3 / esc.width)))
+    haut_, bas_ = round(esc.height * 0.22), round(esc.height * 0.25)
+    milieu_ = esc.crop((0, haut_, esc.width, esc.height - bas_))
+    out = Image.new("RGBA", (2 * T3, 4 * T3), (0, 0, 0, 0))
+    out.alpha_composite(esc.crop((0, 0, esc.width, haut_)), (0, 0))
+    y = haut_
+    while y < 4 * T3 - bas_:
+        out.alpha_composite(milieu_, (0, y))
+        y += milieu_.height
+    out.alpha_composite(esc.crop((0, esc.height - bas_, esc.width, esc.height)), (0, 4 * T3 - bas_))
+    out.save(HD + "v_escalier.png")
+    print("relief : 12 morceaux de terrasse + escalier")
+
+
 # --- HÉROS (heros_hd.jpg) -> Assets/HD/heros_hd.png : cases de 144 px HD (48 px jeu), pieds à la ligne 120 (40 jeu).
 # Rangées : 0 bas (face), 1 haut (dos), 2 droite (profil), 3 gauche (miroir). Colonnes : 0 repos, 1-4 marche, 5-7 coup de lance, 8 touché.
 # Les poses de profil de la planche avaient parfois DEUX lances : on ne garde que les poses à une seule lance.
@@ -370,9 +503,11 @@ def heros():
 
 
 if __name__ == "__main__":
+    sol()   # (d'abord : la rivière et les collines reprennent l'herbe HD)
+    riviere()
+    relief()
     heros()
     pnj()
-    sol()
     nature()
     maisons()
     objets_village()

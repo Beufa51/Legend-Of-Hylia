@@ -397,7 +397,11 @@ func _poser_relief() -> void:
 			for i in w:
 				var r := 0 if j == 0 else (2 if j == h - 2 else (3 if j == h - 1 else 1))
 				var c := 0 if i == 0 else (2 if i == w - 1 else 1)
-				_poser("v_ter_%d%d" % [r, c], Vector2((x0 + i) * TUILE, (y0 + j) * TUILE))
+				var nom_ter := "v_ter_%d%d" % [r, c]
+				var variante := (x0 + i) * 7 % 3 + 1   # le milieu des falaises a des variantes HD (v_ter_<r>1_2 / _3) : le motif ne se répète pas
+				if c == 1 and variante > 1 and ResourceLoader.exists(DOSSIER_HD + nom_ter + "_%d.png" % variante):
+					nom_ter += "_%d" % variante
+				_poser(nom_ter, Vector2((x0 + i) * TUILE, (y0 + j) * TUILE))
 				var case := Vector2i(x0 + i, y0 + j)
 				_couvertes[case] = true
 				if i == 0 or i == w - 1 or j == 0 or j >= h - 2:
