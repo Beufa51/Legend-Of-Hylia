@@ -45,6 +45,12 @@ def detourer(a, boite):
     if rose.any():
         _, (iy, ix) = ndimage.distance_transform_edt(rose | ~m, return_indices=True)
         c[rose] = c[iy[rose], ix[rose]]
+    # OMBRES PORTÉES : Gemini peint l'ombre sur le fond magenta -> une tache bordeaux opaque.
+    # On la remplace par une vraie ombre : noir verdâtre TRANSLUCIDE (l'herbe du jeu se voit à travers).
+    ombre = m & (r > g + 30) & (b > g + 8) & (b > r * 0.5) & (r < 150) & ~rose
+    if ombre.any():
+        c[ombre] = (18, 32, 22)
+        al = np.where(ombre, al * 0.42, al)
     rgba = np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8)
     im = Image.fromarray(rgba, "RGBA")
     return im.crop(im.getbbox())
