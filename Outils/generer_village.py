@@ -255,6 +255,22 @@ put(heros, 'w', (13, 3), (8, 11), (17, 6), (4, 9), (21, 7))
 animaux_heros = ['c 15 7', 'k 10 6']
 passages_heros = ["6 6 InterieurHeros 12 9"]
 
+# --- LE GRAND CHAMP (0,3) : à l'ouest de la maison du héros. Un champ d'herbe haute clôturé (cases 2-15 x 3-11) ;
+#     le paysan Léon lance le MINI-JEU « champ » (Scripts/mini_champ.gd) : 40 s pour couper un max d'herbe et garder les rubis.
+champ = vide()
+chemin(champ, 15, 24, 6, 8)                                    # le chemin arrive de l'est et entre dans le champ
+for x in (1, 3, 5, 7, 9, 11, 13): put(champ, 'e', (x, 2), (x, 12))   # clôture du haut et du bas (cases 1 à 14)
+put(champ, 'z', (15, 2), (15, 12))
+for y in range(3, 12):
+    put(champ, 'z', (1, y))                                    # côté ouest
+    if y not in (6, 7, 8): put(champ, 'z', (16, y))            # côté est, entrée rangées 6-8
+put(champ, 'n', (17, 5))                                       # panneau du champ
+put(champ, 'x', (18, 3), (19, 3)); put(champ, 'o', (21, 3))
+put(champ, 'A', (19, 9)); put(champ, 'a', (22, 0))
+put(champ, 'f', (17, 10), (23, 6)); put(champ, 'g', (18, 9), (22, 5)); put(champ, 'w', (17, 4), (23, 9), (20, 5))
+pnjs_champ = ["Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // On dit qu'un rubis violet dort sous une touffe qui scintille... Prête ? C'est parti ! | champ"]
+animaux_champ = ['h 20 7']
+
 # --- RIVIÈRE (2,3) : pattes du coq, au centre-sud. Une rivière (rangées 3-4) coupe la carte d'ouest en est ;
 #     un pont (colonnes 11-13) relie la place au sud. Les chemins ouest/est (maison du héros, ferme) sont sous la rivière.
 riviere = vide()
@@ -493,6 +509,7 @@ ecrans = [
     # --- pattes (y=3)
     ('MaisonHeros', (1, 3), heros, {'animaux': animaux_heros, 'passages': passages_heros}),
     ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere}),
+    ('Champ', (0, 3), champ, {'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
     ('Ferme', (3, 3), ferme, {'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
     # --- queue (y=4)
     ('RouteSud', (2, 4), route, {'animaux': animaux_route, 'pnjs': pnjs_route, 'terrasses': terrasses_route, 'escaliers': escaliers_route}),
@@ -508,6 +525,7 @@ HERBES = {
     'MaisonHeros': ["1 3 7 1", "15 3 3 3", "4 9 12 2"],
     'Riviere': ["1 9 8 3", "14 9 9 3"],
     'RouteSud': ["1 5 9 5", "14 5 9 5"],
+    'Champ': ["2 3 14 9"],
 }
 POTS = {
     'PlaceDuCoq': ["3 3", "5 3", "18 3", "21 3"],
@@ -543,7 +561,7 @@ SORTIES = {
     'TempleGauche': ('S', temple_g), 'AlleeGauche': ('NSE', allee_g), 'AlleeDroite': ('NSO', allee_d), 'Parvis': ('SOE', parvis), 'TempleDroit': ('S', temple_d), 'Queue': ('S', queue),
     'Verger': ('NS', verger), 'GrandChemin': ('NS', grand), 'TerrainGarde': ('NS', terrain),
     'VillageOuest': ('NES', ouest), 'PlaceDuCoq': ('NOES', place), 'VillageEst': ('NOS', est),
-    'MaisonHeros': ('NE', heros), 'Riviere': ('NOES', riviere), 'Ferme': ('NO', ferme), 'RouteSud': ('N', route),
+    'MaisonHeros': ('NOE', heros), 'Champ': ('E', champ), 'Riviere': ('NOES', riviere), 'Ferme': ('NO', ferme), 'RouteSud': ('N', route),
 }
 PROFONDEURS = {'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O': 6}, 'Riviere': {'N': 2}, 'Parvis': {'S': 6, 'O': 12, 'E': 12}, 'TempleGauche': {'S': 2}, 'TempleDroit': {'S': 2}, 'Queue': {'S': 2}}
 RELIEF = {'GrandChemin': (terrasses_grand, escaliers_grand), 'Parvis': (terrasses_parvis, escaliers_parvis), 'VillageEst': (terrasses_est, escaliers_est), 'Verger': (terrasses_verger, escaliers_verger), 'TerrainGarde': (terrasses_terrain, escaliers_terrain), 'RouteSud': (terrasses_route, escaliers_route)}

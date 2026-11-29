@@ -8,6 +8,7 @@ const GEMMES := {
 	"vert": ["res://Assets/Ninja_adventure/Items/Resource/GemGreen.png", 1],
 	"jaune": ["res://Assets/Ninja_adventure/Items/Resource/GemYellow.png", 5],
 	"rouge": ["res://Assets/Ninja_adventure/Items/Resource/GemRed.png", 20],
+	"violet": ["res://Assets/Ninja_adventure/Items/Resource/GemPurple.png", 50],   # le rubis caché du grand champ
 }
 const SON_RUBIS := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
 const SON_COEUR := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/PowerUp1.wav"

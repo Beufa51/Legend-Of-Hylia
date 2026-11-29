@@ -899,6 +899,14 @@
   AGRANDISSEMENT : `layout_revele` (murs de côté repoussés colonnes 2 et 23, mêmes meubles fixes), reconstruit EN DIRECT (`Interieur._reconstruire`). `generer_village.py` écrit maintenant les booléens (`decorable = true`). `Etat.en_menu` : un appui tactile ne vaut pas « attack » dans ces menus.
   RESTE de la liste du village : B) grand champ mini-jeu ; C) quêtes de PNJ ; D) secrets ; E) mini-poules selon retour. Idées : plus de meubles (images Gemini : lit à baldaquin, trophées des rubans, vitrine des insignes), Maman qui commente la déco.
 
+- 2026-11-29 : **BUG « je ne pouvais plus revenir sur un chemin » + GRAND CHAMP + FUSION dans `main`** (tests Godot 4.7.2 headless TOUT BON : village, maison, pause, scènes ; captures réelles vérifiées ; pas joué) :
+  BUG : des HERBES HAUTES (solides) étaient semées sur la dernière marche des escaliers des collines (TerrainGarde, GrandChemin, Verger, RouteSud) -> on restait bloqué en haut. CORRIGÉ : l'herbe est TRAVERSABLE (couche 2 ; la zone de la lance détecte les couches 1 et 2, `player.gd`) et n'est jamais posée sur un escalier ni à son pied (`exterieur.gd::_poser_relief`). Test auto ajouté.
+  REPOUSSE : l'herbe coupée repousse quand on revient dans l'écran (`Exterieur.repousser_herbes`, `_places_herbes`, `_touffes`, `touffes_dans(zone)`) : les rubis se « rechargent ».
+  GRAND CHAMP : nouvel écran `Champ` (0,3), à l'ouest de la maison du héros (MaisonHeros : sorties 'NOE'), champ clôturé d'herbe haute (cases 2-15 x 3-11), Paysan LÉON (Villager2) lance le mini-jeu `champ` (`Scripts/mini_champ.gd`, class MiniChamp) :
+  le champ repousse entier, 40 s pour couper ; chaque touffe : 36 % rubis vert, 6 % jaune, 1,2 % rouge, 3 % cœur ; UNE touffe cache un RUBIS VIOLET (50, `Butin` genre « violet », GemPurple) et scintille toutes les 2,5 s ; on GARDE les rubis ; score = rubis ramassés ; rubans 25 / 45 / 70 ; record au tableau d'honneur ; gratuit.
+  Carte : « Le grand champ ». Branche `village-rubis-poules` FUSIONNÉE dans `main` par Claude (demande de l'utilisateur).
+  RESTE de la liste du village : C) quêtes de PNJ ; D) secrets ; E) mini-poules selon retour.
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.

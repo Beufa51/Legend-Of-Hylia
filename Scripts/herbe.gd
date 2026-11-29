@@ -16,6 +16,10 @@ var chance_coeur := 0.06
 # `texture` : image de la touffe (16x16) ; la position du nœud = coin haut-gauche de sa case.
 func initialiser(texture: Texture2D) -> void:
 	add_to_group("cassable")
+	# On MARCHE dans l'herbe haute (comme dans Zelda) : elle est sur la couche 2, que le héros ne heurte pas
+	# mais que la lance touche (player.gd : zone de la lance = couches 1 et 2). Elle ne bloque donc jamais un chemin.
+	collision_layer = 2
+	collision_mask = 0
 	_sprite = Sprite2D.new()
 	_sprite.texture = texture
 	_sprite.centered = false

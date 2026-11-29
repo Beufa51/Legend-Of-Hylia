@@ -150,7 +150,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if grille != Etat.salle_courante:
+		_vu = false
 		return   # inutile d'animer un écran qu'on ne voit pas
+	if not _vu:   # on vient d'entrer dans l'écran : l'herbe coupée a repoussé (comme dans Zelda)
+		_vu = true
+		repousser_herbes()
 	# Les grands objets passent DEVANT le héros quand il est derrière eux (plus haut à l'écran), sinon derrière lui
 	var acteurs: Array = get_tree().get_nodes_in_group("joueur") + get_tree().get_nodes_in_group("animaux") + get_tree().get_nodes_in_group("pnj")
 	for a in acteurs:
@@ -271,6 +275,43 @@ func ouvrir_porte(case: Vector2i, duree := 1.4) -> void:
 	t.tween_callback(ouverture.queue_free)
 
 
+# HERBE QUI REPOUSSE : chaque case d'herbe garde son image ; une touffe coupée repousse quand on revient dans l'écran
+# (ou quand un mini-jeu le demande, voir mini_champ.gd), jamais sous les pieds du joueur.
+var _places_herbes := {}   # case -> image
+var _touffes := {}         # case -> Herbe (ou objet libéré si coupée)
+var _vu := false
+
+
+func _planter(c: Vector2i) -> Herbe:
+	var h := Herbe.new()
+	h.position = Vector2(c * TUILE)
+	add_child(h)
+	h.initialiser(_places_herbes[c])
+	_touffes[c] = h
+	return h
+
+
+func repousser_herbes() -> void:
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	for c in _places_herbes:
+		var h = _touffes.get(c)
+		if h != null and is_instance_valid(h) and not h.is_queued_for_deletion():
+			continue
+		if joueur != null and joueur.global_position.distance_to(global_position + Vector2(c * TUILE) + Vector2(8, 8)) < 14.0:
+			continue
+		_planter(c)
+
+
+# Les touffes debout dont la case est dans `zone` (en cases).
+func touffes_dans(zone: Rect2i) -> Array:
+	var liste := []
+	for c in _touffes:
+		var h = _touffes[c]
+		if zone.has_point(c) and h != null and is_instance_valid(h) and not h.is_queued_for_deletion():
+			liste.append(h)
+	return liste
+
+
 # HERBES et POTS À RUBIS (voir les exports `herbes` et `pots_village`) : on les coupe / casse à la lance, ils laissent parfois un rubis ou un cœur.
 func _poser_herbes_et_pots() -> void:
 	var images: Array[Texture2D] = []
@@ -286,10 +327,8 @@ func _poser_herbes_et_pots() -> void:
 				var c := Vector2i(x, y)
 				if _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c) or layout[y][x] == ":":   # jamais sur un chemin ni une porte
 					continue
-				var h := Herbe.new()
-				h.position = Vector2(c * TUILE)
-				add_child(h)
-				h.initialiser(images[(x * 3 + y * 5) % images.size()])
+				_places_herbes[c] = images[(x * 3 + y * 5) % images.size()]
+				_planter(c)
 	for ligne in pots_village:
 		var t := ligne.strip_edges().split(" ", false)
 		if t.size() != 2:
@@ -373,6 +412,9 @@ func _poser_relief() -> void:
 		for j in 4:
 			for i in 2:
 				_solides.erase(Vector2i(x0 + i, y0 + j))   # on monte l'escalier
+				_couvertes[Vector2i(x0 + i, y0 + j)] = true   # (pas d'herbe sur les marches)
+		for i in 2:
+			_couvertes[Vector2i(x0 + i, y0 + 4)] = true   # ni juste au pied de l'escalier
 
 
 # De l'eau (ou un pont au-dessus de l'eau) ici ? Hors de l'écran, on prolonge la cellule du bord.

@@ -130,7 +130,7 @@ animaux = PackedStringArray("c 15 7", "k 10 6")
 passages = PackedStringArray("6 6 InterieurHeros 12 9")
 herbes = PackedStringArray("1 3 7 1", "15 3 3 3", "4 9 12 2")
 pots_village = PackedStringArray("2 3", "6 3", "10 10", "15 3")
-layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "...........:::....P.....b", "b.......f..:::........a..", "b.j.N.....j:::o..........", "b........g.:::gf.........", "b....::::::::::::::::::::", "b....::::::::::::::::::::", "b....::::::::::::::::::::", "b...w...........o.f.g.a..", "a.....g...f..........P...", "a..a..A.wa..a..P..Aa.a...", "........................b", "........................b")
+layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "...........:::....P.....b", "b.......f..:::........a..", "b.j.N.....j:::o..........", "b........g.:::gf.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b...w...........o.f.g.a..", "a.....g...f..........P...", "a..a..A.wa..a..P..Aa.a...", "........................b", "........................b")
 
 [node name="Riviere" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 3)
@@ -138,6 +138,14 @@ animaux = PackedStringArray("c 6 9", "d 19 6")
 pnjs = PackedStringArray("Villager4 6 5 haut | Pêcheur Bastien | Chut ! Tu fais fuir les poissons. // Cette rivière coupe le pays en deux. Le pont est tout ce qu'il y a de plus sûr... enfin, je crois. // Au sud, c'est la route du royaume. Mais la garde en interdit l'accès aux recrues.")
 herbes = PackedStringArray("1 9 8 3", "14 9 9 3")
 layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.w.....~~~~", "b...~~~~~~~===~~~~~~~~~~~", "~~~~~~~~~~~===~~~~~~~~~~~", "~~~~~~~~~~~===~~~~~~~...b", "~~~~g...u.n:::..u..g....b", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b......g...:::.f....w.a..", "a......r...:::...r.......", ".....w...f.:::.......A...", "...........:::..........b", "bbbbbbbbbbb:::bbbbbbb...b")
+
+[node name="Champ" parent="." instance=ExtResource("2")]
+grille = Vector2i(0, 3)
+pnjs = PackedStringArray("Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // On dit qu'un rubis violet dort sous une touffe qui scintille... Prête ? C'est parti ! | champ")
+animaux = PackedStringArray("h 20 7")
+minijeu = "champ"
+herbes = PackedStringArray("2 3 14 9")
+layout = PackedStringArray("bbbbbbbbbbbbbbbbbbbbbba..", "b........................", "be.e.e.e.e.e.e.z.........", "bz..............z.xx.o..b", "bz..............zw......b", "bz..............zn..w.g.b", "bz...........::::::::::::", "bz...........::::::::::::", "bz...........::::::::::::", "bz..............z.gA...wb", "bz..............zf......b", "bz..............z.......b", "be.e.e.e.e.e.e.z........b", "bbbbbbbbbbbbbbbbbbbbbbbbb")
 
 [node name="Ferme" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 3)

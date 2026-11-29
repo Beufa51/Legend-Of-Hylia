@@ -453,7 +453,7 @@ func _creer_lance() -> void:
 		add_child(_lance_g)
 	zone = Area2D.new()
 	zone.collision_layer = 0   # la zone ne bloque personne
-	zone.collision_mask = 1    # elle détecte les murs, pots, etc. (couche 1)
+	zone.collision_mask = 1 | 2   # elle détecte les murs, pots, etc. (couche 1) et l'herbe haute (couche 2, qu'on traverse)
 	zone.monitoring = false
 	var forme := RectangleShape2D.new()
 	forme.size = Vector2(6, 16)

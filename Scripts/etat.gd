@@ -249,7 +249,7 @@ func noter_record(id: String, valeur: float, plus_grand: bool) -> bool:
 # Le « tableau d'honneur » : records et rubans des mini-jeux (affiché dans la maison du héros).
 func texte_records() -> String:
 	var lignes := PackedStringArray()
-	for jeu in [["tir", "Tir à la lance", "pots", "tir"], ["poules", "Chasse aux poules", "s", "poules"]]:
+	for jeu in [["tir", "Tir à la lance", "pots", "tir"], ["poules", "Chasse aux poules", "s", "poules"], ["champ", "Grand champ", "rubis", "champ"]]:
 		var ruban := "aucun ruban"
 		for niveau in [["or", "ruban d'or"], ["argent", "ruban d'argent"], ["bronze", "ruban de bronze"]]:
 			if est("ruban_%s_%s" % [jeu[3], niveau[0]]):
