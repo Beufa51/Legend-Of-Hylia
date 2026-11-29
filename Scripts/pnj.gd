@@ -8,11 +8,14 @@ class_name Pnj
 #   pnj_<Nom>_repos.png  animation « au repos » : 4 images ; 1 rangée (regard à droite, miroir pour la gauche) ou 3 rangées (bas, haut, côté)
 #   pnj_<Nom>_marche.png animation de marche : 6 images ; mêmes rangées
 # Sans les deux dernières (ancien habitant), il reste planté sur place et tourne seulement la tête.
+# VERSION HD (belle 2D) : si `Assets/HD/pnj_<Nom>_repos.png` existe (planches 3 fois plus grandes, cases de 96 px, faites par
+# Outils/traiter_hd.py), elle passe avant : le sprite est réduit au tiers et lissé (la fenêtre affiche tous ses détails).
 
 const DOSSIER := "res://Assets/Ninja_adventure/Actor/Character/%s/SeparateAnim/Idle.png"
 const HEROS := "res://Assets/Heros/pnj_%s.png"
 const REPOS := "res://Assets/Heros/pnj_%s_repos.png"
 const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
+const HD := "res://Assets/HD/pnj_%s"
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
 const PORTEE_PAROLE := 26.0   # px : distance maximale pour parler
 const PORTEE_REGARD := 70.0   # px : il tourne la tête vers le joueur en dessous de cette distance
@@ -57,13 +60,24 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 	collision.shape = forme
 	add_child(collision)
 	_sprite = Sprite2D.new()
-	if ResourceLoader.exists(HEROS % perso):
+	var taille_case := 32
+	if ResourceLoader.exists(HD % perso + "_repos.png") and ResourceLoader.exists(HD % perso + "_marche.png"):
+		taille_case = 32 * Ecran.FACTEUR_HD
+		_sprite.texture = load(HD % perso + ".png")
+		_sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_sprite.position = Vector2(0, -10)
+		_tex_repos = load(HD % perso + "_repos.png")
+		_tex_marche = load(HD % perso + "_marche.png")
+		_rangees = maxi(1, _tex_repos.get_height() / taille_case)
+		_anime = true
+	elif ResourceLoader.exists(HEROS % perso):
 		_sprite.texture = load(HEROS % perso)
 		_sprite.position = Vector2(0, -10)   # case de 32 px : les pieds au niveau de la collision
 		if ResourceLoader.exists(REPOS % perso) and ResourceLoader.exists(MARCHE % perso):
 			_tex_repos = load(REPOS % perso)
 			_tex_marche = load(MARCHE % perso)
-			_rangees = maxi(1, _tex_repos.get_height() / 32)
+			_rangees = maxi(1, _tex_repos.get_height() / taille_case)
 			_anime = true
 	else:
 		_sprite.texture = load(DOSSIER % perso)

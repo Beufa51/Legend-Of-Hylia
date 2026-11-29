@@ -6,7 +6,9 @@ Sources (originaux Gemini, grands) :
 - village_objets.jpg : tonneau, caisse, étal, panneau, clôture, poteau, banc, puits, bannière, tonneau2, caisse2, seau, foin, pot de fleurs
 - facade_aile_ouverte.jpg / facade_queue.jpg : les 3 façades de la Forteresse (1200x576)
 - pierres_steles.jpg : les 2 pierres-stèles du Parvis (via Outils/traiter_pierres.py)
-- NOUVELLES planches à venir (prompts Gemini) : sol, arbres, maisons... -> à ajouter ici.
+- village_sol_hd.jpg : herbe unie / fleurie / à touffes, terre, terre tassée -> sol du village (herbe + 31 tuiles de chemin, fabriquées ici, raccords sans couture)
+- village_nature_hd.jpg : arbres, buissons, fleurs, touffes d'herbe, rochers, souche
+- village_maisons_hd.jpg : maisons orange / bleue / verte / chaume, caserne, grange (porte recalée sur la case de porte du jeu)
 À lancer APRÈS les autres outils du village (il lit les tailles des images jeu dans Assets/Gemini/tuiles/).
 Usage : python3 Outils/traiter_hd.py
 """
@@ -100,7 +102,279 @@ def pierres():
         print(n, Image.open(HD + n + ".png").size)
 
 
+def composants(nom):
+    """Les gros morceaux (hors magenta) d'une planche : liste de boîtes (x0, y0, x1, y1), dans l'ordre de lecture."""
+    a = np.array(Image.open(O + nom).convert("RGB")).astype(int)
+    fond = (a[..., 0] > 140) & (a[..., 2] > 140) & (a[..., 1] < 130)
+    m = ndimage.binary_opening(~fond, iterations=3)   # (les traits fins de la grille disparaissent)
+    lab, n = ndimage.label(m)
+    return a, lab
+
+
+def piece(a, boite, marge=14):
+    x0, y0, x1, y1 = boite
+    return detourer(a, (max(0, x0 - marge), max(0, y0 - marge), min(a.shape[1], x1 + marge), min(a.shape[0], y1 + marge)))
+
+
+def ajuster(im, w=None, h=None):
+    """Réduit en gardant les proportions : largeur w, ou hauteur h, ou tient dans w x h."""
+    if w and h:
+        e = min(w / im.width, h / im.height)
+    elif w:
+        e = w / im.width
+    else:
+        e = h / im.height
+    return reduire_hd(im, max(1, round(im.width * e)), max(1, round(im.height * e)))
+
+
+def multiple(im):
+    """Agrandit le cadre (transparent) jusqu'à un multiple de F, image centrée en largeur et posée en bas : la taille jeu reste entière."""
+    w = (im.width + F - 1) // F * F
+    h = (im.height + F - 1) // F * F
+    cadre = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    cadre.paste(im, ((w - im.width) // 2, h - im.height))
+    return cadre
+
+
+def nature():
+    a = np.array(Image.open(O + "village_nature_hd.jpg").convert("RGB")).astype(int)
+    # nom -> (boîte dans la planche, largeur jeu, hauteur jeu) ; une seule dimension = proportions gardées
+    table = {
+        "v_arbre_a": ((35, 18, 480, 587), 50, None),            # feuillu vert
+        "v_arbre_b": ((546, 13, 964, 587), 50, None),           # feuillu roux
+        "v_sapin": ((1470, 14, 1874, 587), 50, None),           # cerisier en fleurs (lettre P : « l'arbre fleuri »)
+        "v_buisson": ((98, 709, 399, 987), 22, None),
+        "v_buisson_baies": ((600, 713, 906, 987), 22, None),
+        "v_tournesol": ((1567, 659, 1756, 1025), None, 16),
+        "v_fleur_rouge": ((2036, 749, 2185, 946), None, 12),
+        "v_marguerite": ((2449, 668, 2627, 976), None, 15),
+        "v_herbe_haute_1": ((108, 1192, 308, 1397), 16, 16),
+        "v_herbe_haute_2": ((367, 1188, 644, 1402), 16, 16),
+        "v_herbe_haute_3": ((691, 1236, 932, 1403), 16, 16),
+        "v_herbe_1": ((108, 1192, 308, 1397), 11, 11),
+        "v_herbe_2": ((367, 1188, 644, 1402), 13, 12),
+        "v_roche": ((1500, 1158, 1806, 1441), 16, 14),
+        "v_roche_fissuree": ((1953, 1175, 2258, 1413), 22, 20),
+        "v_souche": ((2410, 1176, 2696, 1441), 15, 14),
+    }
+    for nom, (boite, w, h) in table.items():
+        im = ajuster(piece(a, boite), w and w * F, h and h * F)
+        im = multiple(im)
+        im.save(HD + nom + ".png")
+        print(nom, im.size)
+
+
+# Maisons : (boîte, position de la PORTE dans la largeur du dessin (0..1), lettre -> emprise en cases, largeur jeu du dessin)
+MAISONS = {
+    "v_maison_orange": ((154, 79, 772, 657), 0.337, 8, 124),
+    "v_maison_bleue": ((1090, 79, 1706, 657), 0.32, 5, 86),
+    "v_maison_rouge": ((2033, 79, 2634, 657), 0.33, 5, 86),     # (lettre R : la maison au toit VERT)
+    "v_maison_chaume": ((153, 876, 746, 1435), 0.33, 5, 86),
+    "v_maison_caserne": ((983, 717, 1824, 1437), 0.40, 8, 132),
+    "v_maison_pierre": ((983, 717, 1824, 1437), 0.40, 8, 132),
+    "v_maison_bois": ((1968, 732, 2696, 1437), 0.36, 8, 128),
+}
+COLONNE_PORTE = 2   # Scripts/exterieur.gd::PORTES_MAISONS
+
+
+def maisons():
+    """Le dessin est centré sur l'emprise par le jeu : on ajoute une marge transparente d'un côté pour que la PORTE
+    tombe pile sur la case de porte (colonne 2 de l'emprise)."""
+    a = np.array(Image.open(O + "village_maisons_hd.jpg").convert("RGB")).astype(int)
+    for nom, (boite, rel, emprise, largeur) in MAISONS.items():
+        im = ajuster(piece(a, boite, 6), largeur * F)
+        porte_voulue = (COLONNE_PORTE + 0.5) * 16
+        d = porte_voulue - ((emprise * 16 - largeur) / 2 + rel * largeur)   # décalage à rattraper (px jeu)
+        p = round(abs(2 * d) * F)
+        fond = Image.new("RGBA", (im.width + p, im.height), (0, 0, 0, 0))
+        fond.paste(im, (p if d > 0 else 0, 0))
+        # largeur finale multiple de F (la taille jeu reste entière)
+        w = (fond.width + F - 1) // F * F
+        h = (fond.height + F - 1) // F * F
+        cadre = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        cadre.paste(fond, (0 if d > 0 else w - fond.width, h - fond.height))
+        cadre.save(HD + nom + ".png")
+        print(nom, cadre.size, "décalage porte %.1f px" % d)
+
+
+# --- SOL : herbe et chemin de terre, en tuiles de 48 px HD (16 px jeu) qui se raccordent sans couture ---------------
+T3 = 16 * F
+CARRES = [(56, 44, 573, 561), (604, 44, 1120, 561), (1150, 44, 1667, 560), (1697, 44, 2213, 560), (2244, 44, 2728, 560)]
+
+
+def sans_couture(t):
+    """Rend une tuile raccordable avec elle-même : mélange avec sa copie décalée d'une demi-tuile, pondéré par la distance au bord."""
+    t = t.astype(float)
+    n = t.shape[0]
+    r = np.roll(np.roll(t, n // 2, 0), n // 2, 1)
+    c = np.abs(np.arange(n) - (n - 1) / 2) / ((n - 1) / 2)   # 0 au centre, 1 au bord
+    w = np.clip(np.maximum.outer(c, c) * 1.6 - 0.6, 0, 1)[..., None]
+    return (t * (1 - w) + r * w)
+
+
+def texture(a, k, zoom=3):
+    """Le carré k de la planche ramené à `zoom` tuiles de côté (le centre seulement, sans les bords du carré)."""
+    x0, y0, x1, y1 = CARRES[k]
+    c = Image.fromarray(a[y0 + 20:y1 - 20, x0 + 20:x1 - 20].astype(np.uint8))
+    return np.array(c.resize((T3 * zoom, T3 * zoom), Image.LANCZOS)).astype(float)
+
+
+def sol():
+    a = np.array(Image.open(O + "village_sol_hd.jpg").convert("RGB")).astype(int)
+    herbe = sans_couture(texture(a, 0)[T3:2 * T3, T3:2 * T3])
+    terre_t = texture(a, 3)
+    terre = sans_couture(terre_t[T3:2 * T3, T3:2 * T3])
+    base = np.median(herbe.reshape(-1, 3), axis=0)
+    def sauver(arr, nom, alpha=None):
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+        im = Image.fromarray(arr, "RGB").convert("RGBA")
+        im.save(HD + nom + ".png")
+    sauver(herbe, "v_herbe_sol")
+    # 6 variantes : l'herbe unie + les DÉTAILS (fleurs, cailloux, touffes) pris sur les carrés 2 et 3
+    k = 1
+    for carre, cases in ((1, [(0, 0), (2, 1), (1, 2)]), (2, [(0, 0), (2, 0), (1, 2)])):
+        t = texture(a, carre)
+        for (cx, cy) in cases:
+            morceau = t[cy * T3:(cy + 1) * T3, cx * T3:(cx + 1) * T3]
+            ecart = np.abs(morceau - base).sum(axis=2)
+            m = ndimage.gaussian_filter((ecart > 55).astype(float), 0.7)
+            bord = np.ones((T3, T3)); bord[:3] = bord[-3:] = 0; bord[:, :3] = bord[:, -3:] = 0   # rien sur les bords (pas de coupure)
+            m = (m * bord)[..., None]
+            sauver(herbe * (1 - m) + morceau * m, "v_herbe_sol_%d" % k)
+            k += 1
+    # CHEMIN : masque doux, bord ondulé (même ondulation sur chaque bord : les tuiles voisines se raccordent)
+    n = T3
+    yy, xx = np.mgrid[0:n, 0:n].astype(float)
+    M = 10.0                                         # largeur de la bande d'herbe (px HD) le long d'un bord sans chemin
+    def onde(t):
+        return M + 2.2 * np.sin(2 * np.pi * 2 * t / n) + 1.2 * np.sin(2 * np.pi * 3 * t / n + 1.3)
+    def masque(bits, coins=0):
+        m = np.ones((n, n))
+        if not bits & 1: m = np.minimum(m, np.clip((yy - onde(xx)) / 2.0 + 0.5, 0, 1))
+        if not bits & 2: m = np.minimum(m, np.clip(((n - 1 - yy) - onde(xx)) / 2.0 + 0.5, 0, 1))
+        if not bits & 4: m = np.minimum(m, np.clip((xx - onde(yy)) / 2.0 + 0.5, 0, 1))
+        if not bits & 8: m = np.minimum(m, np.clip(((n - 1 - xx) - onde(yy)) / 2.0 + 0.5, 0, 1))
+        # coins d'herbe : là où les deux voisins sont des chemins mais pas la diagonale
+        for bit, (cx, cy) in ((1, (n, 0)), (2, (0, 0)), (4, (n, n)), (8, (0, n))):
+            if coins & bit:
+                d = np.hypot(xx - cx, yy - cy)
+                m = np.minimum(m, np.clip((d - M - 1) / 2.0 + 0.5, 0, 1))
+        return m
+    for bits in range(16):
+        if bits == 15:
+            continue
+        m = masque(bits)[..., None]
+        sauver(herbe * (1 - m) + terre * m * (0.86 + 0.14 * m), "v_chemin_%d" % bits)
+    for coins in range(16):
+        m = masque(15, coins)[..., None]
+        sauver(herbe * (1 - m) + terre * m * (0.86 + 0.14 * m), "v_chemin_f%d" % coins)
+    print("sol : herbe + 6 variantes + 31 tuiles de chemin")
+
+
+# --- HABITANTS (pnj_hd.jpg) : 3 poses par personnage (face, dos, profil vers la droite) -> planches au format de Scripts/pnj.gd,
+# en HD : cases de 96 px (32 px jeu), 3 rangées (bas, haut, côté) ; repos = 4 images (il respire), marche = 6 images (petits rebonds).
+# Gemini ne sait pas dessiner de vrais pas : le mouvement est un rebond + un léger balancement, fait ici.
+PNJ_LIGNES = [(17, 230), (257, 467), (491, 699), (729, 934), (968, 1172), (1200, 1410), (1430, 1650), (1662, 1888)]
+PNJ = {   # nom du perso dans le jeu -> (rangée de la planche, [x face, x dos, x profil])
+    "Woman": (0, [(22, 156), (406, 532), (593, 711)]),
+    "OldMan": (1, [(15, 165), (393, 545), (584, 728)]),
+    "Villager": (2, [(26, 165), (1158, 1299), (587, 712)]),
+    "Villager5": (2, [(26, 165), (1158, 1299), (587, 712)]),
+    "Villager4": (3, [(20, 166), (406, 534), (594, 724)]),
+    "Boy": (4, [(26, 149), (407, 530), (600, 717)]),
+    "Villager2": (5, [(26, 152), (407, 532), (600, 711)]),
+    "Villager3": (6, [(186, 340), (400, 532), (606, 712)]),
+    "KnightGold": (7, [(966, 1123), (1159, 1309), (1350, 1475)]),
+}
+HAUTEUR_PNJ = 26     # px jeu (le héros en fait ~25)
+CASE = 32 * F        # case de la planche (HD)
+PIEDS = 28 * F       # ligne des pieds dans la case
+
+
+def pnj():
+    a = np.array(Image.open(O + "pnj_hd.jpg").convert("RGB")).astype(int)
+    for nom, (rangee, colonnes) in PNJ.items():
+        y0, y1 = PNJ_LIGNES[rangee]
+        poses = [ajuster(piece(a, (x0, y0, x1, y1), 6), None, HAUTEUR_PNJ * F) for (x0, x1) in colonnes]
+        def case(im, dy=0, angle=0.0, ecrase=1.0):
+            if ecrase != 1.0:
+                im = im.resize((im.width, max(1, round(im.height * ecrase))), Image.LANCZOS)
+            if angle:
+                im = im.rotate(angle, resample=Image.BICUBIC, expand=True, center=(im.width / 2, im.height))
+            c = Image.new("RGBA", (CASE, CASE), (0, 0, 0, 0))
+            c.alpha_composite(im, ((CASE - im.width) // 2, PIEDS - im.height + dy))
+            return c
+        def planche(images):   # images : liste (par rangée) de listes d'images
+            out = Image.new("RGBA", (CASE * len(images[0]), CASE * len(images)), (0, 0, 0, 0))
+            for r, ligne in enumerate(images):
+                for c, im in enumerate(ligne):
+                    out.alpha_composite(im, (c * CASE, r * CASE))
+            return out
+        repos = [[case(p, 0, 0, e) for e in (1.0, 0.99, 0.98, 0.99)] for p in poses]   # il respire
+        marche = [[case(p, dy, ang) for (dy, ang) in ((0, 0), (-2, 2.5), (-4, 0), (0, 0), (-2, -2.5), (-4, 0))] for p in poses]
+        planche([[case(poses[0]), case(poses[1]), case(poses[2]).transpose(Image.FLIP_LEFT_RIGHT), case(poses[2])]]).save(HD + "pnj_%s.png" % nom)
+        planche(repos).save(HD + "pnj_%s_repos.png" % nom)
+        planche(marche).save(HD + "pnj_%s_marche.png" % nom)
+        print("pnj", nom)
+
+
+# --- HÉROS (heros_hd.jpg) -> Assets/HD/heros_hd.png : cases de 144 px HD (48 px jeu), pieds à la ligne 120 (40 jeu).
+# Rangées : 0 bas (face), 1 haut (dos), 2 droite (profil), 3 gauche (miroir). Colonnes : 0 repos, 1-4 marche, 5-7 coup de lance, 8 touché.
+# Les poses de profil de la planche avaient parfois DEUX lances : on ne garde que les poses à une seule lance.
+HEROS_POSES = {
+    "face": [(22, 111, 200, 577), (272, 113, 446, 577), (511, 115, 685, 577)],
+    "dos": [(274, 1093, 451, 1563), (521, 1094, 699, 1564)],
+    "profil": [(259, 2154, 415, 2618), (295, 3492, 434, 3955)],
+    "coup": (492, 3604, 944, 3922),
+}
+CASE_H = 48 * F
+PIEDS_H = 40 * F
+ECHELLE_HEROS = 25 / 332 * F      # le corps (casque -> pieds) mesure 332 px sur la planche : 25 px dans le jeu
+
+
+def heros():
+    a = np.array(Image.open(O + "heros_hd.jpg").convert("RGB")).astype(int)
+    def pose(boite):
+        im = piece(a, boite, 4)
+        return reduire_hd(im, max(1, round(im.width * ECHELLE_HEROS)), max(1, round(im.height * ECHELLE_HEROS)))
+    def centre_corps(im):
+        """Centre horizontal du CORPS (bas de l'image : jambes et tunique, la lance fine compte peu)."""
+        al = np.array(im.split()[3]).astype(float)
+        bas = al[int(al.shape[0] * 0.55):]
+        x = np.arange(al.shape[1])
+        return float((bas.sum(0) * x).sum() / max(bas.sum(), 1))
+    def case(im, dx=0, dy=0):
+        c = Image.new("RGBA", (CASE_H, CASE_H), (0, 0, 0, 0))
+        c.alpha_composite(im, (round(CASE_H / 2 - centre_corps(im)) + dx, PIEDS_H - im.height + dy))
+        return c
+    face = [pose(b) for b in HEROS_POSES["face"]]
+    dos = [pose(b) for b in HEROS_POSES["dos"]]
+    profil = [pose(b) for b in HEROS_POSES["profil"]]
+    coup = pose(HEROS_POSES["coup"])
+    B = F   # 1 px jeu
+    rangees = [
+        [case(face[0])] + [case(face[1], 0, -B), case(face[0]), case(face[2], 0, -B), case(face[0])]
+        + [case(face[0], 0, 2 * B), case(face[0], 0, 4 * B), case(face[0], 0, 2 * B)] + [case(face[0])],
+        [case(dos[0])] + [case(dos[0], 0, -B), case(dos[1]), case(dos[0], 0, -B), case(dos[1])]
+        + [case(dos[0], 0, -2 * B), case(dos[0], 0, -4 * B), case(dos[0], 0, -2 * B)] + [case(dos[0])],
+        [case(profil[0])] + [case(profil[0], 0, -B), case(profil[1]), case(profil[0], 0, -B), case(profil[1])]
+        + [case(profil[1], -2 * B), case(coup, 2 * B), case(coup, 4 * B)] + [case(profil[0])],
+    ]
+    rangees.append([c.transpose(Image.FLIP_LEFT_RIGHT) for c in rangees[2]])
+    out = Image.new("RGBA", (CASE_H * 9, CASE_H * 4), (0, 0, 0, 0))
+    for r, ligne in enumerate(rangees):
+        for c, im in enumerate(ligne):
+            out.alpha_composite(im, (c * CASE_H, r * CASE_H))
+    out.save(HD + "heros_hd.png")
+    print("heros_hd", out.size)
+
+
 if __name__ == "__main__":
+    heros()
+    pnj()
+    sol()
+    nature()
+    maisons()
     objets_village()
     facades()
     pierres()

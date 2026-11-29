@@ -22,6 +22,12 @@ var _lpc := false
 # HÉROS « TINY QUESTERS » (pack gratuit de Bobddadoo, licence : usage libre, crédit apprécié) : épée et bouclier, vue de dessus.
 # Feuille fabriquée par Outils/preparer_tiny.py : cases de 128 px, une ligne par animation (voir _creer_animations_tiny).
 const HEROS_TINY := "res://Assets/Heros/heros_tiny.png"
+# HÉROS HD (belle 2D, planche Gemini découpée par Outils/traiter_hd.py) : PRIORITAIRE s'il existe. Cases de 144 px HD (= 48 px jeu, sprite réduit
+# au tiers et lissé) ; rangées bas, haut, droite, gauche ; colonnes 0 repos, 1-4 marche, 5-7 coup de lance, 8 touché.
+const HEROS_HD := "res://Assets/HD/heros_hd.png"
+const CASE_HD := 144
+const RANGEE_HD := {"bas": 0, "haut": 1, "droite": 2, "gauche": 3}
+var _hd := false
 const CASE_TINY := Vector2i(128, 128)
 var _tiny := false
 const ECHELLE_PC := 0.8   # taille du héros Pixel Crawler (1.0 = taille d'origine, 31 px)
@@ -94,10 +100,16 @@ var _invulnerable := 0.0      # temps restant pendant lequel on ne peut plus êt
 
 func _ready() -> void:
 	add_to_group("joueur")
-	_tiny = ResourceLoader.exists(HEROS_TINY)
-	_lpc = not _tiny and ResourceLoader.exists(HEROS_LPC)
-	_recrue = not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
-	if _tiny:
+	_hd = ResourceLoader.exists(HEROS_HD)
+	_tiny = not _hd and ResourceLoader.exists(HEROS_TINY)
+	_lpc = not _hd and not _tiny and ResourceLoader.exists(HEROS_LPC)
+	_recrue = not _hd and not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
+	if _hd:
+		sprite.sprite_frames = _creer_animations_hd()
+		sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sprite.offset = Vector2(0, -33)   # pieds à la ligne 120 d'une case de 144 : -11 px à l'écran, posés sur la collision
+	elif _tiny:
 		sprite.sprite_frames = _creer_animations_tiny()
 		sprite.scale = Vector2.ONE   # cases de 128 px ; le personnage ne fait qu'une vingtaine de pixels
 		sprite.offset = Vector2(0, -10)   # pieds alignés sur la collision (sous le joueur)
@@ -441,7 +453,7 @@ func _creer_lance() -> void:
 	add_child(lance)
 	var image := Sprite2D.new()
 	image.texture = load(LANCE_IMAGE)
-	image.visible = not (_tiny or _lpc or _recrue or ResourceLoader.exists(HEROS_G) or ResourceLoader.exists(HEROS_PC))   # les héros Gemini / Pixel Crawler tiennent leur lance dans leurs images : on ne dessine pas la lance du pack en plus
+	image.visible = not (_hd or _tiny or _lpc or _recrue or ResourceLoader.exists(HEROS_G) or ResourceLoader.exists(HEROS_PC))   # les héros Gemini / Pixel Crawler tiennent leur lance dans leurs images : on ne dessine pas la lance du pack en plus
 	lance.add_child(image)
 	if not _tiny and not _lpc and ResourceLoader.exists(HEROS_G) and ResourceLoader.exists(LANCE_G) and not ResourceLoader.exists(HEROS_PC):
 		_lance_g = Sprite2D.new()
@@ -584,6 +596,31 @@ const LIGNE_TINY := {"repos_bas": 0, "repos_haut": 1, "marche_bas": 2, "marche_h
 const IMAGES_TINY := {"repos_bas": 5, "repos_haut": 5, "marche_bas": 4, "marche_haut": 4, "marche_gauche": 4, "marche_droite": 4,
 	"attaque_bas": 20, "attaque_haut": 20, "attaque_gauche": 18, "attaque_droite": 18, "touche": 2,
 	"repos_gauche": 1, "repos_droite": 1}
+
+
+func _creer_animations_hd() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	var planche: Texture2D = load(HEROS_HD)
+	# (animation, colonnes, images/s, en boucle)
+	for a in [["repos", [0], 1.0, true], ["marche", [1, 2, 3, 4], 8.0, true], ["attaque", [5, 6, 7], 12.0, false]]:
+		for d in RANGEE_HD:
+			var nom: String = a[0] + "_" + d
+			frames.add_animation(nom)
+			frames.set_animation_speed(nom, a[2])
+			frames.set_animation_loop(nom, a[3])
+			for col in a[1]:
+				var atlas := AtlasTexture.new()
+				atlas.atlas = planche
+				atlas.region = Rect2(col * CASE_HD, RANGEE_HD[d] * CASE_HD, CASE_HD, CASE_HD)
+				frames.add_frame(nom, atlas)
+	frames.add_animation("touche")
+	frames.set_animation_loop("touche", false)
+	var t := AtlasTexture.new()
+	t.atlas = planche
+	t.region = Rect2(8 * CASE_HD, 0, CASE_HD, CASE_HD)
+	frames.add_frame("touche", t)
+	return frames
 
 
 func _creer_animations_tiny() -> SpriteFrames:
