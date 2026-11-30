@@ -186,6 +186,30 @@ def frange_argent(a, visage, vue_face):
                 a[y, x, :3] = ARGENT[1]
 
 
+def visiere_baissee(a, visage, vue):
+    """Casque INTÉGRAL : la visière est baissée, le visage disparaît sous l'acier (mêmes tons que la calotte), avec une fente pour les yeux
+    et quelques fentes d'aération verticales, comme sur le dessin manga."""
+    ys, xs = np.nonzero(visage)
+    fx0, fx1, fy0, fy1 = xs.min(), xs.max(), ys.min(), ys.max()
+    h, w = fy1 - fy0 + 1, fx1 - fx0 + 1
+    for y, x in zip(ys, xs):
+        t, u = (y - fy0) / max(h - 1, 1), (x - fx0) / max(w - 1, 1)
+        k = 1 if (u < 0.4 and t < 0.5) else 2 if u < 0.72 else 3
+        if y == fy1: k = 4     # bord bas de la visière
+        a[y, x, :3] = ACIER[k]
+    avant = (lambda x: True) if vue == "F" else ((lambda x: x < (fx0 + fx1) / 2 + 1) if vue == "G" else (lambda x: x > (fx0 + fx1) / 2 - 1))
+    oeil = fy0 + max(1, int(h * 0.3))
+    for x in range(fx0 + 1, fx1):                         # fente des yeux : 2 rangées sombres
+        if visage[oeil, x] and avant(x):
+            a[oeil, x, :3] = ACIER[6]
+            if visage[oeil + 1, x]:
+                a[oeil + 1, x, :3] = ACIER[5]
+    for x in range(fx0 + 2, fx1 - 1, 2):                   # fentes d'aération
+        for y in (fy0 + int(h * 0.62), fy0 + int(h * 0.62) + 1):
+            if y < fy1 and visage[y, x] and avant(x):
+                a[y, x, :3] = ACIER[6]
+
+
 def col_et_bottes(a, x0, x1, haut, base):
     """Col brun sous le menton (les 2 premières rangées de tunique grise) et bottes brunes (les 3 dernières rangées utiles)."""
     for y in range(haut, haut + 2):
@@ -286,12 +310,10 @@ def casque(case, vue, variante="base", ligne=0):
         for dx in (-1, 1): point(cx + dx, y0 - 3, NOIR)
         point(cx, y0 - 4, NOIR); point(cx, y0, NOIR) if False else None
     else:                                        # grand cimier rouge du héros manga
-        if vue in "FGR":
-            fentes_visiere(a, vue, cheveux, x0, x1, y0, y1)
+        pass   # (les fentes verticales de la calotte sont remplacées par celles de la visière baissée)
         plume_manga(a, vue, cx, y0, y1)
-    if visage is not None and ligne != 10:
-        redessiner_visage(a, visage, vue == "F")
-        frange_argent(a, visage, vue == "F")
+    if visage is not None:
+        visiere_baissee(a, visage, vue)
     if not gold:
         haut_torse = (np.nonzero(visage)[0].max() + 1) if visage is not None else y1 + 2
         col_et_bottes(a, x0, x1, haut_torse, None)
