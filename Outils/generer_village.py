@@ -142,9 +142,8 @@ maison(place, 'M', 3, 2); maison(place, 'T', 18, 2)   # maisons 7x4 : portes en 
 # Statue du coq au centre, bannières de part et d'autre
 put(place, 'Q', (11, 4))   # girouette 3x3 au centre
 # Marché (en bas à gauche) et puits (en bas à droite)
-put(place, 'E', (4, 9)); put(place, 'o', (3, 9))
 # DEVANTURE DE LA BOUTIQUE (maison de gauche) : enseigne au-dessus de la porte, tonneau de pommes, caisse de légumes, panier d'oeufs
-put(place, '1', (5, 4)); put(place, '4', (6, 7)); put(place, '5', (10, 7))
+put(place, '1', (5, 4)); put(place, '4', (6, 7))   # enseigne au-dessus de la porte + caisse de légumes CONTRE le mur (le panier d'oeufs flottait au milieu du chemin : retiré)
 put(place, 'W', (18, 9)); put(place, 'o', (21, 10))
 # Fleurs (f tournesol, g fleur rouge, w marguerite) : par petits massifs
 put(place, 'f', (8, 2), (9, 3), (16, 3), (22, 9), (10, 11))
@@ -199,7 +198,6 @@ maison(ouest, 'M', 3, 2); maison(ouest, 'R', 15, 2)   # portes en (5,6) et (17,6
 for (x, y) in [(0, 2), (0, 4), (21, 2), (23, 4), (0, 10), (22, 10)]:
     put(ouest, 'A' if x % 2 == 0 else 'a', (x, y))
 put(ouest, 'P', (8, 2), (18, 3))
-put(ouest, 'E', (5, 10)); put(ouest, 'o', (9, 11), (17, 10), (17, 11))
 put(ouest, 'j', (9, 5), (21, 5))
 put(ouest, 'f', (2, 6 - 1), (7, 4), (19, 5), (3, 11)); put(ouest, 'g', (8, 5), (10, 3), (20, 4), (6, 11), (5, 10))
 put(ouest, 'w', (2, 5), (11, 4), (18, 5), (4, 10), (21, 12))
@@ -278,7 +276,6 @@ put(est, 'o', (6, 3), (6, 4), (18, 3), (19, 4))
 for (x, y) in [(0, 2), (0, 4), (2, 9), (22, 2), (22, 9), (20, 11)]:
     put(est, 'A' if y % 4 == 0 else 'a', (x, y))
 put(est, 'P', (3, 2), (21, 5))
-put(est, 'E', (4, 10)); put(est, 'o', (8, 10), (19, 9))
 put(est, 'g', (9, 5), (16, 5), (13, 10), (2, 6)); put(est, 'f', (7, 5), (17, 4), (12, 11))
 put(est, 'w', (8, 4), (15, 4), (14, 10), (23, 10), (1, 7))
 # PARCELLE de la caserne : bûcher et réserve rangés (bûches, jarres, bacs, échelle), ouverte vers la route
