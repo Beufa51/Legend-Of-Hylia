@@ -69,6 +69,7 @@ func _ready() -> void:
 	add_child(Pause.creer(self))   # menu pause (Échap / P / Start) : reprendre, carte, commandes
 	if not donjon:
 		add_child(Boutique.new())   # la boutique de Rosine (meubles pour la maison)
+		add_child(AchatMaison.new())   # la maison à vendre du village ouest
 	if not donjon:
 		var hud_village := HudVillage.new()   # cœurs + rubis
 		add_child(hud_village)
@@ -451,6 +452,8 @@ func _rejouer_salle(salle: Room) -> void:
 # Petit texte en bas de l'écran pour les messages (Etat.annoncer).
 var _etiquette: Label
 var _tween_message: Tween
+var _iris: ColorRect   # rideau noir en CERCLE (transition de porte à la Zelda) : le cercle se referme sur le héros, puis s'ouvre sur la pièce
+const IRIS_OUVERT := 2.3   # rayon (en hauteurs d'écran) où le cercle ne cache plus rien
 
 
 func _creer_messages() -> void:
@@ -464,6 +467,7 @@ func _creer_messages() -> void:
 	_fondu.modulate.a = 0.0
 	_fondu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	calque.add_child(_fondu)
+	_creer_iris(calque)
 	_etiquette = Label.new()
 	# Zone de 2 lignes en bas de l'écran : un message trop long passe à la ligne au lieu d'être coupé
 	_etiquette.position = Vector2(8, 192)
@@ -868,14 +872,13 @@ func _passer_porte(nom: String, case: Vector2i, texte: String) -> void:
 		joueur.sprite.play("marche_" + dir)
 		joueur._jouer_son(SON_PORTE, -3.0)
 		var t := create_tween().set_parallel(true)
-		t.tween_property(joueur, "position", joueur.position + pas * 12.0, 0.35)
-		if pas == Vector2.UP and arrivee != null and arrivee.interieur:
-			t.tween_property(joueur, "modulate:a", 0.0, 0.3).set_delay(0.1)   # il entre dans l'ombre de la porte
+		t.tween_property(joueur, "position", joueur.position + pas * 14.0, 0.32)
 		await t.finished
 		joueur.modulate.a = 1.0
 		en_transition = false
 		Etat.arrivee_direction = dir
-	await _ramener(nom, case, texte)
+	var iris_ok := pas != Vector2.ZERO and not nom.begins_with("@")   # porte d'un bâtiment du même monde : cercle qui se referme
+	await _ramener(nom, case, texte, iris_ok)
 	if pas == Vector2.DOWN and arrivee != null and not arrivee.interieur:   # on sort : la porte est ouverte derrière le héros
 		arrivee.ouvrir_porte(case + Vector2i(0, -1), 0.8)
 	if pas != Vector2.ZERO and not nom.begins_with("@"):
@@ -884,16 +887,60 @@ func _passer_porte(nom: String, case: Vector2i, texte: String) -> void:
 		Etat.arrivee_direction = ""
 
 
-func _ramener(nom_salle: String, case: Vector2i, texte: String) -> void:
+# --- Transition de porte « à la Zelda » : un cercle noir se referme sur le héros, la pièce change, le cercle s'ouvre sur lui ---
+func _creer_iris(calque: CanvasLayer) -> void:
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform vec2 centre = vec2(0.5, 0.5);
+uniform float rayon = 2.3;
+uniform float ratio = 1.7857143;
+void fragment() {
+	float d = length((UV - centre) * vec2(ratio, 1.0));
+	COLOR = vec4(0.0, 0.0, 0.0, smoothstep(rayon - 0.012, rayon + 0.012, d));
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	_iris = ColorRect.new()
+	_iris.size = Vector2(TAILLE_SALLE)
+	_iris.material = mat
+	_iris.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_iris.visible = false
+	calque.add_child(_iris)
+
+
+# Position d'un point du monde sur l'écran (0..1 en largeur et en hauteur), caméra comprise.
+func _pos_ecran(pos: Vector2) -> Vector2:
+	var coin := camera.position - Vector2(TAILLE_SALLE) / 2.0
+	return ((pos + Vector2(0, -8) - coin) / Vector2(TAILLE_SALLE)).clamp(Vector2(0.02, 0.02), Vector2(0.98, 0.98))
+
+
+func _iris_vers(centre: Vector2, de: float, vers: float, duree: float) -> void:
+	_iris.visible = true
+	var mat := _iris.material as ShaderMaterial
+	mat.set_shader_parameter("centre", centre)
+	var t := create_tween()
+	t.tween_method(func(r): mat.set_shader_parameter("rayon", r), de, vers, duree).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await t.finished
+	if vers >= IRIS_OUVERT:
+		_iris.visible = false
+
+
+func _ramener(nom_salle: String, case: Vector2i, texte: String, iris := false) -> void:
 	if en_transition:
 		await get_tree().create_timer(0.8).timeout   # une autre transition se termine
 		if en_transition:
 			return
 	en_transition = true
 	joueur.set_physics_process(false)
-	var t := create_tween()
-	t.tween_property(_fondu, "modulate:a", 1.0, 0.6)
-	await t.finished
+	var t: Tween
+	if iris and not nom_salle.begins_with("@"):
+		await _iris_vers(_pos_ecran(joueur.position), IRIS_OUVERT, 0.0, 0.32)
+	else:
+		iris = false
+		t = create_tween()
+		t.tween_property(_fondu, "modulate:a", 1.0, 0.6)
+		await t.finished
 	if nom_salle.begins_with("@"):   # "@donjon:Vestibule" / "@village:TempleGauche" : autre scène
 		_changer_de_scene(nom_salle, case, texte)
 		return
@@ -902,13 +949,25 @@ func _ramener(nom_salle: String, case: Vector2i, texte: String) -> void:
 			joueur.arreter_glissade()
 			joueur.position = enfant.position + Vector2(case * Ecran.TUILE) + Vector2(8, 3)
 	joueur.velocity = Vector2.ZERO
+	var entre := iris and Etat.arrivee_direction == "haut"   # il entre dans un bâtiment : il apparaît sur le seuil et fait un pas dans la pièce
+	if entre:
+		joueur.position.y += 9.0
+		joueur.sprite.play("marche_haut")
 	_placer_camera()
 	_montrer_indice(salle_actuelle)
 	Etat.memoriser_position(joueur.position)
-	await get_tree().create_timer(0.4).timeout
-	t = create_tween()
-	t.tween_property(_fondu, "modulate:a", 0.0, 0.6)
-	await t.finished
+	if iris:
+		await get_tree().create_timer(0.12).timeout
+		await _iris_vers(_pos_ecran(joueur.position), 0.0, IRIS_OUVERT, 0.4)
+		if entre:
+			var pas_entree := create_tween()
+			pas_entree.tween_property(joueur, "position:y", joueur.position.y - 9.0, 0.3)
+			await pas_entree.finished
+	else:
+		await get_tree().create_timer(0.4).timeout
+		t = create_tween()
+		t.tween_property(_fondu, "modulate:a", 0.0, 0.6)
+		await t.finished
 	joueur.set_physics_process(true)
 	en_transition = false
 	if texte != "":

@@ -237,6 +237,8 @@ func _poser_passages() -> void:
 		if m[2].begins_with("$stele"):   # une stèle-patte (parvis) : "$stele_g" ou "$stele_d" ; on y dépose le symbole d'une aile (en montant vers elle)
 			var cote_stele := "droite" if m[2].begins_with("$stele_d") else "gauche"
 			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.stele_touchee.emit(cote_stele))
+		elif m[2].begins_with("$maison"):   # la maison à vendre : achat (ou entrée si elle est à nous), voir achat_maison.gd
+			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.maison_touchee.emit())
 		elif m[2].begins_with("$records"):   # tableau d'honneur : records et rubans des mini-jeux
 			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.annoncer(Etat.texte_records()))
 		elif m[2].begins_with("!"):

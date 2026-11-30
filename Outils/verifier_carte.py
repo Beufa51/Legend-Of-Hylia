@@ -36,7 +36,8 @@ erreurs = []
 
 
 def passages_de(nom):
-    return [l.split(" ", 2) for l in props[nom].get('passages', [])]
+    # "$maison" (maison à vendre, Scripts/achat_maison.gd) = une fois achetée, porte vers InterieurMaisonOuest (12, 9)
+    return [(l.split(" ", 2) if "$maison" not in l else l.split(" ", 2)[:2] + ["InterieurMaisonOuest 12 9"]) for l in props[nom].get('passages', [])]
 
 
 def solides_ext(nom):

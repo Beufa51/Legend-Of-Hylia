@@ -3,7 +3,7 @@ class_name Boutique
 # La BOUTIQUE de Rosine (village est). Créée par world.gd hors donjon ; s'ouvre quand Rosine finit de parler
 # (sa ligne dans `pnjs` se termine par « | boutique » : Etat.minijeu_demande("boutique")).
 # Haut / bas : choisir   Espace / J / A : acheter   Échap / Maj / B : partir. Souris / doigt : toucher un article, le retoucher = acheter.
-# Les meubles achetés vont dans la MALLE de la maison du héros (Etat.decors, x = -1) ; l'agrandissement lève « maison_agrandie ».
+# Les meubles achetés vont dans la MALLE de la maison achetée (village ouest) (Etat.decors, x = -1) ; l'agrandissement lève « maison_agrandie ».
 
 const SON_CHOIX := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Move2.wav"
 const SON_ACHAT := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
@@ -109,6 +109,9 @@ func _label(pos: Vector2, taille: Vector2, police: int, couleur: Color) -> Label
 func ouvrir() -> void:
 	if _ouverte:
 		return
+	if not Etat.est(Decors.DRAPEAU_MAISON):   # pas de maison, pas de meubles : la maison orange du village ouest est à vendre
+		Etat.annoncer("Rosine : « Il te faut une maison d'abord ! La maison orange, à l'ouest de la place. »")
+		return
 	_ouverte = true
 	_achats = 0
 	Etat.en_dialogue = true
@@ -134,7 +137,7 @@ func fermer() -> void:
 	if joueur:
 		joueur.set_physics_process(true)
 	if _achats > 0:
-		Etat.annoncer("Tes achats t'attendent dans la malle, chez toi. Frappe-la avec ta lance pour décorer !")
+		Etat.annoncer("Tes achats t'attendent dans la malle de ta maison, au village ouest. Frappe-la avec ta lance pour décorer !")
 
 
 # --- Les articles ------------------------------------------------------------------------------------
@@ -224,7 +227,7 @@ func _acheter() -> void:
 	Etat.decors.append({"id": id, "x": -1, "y": -1})
 	Etat.sauver()
 	_afficher()
-	_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison." % _nom(id)
+	_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison (village ouest)." % _nom(id)
 
 
 # --- Entrées -------------------------------------------------------------------------------------------
