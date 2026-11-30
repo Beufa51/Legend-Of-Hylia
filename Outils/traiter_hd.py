@@ -181,9 +181,38 @@ MAISONS = {
     # caserne : planche à part (village_caserne_hd.jpg), vue STRICTEMENT de face comme les autres maisons
     "v_maison_caserne": ((418, 72, 2404, 1458), 0.359, 8, 132, "village_caserne_hd.jpg"),
     "v_maison_pierre": ((418, 72, 2404, 1458), 0.359, 8, 132, "village_caserne_hd.jpg"),
-    "v_maison_bois": ((1968, 732, 2696, 1437), 0.36, 8, 128),
+    "v_maison_bois": ((1968, 732, 2696, 1437), 0.5, 8, 100),   # grange : vue de FACE (moitié gauche de l'image, symétrisée), voir grange_de_face()
 }
 COLONNE_PORTE = 2   # Scripts/exterieur.gd::PORTES_MAISONS
+
+
+GRANGE_AXE = 262   # colonne (dans la boîte de la grange) du milieu de la façade : l'image est en 3/4, on ne garde que la moitié gauche
+
+
+def grange_de_face(a, boite):
+    """La grange de la planche est en 3/4 (mur de côté visible) et son bois brun ressemblait à une ombre : l'ancien détourage la
+    rendait à moitié transparente. Ici : fond = magenta relié aux bords seulement (l'intérieur reste opaque), puis la moitié gauche
+    de la façade est copiée en miroir -> grange symétrique, vue de face comme les autres maisons."""
+    x0, y0, x1, y1 = boite
+    c = a[y0:y1, x0:x1].astype(float)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    magenta = (r > 150) & (b > 150) & (g < 130)
+    lab, n = ndimage.label(magenta)
+    bord = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    fond = np.isin(lab, list(bord))
+    m = ~ndimage.binary_dilation(fond, iterations=1)
+    m = ndimage.binary_fill_holes(m)
+    al = ndimage.gaussian_filter(m.astype(float), 0.8)
+    rose = (r > g + 40) & (b > g + 40) & ndimage.binary_dilation(fond, iterations=4)   # liseré rose du bord seulement
+    if rose.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(rose | ~m, return_indices=True)
+        c[rose] = c[iy[rose], ix[rose]]
+    rgba = np.dstack([c, al * 255]).clip(0, 255).astype(np.uint8)
+    moitie = Image.fromarray(rgba, "RGBA").crop((0, 0, GRANGE_AXE, rgba.shape[0]))
+    im = Image.new("RGBA", (GRANGE_AXE * 2, moitie.height), (0, 0, 0, 0))
+    im.paste(moitie, (0, 0))
+    im.paste(moitie.transpose(Image.FLIP_LEFT_RIGHT), (GRANGE_AXE, 0))
+    return im.crop(im.getbbox())
 
 
 def maisons():
@@ -195,7 +224,10 @@ def maisons():
         source = def_maison[4] if len(def_maison) > 4 else "village_maisons_hd.jpg"
         if source not in planches:
             planches[source] = np.array(Image.open(O + source).convert("RGB")).astype(int)
-        im = ajuster(piece(planches[source], boite, 6), largeur * F)
+        if nom == "v_maison_bois":
+            im = ajuster(grange_de_face(planches[source], boite), largeur * F)
+        else:
+            im = ajuster(piece(planches[source], boite, 6), largeur * F)
         porte_voulue = (COLONNE_PORTE + 0.5) * 16
         d = porte_voulue - ((emprise * 16 - largeur) / 2 + rel * largeur)   # décalage à rattraper (px jeu)
         p = round(abs(2 * d) * F)
