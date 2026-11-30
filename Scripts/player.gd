@@ -25,11 +25,16 @@ const HEROS_TINY := "res://Assets/Heros/heros_tiny.png"
 # HÉROS HD (belle 2D, planche Gemini découpée par Outils/traiter_hd.py) : PRIORITAIRE s'il existe. Cases de 144 px HD (= 48 px jeu, sprite réduit
 # au tiers et lissé) ; rangées bas, haut, droite, gauche ; colonnes 0 repos, 1-4 marche, 5-7 coup de lance, 8 touché.
 const HEROS_HD := "res://Assets/HD/heros_hd.png"
+# Le héros HD de Gemini (lance) est DÉSACTIVÉ (animation jugée peu naturelle) : on revient au guerrier à l'épée, agrandi x3 et lissé.
+const UTILISER_HEROS_HD := false
+const HEROS_TINY_HD := "res://Assets/HD/heros_tiny_hd.png"   # fait par Outils/preparer_tiny_hd.py (cases 240x288)
+const CASE_TINY_HD := Vector2i(240, 288)
 const CASE_HD := 144
 const RANGEE_HD := {"bas": 0, "haut": 1, "droite": 2, "gauche": 3}
 var _hd := false
 const CASE_TINY := Vector2i(128, 128)
 var _tiny := false
+var _tiny_hd := false
 const ECHELLE_PC := 0.8   # taille du héros Pixel Crawler (1.0 = taille d'origine, 31 px)
 # Recrue à l'épée (pack Fantasy Tileset) : héros de toute l'épreuve ; la lance ne lui est remise qu'à l'adoubement (drapeau "lance_recue").
 const RECRUE_REPOS := "res://Assets/Heros/recrue_Idle_p.png"
@@ -100,8 +105,9 @@ var _invulnerable := 0.0      # temps restant pendant lequel on ne peut plus êt
 
 func _ready() -> void:
 	add_to_group("joueur")
-	_hd = Ecran.existe(HEROS_HD)
-	_tiny = not _hd and ResourceLoader.exists(HEROS_TINY)
+	_hd = UTILISER_HEROS_HD and Ecran.existe(HEROS_HD)
+	_tiny_hd = not _hd and Ecran.existe(HEROS_TINY_HD)
+	_tiny = not _hd and (_tiny_hd or ResourceLoader.exists(HEROS_TINY))
 	_lpc = not _hd and not _tiny and ResourceLoader.exists(HEROS_LPC)
 	_recrue = not _hd and not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
 	if _hd:
@@ -111,8 +117,13 @@ func _ready() -> void:
 		sprite.offset = Vector2(0, -33)   # pieds à la ligne 120 d'une case de 144 : -11 px à l'écran, posés sur la collision
 	elif _tiny:
 		sprite.sprite_frames = _creer_animations_tiny()
-		sprite.scale = Vector2.ONE   # cases de 128 px ; le personnage ne fait qu'une vingtaine de pixels
-		sprite.offset = Vector2(0, -10)   # pieds alignés sur la collision (sous le joueur)
+		if _tiny_hd:
+			sprite.scale = Vector2.ONE / 3.0
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # image x3 lissée : moins pixelisé
+			sprite.offset = Vector2(0, -42)   # = -14 px à l'écran : pieds alignés sur la collision (sous le joueur)
+		else:
+			sprite.scale = Vector2.ONE   # cases de 128 px ; le personnage ne fait qu'une vingtaine de pixels
+			sprite.offset = Vector2(0, -10)   # pieds alignés sur la collision (sous le joueur)
 	elif _lpc:
 		sprite.sprite_frames = _creer_animations_lpc()
 		sprite.scale = Vector2.ONE * 0.5   # demi-taille : la planche (64 px) garde ses détails, le filtre linéaire lisse la réduction
@@ -626,7 +637,8 @@ func _creer_animations_hd() -> SpriteFrames:
 func _creer_animations_tiny() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	var planche: Texture2D = load(HEROS_TINY)
+	var planche: Texture2D = Ecran.charger_brut(HEROS_TINY_HD) if _tiny_hd else load(HEROS_TINY)
+	var case_t: Vector2i = CASE_TINY_HD if _tiny_hd else CASE_TINY
 	for nom in LIGNE_TINY:
 		frames.add_animation(nom)
 		var vitesse := 5.0 if nom.begins_with("repos") else (9.0 if nom.begins_with("marche") else (14.0 if nom.begins_with("attaque") else 8.0))
@@ -636,7 +648,7 @@ func _creer_animations_tiny() -> SpriteFrames:
 		for col in n:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = planche
-			atlas.region = Rect2(col * CASE_TINY.x, LIGNE_TINY[nom] * CASE_TINY.y, CASE_TINY.x, CASE_TINY.y)
+			atlas.region = Rect2(col * case_t.x, LIGNE_TINY[nom] * case_t.y, case_t.x, case_t.y)
 			frames.add_frame(nom, atlas)
 	return frames
 
