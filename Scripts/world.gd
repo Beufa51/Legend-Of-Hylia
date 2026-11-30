@@ -122,7 +122,7 @@ func _evanouir() -> void:
 	for enfant in get_children():
 		if enfant is Ecran and enfant.name == "InterieurHeros":
 			joueur.arreter_glissade()
-			joueur.position = enfant.position + Vector2(Vector2i(9, 6) * Ecran.TUILE) + Vector2(8, 3)
+			joueur.position = enfant.position + Vector2(Vector2i(7, 6) * Ecran.TUILE) + Vector2(8, 3)
 	joueur.velocity = Vector2.ZERO
 	joueur.sprite.rotation = 0.0
 	joueur.sprite.modulate = Color.WHITE

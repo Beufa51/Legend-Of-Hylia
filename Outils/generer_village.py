@@ -287,7 +287,7 @@ pnjs_est = [
     "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde et je n'ai jamais vu le fond de la Forteresse. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !",
 ]
 animaux_est = ['d 20 7', 'c 12 11']
-passages_est = ["18 6 InterieurCaserne 12 9"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
+passages_est = ["18 6 InterieurCaserne 12 11"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
 
 # --- FERME (3,3) : pattes du coq, au sud-est. Entrée par l'ouest (la rivière), sortie nord vers le village est.
 #     Enclos à poules à DROITE (clôtures `e`/`z`, cases `k` = intérieur, entrée au sud en (17..18, 8)),
@@ -331,7 +331,7 @@ for k, x in enumerate(range(15, 22)):
     put(heros, 'fgw'[k % 3], (x, 2)); put(heros, 'wfg'[k % 3], (x, 4))
 put(heros, '7', (15, 3), (19, 3))
 animaux_heros = ['c 15 7', 'k 10 6']
-passages_heros = ["6 6 InterieurHeros 12 9"]
+passages_heros = ["6 6 InterieurHeros 12 11"]
 
 # --- LE GRAND CHAMP (0,3) : à l'ouest de la maison du héros. Un champ d'herbe haute clôturé (cases 2-15 x 3-11) ;
 #     le paysan Léon lance le MINI-JEU « champ » (Scripts/mini_champ.gd) : 40 s pour couper un max d'herbe et garder les rubis.
@@ -441,8 +441,8 @@ def interieur(porte, meubles, haut, gauche=6, droite=17, bas=10):
 
 # MAISON DU HÉROS : la maison de Maman, simple (tous les meubles sont fixes). La décoration se fait dans la MAISON ACHETÉE du village ouest
 # (InterieurMaisonOuest, 200 rubis, voir Scripts/achat_maison.gd et decors.gd).
-MEUBLES_HEROS = [('L', 7, 5), ('S', 14, 5), ('q', 11, 5), ('t', 9, 7), ('T', 14, 8), ('C', 13, 9), ('o', 7, 9), ('p', 13, 5)]
-int_heros = interieur(12, MEUBLES_HEROS, ['w', 'y', 'z', 'v', 'x'])
+MEUBLES_HEROS = [('L', 5, 5), ('S', 16, 5), ('q', 12, 5), ('p', 14, 5), ('t', 11, 7), ('T', 17, 8), ('C', 16, 9), ('o', 21, 10), ('k', 5, 10)]
+int_heros = interieur(12, MEUBLES_HEROS, ['w', 'y', 'x', 'x', 'z', 'v', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)   # pièce de 18 x 7 cases (moins oppressante que l'ancienne)
 
 # MAISON ACHETÉE (la propriété, au sud de chez Maman, 200 rubis une fois les monstres chassés) : GRANDE (18 x 7 cases), VIDE au départ, avec la MALLE (Z) :
 # un coup de lance sur la malle ouvre le menu déco (meubles, peinture des murs, sol).
@@ -454,19 +454,19 @@ VITALES_MAISON = ["12 11", "19 9", "19 10"]   # porte (en 1er), accès à la mal
 MEUBLES_BOUTIQUE = [('a', 5, 5), ('b', 9, 5), ('b', 14, 5), ('a', 17, 5), ('s', 4, 6), ('s', 21, 6), ('d', 5, 8), ('f', 4, 10), ('i', 8, 9), ('j', 8, 10), ('c', 15, 8), ('h', 16, 10), ('g', 19, 10), ('e', 6, 10), ('r', 10, 9), ('n', 19, 7)]
 int_boutique = interieur(12, MEUBLES_BOUTIQUE, ['w', 'y', 'x', 'v', 'x', 'z', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)
 pnjs_int_boutique = ["Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique"]
-pnjs_int_heros = ["Woman 10 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !"]
-int_caserne = interieur(12, [('G', 7, 5), ('G', 10, 5), ('H', 13, 5), ('J', 15, 7), ('F', 7, 8), ('M', 8, 8), ('D', 15, 8)],
-                        ['w', 'z', 'x', 'w', 'x'])
-pnjs_int_caserne = ["Villager3 13 7 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces."]
+pnjs_int_heros = ["Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !"]
+int_caserne = interieur(12, [('G', 5, 5), ('G', 8, 5), ('G', 11, 5), ('H', 15, 5), ('J', 16, 7), ('F', 5, 9), ('M', 8, 9), ('D', 20, 8), ('K', 19, 10)],
+                        ['w', 'z', 'x', 'w', 'x', 'z', 'x', 'w', 'x'], gauche=3, droite=22, bas=12)
+pnjs_int_caserne = ["Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces."]
 
 FERMEE = "La porte est fermée à clé."
 ferme_place = ["5 6 InterieurBoutique 12 11", "20 6 ! " + FERMEE]   # la maison de gauche est la BOUTIQUE de Rosine
-ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 9"]   # la maison rouge est le STAND DE TIR
+ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 11"]   # la maison rouge est le STAND DE TIR
 
 # STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `&` (rangée du fond)
-int_stand = interieur(12, [('t', 9, 7), ('o', 7, 5), ('q', 16, 5), ('p', 7, 9), ('U', 8, 8)], ['w', 'y', 'x', 'y', 'w'])
-for x in (9, 11, 13, 15): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
-pnjs_int_stand = ["Villager4 14 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir"]
+int_stand = interieur(12, [('t', 11, 8), ('o', 5, 5), ('o', 20, 5), ('q', 19, 5), ('p', 5, 9), ('U', 6, 10)], ['w', 'y', 'x', 'x', 'x', 'x', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)
+for x in (7, 9, 11, 13, 15, 17): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
+pnjs_int_stand = ["Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir"]
 
 
 # --- LE CHEMIN DU TEMPLE : GRAND CHEMIN (2,1) -> PARVIS (2,0) -> TEMPLE DE L'AILE GAUCHE (1,0)
@@ -649,15 +649,15 @@ for _n, _gr, _g, _p in ecrans:
 
 # Intérieurs : en bas de la carte (rangée 5), dans une scène à part (Scenes/interieur.tscn)
 interieurs = [
-    ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 10 MaisonHeros 6 7", "14 6 $records"],
+    ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"],
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
     ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'cases_vitales': VITALES_MAISON,
         'indice': "Ta maison ! Elle est vide : Rosine vend des meubles. Frappe la malle avec ta lance pour décorer et peindre."}),
     ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"]}),
-    ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 10 VillageOuest 17 7"], 'minijeu': 'tir'}),
-    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 10 VillageEst 18 7"], 'style': 'caserne'}),
+    ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir'}),
+    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 18 7"], 'style': 'caserne'}),
 ]
-depart = (4 * 400 + 9 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans la maison du héros, à côté du lit
+depart = (4 * 400 + 7 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans la maison du héros, à côté du lit
 
 
 # Sorties de chaque écran (N, S, E, O) ; `profondeurs` = longueur du chemin creusé quand ce n'est pas la valeur par défaut (voir ouvrir())

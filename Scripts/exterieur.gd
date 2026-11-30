@@ -343,9 +343,18 @@ func ouvrir_porte(case: Vector2i, duree := 1.4) -> void:
 var _places_herbes := {}   # case -> image
 var _touffes := {}         # case -> Herbe (ou objet libéré si coupée)
 var _vu := false
+var _chaumes := {}         # case -> brins qui restent d'une touffe coupée (retirés quand elle repousse)
+
+
+func ajouter_chaume(c: Vector2i, noeud: Node2D) -> void:
+	_chaumes[c] = noeud
 
 
 func _planter(c: Vector2i) -> Herbe:
+	var vieux = _chaumes.get(c)
+	if vieux != null and is_instance_valid(vieux):
+		vieux.queue_free()
+	_chaumes.erase(c)
 	var h := Herbe.new()
 	h.position = Vector2(c * TUILE)
 	add_child(h)

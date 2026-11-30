@@ -96,7 +96,10 @@ func _ready() -> void:
 	for h in place.touffes_dans(Rect2i(0, 0, 25, 14)).slice(0, 3):
 		h.couper()
 	await get_tree().process_frame
+	_verifier(place._chaumes.size() >= 3, "une touffe coupée laisse du chaume (%d)" % place._chaumes.size())
 	place.repousser_herbes()
+	await get_tree().process_frame
+	_verifier(place._chaumes.is_empty(), "le chaume disparaît quand l'herbe repousse")
 	_verifier(place.touffes_dans(Rect2i(0, 0, 25, 14)).size() == place_herbes, "l'herbe coupée repousse (%d touffes)" % place_herbes)
 
 	# --- mini-jeu du GRAND CHAMP ---

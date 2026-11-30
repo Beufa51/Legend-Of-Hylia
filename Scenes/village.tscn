@@ -110,7 +110,7 @@ layout = PackedStringArray("bbbbbbbbbbbbA..a..P..a..b", "b......................
 grille = Vector2i(1, 2)
 animaux = PackedStringArray("c 6 10", "h 20 7", "c 16 8")
 pnjs = PackedStringArray("Woman 10 9 haut | Colette | [fragment_gauche] Tu as rapporté l'aile ?! Vue du ciel, elle a la forme d'une plume géante, dit-on. // Moi, je savais bien que tu réussirais. ## [plume2] Tu as allumé des braseros dans le noir ? Attention à tes moustaches ! ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve d'adoubement. // On raconte que la Forteresse, là-haut, a la forme d'un grand coq. // Un coq dans une forteresse... Moi, je préfère ceux de ma basse-cour !", "OldMan 9 7 droite | Vieux Gaspard | [fragment_gauche] Une aile entière... Ton père n'a jamais dépassé la quatrième plume. // Il serait fier. Moi aussi, petite. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // Ton père tenait la lance avant toi. Garde-la bien, petite.", "Boy 20 8 gauche | Tom | [plume4] On dit que des statues de pierre surveillent la quatrième plume ! // Moi, je me serais caché derrière un pilier. Et toi ? ## Tu as une vraie lance de la garde ! Tu me la prêtes ? // ... Non ? Tant pis. // Un conseil : n'embête pas les poules. Elles se vengent.")
-passages = PackedStringArray("5 6 ! La porte est fermée à clé.", "17 6 InterieurStand 12 9")
+passages = PackedStringArray("5 6 ! La porte est fermée à clé.", "17 6 InterieurStand 12 11")
 herbes = PackedStringArray("3 10 7 3", "3 3 7 1")
 layout = PackedStringArray("A..a..P..bb:::ba..bbbbbbb", "...........:::..........b", "A..........:::......bbbbb", "..........g:::......bfgbb", "A..M.......:::.R....b7.bb", "..w........:::......b..bb", ".7.::::::::::::::::::::::", "b..::::::::::::::::::::::", "b..::::::::::::::::::::::", "b..........:::.bbb..bbb.b", "A...wg.....:::.bfgfgfgb.b", "a..f..g....:::.bwfwfwfb.b", "...........:::.bbbbbbbb.b", "...bbbbbbbb:::bbbbbbbbbbb")
 
@@ -127,7 +127,7 @@ layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.........
 grille = Vector2i(3, 2)
 animaux = PackedStringArray("d 20 7", "c 12 11")
 pnjs = PackedStringArray("KnightGold 16 7 gauche | Capitaine Aubrac | [fin_paix] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu as baissé ta lance devant lui... Il faut plus de courage pour cela que pour frapper. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fin_combat] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu l'as vaincu en l'observant, sans colère. C'est ainsi que se bat un garde. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fragment_gauche] Une aile complète ! Je n'y croyais plus. // Mais ce n'est que la moitié du blason : l'aile droite t'attend, et au centre, l'épreuve finale. // Repose-toi, recrue. Tu l'as mérité. ## [capitaine_vu] Alors, cette épreuve ? La Forteresse est au nord du village. // Souviens-toi : observer, réfléchir, et frapper seulement ce qui doit l'être. ## Te voilà enfin, recrue ! L'épreuve d'adoubement t'attend à la Forteresse, au nord du village. // Deux ailes et un corps : voilà la forme de la Forteresse. Observe, réfléchis. // Un garde ne se bat pas pour rien : il comprend d'abord. Va, et reviens avec l'honneur. >> capitaine_vu", "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde et je n'ai jamais vu le fond de la Forteresse. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !")
-passages = PackedStringArray("18 6 InterieurCaserne 12 9")
+passages = PackedStringArray("18 6 InterieurCaserne 12 11")
 terrasses = PackedStringArray("0 0 9 6")
 escaliers = PackedStringArray("3 3")
 herbes = PackedStringArray("1 9 9 4")
@@ -138,7 +138,7 @@ layout = PackedStringArray(".........bb:::ba..P..a..b", "....g.r....:::.........
 [node name="MaisonHeros" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 3)
 animaux = PackedStringArray("c 15 7", "k 10 6")
-passages = PackedStringArray("6 6 InterieurHeros 12 9")
+passages = PackedStringArray("6 6 InterieurHeros 12 11")
 herbes = PackedStringArray("1 3 7 1", "4 9 12 2")
 pots_village = PackedStringArray("6 3")
 layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::bbbbbbbbb.b", "...........:::bfgwfgwfb.b", "b.......f..:::b7...7..b.b", "b...N......:::bwfgwfgwb.b", "b........g.:::bbb..bbbb.b", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b...w......:::....f.g.a..", "a.....g...f:::.......P...", "a..a..A.w..:::.P..Aa.a...", "...........:::..........b", ".........bb:::b.........b")
@@ -196,10 +196,10 @@ layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.........
 
 [node name="InterieurHeros" parent="." instance=ExtResource("4")]
 grille = Vector2i(4, 5)
-pnjs = PackedStringArray("Woman 10 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !")
-passages = PackedStringArray("12 10 MaisonHeros 6 7", "14 6 $records")
+pnjs = PackedStringArray("Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !")
+passages = PackedStringArray("12 12 MaisonHeros 6 7", "16 6 $records")
 indice = "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."
-layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#z#v#x##       ", "      ############       ", "      #L...q.pS..#       ", "      #..........#       ", "      #..t.......#       ", "      #.......T..#       ", "      #o.....C...#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#x#z#v#x#y#w##  ", "   ####################  ", "   #.L......q.p.S.....#  ", "   #..................#  ", "   #.......t..........#  ", "   #.............T....#  ", "   #............C.....#  ", "   #.k...............o#  ", "   #..................#  ", "   #########m##########  ", "                         ")
 
 [node name="InterieurMaisonOuest" parent="." instance=ExtResource("4")]
 grille = Vector2i(2, 5)
@@ -217,19 +217,19 @@ layout = PackedStringArray("                         ", "                       
 
 [node name="InterieurStand" parent="." instance=ExtResource("4")]
 grille = Vector2i(1, 5)
-pnjs = PackedStringArray("Villager4 14 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir")
-passages = PackedStringArray("12 10 VillageOuest 17 7")
+pnjs = PackedStringArray("Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir")
+passages = PackedStringArray("12 12 VillageOuest 17 7")
 minijeu = "tir"
-layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#x#y#w##       ", "      ############       ", "      #o.&.&.&.&q#       ", "      #..........#       ", "      #..t.......#       ", "      #.U........#       ", "      #p.........#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#x#x#x#x#y#w##  ", "   ####################  ", "   #.o.&.&.&.&.&.&.qo.#  ", "   #..................#  ", "   #..................#  ", "   #.......t..........#  ", "   #.p................#  ", "   #..U...............#  ", "   #..................#  ", "   #########m##########  ", "                         ")
 
 [node name="InterieurCaserne" parent="." instance=ExtResource("4")]
 grille = Vector2i(3, 5)
-pnjs = PackedStringArray("Villager3 13 7 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces.")
-passages = PackedStringArray("12 10 VillageEst 18 7")
+pnjs = PackedStringArray("Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces.")
+passages = PackedStringArray("12 12 VillageEst 18 7")
 style = "caserne"
-layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#z#x#w#x##       ", "      ############       ", "      #G..G..H...#       ", "      #..........#       ", "      #........J.#       ", "      #FM......D.#       ", "      #..........#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#z#x#w#x#z#x#w#x##  ", "   ####################  ", "   #.G..G..G...H......#  ", "   #..................#  ", "   #............J.....#  ", "   #................D.#  ", "   #.F..M.............#  ", "   #...............K..#  ", "   #..................#  ", "   #########m##########  ", "                         ")
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(1752, 1219)
+position = Vector2(1720, 1219)
 
 [node name="Camera2D" type="Camera2D" parent="."]

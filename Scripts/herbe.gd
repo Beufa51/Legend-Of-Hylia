@@ -23,7 +23,8 @@ func initialiser(texture: Texture2D) -> void:
 	_sprite = Sprite2D.new()
 	_sprite.texture = texture
 	_sprite.centered = false
-	_sprite.position = Vector2(0, -1)
+	_sprite.offset = Vector2(0, -16)    # pivot au pied : le haut ploie, le pied ne bouge pas
+	_sprite.position = Vector2(0, 15)
 	add_child(_sprite)
 	var forme := RectangleShape2D.new()
 	forme.size = Vector2(12, 12)
@@ -42,7 +43,15 @@ func _process(_delta: float) -> void:
 	if joueur == null:
 		return
 	var d := joueur.global_position.distance_to(global_position + Vector2(8, 8))
-	_sprite.skew = lerpf(_sprite.skew, (sin(Time.get_ticks_msec() / 90.0) * 0.18) if d < 20.0 else 0.0, 0.2)
+	var bouge: bool = joueur is CharacterBody2D and (joueur as CharacterBody2D).velocity.length() > 5.0
+	# on la frôle : elle ploie du côté opposé au héros ; en marchant dedans elle frissonne et lâche parfois une feuille
+	var cible := 0.0
+	if d < 22.0:
+		var cote := signf(global_position.x + 8.0 - joueur.global_position.x)
+		cible = cote * 0.22 + (sin(Time.get_ticks_msec() / 70.0) * 0.12 if bouge and d < 13.0 else 0.0)
+	_sprite.skew = lerpf(_sprite.skew, cible, 0.25)
+	if bouge and d < 11.0 and randf() < 0.012:
+		_feuille(position + Vector2(8, 6), Vector2(randf_range(-14.0, 14.0), randf_range(-34.0, -18.0)), 0.55)
 
 
 func frapper() -> void:
@@ -53,16 +62,18 @@ func couper() -> void:
 	if _coupee:
 		return
 	_coupee = true
-	Butin.lacher(get_parent(), global_position + Vector2(8, 8), chance_rubis, chance_coeur)
+	var centre := global_position + Vector2(8, 8)
+	Butin.lacher(get_parent(), centre, chance_rubis, chance_coeur)
 	if _sur_coupe.is_valid():
-		_sur_coupe.call(global_position + Vector2(8, 8))
-	_feuilles()
+		_sur_coupe.call(centre)
+	_gerbe(position + Vector2(8, 8))   # (coordonnées de l'écran : les feuilles sont ses enfants)
+	_laisser_chaume()
 	var flux = load(SON_COUPE)
 	if flux != null:
 		var lecteur := AudioStreamPlayer2D.new()
 		lecteur.stream = flux
-		lecteur.volume_db = -12.0
-		lecteur.pitch_scale = randf_range(1.2, 1.5)
+		lecteur.volume_db = -10.0
+		lecteur.pitch_scale = randf_range(1.15, 1.55)
 		get_parent().add_child(lecteur)
 		lecteur.global_position = global_position
 		lecteur.play()
@@ -70,20 +81,52 @@ func couper() -> void:
 	queue_free()
 
 
-# Brins d'herbe qui s'envolent et retombent (ajoutés à l'écran, pas à la touffe qui disparaît).
-func _feuilles() -> void:
-	var salle := get_parent()
+const VERTS := [Color(0.42, 0.72, 0.22), Color(0.62, 0.86, 0.3), Color(0.3, 0.58, 0.2), Color(0.78, 0.9, 0.38)]
+
+
+# La gerbe de feuilles façon Zelda : une dizaine de feuilles jaillissent en tournoyant, un éclat clair s'élargit, un souffle de poussière.
+func _gerbe(centre: Vector2) -> void:
+	for i in 11:
+		var angle := TAU * (float(i) / 11.0) + randf_range(-0.3, 0.3)
+		var vitesse := randf_range(26.0, 62.0)
+		_feuille(centre + Vector2(randf_range(-3, 3), randf_range(-2, 3)), Vector2(cos(angle), sin(angle)) * vitesse + Vector2(0, -26.0), randf_range(0.5, 0.8))
+	var anneau := Line2D.new()
+	anneau.width = 1.1
+	anneau.default_color = Color(0.85, 0.97, 0.6, 0.55)
+	anneau.closed = true
+	for k in 14:
+		anneau.add_point(Vector2(cos(TAU * k / 14.0), sin(TAU * k / 14.0)) * 3.5)
+	anneau.position = centre
+	anneau.z_index = 3
+	get_parent().add_child(anneau)
+	var t := anneau.create_tween().set_parallel(true)
+	t.tween_property(anneau, "scale", Vector2(1.9, 1.5), 0.2).set_ease(Tween.EASE_OUT)
+	t.tween_property(anneau, "modulate:a", 0.0, 0.2)
+	t.chain().tween_callback(anneau.queue_free)
+
+
+# Une feuille lancée avec une vitesse (voir feuille_volante.gd : elle vit seule, la touffe disparaît juste après).
+func _feuille(depart: Vector2, vitesse: Vector2, duree: float) -> void:
+	FeuilleVolante.lancer(get_parent(), depart, vitesse, duree, VERTS[randi() % VERTS.size()])
+
+
+# Ce qui reste d'une touffe coupée : quelques brins courts, jusqu'à ce qu'elle repousse (l'écran les retire : Exterieur._planter).
+func _laisser_chaume() -> void:
+	var parent := get_parent()
+	if not parent.has_method("ajouter_chaume"):
+		return
+	var chaume := Node2D.new()
+	chaume.position = position
 	for i in 6:
-		var brin := ColorRect.new()
-		brin.size = Vector2(2, 3)
-		brin.color = [Color(0.45, 0.7, 0.2), Color(0.6, 0.82, 0.3), Color(0.33, 0.58, 0.18)][i % 3]
-		brin.position = position + Vector2(8, 8)
-		brin.z_index = 2
-		salle.add_child(brin)
-		var arrivee := brin.position + Vector2(randf_range(-14.0, 14.0), randf_range(-6.0, 8.0))
-		var t := brin.create_tween()
-		t.tween_property(brin, "position:x", arrivee.x, 0.5)
-		t.parallel().tween_property(brin, "position:y", brin.position.y - randf_range(8.0, 16.0), 0.18).set_ease(Tween.EASE_OUT)
-		t.tween_property(brin, "position:y", arrivee.y, 0.32).set_ease(Tween.EASE_IN)
-		t.tween_property(brin, "modulate:a", 0.0, 0.6)
-		t.tween_callback(brin.queue_free)
+		var brin := Polygon2D.new()
+		var x := 2.5 + i * 2.2 + randf_range(-0.8, 0.8)
+		var h := randf_range(2.0, 4.2)
+		brin.polygon = PackedVector2Array([Vector2(x - 0.9, 14.5), Vector2(x + 0.9, 14.5), Vector2(x + randf_range(-0.8, 0.8), 14.5 - h)])
+		brin.color = VERTS[(i + 2) % VERTS.size()].darkened(0.25)
+		chaume.add_child(brin)
+	var ombre := Polygon2D.new()
+	ombre.polygon = PackedVector2Array([Vector2(2, 14.5), Vector2(14, 14.5), Vector2(12, 16), Vector2(4, 16)])
+	ombre.color = Color(0.0, 0.0, 0.0, 0.12)
+	chaume.add_child(ombre)
+	parent.add_child(chaume)
+	parent.ajouter_chaume(Vector2i(int(position.x / 16.0), int(position.y / 16.0)), chaume)
