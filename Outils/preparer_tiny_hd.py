@@ -6,7 +6,8 @@
 import numpy as np
 from PIL import Image, ImageFilter
 
-SRC = "Assets/Heros/heros_tiny.png"
+import os
+SRC = "Assets/Heros/heros_tiny_casque.png" if os.path.exists("Assets/Heros/heros_tiny_casque.png") else "Assets/Heros/heros_tiny.png"   # (casque_heros.py donne un casque de garde au héros)
 DST = "Assets/HD/heros_tiny_hd.png"
 F = 3
 ZONE = (24, 12, 104, 108)   # x0, y0, x1, y1 dans une case de 128 px (contient tout le perso, épée comprise)
