@@ -348,6 +348,12 @@ def effacer(a, boites):
     return a
 
 
+def corpulent(im, facteur=1.45):
+    """Élargit un garde (armure, épaules) : les gardes de la planche étaient bien plus fins que le héros. Jamais plus large que la case."""
+    largeur = min(round(im.width * facteur), CASE - 12)
+    return im.resize((largeur, im.height), Image.LANCZOS)
+
+
 def harmoniser(im, nom):
     """Rapproche un habitant du héros (pixel art à contour sombre épais) : couleurs un peu plus riches et FIN CONTOUR sombre
     (3 px HD = 1 px jeu). Le vendeur, peint très pâle, est repris plus fort."""
@@ -378,7 +384,7 @@ def pnj():
     persos = {nom: [ajuster(piece(a, (x0, PNJ_LIGNES[r][0], x1, PNJ_LIGNES[r][1]), 6), None, HAUTEUR_PNJ * F) for (x0, x1) in cols]
               for nom, (r, cols) in PNJ.items()}
     for nom, boites in GARDES.items():   # les gardes : un peu plus grands (casque, lance), jamais plus larges que la case
-        persos[nom] = [ajuster(piece(g, b, 4), CASE - 6, (HAUTEUR_PNJ + 1) * F) for b in boites]
+        persos[nom] = [corpulent(ajuster(piece(g, b, 4), CASE - 6, (HAUTEUR_PNJ + 1) * F)) for b in boites]
     # Le vendeur de la propriété (vendeur_hd.jpg : petit marchand jovial, 3 poses) : un peu plus haut que les autres (chapeau)
     v = np.array(Image.open(O + "vendeur_hd.jpg").convert("RGB")).astype(int)
     persos["Vendeur"] = [ajuster(piece(v, b, 6), None, (HAUTEUR_PNJ + 1) * F) for b in ((212, 306, 892, 1230), (1080, 306, 1760, 1230), (1959, 317, 2581, 1230))]

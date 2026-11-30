@@ -17,6 +17,7 @@ const REPOS := "res://Assets/Heros/pnj_%s_repos.png"
 const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
 const HD := "res://Assets/HD/pnj_%s"
 # Soldat et capitaine HD (Gemini) jugés peu naturels : ils reprennent leur version d'avant (Assets/Heros).
+const GARDES := ["Villager3", "KnightGold"]
 const SANS_HD := []   # (les gardes passent aussi en HD : plus de « vieux gardes » en pixels qui jurent avec les autres habitants)
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
 const PORTEE_PAROLE := 26.0   # px : distance maximale pour parler
@@ -42,11 +43,13 @@ var _gauche := false          # regarde à gauche (miroir)
 var _vue := 2                 # rangée de la planche à 3 vues : 0 bas, 1 haut, 2 côté
 var _rangees := 1             # 1 ou 3 rangées dans les planches animées
 var _temps := 0.0
+var _perso := ""            # nom du personnage (sert à reconnaître les gardes)
 var fixe := false             # un garde qui ne bouge pas de sa place (direction écrite avec un « ! » dans `pnjs`, ex. « haut! »)
 var _delai_marche := 0.0      # durée max d'une promenade (au cas où il se coince)
 
 
 func initialiser(perso: String, nom: String, dialogues: Array, direction: String, ecran: Vector2i) -> void:
+	_perso = perso
 	nom_affiche = nom
 	versions = dialogues
 	_ecran = ecran
@@ -167,7 +170,7 @@ func _animer(delta: float, joueur: Node2D, proche: bool) -> void:
 		return
 	_montrer(int(_temps * 3.0) % 4)
 	_chrono -= delta
-	if _chrono <= 0.0 and fixe:
+	if _chrono <= 0.0 and (fixe or _perso in GARDES):   # les gardes restent à leur poste (leur marche paraissait étrange)
 		_chrono = 2.0   # il reste à son poste
 	elif _chrono <= 0.0:
 		_cible = _origine + Vector2(randf_range(-RAYON_X, RAYON_X), randf_range(-RAYON_Y, RAYON_Y))

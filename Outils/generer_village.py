@@ -441,7 +441,7 @@ def interieur(porte, meubles, haut, gauche=6, droite=17, bas=10):
 
 # MAISON DU HÉROS : la maison de Maman, simple (tous les meubles sont fixes). La décoration se fait dans la MAISON ACHETÉE du village ouest
 # (InterieurMaisonOuest, 200 rubis, voir Scripts/achat_maison.gd et decors.gd).
-MEUBLES_HEROS = [('L', 7, 5), ('S', 14, 5), ('q', 11, 5), ('t', 9, 7), ('T', 7, 8), ('C', 9, 9), ('o', 16, 7), ('p', 13, 5)]
+MEUBLES_HEROS = [('L', 7, 5), ('S', 14, 5), ('q', 11, 5), ('t', 9, 7), ('T', 14, 8), ('C', 13, 9), ('o', 7, 9), ('p', 13, 5)]
 int_heros = interieur(12, MEUBLES_HEROS, ['w', 'y', 'z', 'v', 'x'])
 
 # MAISON ACHETÉE (la propriété, au sud de chez Maman, 200 rubis une fois les monstres chassés) : GRANDE (18 x 7 cases), VIDE au départ, avec la MALLE (Z) :
@@ -463,9 +463,9 @@ FERMEE = "La porte est fermée à clé."
 ferme_place = ["5 6 InterieurBoutique 12 11", "20 6 ! " + FERMEE]   # la maison de gauche est la BOUTIQUE de Rosine
 ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 9"]   # la maison rouge est le STAND DE TIR
 
-# STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `c` (rangée du fond)
+# STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `&` (rangée du fond)
 int_stand = interieur(12, [('t', 9, 7), ('o', 7, 5), ('q', 16, 5), ('p', 7, 9), ('U', 8, 8)], ['w', 'y', 'x', 'y', 'w'])
-for x in (9, 11, 13, 15): int_stand[5][x] = 'c'
+for x in (9, 11, 13, 15): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
 pnjs_int_stand = ["Villager4 14 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir"]
 
 

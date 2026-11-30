@@ -1,6 +1,6 @@
 extends MiniJeu
 class_name MiniTir
-# STAND DE TIR À LA LANCE : pendant 30 secondes, des pots apparaissent sur l'étagère du fond (cases marquées `c` dans le plan
+# STAND DE TIR À LA LANCE : pendant 30 secondes, des pots apparaissent sur l'étagère du fond (cases marquées `&` dans le plan
 # de l'intérieur) ; chacun reste 2 secondes. Casse-les à coups de lance : 1 point par pot.
 # Rubans : 8 points = bronze, 14 = argent, 20 = or.
 
@@ -26,7 +26,7 @@ func _depart() -> void:
 	_emplacements.clear()
 	for y in ecran.layout.size():
 		for x in ecran.layout[y].length():
-			if ecran.layout[y][x] == "c":
+			if ecran.layout[y][x] == "&":
 				_emplacements.append(Vector2(x * 16, y * 16))
 	_score = 0
 	_nb_pots = 0

@@ -199,7 +199,7 @@ grille = Vector2i(4, 5)
 pnjs = PackedStringArray("Woman 10 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !")
 passages = PackedStringArray("12 10 MaisonHeros 6 7", "14 6 $records")
 indice = "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."
-layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#z#v#x##       ", "      ############       ", "      #L...q.pS..#       ", "      #..........#       ", "      #..t......o#       ", "      #T.........#       ", "      #..C.......#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#z#v#x##       ", "      ############       ", "      #L...q.pS..#       ", "      #..........#       ", "      #..t.......#       ", "      #.......T..#       ", "      #o.....C...#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
 
 [node name="InterieurMaisonOuest" parent="." instance=ExtResource("4")]
 grille = Vector2i(2, 5)
@@ -220,7 +220,7 @@ grille = Vector2i(1, 5)
 pnjs = PackedStringArray("Villager4 14 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups de lance avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir")
 passages = PackedStringArray("12 10 VillageOuest 17 7")
 minijeu = "tir"
-layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#x#y#w##       ", "      ############       ", "      #o.c.c.c.cq#       ", "      #..........#       ", "      #..t.......#       ", "      #.U........#       ", "      #p.........#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "      #w#y#x#y#w##       ", "      ############       ", "      #o.&.&.&.&q#       ", "      #..........#       ", "      #..t.......#       ", "      #.U........#       ", "      #p.........#       ", "      ######m#####       ", "                         ", "                         ", "                         ")
 
 [node name="InterieurCaserne" parent="." instance=ExtResource("4")]
 grille = Vector2i(3, 5)

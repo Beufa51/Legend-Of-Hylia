@@ -871,10 +871,14 @@ func _passer_porte(nom: String, case: Vector2i, texte: String) -> void:
 		joueur.direction = dir
 		joueur.sprite.play("marche_" + dir)
 		joueur._jouer_son(SON_PORTE, -3.0)
+		var entre := pas == Vector2.UP and depart != null and not depart.interieur   # il ENTRE dans un bâtiment
 		var t := create_tween().set_parallel(true)
-		t.tween_property(joueur, "position", joueur.position + pas * 14.0, 0.32)
-		if pas == Vector2.UP and depart != null and not depart.interieur:
-			t.tween_property(joueur, "modulate:a", 0.0, 0.3).set_delay(0.08)   # il s'efface dans l'encadrement de la porte
+		if entre:
+			# il est déjà sur le seuil : un tout petit pas et il s'efface aussitôt dans l'encadrement (on ne le voit plus « traverser » la façade)
+			t.tween_property(joueur, "position", joueur.position + pas * 5.0, 0.18)
+			t.tween_property(joueur, "modulate:a", 0.0, 0.16)
+		else:
+			t.tween_property(joueur, "position", joueur.position + pas * 12.0, 0.28)
 		await t.finished
 		joueur.modulate.a = 1.0
 		en_transition = false
