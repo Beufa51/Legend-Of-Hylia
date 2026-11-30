@@ -21,6 +21,11 @@ func _lancer() -> void:
 	if OS.get_environment("PEINTURE") != "":   # PEINTURE=murs,sol (index des couleurs) : capture une maison repeinte
 		var pc := OS.get_environment("PEINTURE").split(",")
 		Etat.peinture = {"murs": int(pc[0]), "sol": int(pc[1])}
+	if OS.get_environment("DECORS") != "":   # DECORS=id:x:y,id:x:y : décors déjà posés dans la maison
+		Etat.decors = []
+		for e in OS.get_environment("DECORS").split(","):
+			var q := e.split(":")
+			Etat.decors.append({"id": q[0], "x": int(q[1]), "y": int(q[2])})
 	var monde = load(args[0]).instantiate()
 	add_child(monde)
 	for i in 4:

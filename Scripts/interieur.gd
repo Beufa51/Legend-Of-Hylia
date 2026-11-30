@@ -234,6 +234,7 @@ func poser_decors() -> void:
 		var taille := Vector2(sprite.texture.get_size())
 		sprite.position = (Vector2((d["x"] + emprise.x / 2.0) * TUILE, (d["y"] + emprise.y) * TUILE) - Vector2(taille.x / 2.0, taille.y)).round()
 		calque.add_child(sprite)
+		_vivifier_decor(sprite, d["id"])
 		if def["bloque"]:
 			var corps := StaticBody2D.new()
 			var forme := RectangleShape2D.new()
@@ -243,6 +244,69 @@ func poser_decors() -> void:
 			collision.position = Vector2(d["x"], d["y"]) * TUILE + Vector2(emprise * TUILE) / 2.0
 			corps.add_child(collision)
 			_calque_decors.add_child(corps)
+
+
+# Décors « vivants » : le panneau des rubans s'allume selon les rubans gagnés, la vitrine expose les insignes trouvés.
+# Les positions sont en pixels du jeu, dans l'image (les images HD sont 3 fois plus grandes, d'où les /3).
+const JEUX_RUBANS := ["tir", "poules", "champ"]
+const COLONNES_RUBANS := [24.0, 43.0, 62.0, 81.0, 100.0]
+const RANGEES_RUBANS := [[12.0, 40.0], [50.0, 76.0], [80.0, 108.0]]   # bronze, argent, or (haut, bas)
+const ETAGERES_VITRINE := [[31.0, 4], [58.0, 3], [84.0, 3]]            # (dessus de l'étagère, nombre d'insignes)
+
+
+func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
+	if id == "rubans_mur":
+		for colonne in COLONNES_RUBANS.size():
+			for niveau in 3:
+				var gagne := false
+				if colonne < JEUX_RUBANS.size():
+					for n in range(niveau, 3):
+						if Etat.est("ruban_%s_%s" % [JEUX_RUBANS[colonne], ["bronze", "argent", "or"][n]]):
+							gagne = true
+				var haut: float = RANGEES_RUBANS[niveau][0] / 3.0
+				var bas: float = RANGEES_RUBANS[niveau][1] / 3.0
+				var cx: float = COLONNES_RUBANS[colonne] / 3.0
+				if not gagne:
+					# ruban pas encore gagné : voile sombre
+					var voile := ColorRect.new()
+					voile.color = Color(0.08, 0.04, 0.1, 0.62)
+					voile.position = Vector2(cx - 2.6, haut)
+					voile.size = Vector2(5.2, bas - haut)
+					sprite.add_child(voile)
+				else:
+					var eclat := Polygon2D.new()
+					eclat.polygon = PackedVector2Array([Vector2(0, -2), Vector2(0.7, -0.7), Vector2(2, 0), Vector2(0.7, 0.7), Vector2(0, 2), Vector2(-0.7, 0.7), Vector2(-2, 0), Vector2(-0.7, -0.7)])
+					eclat.color = Color(1, 1, 0.85, 0.9)
+					eclat.position = Vector2(cx, haut + 3.0)
+					sprite.add_child(eclat)
+					var tween := eclat.create_tween().set_loops()
+					tween.tween_interval(randf_range(0.2, 3.0))
+					tween.tween_property(eclat, "scale", Vector2(1.5, 1.5), 0.25)
+					tween.tween_property(eclat, "scale", Vector2(0.0, 0.0), 0.35)
+					tween.tween_interval(randf_range(2.0, 4.0))
+	elif id == "vitrine":
+		var tex := _image("insigne")
+		var numero := 0
+		var total := Etat.nombre_insignes()
+		for etagere in ETAGERES_VITRINE:
+			var n: int = etagere[1]
+			for i in n:
+				var objet := Sprite2D.new()
+				objet.texture = tex
+				objet.scale = Vector2(0.62, 0.62)
+				var x := lerpf(9.0, 25.0, (i + 0.5) / n) if n > 1 else 17.0
+				objet.position = Vector2(x, etagere[0] / 3.0 - 4.0)
+				if numero >= total:
+					objet.modulate = Color(0, 0, 0, 0.28)   # place vide : simple silhouette
+				else:
+					var halo := Sprite2D.new()
+					halo.texture = tex
+					halo.modulate = Color(1, 0.9, 0.5, 0.35)
+					halo.scale = Vector2(1.5, 1.5)
+					objet.add_child(halo)
+					halo.show_behind_parent = true
+				sprite.add_child(objet)
+				numero += 1
 
 
 # Les cases (de l'écran) couvertes par un décor posé en `case`.
