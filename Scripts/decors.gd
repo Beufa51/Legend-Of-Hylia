@@ -1,7 +1,7 @@
 class_name Decors
-# CATALOGUE des décors qu'on achète chez Rosine (boutique.gd) et qu'on place dans la maison du héros (decoration.gd).
+# CATALOGUE des décors qu'on achète chez Rosine (boutique.gd) et qu'on place dans la MAISON ACHETÉE du village ouest (decoration.gd).
 # Les décors possédés sont dans Etat.decors : [{ "id": "chaise", "x": 9, "y": 9 }, ...] ; x = -1 : rangé dans la malle.
-# Les cases (x, y) sont celles de l'écran InterieurHeros (25 x 14 cases).
+# Les cases (x, y) sont celles de l'écran InterieurMaisonOuest (25 x 14 cases).
 
 # id -> nom affiché, image (Assets/Gemini/tuiles/), emprise en cases, bloque le passage ?, prix en rubis, nombre maximum, petite description
 const CATALOGUE := {
@@ -26,6 +26,10 @@ const CATALOGUE := {
 	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Pour recevoir un ami... ou un soldat fatigué."},
 }
 
+# LA MAISON À VENDRE (village ouest, porte « À vendre ») : achetée une fois, vide, à meubler.
+const PRIX_MAISON := 200
+const DRAPEAU_MAISON := "maison_achetee"
+
 # Ce qui n'est pas un meuble : on l'achète une seule fois, ça agrandit la maison (drapeau « maison_agrandie »).
 const AGRANDIR := "agrandir"
 const PRIX_AGRANDIR := 150
@@ -35,8 +39,8 @@ const DRAPEAU_AGRANDIE := "maison_agrandie"
 const ORDRE := ["pot", "seau", "foin", "chaise", "caisse", "pot_fleurs", "tonneau", "banc", "tapis_rouge", "table_ronde",
 	"tapis_rond", "banniere", "coffre", "etagere", "mannequin", "table", "armoire", "ratelier", "lit_bleu", AGRANDIR]
 
-# Les meubles de départ de la maison (ceux de Maman) : déplaçables dès le début du jeu.
-const DEPART := [["tapis_rouge", 9, 7], ["table_ronde", 7, 8], ["chaise", 9, 9], ["tonneau", 16, 7], ["pot", 13, 5]]
+# La maison achetée est vide : plus de meubles de départ (ceux de Maman sont fixes dans la maison du héros).
+const DEPART := []
 
 
 # Combien d'exemplaires de ce décor le joueur possède (placés ou dans la malle).

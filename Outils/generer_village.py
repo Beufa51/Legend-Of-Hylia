@@ -185,6 +185,7 @@ for (x, y) in [(0, 2), (0, 4), (21, 2), (23, 4), (0, 10), (22, 10)]:
 put(ouest, 'P', (8, 2), (18, 3))
 put(ouest, 'E', (5, 10)); put(ouest, 'o', (9, 11), (17, 10), (17, 11))
 put(ouest, 'j', (9, 5), (21, 5))
+put(ouest, 'n', (7, 7))   # panneau « À vendre » devant la maison orange
 put(ouest, 'f', (2, 6 - 1), (7, 4), (19, 5), (3, 11)); put(ouest, 'g', (8, 5), (10, 3), (20, 4), (6, 11), (5, 10))
 put(ouest, 'w', (2, 5), (11, 4), (18, 5), (4, 10), (21, 12))
 pnjs_ouest = [
@@ -211,7 +212,7 @@ put(est, 'w', (8, 4), (15, 4), (14, 10), (23, 10), (1, 7))
 pnjs_est = [
     "KnightGold 16 7 gauche | Capitaine Aubrac | [fin_paix] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu as baissé ta lance devant lui... Il faut plus de courage pour cela que pour frapper. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fin_combat] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu l'as vaincu en l'observant, sans colère. C'est ainsi que se bat un garde. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fragment_gauche] Une aile complète ! Je n'y croyais plus. // Mais ce n'est que la moitié du blason : l'aile droite t'attend, et au centre, l'épreuve finale. // Repose-toi, recrue. Tu l'as mérité. ## [capitaine_vu] Alors, cette épreuve ? La Forteresse est au nord du village. // Souviens-toi : observer, réfléchir, et frapper seulement ce qui doit l'être. ## Te voilà enfin, recrue ! L'épreuve d'adoubement t'attend à la Forteresse, au nord du village. // Deux ailes et un corps : voilà la forme de la Forteresse. Observe, réfléchis. // Un garde ne se bat pas pour rien : il comprend d'abord. Va, et reviens avec l'honneur. >> capitaine_vu",
     "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde et je n'ai jamais vu le fond de la Forteresse. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !",
-    "Villager 6 9 haut | Marchande Rosine | [rosine_vue] Te revoilà ! Un petit meuble pour ta maison ? ## Bienvenue chez Rosine ! Meubles, tapis, plantes... de quoi faire de ta maison un palais. // Je suis payée en rubis : coupe les herbes hautes, casse les pots, tu en trouveras partout. // Ce que tu achètes, je le livre dans la malle de ta maison. >> rosine_vue | boutique",
+    "Villager 6 9 haut | Marchande Rosine | [!maison_achetee] Des meubles, des tapis, des plantes... mais pour quelle maison ? // La maison orange, à l'ouest de la place, est à vendre : 200 rubis. Coupe les herbes hautes, casse les pots, et reviens me voir ! ## [rosine_vue] Te revoilà ! Un petit meuble pour ta maison ? ## Bienvenue chez Rosine ! Meubles, tapis, plantes... de quoi faire de ta maison un palais. // Je suis payée en rubis : coupe les herbes hautes, casse les pots, tu en trouveras partout. // Ce que tu achètes, je le livre dans la malle de ta maison. >> rosine_vue | boutique",
 ]
 animaux_est = ['d 20 7', 'c 12 11']
 passages_est = ["18 6 InterieurCaserne 12 9"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
@@ -353,13 +354,17 @@ def interieur(porte, meubles, haut, gauche=6, droite=17, bas=10):
     for (c, x, y) in meubles: g[y][x] = c
     return g
 
-# MAISON DU HÉROS, À DÉCORER : seuls le lit, l'étagère, la marmite et la MALLE (Z) sont fixes ; les autres meubles sont des
-# DÉCORS (Scripts/decors.gd, Etat.decors) que le joueur déplace et achète chez Rosine. Version AGRANDIE (achetée 150 rubis) :
-# mêmes meubles fixes aux mêmes cases, murs de côté repoussés (colonnes 2 et 23).
-MEUBLES_HEROS = [('L', 7, 5), ('S', 14, 5), ('q', 11, 5), ('Z', 15, 8)]
+# MAISON DU HÉROS : la maison de Maman, simple (tous les meubles sont fixes). La décoration se fait dans la MAISON ACHETÉE du village ouest
+# (InterieurMaisonOuest, 200 rubis, voir Scripts/achat_maison.gd et decors.gd).
+MEUBLES_HEROS = [('L', 7, 5), ('S', 14, 5), ('q', 11, 5), ('t', 9, 7), ('T', 7, 8), ('C', 9, 9), ('o', 16, 7), ('p', 13, 5)]
 int_heros = interieur(12, MEUBLES_HEROS, ['w', 'y', 'z', 'v', 'x'])
-int_heros_grand = interieur(12, MEUBLES_HEROS, ['w', 'x', 'w', 'y', 'z', 'v', 'x', 'y', 'w', 'x'], gauche=2, droite=23)
-VITALES_HEROS = ["12 9", "9 6", "14 7", "14 9", "10 7"]   # porte (en 1er), réveil, tableau d'honneur, malle, Maman
+
+# MAISON ACHETÉE (village ouest, maison orange, 200 rubis) : VIDE au départ, avec la MALLE (Z) et le mode décoration.
+# Version AGRANDIE (150 rubis chez Rosine) : murs de côté repoussés, mêmes meubles fixes.
+MEUBLES_MAISON = [('Z', 18, 8)]
+int_maison = interieur(12, MEUBLES_MAISON, ['w', 'y', 'x', 'z', 'v', 'x', 'y', 'w'], gauche=4, droite=21)
+int_maison_grand = interieur(12, MEUBLES_MAISON, ['w', 'x', 'y', 'w', 'z', 'x', 'v', 'y', 'w', 'x'], gauche=2, droite=23)
+VITALES_MAISON = ["12 9", "17 9", "17 8"]   # porte (en 1er), accès à la malle
 pnjs_int_heros = ["Woman 10 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !"]
 int_caserne = interieur(12, [('G', 7, 5), ('G', 10, 5), ('H', 13, 5), ('J', 15, 7), ('F', 7, 8), ('M', 8, 8), ('D', 15, 8)],
                         ['w', 'z', 'x', 'w', 'x'])
@@ -367,7 +372,7 @@ pnjs_int_caserne = ["Villager3 13 7 gauche | Soldat Gilles | Ici dorment les rec
 
 FERMEE = "La porte est fermée à clé."
 ferme_place = ["5 6 ! " + FERMEE, "20 6 ! " + FERMEE]
-ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 9"]   # la maison rouge est le STAND DE TIR
+ferme_ouest = ["5 6 $maison", "17 6 InterieurStand 12 9"]   # la maison orange est À VENDRE (Scripts/achat_maison.gd)   # la maison rouge est le STAND DE TIR
 
 # STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `c` (rangée du fond)
 int_stand = interieur(12, [('t', 9, 7), ('o', 7, 5), ('q', 16, 5), ('p', 7, 9), ('U', 8, 8)], ['w', 'y', 'x', 'y', 'w'])
@@ -546,10 +551,10 @@ for _n, _gr, _g, _p in ecrans:
 # Intérieurs : en bas de la carte (rangée 5), dans une scène à part (Scenes/interieur.tscn)
 interieurs = [
     ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 10 MaisonHeros 6 7", "14 6 $records"],
-        'decorable': True, 'cases_vitales': VITALES_HEROS,
-        'drapeau_revele': 'maison_agrandie', 'layout_revele': int_heros_grand, 'pnjs_revele': pnjs_int_heros,
-        'passages_revele': ["12 10 MaisonHeros 6 7", "14 6 $records"],
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
+    ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 10 VillageOuest 5 7"], 'decorable': True, 'cases_vitales': VITALES_MAISON,
+        'drapeau_revele': 'maison_agrandie', 'layout_revele': int_maison_grand, 'passages_revele': ["12 10 VillageOuest 5 7"],
+        'indice': "Ta maison ! Elle est vide : Rosine vend des meubles. Frappe la malle avec ta lance pour décorer."}),
     ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 10 VillageOuest 17 7"], 'minijeu': 'tir'}),
     ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 10 VillageEst 18 7"], 'style': 'caserne'}),
 ]

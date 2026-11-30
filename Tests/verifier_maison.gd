@@ -32,15 +32,47 @@ func _ready() -> void:
 	Etat.decors = []
 	Etat.drapeaux.erase("decors_init")
 	Etat.drapeaux.erase("maison_agrandie")
-	Etat.rubis = 400
+	Etat.drapeaux.erase(Decors.DRAPEAU_MAISON)
+	Etat.rubis = 100
 	var monde: Node = load("res://Scenes/village.tscn").instantiate()
 	add_child(monde)
 	await get_tree().create_timer(0.5).timeout
 	var joueur = monde.joueur
-	var maison: Interieur = _ecran(monde, "InterieurHeros")
-	_verifier(maison != null and maison.decorable, "la maison du héros est décorable")
+	# --- la maison à vendre : refus faute de rubis, puis achat ---
+	var achat: AchatMaison = null
+	for n in monde.get_children():
+		if n is AchatMaison:
+			achat = n
+	_verifier(achat != null, "l'achat de la maison existe dans le monde")
+	var etat_choix := {"demande": false, "passage": false}
+	Etat.choix_demande.connect(func(_n, _l, _o): etat_choix["demande"] = true)
+	Etat.passage.connect(func(_e, _c): etat_choix["passage"] = true)
+	Etat.maison_touchee.emit()
+	_verifier(etat_choix["demande"], "marcher sur la porte à vendre propose l'achat")
+	Etat.choix_fait.emit(0)
+	Etat.dialogue_fini.emit()
+	await get_tree().create_timer(0.2).timeout
+	_verifier(not Etat.est(Decors.DRAPEAU_MAISON) and Etat.rubis == 100, "100 rubis : trop peu, la maison n'est pas achetée")
+	Etat.rubis = 250
+	Etat.en_dialogue = false   # (la vraie boîte de choix du monde s'était ouverte : on la ferme à la main)
+	Etat.decors = [{"id": "chaise", "x": 9, "y": 9}, {"id": "tonneau", "x": 16, "y": 7}, {"id": "pot", "x": 13, "y": 5}, {"id": "table_ronde", "x": 7, "y": 8}]
+	Etat.maison_touchee.emit()
+	Etat.choix_fait.emit(0)
+	Etat.dialogue_fini.emit()
+	await get_tree().create_timer(1.2).timeout
+	_verifier(Etat.est(Decors.DRAPEAU_MAISON) and Etat.rubis == 250 - Decors.PRIX_MAISON, "250 rubis : la maison est achetée (%d rubis restants)" % Etat.rubis)
+	_verifier(etat_choix["passage"], "après l'achat on entre dans la maison")
+	for d in Etat.decors:
+		_verifier(d["x"] == -1, "les anciens meubles sont rangés dans la malle")
+	await get_tree().create_timer(2.5).timeout   # (la transition de porte finit)
+	Etat.decors = [{"id": "chaise", "x": 9, "y": 9}, {"id": "tonneau", "x": 16, "y": 7}, {"id": "pot", "x": 13, "y": 5}, {"id": "table_ronde", "x": 7, "y": 8}]
+	Etat.rubis = 400
+	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
+	maison.poser_decors()
+	_verifier(maison != null and maison.decorable, "la maison achetée est décorable")
 	_verifier(maison._malle != null, "la malle à décors existe")
-	_verifier(Etat.decors.size() == Decors.DEPART.size(), "les meubles de Maman sont des décors déplaçables (%d)" % Etat.decors.size())
+	var heros_maison: Interieur = _ecran(monde, "InterieurHeros")
+	_verifier(heros_maison != null and not heros_maison.decorable and heros_maison._malle == null, "la maison du héros n'est plus décorable (ni malle)")
 	_verifier(maison._calque_decors.get_child_count() > 0, "les décors sont dessinés")
 
 	# --- boutique ---
@@ -78,8 +110,8 @@ func _ready() -> void:
 	_verifier(deco != null and Etat.en_menu, "un coup de lance sur la malle ouvre le mode décoration")
 	var ia := _index("armoire")
 	_verifier(deco._main == ia, "on a en main l'armoire qui attendait dans la malle")
-	_verifier(not maison.peut_poser(ia, Vector2i(8, 5)), "refusé : sur le lit")
-	_verifier(not maison.peut_poser(ia, Vector2i(9, 5)), "refusé : sur la case du réveil")
+	_verifier(not maison.peut_poser(ia, Vector2i(17, 8)), "refusé : sur la malle")
+	_verifier(not maison.peut_poser(ia, Vector2i(3, 6)), "refusé : dans le mur")
 	_verifier(not maison.peut_poser(ia, Vector2i(12, 8)), "refusé : devant la porte")
 	deco._curseur = Vector2i(12, 6)
 	_verifier(maison.peut_poser(ia, deco._curseur), "permis : au milieu de la pièce")
