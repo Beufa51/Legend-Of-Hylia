@@ -24,7 +24,7 @@ for r in range(LIGNES):
         a[..., :3] *= a[..., 3:4] / 255.0   # alpha prémultiplié
         pre = Image.fromarray(a.astype(np.uint8), "RGBA")
         grand = pre.resize((w * F, h * F), Image.LANCZOS)
-        grand = grand.filter(ImageFilter.GaussianBlur(0.6))   # adoucit les marches d'escalier des contours
+        # pas de flou : contours lissés par le seul Lanczos
         g = np.array(grand).astype(np.float32)
         al = g[..., 3:4]
         g[..., :3] = np.where(al > 0, np.clip(g[..., :3] * 255.0 / np.maximum(al, 1), 0, 255), 0)
