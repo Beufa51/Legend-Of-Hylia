@@ -75,6 +75,20 @@ func _abandonner() -> void:
 
 # `valeur` : le score ; `plus_grand` : vrai si plus grand = meilleur (points), faux pour un temps ;
 # `seuils` : [bronze, argent, or] (pour un temps : du plus lent au plus rapide) ; `unite` : texte après le score.
+# La fin s'annonce par un PANNEAU de résultat (score, ruban, rubis gagnés, record) : on voit qu'on a gagné.
+const PRIMES := [10, 25, 50]   # rubis offerts la 1re fois qu'on gagne le ruban de bronze / d'argent / d'or
+const UNITES := {"tir": "pots", "poules": "s", "champ": "rubis"}
+
+
+# Phrase du record d'un mini-jeu déjà joué (« Ton record : 14 pots. »), vide s'il n'a jamais été joué.
+static func texte_record(jeu: String) -> String:
+	if not Etat.records.has(jeu):
+		return ""
+	var v: float = Etat.records[jeu]
+	var nb := str(int(v)) if is_equal_approx(v, roundf(v)) else "%.1f" % v
+	return "Ton record : %s %s." % [nb, UNITES.get(jeu, "")]
+
+
 func _terminer(valeur: float, plus_grand: bool, seuils: Array, nom_ruban: String, unite: String) -> void:
 	en_cours = false
 	_hud.visible = false
@@ -83,16 +97,24 @@ func _terminer(valeur: float, plus_grand: bool, seuils: Array, nom_ruban: String
 		if (valeur >= seuils[i]) if plus_grand else (valeur <= seuils[i]):
 			rang = i
 	var record := Etat.noter_record(id, valeur, plus_grand)
-	var texte := "Score : %s %s." % [_nombre(valeur), unite]
+	var prime := 0
 	if rang >= 0:
-		texte += " Ruban " + ["de bronze", "d'argent", "d'or"][rang] + " !"
-		Etat.poser("ruban_%s_%s" % [nom_ruban, ["bronze", "argent", "or"][rang]])
-	if record:
-		texte += " Nouveau record !"
+		var drapeau := "ruban_%s_%s" % [nom_ruban, ["bronze", "argent", "or"][rang]]
+		if not Etat.est(drapeau):   # 1re fois : une prime en rubis
+			prime = PRIMES[rang]
+		Etat.poser(drapeau)
+		if prime > 0:
+			Etat.gagner_rubis(prime)
+	var lignes: Array = ["Score : %s %s" % [_nombre(valeur), unite]]
+	if rang >= 0:
+		lignes.append("Ruban %s !" % ["de bronze", "d'argent", "d'or"][rang])
 	else:
-		texte += " Record : %s %s." % [_nombre(Etat.records[id]), unite]
-	Etat.annoncer(texte)
-	_jouer(SON_FIN)
+		lignes.append("Pas de ruban cette fois : retente ta chance !")
+	if prime > 0:
+		lignes.append("+ %d rubis offerts !" % prime)
+	lignes.append("Nouveau record !" if record else "Record : %s %s" % [_nombre(Etat.records[id]), unite])
+	ResultatMiniJeu.montrer(self, "Bravo !" if rang >= 0 else "Terminé !", lignes, rang, record)
+	_jouer(SON_FIN if rang >= 0 else "res://Assets/Ninja_adventure/Audio/Jingles/Success1.wav")
 
 
 func _nombre(v: float) -> String:

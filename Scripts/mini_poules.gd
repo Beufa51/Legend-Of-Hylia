@@ -63,7 +63,7 @@ func _maj(_delta: float) -> void:
 	elif _temps >= DUREE:
 		en_cours = false
 		_hud.visible = false
-		Etat.annoncer("Temps écoulé ! Il reste %d poule(s) dehors. Reparle à la fermière pour réessayer." % (_poules.size() - _dedans))
+		ResultatMiniJeu.montrer(self, "Temps écoulé !", ["Il reste %d poule(s) dehors." % (_poules.size() - _dedans), "Reparle à la fermière pour réessayer."], -1, false)
 
 
 func _texte_hud() -> String:

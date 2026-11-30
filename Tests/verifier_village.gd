@@ -134,6 +134,24 @@ func _ready() -> void:
 	_verifier(not jeu.en_cours and Etat.records.has("champ"), "fin de partie : score noté au tableau d'honneur")
 	_verifier(not jeu._ouvert, "la barrière se referme à la fin (coup de sifflet)")
 	_verifier(Etat.est("ruban_champ_argent"), "50 rubis = ruban d'argent")
+	_verifier(jeu.get_children().any(func(n): return n is ResultatMiniJeu), "un panneau de résultat s'affiche à la fin du mini-jeu")
+	_verifier(Etat.rubis >= avant_champ + 50 + MiniJeu.PRIMES[1], "le ruban d'argent offre une prime de %d rubis (la 1re fois)" % MiniJeu.PRIMES[1])
+	_verifier(MiniJeu.texte_record("champ") != "" and MiniJeu.texte_record("inconnu") == "", "le record est rappelé pour un jeu déjà joué")
+	var leon: Pnj = null
+	for n in get_tree().get_nodes_in_group("pnj"):
+		if n is Pnj and n.minijeu == "champ":
+			leon = n
+	_verifier(leon != null, "Léon lance le mini-jeu du champ")
+	if leon != null:
+		var rejouer := {"choix": false}
+		Etat.choix_demande.connect(func(_n, _l, _o): rejouer["choix"] = true, CONNECT_ONE_SHOT)
+		leon.parler(joueur)
+		await get_tree().process_frame
+		_verifier(rejouer["choix"] and not jeu.en_cours, "reparler à Léon propose « Rejouer ? » sans relancer le jeu d'office")
+		Etat.choix_fait.emit(1)   # « Pas maintenant »
+		Etat.en_dialogue = false   # (la vraie boîte de choix du monde s'était ouverte : on la ferme à la main)
+		await get_tree().process_frame
+		_verifier(not jeu.en_cours, "« Pas maintenant » ne relance pas le jeu")
 
 	# QUÊTES : récompenses de conversation et objet perdu
 	var rubis0 := Etat.rubis

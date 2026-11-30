@@ -224,5 +224,19 @@ func parler(joueur: Node2D) -> void:
 	if pose != "":
 		Etat.dialogue_fini.connect(func(): Etat.appliquer_pose(pose), CONNECT_ONE_SHOT)
 	if minijeu != "":
+		var deja := MiniJeu.texte_record(minijeu)
+		if deja != "" and pose == "":
+			_proposer_rejouer(deja)   # déjà joué : on demande « veux-tu rejouer ? » au lieu de relancer d'office
+			return
 		Etat.dialogue_fini.connect(func(): Etat.minijeu_demande.emit(minijeu), CONNECT_ONE_SHOT)
 	Etat.dialogue_demande.emit(nom_affiche, v["texte"])
+
+
+# Mini-jeu déjà joué : une phrase avec le record, puis le CHOIX Rejouer / Pas maintenant.
+func _proposer_rejouer(record: String) -> void:
+	var jeu := minijeu
+	Etat.choix_fait.connect(func(index: int):
+		await Etat.dialogue_fini   # la boîte du choix finit de se fermer
+		if index == 0:
+			Etat.minijeu_demande.emit(jeu), CONNECT_ONE_SHOT)
+	Etat.choix_demande.emit(nom_affiche, PackedStringArray([record + " Tu veux rejouer ?"]), PackedStringArray(["Rejouer", "Pas maintenant"]))
