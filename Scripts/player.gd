@@ -100,7 +100,7 @@ var _invulnerable := 0.0      # temps restant pendant lequel on ne peut plus êt
 
 func _ready() -> void:
 	add_to_group("joueur")
-	_hd = ResourceLoader.exists(HEROS_HD)
+	_hd = Ecran.existe(HEROS_HD)
 	_tiny = not _hd and ResourceLoader.exists(HEROS_TINY)
 	_lpc = not _hd and not _tiny and ResourceLoader.exists(HEROS_LPC)
 	_recrue = not _hd and not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
@@ -601,7 +601,7 @@ const IMAGES_TINY := {"repos_bas": 5, "repos_haut": 5, "marche_bas": 4, "marche_
 func _creer_animations_hd() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	var planche: Texture2D = load(HEROS_HD)
+	var planche: Texture2D = Ecran.charger_brut(HEROS_HD)
 	# (animation, colonnes, images/s, en boucle)
 	for a in [["repos", [0], 1.0, true], ["marche", [1, 2, 3, 4], 8.0, true], ["attaque", [5, 6, 7], 12.0, false]]:
 		for d in RANGEE_HD:

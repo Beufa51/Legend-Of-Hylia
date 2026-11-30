@@ -88,6 +88,24 @@ const FACTEUR_HD := 3
 static var _textures_hd := {}
 
 
+# Une image existe-t-elle ? (importée par Godot OU simple fichier PNG pas encore importé, ex. juste après un Pull)
+static func existe(chemin: String) -> bool:
+	return ResourceLoader.exists(chemin) or FileAccess.file_exists(chemin)
+
+
+# Charge une image à sa vraie taille, même si Godot ne l'a pas encore importée.
+static func charger_brut(chemin: String) -> Texture2D:
+	if ResourceLoader.exists(chemin):
+		var t = load(chemin)
+		if t is Texture2D:
+			return t
+	if FileAccess.file_exists(chemin):
+		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return null
+
+
 static func charger_hd(nom: String) -> Texture2D:
 	var chemin := DOSSIER_HD + nom + ".png"
 	var img: Image = null

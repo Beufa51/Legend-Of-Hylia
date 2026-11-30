@@ -61,14 +61,14 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 	add_child(collision)
 	_sprite = Sprite2D.new()
 	var taille_case := 32
-	if ResourceLoader.exists(HD % perso + "_repos.png") and ResourceLoader.exists(HD % perso + "_marche.png"):
+	if Ecran.existe(HD % perso + "_repos.png") and Ecran.existe(HD % perso + "_marche.png"):
 		taille_case = 32 * Ecran.FACTEUR_HD
-		_sprite.texture = load(HD % perso + ".png")
+		_sprite.texture = Ecran.charger_brut(HD % perso + ".png")
 		_sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_sprite.position = Vector2(0, -10)
-		_tex_repos = load(HD % perso + "_repos.png")
-		_tex_marche = load(HD % perso + "_marche.png")
+		_tex_repos = Ecran.charger_brut(HD % perso + "_repos.png")
+		_tex_marche = Ecran.charger_brut(HD % perso + "_marche.png")
 		_rangees = maxi(1, _tex_repos.get_height() / taille_case)
 		_anime = true
 	elif ResourceLoader.exists(HEROS % perso):
