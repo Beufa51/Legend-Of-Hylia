@@ -16,6 +16,8 @@ const HEROS := "res://Assets/Heros/pnj_%s.png"
 const REPOS := "res://Assets/Heros/pnj_%s_repos.png"
 const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
 const HD := "res://Assets/HD/pnj_%s"
+# Soldat et capitaine HD (Gemini) jugés peu naturels : ils reprennent leur version d'avant (Assets/Heros).
+const SANS_HD := ["Villager3", "KnightGold"]
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
 const PORTEE_PAROLE := 26.0   # px : distance maximale pour parler
 const PORTEE_REGARD := 70.0   # px : il tourne la tête vers le joueur en dessous de cette distance
@@ -61,7 +63,7 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 	add_child(collision)
 	_sprite = Sprite2D.new()
 	var taille_case := 32
-	if Ecran.existe(HD % perso + "_repos.png") and Ecran.existe(HD % perso + "_marche.png"):
+	if not perso in SANS_HD and Ecran.existe(HD % perso + "_repos.png") and Ecran.existe(HD % perso + "_marche.png"):
 		taille_case = 32 * Ecran.FACTEUR_HD
 		_sprite.texture = Ecran.charger_brut(HD % perso + ".png")
 		_sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
