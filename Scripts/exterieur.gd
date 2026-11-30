@@ -173,7 +173,10 @@ func _process(delta: float) -> void:
 		for h in _hauts:
 			if pres_porte:
 				break
-			if local.x > h[2].x and local.x < h[2].y and local.y + 6.0 < h[1] - TUILE:
+			# derrière = pieds plus hauts que la base de l'objet ET le perso chevauche vraiment l'image (pas un arbre tout en bas de l'écran)
+			var image := h[0] as Sprite2D
+			var haut_image: float = h[1] - (image.texture.get_height() if image and image.texture else 32.0)
+			if local.x > h[2].x and local.x < h[2].y and local.y + 6.0 < h[1] - TUILE and local.y > haut_image:
 				derriere = true
 				break
 		acteur.z_index = 0 if derriere else 2

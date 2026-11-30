@@ -1258,3 +1258,6 @@
   ANIMAUX `animaux()` -> `Assets/HD/animal_<poule_blanche|poule_rousse|chat|chien>.png` (profil, 2 images : picore / respire ; `animal.gd::ANIMAUX_HD`, pieds recalés) ;
   OBJETS `objets_hd()` -> `v_coffre_1..5` (coffres du VILLAGE seulement, le donjon garde `coffre_*`), `v_pot_bleu|ocre` (pots du village), `girouette_mat` + `girouette_coq` (coupés aux pattes du coq).
   NB : dans `Tests/capturer_ecrans`, les PNJ peuvent paraître derrière les maisons (le tri devant/derrière ne tourne que dans l'écran du joueur) : pas un bug du jeu.
+- 2026-11-30 : retours (testés sur `main`, qui n'a PAS encore le HD : l'utilisateur doit FUSIONNER `village-hd` dans `main`) : (1) CAPITAINE invisible : la règle devant/derrière (`exterieur.gd::_process`) marquait « derrière » dès qu'un grand objet était plus bas dans la même colonne, même loin -> il faut aussi que le perso chevauche l'image (`haut_image`) ; corrigé ;
+  (2) POULE « collée » : les animaux ne se cognent plus au héros (`add_collision_exception_with`), une poule en colère recule après chaque coup de bec et ne pique que `BECS_MAX` = 2 fois, colère 10 s ; sauts du sprite relatifs à `_base_y` (sprites HD) ;
+  (3) RUBIS HD dessinés en code (`traiter_hd.py::rubis`, gemme taillée 8x12) -> `Assets/HD/rubis_<vert|jaune|rouge|violet>.png` (`butin.gd`, `hud_village.gd`). Tests village/maison/scènes/pause TOUT BON.

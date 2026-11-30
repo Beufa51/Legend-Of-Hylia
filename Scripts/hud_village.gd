@@ -23,7 +23,10 @@ func demarrer(joueur: Node) -> void:
 		add_child(c)
 		_coeurs.append(c)
 	_icone_rubis = TextureRect.new()
-	_icone_rubis.texture = load("res://Assets/Ninja_adventure/Items/Resource/GemGreen.png")
+	var hd := Ecran.charger_hd("rubis_vert")
+	_icone_rubis.texture = hd if hd != null else load("res://Assets/Ninja_adventure/Items/Resource/GemGreen.png")
+	if hd != null:
+		_icone_rubis.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_icone_rubis.position = Vector2(4, 19)
 	add_child(_icone_rubis)
 	_label = Label.new()

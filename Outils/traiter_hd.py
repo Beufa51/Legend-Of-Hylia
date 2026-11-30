@@ -596,6 +596,39 @@ def objets_hd():
     print("objets : coffre, pots, girouette", mat.size, coq.size)
 
 
+# --- RUBIS (dessinés ici, pas de planche) : gemme taillée vue de face, 8x12 px jeu -> Assets/HD/rubis_<couleur>.png.
+# Dessin à 8x la taille HD puis réduit (bords lisses) : facettes claires à gauche, sombres à droite, éclat blanc.
+RUBIS = {"vert": (60, 200, 90), "jaune": (240, 200, 50), "rouge": (220, 50, 60), "violet": (160, 80, 220)}
+
+
+def rubis():
+    from PIL import ImageDraw
+    W, H, S = 8 * F, 12 * F, 8
+    w, h = W * S, H * S
+    cx = w / 2
+    # contour : hexagone allongé (pointe en haut et en bas)
+    m = 0.06 * w
+    ext = [(cx, m), (w - m, h * 0.24), (w - m, h * 0.76), (cx, h - m), (m, h * 0.76), (m, h * 0.24)]
+    tab = [(cx, h * 0.2), (w * 0.72, h * 0.33), (w * 0.72, h * 0.67), (cx, h * 0.8), (w * 0.28, h * 0.67), (w * 0.28, h * 0.33)]   # table centrale
+    for nom, (r, g, b) in RUBIS.items():
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        def teinte(k):
+            return (int(min(255, r * k)), int(min(255, g * k)), int(min(255, b * k)), 255)
+        d.polygon(ext, fill=teinte(0.35))            # contour sombre
+        ins = [(x + (cx - x) * 0.12, y + (h / 2 - y) * 0.08) for (x, y) in ext]
+        # facettes (entre le bord intérieur et la table) : lumière en haut à gauche
+        for i, k in enumerate([1.25, 0.8, 0.6, 0.75, 1.05, 1.4]):
+            a, b2 = ins[i], ins[(i + 1) % 6]
+            d.polygon([a, b2, tab[(i + 1) % 6], tab[i]], fill=teinte(k))
+        d.polygon(tab, fill=teinte(1.0))
+        d.polygon([tab[5], tab[0], (cx, h * 0.45), (w * 0.28, h * 0.5)], fill=teinte(1.25))   # reflet sur la table
+        d.ellipse((w * 0.32, h * 0.26, w * 0.44, h * 0.36), fill=(255, 255, 255, 230))     # éclat
+        im = im.resize((W, H), Image.LANCZOS)
+        im.save(HD + "rubis_%s.png" % nom)
+    print("rubis", list(RUBIS))
+
+
 if __name__ == "__main__":
     sol()   # (d'abord : la rivière et les collines reprennent l'herbe HD)
     riviere()
@@ -604,6 +637,7 @@ if __name__ == "__main__":
     pnj()
     animaux()
     objets_hd()
+    rubis()
     nature()
     maisons()
     objets_village()

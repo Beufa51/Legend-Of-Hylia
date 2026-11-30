@@ -15,7 +15,8 @@ const DISTANCE_PEUR := 30.0   # px : un animal peureux fuit si le joueur est plu
 static var _coups_poules := 0   # à force de frapper les poules...
 static var _dernier_coup_poule := -100.0
 const COUPS_AVANT_COLERE := 5   # ...toutes les poules de l'écran s'énervent et attaquent (comme les cocottes de Zelda) : 1 cœur par coup de bec
-const DUREE_COLERE := 20.0      # elles se calment au bout de 20 s, ou dès que le joueur quitte l'écran
+const DUREE_COLERE := 10.0      # elles se calment au bout de 10 s, ou dès que le joueur quitte l'écran
+const BECS_MAX := 2             # une poule en colère ne pique que 2 fois, puis elle se calme (jamais « collée » au héros)
 
 var _sprite: Sprite2D
 var _vitesse := 0.0
@@ -27,6 +28,10 @@ var _chrono := 0.0            # temps restant dans l'état actuel
 var _fuite := 0.0             # temps de fuite restant
 var _colere := 0.0            # temps restant de colère (poule qui fonce sur le joueur)
 var _bec := 0.0               # délai entre deux coups de bec
+var _becs := 0               # coups de bec donnés pendant cette colère
+var _recul := 0.0             # après un coup de bec, la poule recule un instant
+var _base_y := -5.0           # hauteur du sprite au repos (dépend de l'image : pixel ou HD)
+var _sans_contact := false    # le héros traverse les animaux : ils ne peuvent jamais le coincer
 var _renfort := false         # poule venue en renfort : disparaît après la colère
 var _image_chrono := 0.0
 var _dernier_coup := -10.0
@@ -62,6 +67,7 @@ func initialiser(planche: String, vitesse: float, peureux: bool, espece: String,
 	if hd != null:   # version HD (Assets/HD/animal_*.png) : lissée, pattes posées au même endroit que la planche pixel
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		_sprite.position = Vector2(0, 3.0 - hd.get_height() / 2.0)
+	_base_y = _sprite.position.y
 	add_child(_sprite)
 	if espece == "poule":
 		add_to_group("poules")
@@ -96,8 +102,8 @@ func attraper() -> void:
 	z_index = 2
 	_sprite.flip_h = false
 	_sprite.scale = Vector2(1.15, 1.15)
-	_sprite.position.y = 8.0   # elle part des bras du héros et est soulevée au-dessus de sa tête
-	create_tween().tween_property(_sprite, "position:y", -3.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_sprite.position.y = _base_y + 13.0   # elle part des bras du héros et est soulevée au-dessus de sa tête
+	create_tween().tween_property(_sprite, "position:y", _base_y + 2.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Animal.cri_poule(self)
 
 
@@ -124,15 +130,15 @@ func lancer(depart: Vector2, arrivee: Vector2) -> void:
 	var vol := create_tween()
 	vol.tween_property(self, "global_position", arrivee, 0.42)
 	var arc := create_tween()
-	arc.tween_property(_sprite, "position:y", -34.0, 0.21).set_ease(Tween.EASE_OUT)
-	arc.tween_property(_sprite, "position:y", -5.0, 0.21).set_ease(Tween.EASE_IN)
+	arc.tween_property(_sprite, "position:y", _base_y - 29.0, 0.21).set_ease(Tween.EASE_OUT)
+	arc.tween_property(_sprite, "position:y", _base_y, 0.21).set_ease(Tween.EASE_IN)
 	var tourne := create_tween()   # elle bat des ailes en vol
 	tourne.tween_property(_sprite, "rotation", 0.0, 0.42).from(-0.5)
 	await vol.finished
 	_poussiere()
 	var rebond := create_tween()   # petit rebond à l'atterrissage
-	rebond.tween_property(_sprite, "position:y", -10.0, 0.07).set_ease(Tween.EASE_OUT)
-	rebond.tween_property(_sprite, "position:y", -5.0, 0.07).set_ease(Tween.EASE_IN)
+	rebond.tween_property(_sprite, "position:y", _base_y - 5.0, 0.07).set_ease(Tween.EASE_OUT)
+	rebond.tween_property(_sprite, "position:y", _base_y, 0.07).set_ease(Tween.EASE_IN)
 	z_index = 0
 	collision_layer = 1
 	collision_mask = 1
@@ -175,6 +181,9 @@ func _physics_process(delta: float) -> void:
 	_chrono -= delta
 	_fuite -= delta
 	var joueur := _joueur()
+	if joueur and not _sans_contact and joueur is PhysicsBody2D:
+		add_collision_exception_with(joueur)   # le héros passe à travers les animaux (et eux à travers lui)
+		_sans_contact = true
 	if _colere > 0.0:
 		_attaquer(delta, joueur)
 		return
@@ -236,8 +245,8 @@ func frapper() -> void:
 	_dernier_coup = maintenant
 	_crier()
 	var saut := create_tween()
-	saut.tween_property(_sprite, "position:y", -13.0, 0.12).set_ease(Tween.EASE_OUT)
-	saut.tween_property(_sprite, "position:y", -5.0, 0.18).set_ease(Tween.EASE_IN)
+	saut.tween_property(_sprite, "position:y", _base_y - 8.0, 0.12).set_ease(Tween.EASE_OUT)
+	saut.tween_property(_sprite, "position:y", _base_y, 0.18).set_ease(Tween.EASE_IN)
 	if _plumes:
 		_plumes.restart()
 	var joueur := _joueur()
@@ -295,6 +304,8 @@ func _declencher_colere() -> void:
 func _se_facher() -> void:
 	_colere = DUREE_COLERE
 	_bec = 0.4
+	_becs = 0
+	_recul = 0.0
 	_sprite.modulate = Color(1.0, 0.55, 0.5)
 	_crier()
 
@@ -317,16 +328,23 @@ func _attaquer(delta: float, joueur: Node2D) -> void:
 	if _colere <= 0.0 or joueur == null or not _zone.grow(24.0).has_point(get_parent().to_local(joueur.global_position)):
 		_calmer()
 		return
+	_recul -= delta
 	_direction = (joueur.global_position - global_position).normalized()
-	velocity = _direction * _vitesse * 3.4
+	if _recul > 0.0:
+		_direction = -_direction   # elle s'écarte après avoir piqué
+	velocity = _direction * _vitesse * (2.2 if _recul > 0.0 else 3.4)
 	move_and_slide()
-	if _bec <= 0.0 and joueur.global_position.distance_to(global_position) < 13.0:
-		_bec = 0.9
+	if _bec <= 0.0 and _recul <= 0.0 and joueur.global_position.distance_to(global_position) < 13.0:
+		_bec = 1.4
+		_recul = 0.7
+		_becs += 1
 		_crier()
 		if joueur.has_method("blesser"):
 			joueur.blesser(global_position, 1)
 		var saut := create_tween()
-		saut.tween_property(_sprite, "position:y", -11.0, 0.08)
-		saut.tween_property(_sprite, "position:y", -5.0, 0.1)
+		saut.tween_property(_sprite, "position:y", _sprite.position.y - 6.0, 0.08)
+		saut.tween_property(_sprite, "position:y", _sprite.position.y, 0.1)
+		if _becs >= BECS_MAX:
+			_colere = minf(_colere, 0.7)   # elle a assez piqué : elle se calme juste après son recul
 	_animer(delta)
 	_sprite.rotation = sin(Time.get_ticks_msec() / 40.0) * 0.12   # elle s'agite
