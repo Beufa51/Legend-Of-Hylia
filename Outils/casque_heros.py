@@ -20,7 +20,7 @@ OR = [(240, 222, 160), (222, 196, 124), (200, 170, 96), (170, 138, 72), (130, 10
 MAILLE = [(150, 168, 188), (118, 136, 160), (92, 108, 132), (66, 80, 104)]   # mailles bleu-gris des manches
 MARINE = [(52, 56, 88), (36, 40, 66), (24, 26, 46)]                           # short sombre
 POINTE, POINTE_CLAIRE, POINTE_OMBRE = (214, 138, 40), (250, 204, 96), (150, 92, 24)   # pointe du casque
-VISAGE_GEMINI = int(__import__("os").environ.get("VISAGE", "1"))   # 0 neutre, 1 déterminé, 2 calme, 3 sourire, 4 surpris, 5 concentré (planche originaux/visages.png)
+VISAGE_GEMINI = int(__import__("os").environ.get("VISAGE", "-1"))   # -1 = yeux d'origine de 2 px (comme de profil) + trait de bouche ; 0 neutre ... 5 concentré = visages de la planche originaux/visages.png
 _VISAGES = []
 
 
@@ -38,7 +38,7 @@ def masque_visage(k, w, h):
 
 
 OR_CIMIER, OR_CIMIER_OMBRE = (255, 226, 96), (196, 140, 36)
-BOUCHE, YEUX = (150, 86, 72), (44, 26, 28)
+BOUCHE, YEUX = (122, 62, 52), (44, 26, 28)
 
 
 def est_brun(a):
@@ -53,7 +53,7 @@ def redessiner_visage(a, visage, vue_face=True):
     PEAU = (252, 203, 159)
     claire = visage & (a[..., :3] == PEAU).all(-1)
     # traits du visage : ceux de la planche Gemini (vue de face), placés dans la zone de peau sous la visière
-    if vue_face:
+    if vue_face and VISAGE_GEMINI >= 0:
         yeux_existants = [(y, x) for y in range(fy0, fy1 + 1) for x in range(fx0 + 1, fx1) if a[y, x, 3] > 200 and int(a[y, x, :3].max()) < 70 and visage[y - 1, x] and visage[y + 1, x] and visage[y, x - 1] and visage[y, x + 1]]
         for y, x in yeux_existants:
             a[y, x, :3] = PEAU
@@ -83,7 +83,12 @@ def redessiner_visage(a, visage, vue_face=True):
             for y, x in zip(yy, xx):
                 a[y, x, :3] = PEAU
             break
-    # (pas de sourire : visage neutre, la bouche plate d'origine est simplement effacée)
+    # bouche : un petit trait horizontal sombre (3 px de face, 2 px de profil), visible mais sans sourire
+    if bouche is not None:
+        mx, my = bouche
+        largeur = 3 if vue_face else 2
+        for dx in range(-(largeur // 2), largeur - largeur // 2):
+            a[my, mx + dx, :3] = BOUCHE
 
 
 def doree_armure(a, visage, tete):
