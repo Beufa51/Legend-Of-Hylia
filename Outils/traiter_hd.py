@@ -348,6 +348,30 @@ def effacer(a, boites):
     return a
 
 
+def harmoniser(im, nom):
+    """Rapproche un habitant du héros (pixel art à contour sombre épais) : couleurs un peu plus riches et FIN CONTOUR sombre
+    (3 px HD = 1 px jeu). Le vendeur, peint très pâle, est repris plus fort."""
+    from PIL import ImageEnhance
+    sat, con, lum = (1.5, 1.18, 0.9) if nom == "Vendeur" else (1.18, 1.1, 1.0)
+    alpha = im.getchannel("A")
+    rgb = im.convert("RGB")
+    rgb = ImageEnhance.Color(rgb).enhance(sat)
+    rgb = ImageEnhance.Contrast(rgb).enhance(con)
+    rgb = ImageEnhance.Brightness(rgb).enhance(lum)
+    corps = rgb.convert("RGBA")
+    corps.putalpha(alpha)
+    masque = np.array(alpha) > 40
+    r = 3
+    yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
+    ligne = np.zeros((im.height + 2 * r, im.width + 2 * r, 4), np.uint8)
+    nette = np.zeros(ligne.shape[:2], bool)
+    nette[r:-r, r:-r] = ndimage.binary_dilation(masque, structure=(xx * xx + yy * yy <= r * r + 1))
+    ligne[nette] = (36, 24, 30, 255)
+    sortie = Image.fromarray(ligne, "RGBA")
+    sortie.alpha_composite(corps, (r, r))
+    return sortie
+
+
 def pnj():
     a = np.array(Image.open(O + "pnj_hd.jpg").convert("RGB")).astype(int)
     g = effacer(np.array(Image.open(O + "gardes_hd.jpg").convert("RGB")).astype(int), PARASITES_GARDES)
@@ -371,6 +395,7 @@ def pnj():
     boites.sort()
     persos["Ermite"] = [ajuster(piece(er, b, 6), None, (HAUTEUR_PNJ + 1) * F) for b in boites[:3]]
     for nom, poses in persos.items():
+        poses = [harmoniser(p, nom) for p in poses]   # même esprit que le héros : couleurs riches + fin contour sombre
         def case(im, dy=0, angle=0.0, ecrase=1.0):
             if ecrase != 1.0:
                 im = im.resize((im.width, max(1, round(im.height * ecrase))), Image.LANCZOS)

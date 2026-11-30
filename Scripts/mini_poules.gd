@@ -2,7 +2,7 @@ extends MiniJeu
 class_name MiniPoules
 # CHASSE AUX POULES (façon cocottes de Zelda) : 5 poules se sont échappées. Approche-toi d'une poule et appuie sur Espace/J
 # pour la PRENDRE dans tes bras, puis Espace/J encore pour la LANCER (par-dessus les clôtures !) dans l'enclos
-# (cases marquées `k` dans le plan de la ferme). Une poule entrée dans l'enclos y reste. Points de départ : cases `s`.
+# (cases marquées `+` dans le plan de la ferme). Une poule entrée dans l'enclos y reste. Points de départ : cases `*`.
 # Rubans (temps) : moins de 50 s = bronze, moins de 35 s = argent, moins de 22 s = or.
 
 const DUREE := 60.0
@@ -26,17 +26,17 @@ func _init() -> void:
 
 func _depart() -> void:
 	_nettoyer()
-	# l'enclos = la boîte qui entoure les cases `k` ; les départs = les cases `s`
+	# l'enclos = la boîte qui entoure les cases `+` ; les départs = les cases `*`
 	var depart: Array[Vector2] = []
 	var coin_min := Vector2(1000, 1000)
 	var coin_max := Vector2(-1, -1)
 	for y in ecran.layout.size():
 		for x in ecran.layout[y].length():
 			var c: String = ecran.layout[y][x]
-			if c == "k":
+			if c == "+":
 				coin_min = coin_min.min(Vector2(x * 16, y * 16))
 				coin_max = coin_max.max(Vector2(x * 16 + 16, y * 16 + 16))
-			elif c == "s":
+			elif c == "*":
 				depart.append(Vector2(x * 16 + 8, y * 16 + 10))
 	_enclos = Rect2(coin_min, coin_max - coin_min)
 	_dedans = 0

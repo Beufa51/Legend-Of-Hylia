@@ -173,7 +173,7 @@ func _ready() -> void:
 	for n in propriete.get_children():
 		if n is Jardin:
 			jardin = n
-	_verifier(jardin != null and jardin.get_child_count() == 49, "le jardin a 49 parcelles")
+	_verifier(jardin != null and jardin.get_child_count() == 42, "le jardin a 42 parcelles")
 	var parcelle = jardin.get_child(0)
 	var cle: String = parcelle.cle()
 	parcelle.frapper()

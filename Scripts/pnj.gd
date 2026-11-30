@@ -17,7 +17,7 @@ const REPOS := "res://Assets/Heros/pnj_%s_repos.png"
 const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
 const HD := "res://Assets/HD/pnj_%s"
 # Soldat et capitaine HD (Gemini) jugés peu naturels : ils reprennent leur version d'avant (Assets/Heros).
-const SANS_HD := ["Villager3", "KnightGold"]
+const SANS_HD := []   # (les gardes passent aussi en HD : plus de « vieux gardes » en pixels qui jurent avec les autres habitants)
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
 const PORTEE_PAROLE := 26.0   # px : distance maximale pour parler
 const PORTEE_REGARD := 70.0   # px : il tourne la tête vers le joueur en dessous de cette distance

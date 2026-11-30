@@ -232,12 +232,12 @@ put(prop, 'f', (18, 8), (20, 6), (22, 6), (13, 6), (14, 9)); put(prop, 'g', (19,
 put(prop, 'A', (22, 3)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
 # TERRAIN REMIS EN ÉTAT (drapeau « terrain_nettoye », appliqué au chargement de l'écran) : épouvantail, brouette neuve, boîte aux lettres, banc, bois, arrosoir, foin.
 prop_revele = copy.deepcopy(prop)
-put(prop_revele, 's', (1, 5)); put(prop_revele, 'h', (21, 7)); put(prop_revele, 'm', (23, 6)); put(prop_revele, 'l', (11, 9))
-put(prop_revele, 'i', (20, 9)); put(prop_revele, 'k', (1, 8)); put(prop_revele, 'd', (1, 11)); put(prop_revele, 'g', (1, 3), (23, 10), (7, 11))
+put(prop_revele, 's', (3, 4)); put(prop_revele, 'k', (3, 8)); put(prop_revele, 'h', (11, 5)); put(prop_revele, 'm', (23, 6)); put(prop_revele, 'l', (11, 9))   # épouvantail et arrosoir DANS le jardin ; brouette et bois contre le mur de la maison
+put(prop_revele, 'i', (13, 5)); put(prop_revele, 'g', (23, 10), (7, 11))
 # TERRAIN ENVAHI (avant) : ronces, mauvaises herbes, vieille brouette, panneau penché.
 put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
 put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
-jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
+jardin_prop = ["4 3 6 7"]                                    # 6 x 7 = 42 parcelles (la colonne 3, contre la clôture, reste libre pour l'épouvantail et l'arrosoir)
 ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "gobelin 4 8", "gobeline 16 10", "gobelin 12 4", "chef_gobelin 18 7"]   # que des gobelins (les plantes carnivores sont retirées)
 pnjs_prop = []
 pnjs_place = ["Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors, ça te plaît, ta maison ? Prends soin du jardin ! ## [terrain_nettoye] Tu as chassé tous les gobelins ?! Je ne m'y attendais pas... // Sans eux, ma maison ne vaut plus 4000 rubis : je te la laisse à 200 ! >> vendeur_calme ## Psst ! Je vends ma maison, au bout du sentier, au sud de chez Maman : 4000 rubis ! // Mais personne n'en veut : une bande de gobelins campe devant la porte. // Si quelqu'un les chassait, je baisserais mon prix à 200 rubis... | maison"]
@@ -300,13 +300,13 @@ for x in (15, 17, 19, 21): put(ferme, 'e', (x, 3))             # clôture du hau
 put(ferme, 'e', (15, 8), (19, 8)); put(ferme, 'z', (21, 8), (22, 8))   # bas : entrée aux cases 17 et 18
 for y in range(4, 8): put(ferme, 'z', (15, y), (22, y))         # côtés
 for y in range(4, 8):
-    for x in range(16, 22): put(ferme, 'k', (x, y))
+    for x in range(16, 22): put(ferme, '+', (x, y))       # '+' = intérieur de l'enclos (mini_poules.gd)
 put(ferme, 'n', (16, 9))                                       # panneau de l'enclos
 maison(ferme, 'L', 3, 2)                                       # grange : porte en (5,6)
-put(ferme, 's', (12, 3), (8, 9), (10, 10), (6, 10), (3, 10), (1, 7))
+put(ferme, '*', (12, 3), (8, 9), (10, 10), (6, 10), (3, 10), (1, 7))   # '*' = départs des poules
 for (x, y) in [(0, 2), (0, 10), (8, 11), (23, 10), (12, 11)]:
     put(ferme, 'A' if (x + y) % 4 == 0 else 'a', (x, y))
-put(ferme, 'x', (9, 3), (10, 3)); put(ferme, 'o', (1, 9), (5, 11))
+put(ferme, 'x', (11, 5)); put(ferme, 'o', (11, 4))              # caisse et tonneau CONTRE le mur de la grange
 put(ferme, 'f', (8, 4), (13, 9), (20, 10), (8, 10)); put(ferme, 'g', (8, 3), (14, 10), (2, 7)); put(ferme, 'w', (10, 9), (2, 3), (19, 10), (22, 10))
 pnjs_ferme = ["Villager5 12 5 bas | Fermière Jeanne | Oh, par tous les coqs ! Mes poules se sont échappées de l'enclos ! // Tu peux me les ramener ? Approche-toi d'une poule et appuie sur Espace pour la prendre dans tes bras. // Puis appuie encore sur Espace pour la lancer : par-dessus la clôture, ou par l'entrée au sud ! // 5 poules, 60 secondes. Prête ? C'est parti ! | poules"]
 passages_ferme = ["5 6 ! La grange est fermée à clé."]
