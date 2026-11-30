@@ -340,7 +340,11 @@ func _poser_herbes_et_pots() -> void:
 		var pot := Pot.new()
 		pot.position = Vector2(c * TUILE)
 		add_child(pot)
-		pot.initialiser(_image("pot_%d" % (1 + (c.x * 7 + c.y * 3) % 6)), Pot.COULEURS[(c.x + c.y) % 3])
+		var hd_pot := Ecran.charger_hd("v_pot_bleu" if (c.x + c.y) % 2 == 0 else "v_pot_ocre")   # pots HD du village (sinon ceux du donjon)
+		if hd_pot != null:
+			pot.initialiser(hd_pot, Pot.COULEURS[1 if (c.x + c.y) % 2 == 0 else 0])
+		else:
+			pot.initialiser(_image("pot_%d" % (1 + (c.x * 7 + c.y * 3) % 6)), Pot.COULEURS[(c.x + c.y) % 3])
 		pot.butin = true
 
 
@@ -348,7 +352,8 @@ func _poser_herbes_et_pots() -> void:
 func _poser_coffres() -> void:
 	var images: Array[Texture2D] = []
 	for i in range(1, 6):
-		images.append(_image("coffre_%d" % i))
+		var hd_coffre := Ecran.charger_hd("v_coffre_%d" % i)   # coffre HD du village (le donjon garde le sien)
+		images.append(hd_coffre if hd_coffre != null else _image("coffre_%d" % i))
 	for ligne in coffres:
 		var m := ligne.split("|", false, 1)
 		var t := m[0].strip_edges().split(" ", false)

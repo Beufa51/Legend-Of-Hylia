@@ -178,8 +178,9 @@ MAISONS = {
     "v_maison_bleue": ((1090, 79, 1706, 657), 0.32, 5, 86),
     "v_maison_rouge": ((2033, 79, 2634, 657), 0.33, 5, 86),     # (lettre R : la maison au toit VERT)
     "v_maison_chaume": ((153, 876, 746, 1435), 0.33, 5, 86),
-    "v_maison_caserne": ((983, 717, 1824, 1437), 0.40, 8, 132),
-    "v_maison_pierre": ((983, 717, 1824, 1437), 0.40, 8, 132),
+    # caserne : planche à part (village_caserne_hd.jpg), vue STRICTEMENT de face comme les autres maisons
+    "v_maison_caserne": ((418, 72, 2404, 1458), 0.359, 8, 132, "village_caserne_hd.jpg"),
+    "v_maison_pierre": ((418, 72, 2404, 1458), 0.359, 8, 132, "village_caserne_hd.jpg"),
     "v_maison_bois": ((1968, 732, 2696, 1437), 0.36, 8, 128),
 }
 COLONNE_PORTE = 2   # Scripts/exterieur.gd::PORTES_MAISONS
@@ -188,9 +189,13 @@ COLONNE_PORTE = 2   # Scripts/exterieur.gd::PORTES_MAISONS
 def maisons():
     """Le dessin est centré sur l'emprise par le jeu : on ajoute une marge transparente d'un côté pour que la PORTE
     tombe pile sur la case de porte (colonne 2 de l'emprise)."""
-    a = np.array(Image.open(O + "village_maisons_hd.jpg").convert("RGB")).astype(int)
-    for nom, (boite, rel, emprise, largeur) in MAISONS.items():
-        im = ajuster(piece(a, boite, 6), largeur * F)
+    planches = {}
+    for nom, def_maison in MAISONS.items():
+        boite, rel, emprise, largeur = def_maison[:4]
+        source = def_maison[4] if len(def_maison) > 4 else "village_maisons_hd.jpg"
+        if source not in planches:
+            planches[source] = np.array(Image.open(O + source).convert("RGB")).astype(int)
+        im = ajuster(piece(planches[source], boite, 6), largeur * F)
         porte_voulue = (COLONNE_PORTE + 0.5) * 16
         d = porte_voulue - ((emprise * 16 - largeur) / 2 + rel * largeur)   # décalage à rattraper (px jeu)
         p = round(abs(2 * d) * F)
@@ -291,19 +296,34 @@ PNJ = {   # nom du perso dans le jeu -> (rangée de la planche, [x face, x dos, 
     "Villager4": (3, [(20, 166), (406, 534), (594, 724)]),
     "Boy": (4, [(26, 149), (407, 530), (600, 717)]),
     "Villager2": (5, [(26, 152), (407, 532), (600, 711)]),
-    "Villager3": (6, [(186, 340), (400, 532), (606, 712)]),
-    "KnightGold": (7, [(966, 1123), (1159, 1309), (1350, 1475)]),
 }
+# Soldat et capitaine : planche à part (gardes_hd.jpg), boîtes (x0, y0, x1, y1) face / dos / profil.
+GARDES = {
+    "Villager3": [(102, 38, 532, 908), (954, 31, 1372, 908), (1556, 82, 2244, 908)],
+    "KnightGold": [(44, 981, 662, 1888), (831, 981, 1482, 1888), (1703, 981, 2192, 1888)],
+}
+# Petites figurines parasites que Gemini a glissées sur la planche : effacées (passées en magenta) avant la découpe.
+PARASITES_GARDES = [(1541, 256, 1684, 465), (603, 969, 716, 1173), (602, 1202, 713, 1412), (1363, 1202, 1486, 1412)]
 HAUTEUR_PNJ = 26     # px jeu (le héros en fait ~25)
 CASE = 32 * F        # case de la planche (HD)
 PIEDS = 28 * F       # ligne des pieds dans la case
 
 
+def effacer(a, boites):
+    a = a.copy()
+    for (x0, y0, x1, y1) in boites:
+        a[y0 - 4:y1 + 4, x0 - 4:x1 + 4] = (255, 0, 255)
+    return a
+
+
 def pnj():
     a = np.array(Image.open(O + "pnj_hd.jpg").convert("RGB")).astype(int)
-    for nom, (rangee, colonnes) in PNJ.items():
-        y0, y1 = PNJ_LIGNES[rangee]
-        poses = [ajuster(piece(a, (x0, y0, x1, y1), 6), None, HAUTEUR_PNJ * F) for (x0, x1) in colonnes]
+    g = effacer(np.array(Image.open(O + "gardes_hd.jpg").convert("RGB")).astype(int), PARASITES_GARDES)
+    persos = {nom: [ajuster(piece(a, (x0, PNJ_LIGNES[r][0], x1, PNJ_LIGNES[r][1]), 6), None, HAUTEUR_PNJ * F) for (x0, x1) in cols]
+              for nom, (r, cols) in PNJ.items()}
+    for nom, boites in GARDES.items():   # les gardes : un peu plus grands (casque, lance), jamais plus larges que la case
+        persos[nom] = [ajuster(piece(g, b, 4), CASE - 6, (HAUTEUR_PNJ + 1) * F) for b in boites]
+    for nom, poses in persos.items():
         def case(im, dy=0, angle=0.0, ecrase=1.0):
             if ecrase != 1.0:
                 im = im.resize((im.width, max(1, round(im.height * ecrase))), Image.LANCZOS)
@@ -508,12 +528,82 @@ def heros():
     print("heros_hd", out.size)
 
 
+# --- ANIMAUX (animaux_hd.jpg) : la pose de PROFIL (tournée vers la droite, comme les planches Ninja Adventure)
+# -> Assets/HD/animal_<nom>.png : 2 images côte à côte (Scripts/animal.gd : hframes = 2) ; image 2 = il picore / respire.
+ANIMAUX = {   # nom -> (boîte du profil, hauteur jeu, image 2 : "picore" ou "respire")
+    "poule_blanche": ((1530, 30, 1877, 446), 13, "picore"),
+    "poule_rousse": ((1726, 510, 2078, 934), 13, "picore"),
+    "chat": ((1727, 1034, 2149, 1350), 10, "respire"),
+    "chien": ((1678, 1437, 2092, 1879), 17, "respire"),
+}
+
+
+def animaux():
+    a = np.array(Image.open(O + "animaux_hd.jpg").convert("RGB")).astype(int)
+    for nom, (boite, h, geste) in ANIMAUX.items():
+        im = ajuster(piece(a, boite, 4), None, h * F)
+        W = (im.width + 6 + F - 1) // F * F
+        H = (im.height + 6 + F - 1) // F * F
+        def cadre(x):
+            c = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            c.alpha_composite(x, ((W - x.width) // 2, H - x.height))
+            return c
+        if geste == "picore":   # penchée en avant (pivot aux pattes)
+            im2 = im.rotate(-18, resample=Image.BICUBIC, expand=True, center=(im.width * 0.4, im.height))
+        else:                   # respire : un peu écrasé
+            im2 = im.resize((im.width, max(1, round(im.height * 0.96))), Image.LANCZOS)
+        out = Image.new("RGBA", (2 * W, H), (0, 0, 0, 0))
+        out.alpha_composite(cadre(im), (0, 0))
+        out.alpha_composite(cadre(im2), (W, 0))
+        out.save(HD + "animal_%s.png" % nom)
+        print("animal", nom, out.size)
+
+
+# --- OBJETS DU VILLAGE (objets_hd.jpg) : coffre (5 images d'ouverture), 2 pots, girouette (mât + coq séparés : le coq tourne).
+def objets_hd():
+    a = np.array(Image.open(O + "objets_hd.jpg").convert("RGB")).astype(int)
+    # COFFRE : même cadre que coffre_1..5 (20x22 jeu), posé en bas ; ferme, ferme, entrouvert (ouvert écrasé), ouvert, ouvert
+    ferme = piece(a, (68, 133, 465, 489), 4)
+    ouvert = piece(a, (741, 59, 1188, 512), 4)
+    e = 16 * F / ferme.width
+    ferme = reduire_hd(ferme, round(ferme.width * e), round(ferme.height * e))
+    ouvert = reduire_hd(ouvert, round(ouvert.width * e), round(ouvert.height * e))
+    mi = ouvert.resize((ouvert.width, round(ouvert.height * 0.85)), Image.LANCZOS)
+    for k, im in enumerate([ferme, ferme, mi, ouvert, ouvert]):
+        c = Image.new("RGBA", (20 * F, 22 * F), (0, 0, 0, 0))
+        c.alpha_composite(im, ((c.width - im.width) // 2, c.height - im.height))
+        c.save(HD + "v_coffre_%d.png" % (k + 1))
+    # POTS : 14 px jeu, dans une case de 16x16 (posés au fond)
+    for nom, boite in (("v_pot_bleu", (1552, 133, 1851, 481)), ("v_pot_ocre", (120, 689, 399, 1013))):
+        im = ajuster(piece(a, boite, 4), 14 * F, 14 * F)
+        c = Image.new("RGBA", (16 * F, 16 * F), (0, 0, 0, 0))
+        c.alpha_composite(im, ((c.width - im.width) // 2, c.height - im.height))
+        c.save(HD + nom + ".png")
+    # GIROUETTE : on coupe aux pattes du coq = la ligne la plus étroite entre le coq et les flèches (vers 28-37 % de la hauteur)
+    g = piece(a, (2356, 75, 2704, 969), 2)
+    larg = (np.array(g)[..., 3] > 128).sum(1)
+    y0, y1 = int(g.height * 0.28), int(g.height * 0.37)
+    coupe = y0 + int(np.argmin(larg[y0:y1]))
+    e = (48 - 13) * F / (g.height - coupe)        # le mât (perchoir -> socle) remplit le bas du cadre 48x48 sous les pattes du coq (y = 13)
+    mat = g.crop((0, coupe, g.width, g.height))
+    coq = g.crop((0, 0, g.width, coupe))
+    mat = reduire_hd(mat, round(mat.width * e), round(mat.height * e))
+    coq = reduire_hd(coq.crop(coq.getbbox()), max(1, round(coq.crop(coq.getbbox()).width * e)), max(1, round(coq.crop(coq.getbbox()).height * e)))
+    c = Image.new("RGBA", (48 * F, 48 * F), (0, 0, 0, 0))
+    c.alpha_composite(mat, ((c.width - mat.width) // 2, c.height - mat.height))
+    c.save(HD + "girouette_mat.png")
+    multiple(coq).save(HD + "girouette_coq.png")
+    print("objets : coffre, pots, girouette", mat.size, coq.size)
+
+
 if __name__ == "__main__":
     sol()   # (d'abord : la rivière et les collines reprennent l'herbe HD)
     riviere()
     relief()
     heros()
     pnj()
+    animaux()
+    objets_hd()
     nature()
     maisons()
     objets_village()

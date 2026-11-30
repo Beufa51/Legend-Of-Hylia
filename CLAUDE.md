@@ -1253,3 +1253,8 @@
 - 2026-11-29 : retour « gros problème de cohérence d'image et de perspective » (village HD). AUDIT (captures réelles) : (1) ombres BORDEAUX opaques sous arbres/objets = magenta de Gemini -> CORRIGÉ (`traiter_hd.py::detourer` : ombre translucide noir-vert) ;
   (2) PERSPECTIVE : la caserne (K/S) est en 3/4 isométrique (mur de côté visible) alors que toutes les autres maisons sont de face -> nouvelle image Gemini à demander ;
   (3) TAILLE DE PIXEL MÉLANGÉE : objets Gemini HD (faux pixels ~4 px écran) + pixel art du jeu (3 px écran) : poules, chat, chien, coffres, pot bleu, girouette, soldat et capitaine (ancien style) -> planches Gemini HD à demander (prompts donnés).
+- 2026-11-30 : **PLANCHES HD « COHÉRENCE » INTÉGRÉES** (originaux renommés : `village_caserne_hd`, `animaux_hd`, `objets_hd`, `gardes_hd` .jpg ; tests village/maison/scènes TOUT BON + captures réelles, pas joué) :
+  `traiter_hd.py` : CASERNE vue de face (K et S, 5e valeur de `MAISONS` = planche source) ; SOLDAT `Villager3` et CAPITAINE `KnightGold` (`GARDES`, figurines parasites effacées par `effacer`/`PARASITES_GARDES`) ;
+  ANIMAUX `animaux()` -> `Assets/HD/animal_<poule_blanche|poule_rousse|chat|chien>.png` (profil, 2 images : picore / respire ; `animal.gd::ANIMAUX_HD`, pieds recalés) ;
+  OBJETS `objets_hd()` -> `v_coffre_1..5` (coffres du VILLAGE seulement, le donjon garde `coffre_*`), `v_pot_bleu|ocre` (pots du village), `girouette_mat` + `girouette_coq` (coupés aux pattes du coq).
+  NB : dans `Tests/capturer_ecrans`, les PNJ peuvent paraître derrière les maisons (le tri devant/derrière ne tourne que dans l'écran du joueur) : pas un bug du jeu.

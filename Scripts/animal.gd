@@ -32,6 +32,14 @@ var _image_chrono := 0.0
 var _dernier_coup := -10.0
 var _plumes: CPUParticles2D
 
+# Planche pixel (Ninja Adventure) -> sa version HD (Outils/traiter_hd.py::animaux), utilisée si le fichier existe.
+const ANIMAUX_HD := {
+	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetWhite.png": "animal_poule_blanche",
+	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetBrown.png": "animal_poule_rousse",
+	"res://Assets/Ninja_adventure/Actor/Animal/Cat/SpriteSheet.png": "animal_chat",
+	"res://Assets/Ninja_adventure/Actor/Animal/Dog/SpriteSheet.png": "animal_chien",
+}
+
 
 func initialiser(planche: String, vitesse: float, peureux: bool, espece: String, zone: Rect2) -> void:
 	_vitesse = vitesse
@@ -47,9 +55,13 @@ func initialiser(planche: String, vitesse: float, peureux: bool, espece: String,
 	collision.shape = forme
 	add_child(collision)
 	_sprite = Sprite2D.new()
-	_sprite.texture = load(planche)
+	var hd: Texture2D = Ecran.charger_hd(ANIMAUX_HD.get(planche, "")) if ANIMAUX_HD.has(planche) else null
+	_sprite.texture = hd if hd != null else load(planche)
 	_sprite.hframes = 2
 	_sprite.position = Vector2(0, -5)
+	if hd != null:   # version HD (Assets/HD/animal_*.png) : lissée, pattes posées au même endroit que la planche pixel
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite.position = Vector2(0, 3.0 - hd.get_height() / 2.0)
 	add_child(_sprite)
 	if espece == "poule":
 		add_to_group("poules")
