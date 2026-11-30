@@ -209,9 +209,9 @@ for _x in range(16, 22):
     ouest[10][_x] = 'f' if _x % 2 == 0 else 'g'
     ouest[11][_x] = 'w' if _x % 2 == 0 else 'f'
 pnjs_ouest = [
-    "Woman 10 9 haut | Colette | [q_panier_rendu] Mon linge sèche, et mon cœur est léger : merci ! Moi, je préfère les coqs de ma basse-cour. ## [q_panier_trouve] Mon panier de linge ! Et pas une chaussette de perdue ! // Tiens, tu l'as bien mérité : des rubis, et un insigne de ma collection. >> q_panier_rendu,rubis:60,insigne_q_colette ## [q_panier_pris] Mon panier a été emporté par le vent, vers l'est de l'allée de la Forteresse. Il y aurait une source cachée, derrière un rocher fissuré... ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve. // Dis-moi, le vent a emporté mon panier de linge jusque dans les bois, à l'est de l'allée de la Forteresse. // Personne n'ose y aller. Tu pourrais le chercher ? >> q_panier_pris",
+    "Woman 10 9 haut | Colette | [q_panier_rendu] Mon linge sèche, et mon cœur est léger : merci ! Moi, je préfère les coqs de ma basse-cour. ## [q_panier_trouve] Mon panier de linge ! Et pas une chaussette de perdue ! // Tiens, tu l'as bien mérité : des rubis, et un insigne de ma collection. >> q_panier_rendu,rubis:60,insigne_q_colette ## [q_panier_pris] Mon panier a été emporté par le vent, vers l'est de l'allée de la Forteresse. Il y aurait une source cachée, derrière des ronces épaisses... ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve. // Dis-moi, le vent a emporté mon panier de linge jusque dans les bois, à l'est de l'allée de la Forteresse. // Personne n'ose y aller. Tu pourrais le chercher ? >> q_panier_pris",
     "OldMan 9 7 droite | Vieux Gaspard | [fragment_gauche] Une aile entière... Ton père n'a jamais dépassé la quatrième plume. // Il serait fier. Moi aussi, petite. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // Ton père tenait la lance avant toi. Garde-la bien, petite.",
-    "Boy 20 8 gauche | Tom | [q_pot_rendu] Mon pot de fleurs trône sur ma fenêtre, grâce à toi ! // Un conseil : n'embête pas les poules. Elles se vengent. ## [q_pot_trouve] Mon pot de fleurs ! Maman ne me grondera pas ! // Tiens, pour toi : des rubis, et un insigne que j'avais trouvé. >> q_pot_rendu,rubis:30,insigne_q_tom ## [q_pot_pris] Le vent a emporté mon pot dans un bois secret ! On dit qu'un sentier caché part de l'allée de la Forteresse, vers l'ouest. Cherche un rocher qui a l'air fissuré... ## Oh non, le vent a emporté le pot de fleurs de Maman ! // Il a volé dans un bois dont personne ne connaît l'entrée. Tu peux le retrouver pour moi ? Tu as une lance : les rochers fissurés, ça se brise ! >> q_pot_pris",
+    "Boy 20 8 gauche | Tom | [q_pot_rendu] Mon pot de fleurs trône sur ma fenêtre, grâce à toi ! // Un conseil : n'embête pas les poules. Elles se vengent. ## [q_pot_trouve] Mon pot de fleurs ! Maman ne me grondera pas ! // Tiens, pour toi : des rubis, et un insigne que j'avais trouvé. >> q_pot_rendu,rubis:30,insigne_q_tom ## [q_pot_pris] Le vent a emporté mon pot dans un bois secret ! On dit qu'un sentier caché part de l'allée de la Forteresse, vers l'ouest. Cherche un sentier barré de ronces épaisses... ## Oh non, le vent a emporté le pot de fleurs de Maman ! // Il a volé dans un bois dont personne ne connaît l'entrée. Tu peux le retrouver pour moi ? Tu as une lance : les ronces, ça se coupe ! >> q_pot_pris",
 ]
 animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 
@@ -263,7 +263,7 @@ put(sentier2, 'b', (1, 9), (8, 10), (11, 9), (17, 9), (23, 5), (0, 4), (4, 10));
 put(sentier2, 'w', (4, 5), (10, 5), (16, 10), (22, 10)); put(sentier2, 'g', (12, 9), (19, 5), (2, 9)); put(sentier2, 'f', (7, 5), (20, 9))
 passages_sentier1 = ["9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »"]
 animaux_sentier = ['c 6 7']
-pnjs_sentier2 = ["Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_ermite] Alors, ce petit trésor ? Les vieux rochers gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : les rochers fissurés, tout au bout à gauche, cachent parfois un trésor. Frappe-les ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu."]
+pnjs_sentier2 = ["Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_ermite] Alors, ce petit trésor ? Les ronces gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : les ronces épaisses, tout au bout à gauche, cachent parfois un trésor. Coupe-les à la lance ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu."]
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
 #     Entrée par l'ouest (la place). L'est mène à la maison du héros (pas encore construite) : fermé.
@@ -535,7 +535,7 @@ def allee(cote):
     return g
 allee_g = allee('gauche')
 allee_d = allee('droite')
-chemin(allee_g, 8, 10, 6, 8)      # SECRET : un chemin part vers l'ouest dans la forêt, barré par un rocher fissuré (voir « passage_bois » dans COFFRES)
+chemin(allee_g, 8, 10, 6, 8)      # SECRET : un chemin part vers l'ouest dans la forêt, barré par des ronces (voir « passage_bois » dans COFFRES)
 chemin(allee_d, 14, 16, 6, 8)     # SECRET : idem vers l'est (« passage_source »)
 
 # --- ENTRÉE DE L'AILE GAUCHE (1,0) : 5 plumes de pierre de plus en plus hautes vers la droite ; porte au centre ; on y arrive par le sud (verger)
@@ -575,7 +575,7 @@ put(est, 'f', (2, 2), (6, 3)); put(est, 'g', (4, 1), (7, 3)); put(est, 'w', (1, 
 
 # COFFRES et SECRETS sur les terrasses : ("x y drapeau | texte") et ("sx sy cx cy drapeau | texte" : rocher fissuré en (sx,sy), coffre caché en (cx,cy)). Chaque coffre donne un INSIGNE de la Garde (10 en tout, voir Etat.TOTAL_INSIGNES).
 INS = "Un insigne de la Garde ! (%d / 14)"
-# --- LES DEUX ÉCRANS SECRETS (au-delà des allées de la Forteresse, derrière un rocher fissuré à briser à la lance) ---
+# --- LES DEUX ÉCRANS SECRETS (au-delà des allées de la Forteresse, derrière des ronces à couper à la lance) ---
 def foret_dense(g):
     """Remplit l'écran d'arbres 3x3 en quinconce ; les chemins et la clairière en retirent ensuite (finaliser -> nettoyer_arbres)."""
     for yy in (0, 3, 6, 9):
@@ -710,7 +710,7 @@ PROFONDEURS = {'AlleeGauche': {'O': 8}, 'AlleeDroite': {'E': 8}, 'BoisSecret': {
 RELIEF = {'GrandChemin': (terrasses_grand, escaliers_grand), 'Parvis': (terrasses_parvis, escaliers_parvis), 'VillageEst': (terrasses_est, escaliers_est), 'Verger': (terrasses_verger, escaliers_verger), 'TerrainGarde': (terrasses_terrain, escaliers_terrain), 'RouteSud': (terrasses_route, escaliers_route)}
 for _nom, (_s, _g) in SORTIES.items():
     finaliser(_g, _s, PROFONDEURS.get(_nom), *RELIEF.get(_nom, ((), ())))
-put(allee_g, 'b', (8, 6), (8, 8))      # les buissons qui flanquent le rocher fissuré (8,7)
+put(allee_g, 'b', (8, 6), (8, 8))      # les buissons qui flanquent les ronces (8,7)
 put(allee_d, 'b', (16, 6), (16, 8))    # idem (16,7)
 for _nom, (_g, _x0, _x1, _y0, _y1) in CLAIRIERES.items():
     for _y in range(_y0, _y1 + 1):

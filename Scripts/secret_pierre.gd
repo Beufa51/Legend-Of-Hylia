@@ -1,8 +1,8 @@
 extends StaticBody2D
 class_name SecretPierre
-# Un ROCHER FISSURÉ : un coup de lance le brise et révèle un secret (un coffre caché, voir exterieur.gd::_poser_coffres).
+# Des RONCES ÉPAISSES : un coup de lance les coupe (gerbe de feuilles) et révèle un secret (un coffre caché, voir exterieur.gd::_poser_coffres).
 
-const SON := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Impact3.wav"
+const SON := "res://Assets/Ninja_adventure/Audio/Sounds/Whoosh & Slash/Slash2.wav"
 
 var _revele: Callable
 var _casse := false
@@ -37,6 +37,9 @@ func frapper() -> void:
 		lecteur.play()
 		lecteur.finished.connect(lecteur.queue_free)
 	_revele.call()
+	for i in 9:   # gerbe de feuilles sombres
+		var a := TAU * i / 9.0
+		FeuilleVolante.lancer(get_parent(), position + Vector2(8, 8), Vector2(cos(a), sin(a) - 0.6) * randf_range(40, 80), randf_range(0.5, 0.9), Color(0.2, 0.45, 0.16))
 	var t := create_tween()
 	t.tween_property(self, "modulate:a", 0.0, 0.25)
 	t.tween_callback(queue_free)

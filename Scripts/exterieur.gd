@@ -464,12 +464,12 @@ func _poser_coffres() -> void:
 		var pierre := SecretPierre.new()
 		pierre.position = Vector2(int(t[0]), int(t[1])) * TUILE
 		add_child(pierre)
-		pierre.initialiser(_image("v_roche_fissuree"), func():
+		pierre.initialiser(_image("v_ronces_m"), func():
 			Etat.noter("secret_" + drapeau)
 			if sans_coffre:
 				Etat.annoncer(texte if texte != "" else "Un passage secret s'ouvre !")
 			else:
-				Etat.annoncer("Un coffre était caché derrière le rocher !")
+				Etat.annoncer("Un coffre était caché derrière les ronces !")
 				_creer_coffre(case_coffre, drapeau, texte, images))
 
 
