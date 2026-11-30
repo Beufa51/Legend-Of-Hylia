@@ -39,7 +39,7 @@ def chemin(g, x0, x1, y0, y1):
 # --- Emprises des objets (même table que Scripts/exterieur.gd::OBJETS_G) : sert à retirer/fermer proprement ---
 EMPRISES = {'A': (3, 3), 'a': (3, 3), 'P': (3, 3), 'r': (1, 1), 'W': (2, 2), 'e': (2, 1), 'j': (1, 2), 'b': (1, 1), 'B': (1, 1), 'o': (1, 1),
             'x': (1, 1), 'n': (1, 1), 'u': (1, 1), 'z': (1, 1), 'C': (6, 2), 'D': (6, 2), 'V': (3, 1), 'X': (3, 1), 'E': (3, 2), 'Q': (3, 3), '~': (1, 1),
-            'f': (1, 1), 'g': (1, 1), 'w': (1, 1)}
+            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1)}
 NON_BLOQUANTS = set('fgw=')          # fleurs et pont : on marche dessus
 def emprise(c):
     if c in TAILLES_MAISONS: return TAILLES_MAISONS[c]
@@ -140,7 +140,7 @@ put(place, 'b', (0, 11), (1, 11), (23, 11), (24, 11))
 # Maisons (portes en bas : colonnes 4 et 20)
 maison(place, 'M', 3, 2); maison(place, 'T', 18, 2)   # maisons 7x4 : portes en (5,6) et (20,6)
 # Statue du coq au centre, bannières de part et d'autre
-put(place, 'Q', (11, 4)); put(place, 'j', (9, 5), (15, 5))   # girouette 3x3 au centre
+put(place, 'Q', (11, 4))   # girouette 3x3 au centre
 # Marché (en bas à gauche) et puits (en bas à droite)
 put(place, 'E', (4, 9)); put(place, 'o', (3, 9))
 # DEVANTURE DE LA BOUTIQUE (maison de gauche) : enseigne au-dessus de la porte, tonneau de pommes, caisse de légumes, panier d'oeufs
@@ -654,22 +654,36 @@ def _voisin(g, x, y, lettres):
 def _libre(g, x, y):
     return 1 <= x < W - 1 and 2 <= y < H - 2 and g[y][x] == '.'
 EXEMPTES = {'TerrainGarde', 'Ferme', 'Champ'}   # estrade d'entraînement, ferme et champ : leur logique est propre
+ANCRES_BANNIERE = ANCRES | set('FGJHUVXCDQK')
+RAPPORT = {'bannieres': 0, 'orphelins': 0, 'fleurs': 0, 'pots': 0, 'ajoutes': 0}
 for _nom, _gr, _g, _p in ecrans:
     if _nom in EXEMPTES: continue
-    for y in range(H):   # 1) tonneaux et caisses orphelins
+    for y in range(H):
         for x in range(W):
-            if _g[y][x] in 'ox' and not _voisin(_g, x, y, ANCRES): _g[y][x] = '.'
+            c = _g[y][x]
+            if c in 'ox' and not _voisin(_g, x, y, ANCRES | set('%')): _g[y][x] = '.'; RAPPORT['orphelins'] += 1       # 1) tonneaux / caisses orphelins
+            elif c == 'j' and not _voisin(_g, x, y, ANCRES_BANNIERE): _g[y][x] = '.'; RAPPORT['bannieres'] += 1         # 2) drapeaux qui flottent sur rien
+            elif c in 'fgw':                                                                                          # 3) fleur seule au milieu d'un pré
+                if not _voisin(_g, x, y, ANCRES) and not any(_g[yy][xx] in 'fgw' for yy in range(max(0, y - 2), min(H, y + 3)) for xx in range(max(0, x - 2), min(W, x + 3)) if (xx, yy) != (x, y)):
+                    _g[y][x] = '.'; RAPPORT['fleurs'] += 1
+    for y in range(H):   # 4bis) la place est un vrai lieu de vie : deux bancs face à la girouette
+        for x in range(W):
+            if _g[y][x] == 'Q': _g[y + 2][x - 3] = '%'; _g[y + 2][x + 3] = '%'; RAPPORT['ajoutes'] += 2
     maisons_ici = [(x, y, _g[y][x]) for y in range(H) for x in range(W) if _g[y][x] in ANCRES - set('EWQ')]
     pots = [tuple(map(int, q.split())) for q in _p.get('pots_village', [])]
-    pots = [q for q in pots if _voisin(_g, q[0], q[1], ANCRES | set('ox'))]   # 2) pots orphelins retirés
-    for (x, y, c) in maisons_ici:   # 3) tas logique sur les côtés de chaque maison
+    n0 = len(pots)
+    pots = [q for q in pots if _voisin(_g, q[0], q[1], ANCRES | set('ox6'))]   # 4) pots orphelins retirés
+    RAPPORT['pots'] += n0 - len(pots)
+    for k, (x, y, c) in enumerate(maisons_ici):   # 5) décor logique de chaque maison : bac à fleurs à gauche, bûches (ou tonneau) à droite
         w, h = TAILLES_MAISONS[c]
         bas = y + h - 1
-        if _libre(_g, x + w, bas) and not _voisin(_g, x + w, bas, set('ox')): _g[bas][x + w] = 'o'
-        if _libre(_g, x + w, bas - 1) and _g[bas][x + w] == 'o' and not _voisin(_g, x + w, bas - 1, set('x')): _g[bas - 1][x + w] = 'x'
-        if _libre(_g, x - 1, bas) and (x - 1, bas) not in pots: pots.append((x - 1, bas))
+        if _libre(_g, x - 2, bas) and _libre(_g, x - 1, bas): _g[bas][x - 2] = '7'; RAPPORT['ajoutes'] += 1
+        elif _libre(_g, x - 1, bas): _g[bas][x - 1] = '8' if k % 2 else '0'; RAPPORT['ajoutes'] += 1
+        if _libre(_g, x + w, bas) and _libre(_g, x + w + 1, bas): _g[bas][x + w] = '6'; RAPPORT['ajoutes'] += 1
+        elif _libre(_g, x + w, bas): _g[bas][x + w] = 'o'; RAPPORT['ajoutes'] += 1
     if pots: _p['pots_village'] = ["%d %d" % q for q in pots]
     elif 'pots_village' in _p: del _p['pots_village']
+print('[cohérence] retirés :', RAPPORT)
 for _x in range(W):   # Queue : sous la façade, la bande de sol de l'image (haies sur les bords)
     for _y in (12, 13):
         queue[_y][_x] = ':' if _x in (11, 12, 13) else '.'
