@@ -116,8 +116,8 @@ def habiller(a, vue, lance=True, bouclier=True):
     m = np.zeros(c.shape, bool)
     if vue in ("bas", "droite"):
         sens = 1 if vue == "bas" else -1       # de profil il file vers l'ARRIÈRE (à gauche pour un héros tourné vers la droite)
-        pente = 0.4 if vue == "bas" else 0.7
-        for k, w in enumerate([6, 6, 6, 5, 5, 4, 3, 2, 1]):
+        pente = 0.3 if vue == "bas" else 0.5
+        for k, w in enumerate([4, 4, 3, 3, 2, 1]):
             g = cx - w // 2 + int(round(sens * k * pente))
             for x in range(g, g + w):
                 if 0 <= haut - k < c.shape[0]:
@@ -197,11 +197,11 @@ def ajouter_lance(a, vue, haut, x0, x1, bas_tete, glisse=0, tendue=0):
         noir(a, xm + tendue + 4, yh)
         return
     if vue == "droite":
-        xs = x1 + 1   # de profil, tenue devant (côté regard)
+        xs = x1 - 1   # de profil, tenue contre le corps, devant lui
     elif vue == "bas":
-        xs = x0 - 2
+        xs = x0 + 1   # collée au bras, la main dessus
     else:
-        xs = x1 + 2
+        xs = x1 - 1
     y_pointe = haut - 1 + glisse
     y_pied = bas_tete + 7 + glisse
     for y in range(y_pointe + 5, y_pied):
