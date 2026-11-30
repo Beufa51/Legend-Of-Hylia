@@ -344,12 +344,17 @@ func ouvrir_menu_deco() -> void:
 		{"texte": "Peindre les murs", "couleur": Decors.COULEURS_MURS[Etat.peinture["murs"]]["couleur"]},
 		{"texte": "Changer le sol", "couleur": Decors.COULEURS_SOL[Etat.peinture["sol"]]["couleur"]},
 		{"texte": "Fermer"}])
-	menu.choisi.connect(func(i):
-		await get_tree().create_timer(0.2).timeout   # (le menu finit de se fermer)
-		match i:
-			0: ouvrir_decoration()
-			1: _menu_peinture("murs")
-			2: _menu_peinture("sol"))
+	menu.choisi.connect(_suite_menu_deco)
+
+
+func _suite_menu_deco(i: int) -> void:
+	await get_tree().create_timer(0.2).timeout   # (le menu finit de se fermer)
+	if i == 0:
+		ouvrir_decoration()
+	elif i == 1:
+		_menu_peinture("murs")
+	elif i == 2:
+		_menu_peinture("sol")
 
 
 # Le mode décoration (placer les meubles à la souris / au curseur).
