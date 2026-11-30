@@ -62,6 +62,13 @@ const OBJETS_G := {
 	"3": ["v_tonneau_pommes", Vector2i(1, 2), true, 0.0],
 	"4": ["v_caisse_legumes", Vector2i(2, 1), true, 0.0],
 	"5": ["v_panier_oeufs", Vector2i(1, 1), true, 0.0],
+	# Décor de façade (planche Gemini, Outils/traiter_decor_facade.py) : toujours posé CONTRE un bâtiment ou autour d'une place
+	"6": ["v_buches", Vector2i(2, 1), true, 0.0],
+	"7": ["v_bac_fleurs", Vector2i(2, 1), true, 0.0],
+	"%": ["v_banc_place", Vector2i(2, 1), true, 0.0],
+	"8": ["v_jarres", Vector2i(1, 1), true, 0.0],
+	"9": ["v_echelle", Vector2i(2, 1), true, 0.0],
+	"0": ["v_panier_linge", Vector2i(1, 1), true, 0.0],
 	# LA PROPRIÉTÉ : terrain envahi (ronces, mauvaises herbes, vieille brouette, panneau penché) puis remis en état (épouvantail, brouette neuve, boîte aux lettres...). Images : Outils/traiter_hd2.py
 	"c": ["v_ronces_m", Vector2i(1, 1), true, 0.04],
 	"y": ["v_ronces_g", Vector2i(2, 2), true, 0.03],
