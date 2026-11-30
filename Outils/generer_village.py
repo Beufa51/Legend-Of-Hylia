@@ -219,7 +219,7 @@ put(prop_revele, 'i', (20, 9)); put(prop_revele, 'k', (1, 8)); put(prop_revele, 
 put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
 put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
 jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
-ennemis_prop = ["slime 5 5", "slime 8 9", "champignon 4 8", "crane 16 10", "crane 21 4", "champignon 19 8"]
+ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 21 4", "chef_gobelin 18 7"]   # (slime / champignon / crane de Ninja Adventure restent disponibles)
 pnjs_prop = ["Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
 animaux_prop = []
 

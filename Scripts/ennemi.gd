@@ -3,7 +3,9 @@ class_name Ennemi
 # Un MONSTRE optionnel (la propriété à vendre est infestée). Aucune attaque à distance : il se promène, te poursuit si tu
 # t'approches, te touche au contact (1 cœur, jamais plus ; à 0 cœur on se réveille dans son lit). Deux ou trois coups de lance le battent.
 # Il lâche des rubis. Les planches sont celles du pack Ninja Adventure (64x64 : 4 colonnes = bas, haut, gauche, droite ; lignes = images).
-# POUR UN AUTRE PACK (gobelins...) : ajouter un type dans TYPES (image, taille de case, lignes d'animation).
+# Pack Craftpix (dossier ennemies/, planches fabriquées par Outils/traiter_ennemis.py dans Assets/Ennemis/) : 3 plantes carnivores (pixel art 64x64, 6 images)
+# et 3 gobelins (cases de 96 px = 3x la taille jeu, affichés à 1/3 en filtre linéaire). Même format : 4 colonnes = directions, lignes = images.
+# POUR UN AUTRE PACK : ajouter un type dans TYPES ("images" = lignes de l'animation de marche, "hd" = planche 3x, "decalage" = position du sprite).
 
 signal vaincu
 
@@ -12,6 +14,12 @@ const TYPES := {
 	"slime":      {"image": DOSSIER + "Slime/Slime.png",           "case": 16, "pv": 2, "vitesse": 26.0, "vue": 72.0, "gain": 5},
 	"champignon": {"image": DOSSIER + "Mushroom/mushroom.png",     "case": 16, "pv": 1, "vitesse": 20.0, "vue": 56.0, "gain": 2},
 	"crane":      {"image": DOSSIER + "Skull/SpriteSheet.png",     "case": 16, "pv": 2, "vitesse": 36.0, "vue": 84.0, "gain": 9},
+	"plante_rouge":    {"image": "res://Assets/Ennemis/plante_rouge.png",    "case": 64, "pv": 2, "vitesse": 22.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
+	"plante_bleue":    {"image": "res://Assets/Ennemis/plante_bleue.png",    "case": 64, "pv": 2, "vitesse": 24.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
+	"plante_violette": {"image": "res://Assets/Ennemis/plante_violette.png", "case": 64, "pv": 3, "vitesse": 28.0, "vue": 72.0, "gain": 9,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
+	"gobelin":         {"image": "res://Assets/Ennemis/gobelin.png",         "case": 96, "pv": 2, "vitesse": 34.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5)},
+	"gobeline":        {"image": "res://Assets/Ennemis/gobeline.png",        "case": 96, "pv": 2, "vitesse": 38.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5)},
+	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 96, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -6)},
 }
 const SON_COUP := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
 const SON_MORT := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit3.wav"
@@ -54,8 +62,12 @@ func _ready() -> void:
 	c.position = Vector2(0, 2)
 	add_child(c)
 	_sprite = Sprite2D.new()
-	_sprite.texture = load(_def["image"]) if ResourceLoader.exists(_def["image"]) else null
+	_sprite.texture = Ecran.charger_brut(_def["image"])   # (marche même si Godot n'a pas encore importé le PNG)
 	_sprite.region_enabled = true
+	_sprite.position = _def.get("decalage", Vector2.ZERO)
+	if _def.get("hd", false):   # planche 3x : affichée à 1/3, lissée
+		_sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(_sprite)
 	_temps = randf() * 3.0
 	_afficher()
@@ -66,7 +78,8 @@ func _ready() -> void:
 
 func _afficher() -> void:
 	var k: int = _def["case"]
-	var ligne: int = IMAGES_MARCHE[int(_temps * 6.0) % IMAGES_MARCHE.size()]
+	var images: Array = _def.get("images", IMAGES_MARCHE)
+	var ligne: int = images[int(_temps * 6.0) % images.size()]
 	_sprite.region_rect = Rect2(DIRECTIONS[_dir] * k, ligne * k, k, k)
 
 
@@ -144,7 +157,7 @@ func _mourir() -> void:
 		Butin.creer(get_parent(), position, "coeur")
 	vaincu.emit()
 	var t := create_tween().set_parallel(true)
-	t.tween_property(_sprite, "scale", Vector2(1.4, 0.1), 0.25)
+	t.tween_property(_sprite, "scale", _sprite.scale * Vector2(1.4, 0.1), 0.25)
 	t.tween_property(_sprite, "modulate:a", 0.0, 0.25)
 	await t.finished
 	queue_free()
