@@ -155,6 +155,15 @@ animaux_place = ['c 9 9', 'c 15 10', 'h 14 4', 'k 6 7', 'd 17 8']
 
 TAILLES_MAISONS = {'M': (8, 3), 'N': (5, 3), 'T': (5, 3), 'R': (5, 3), 'S': (8, 3), 'L': (8, 3), 'K': (8, 3), 'U': (7, 3), 'F': (25, 12), 'G': (25, 12), 'J': (25, 12), 'H': (25, 12)}   # F G J H = façades des entrées du donjon (25x12 cases, images Gemini, collées en haut de l'écran)
 
+def parcelle(g, x0, y0, x1, y1, porte=(), cote='S'):
+    """Une PARCELLE clôturée par une haie de buissons (comme les jardins de Kakariko) : rectangle x0..x1 / y0..y1, avec une OUVERTURE (`porte` = colonnes ou rangées laissées vides)."""
+    degager_zone(g, x0, x1, y0, y1)
+    for x in range(x0, x1 + 1):
+        for y in (y0, y1):
+            if not (cote in 'SN' and y == (y1 if cote == 'S' else y0) and x in porte): g[y][x] = 'b'
+    for y in range(y0, y1 + 1):
+        for x in (x0, x1): g[y][x] = 'b'
+
 def degager_maisons(g):
     """Retire du plan tout décor (fleurs, tonneaux...) posé SOUS une maison."""
     for y in range(H):
@@ -304,6 +313,11 @@ put(heros, 'P', (18, 2), (20, 5), (21, 10))
 put(heros, 'o', (14, 4), (16, 9))
 put(heros, 'f', (8, 3), (15, 5), (10, 10), (18, 9)); put(heros, 'g', (9, 5), (14, 5), (6, 10), (20, 9))
 put(heros, 'w', (13, 3), (8, 11), (17, 6), (4, 9), (21, 7))
+# le jardin de Maman : parcelle clôturée de haies, massifs de fleurs en rangées, 2 bacs, une porte face au chemin
+parcelle(heros, 14, 1, 22, 5, porte=(17, 18))
+for k, x in enumerate(range(15, 22)):
+    put(heros, 'fgw'[k % 3], (x, 2)); put(heros, 'wfg'[k % 3], (x, 4))
+put(heros, '7', (15, 3), (19, 3))
 animaux_heros = ['c 15 7', 'k 10 6']
 passages_heros = ["6 6 InterieurHeros 12 9"]
 
@@ -368,14 +382,22 @@ for y in (3, 7):                                       # le verger : arbres rond
         put(verger, 'a' if (k + y) % 2 else 'A', (x, y + (k % 2)))
 for k, x in enumerate((15, 18, 21)):                   # et sous la terrasse, à droite
     put(verger, 'P' if k == 1 else 'A', (x, 8 + (k % 2)))
-put(verger, 'B', (9, 4), (14, 8), (10, 9))
-put(verger, 'u', (10, 6), (14, 10)); put(verger, 'n', (10, 7))
-put(verger, 'f', (10, 2), (14, 2), (10, 12), (17, 2), (21, 3)); put(verger, 'g', (14, 9), (10, 5), (19, 2), (20, 4)); put(verger, 'w', (14, 5), (10, 10), (14, 12), (18, 3), (21, 2))
+put(verger, 'B', (14, 8))
+# LE VERGER EN RANGÉES : 2 rangées de 3 pommiers alignés sur une grille (allées de 1 case entre les arbres), massifs de fleurs dans les allées
+degager_zone(verger, 0, 10, 3, 10)
+for yy in (3, 7):
+    for k, xx in enumerate((0, 4, 8)):
+        put(verger, 'A' if (k + yy) % 2 else 'a', (xx, yy))
+for xx, lettres in ((3, 'wg'), (7, 'gw')):
+    for k, yy in enumerate((4, 5, 8, 9)): put(verger, lettres[k % 2], (xx, yy))
+put(verger, 'n', (10, 10))
+put(verger, 'u', (14, 10))
+put(verger, 'f', (14, 2), (17, 2), (21, 3)); put(verger, 'g', (14, 9), (19, 2), (20, 4)); put(verger, 'w', (14, 5), (14, 12), (18, 3), (21, 2))
 # RELIEF : une terrasse (verger en hauteur) à droite, avec son escalier
 terrasses_verger = ["16 1 7 6"]
 escaliers_verger = ["18 4"]
 animaux_verger = ['c 8 6', 'h 15 6']
-pnjs_verger = ["OldMan 10 8 droite | Jardinier Anselme | Mes pommiers ont vu passer bien des recrues. // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. // Prends ton temps : l'épreuve ne se gagne pas en courant. ... Quoique tu aies un joli coup de jarret."]
+pnjs_verger = ["OldMan 10 6 droite | Jardinier Anselme | Mes pommiers ont vu passer bien des recrues. // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. // Prends ton temps : l'épreuve ne se gagne pas en courant. ... Quoique tu aies un joli coup de jarret."]
 
 # --- TERRAIN DE LA GARDE (3,1) : l'aile droite du coq, entre le temple (nord) et la caserne (sud).
 terrain = vide()
@@ -588,7 +610,7 @@ HERBES = {
     'VillageOuest': ["3 10 7 3", "15 10 8 3", "3 3 7 1"],
     'PlaceDuCoq': ["16 3 8 1", "7 9 4 2", "15 9 3 2"],
     'VillageEst': ["1 9 9 4", "15 9 7 3"],
-    'MaisonHeros': ["1 3 7 1", "15 3 3 3", "4 9 12 2"],
+    'MaisonHeros': ["1 3 7 1", "4 9 12 2"],
     'Riviere': ["1 9 8 3", "14 9 9 3"],
     'RouteSud': ["1 5 9 5", "14 5 9 5"],
     'Champ': ["2 3 14 9"],
