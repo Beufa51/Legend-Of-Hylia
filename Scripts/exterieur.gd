@@ -132,6 +132,7 @@ func _ready() -> void:
 	_poser_minijeu()
 	_poser_coffres()
 	_poser_herbes_et_pots()
+	lisser_hd(self)   # images HD (Assets/HD/) : lissées
 
 
 # Le vent : les petites plantes se décalent d'un pixel selon une vague qui traverse l'écran.
@@ -172,7 +173,10 @@ func _process(delta: float) -> void:
 		for h in _hauts:
 			if pres_porte:
 				break
-			if local.x > h[2].x and local.x < h[2].y and local.y + 6.0 < h[1] - TUILE:
+			# derrière = pieds plus hauts que la base de l'objet ET le perso chevauche vraiment l'image (pas un arbre tout en bas de l'écran)
+			var image := h[0] as Sprite2D
+			var haut_image: float = h[1] - (image.texture.get_height() if image and image.texture else 32.0)
+			if local.x > h[2].x and local.x < h[2].y and local.y + 6.0 < h[1] - TUILE and local.y > haut_image:
 				derriere = true
 				break
 		acteur.z_index = 0 if derriere else 2
@@ -339,7 +343,11 @@ func _poser_herbes_et_pots() -> void:
 		var pot := Pot.new()
 		pot.position = Vector2(c * TUILE)
 		add_child(pot)
-		pot.initialiser(_image("pot_%d" % (1 + (c.x * 7 + c.y * 3) % 6)), Pot.COULEURS[(c.x + c.y) % 3])
+		var hd_pot := Ecran.charger_hd("v_pot_bleu" if (c.x + c.y) % 2 == 0 else "v_pot_ocre")   # pots HD du village (sinon ceux du donjon)
+		if hd_pot != null:
+			pot.initialiser(hd_pot, Pot.COULEURS[1 if (c.x + c.y) % 2 == 0 else 0])
+		else:
+			pot.initialiser(_image("pot_%d" % (1 + (c.x * 7 + c.y * 3) % 6)), Pot.COULEURS[(c.x + c.y) % 3])
 		pot.butin = true
 
 
@@ -347,7 +355,8 @@ func _poser_herbes_et_pots() -> void:
 func _poser_coffres() -> void:
 	var images: Array[Texture2D] = []
 	for i in range(1, 6):
-		images.append(_image("coffre_%d" % i))
+		var hd_coffre := Ecran.charger_hd("v_coffre_%d" % i)   # coffre HD du village (le donjon garde le sien)
+		images.append(hd_coffre if hd_coffre != null else _image("coffre_%d" % i))
 	for ligne in coffres:
 		var m := ligne.split("|", false, 1)
 		var t := m[0].strip_edges().split(" ", false)
@@ -396,7 +405,11 @@ func _poser_relief() -> void:
 			for i in w:
 				var r := 0 if j == 0 else (2 if j == h - 2 else (3 if j == h - 1 else 1))
 				var c := 0 if i == 0 else (2 if i == w - 1 else 1)
-				_poser("v_ter_%d%d" % [r, c], Vector2((x0 + i) * TUILE, (y0 + j) * TUILE))
+				var nom_ter := "v_ter_%d%d" % [r, c]
+				var variante := (x0 + i) * 7 % 3 + 1   # le milieu des falaises a des variantes HD (v_ter_<r>1_2 / _3) : le motif ne se répète pas
+				if c == 1 and variante > 1 and ResourceLoader.exists(DOSSIER_HD + nom_ter + "_%d.png" % variante):
+					nom_ter += "_%d" % variante
+				_poser(nom_ter, Vector2((x0 + i) * TUILE, (y0 + j) * TUILE))
 				var case := Vector2i(x0 + i, y0 + j)
 				_couvertes[case] = true
 				if i == 0 or i == w - 1 or j == 0 or j >= h - 2:

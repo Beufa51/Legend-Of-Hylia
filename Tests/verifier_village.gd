@@ -65,7 +65,13 @@ func _ready() -> void:
 	poule._declencher_colere()
 	await get_tree().create_timer(3.0).timeout
 	_verifier(joueur.coeurs < joueur.coeurs_max(), "les coups de bec font perdre des cœurs (%d/%d)" % [joueur.coeurs, joueur.coeurs_max()])
-	await get_tree().create_timer(14.0).timeout
+	# (une poule ne pique que BECS_MAX fois : on achève le dernier cœur à la main pour tester l'évanouissement)
+	await get_tree().create_timer(1.5).timeout
+	if joueur.coeurs > 0:
+		joueur.coeurs = 1
+		joueur._invulnerable = 0.0
+		joueur.blesser(poule.global_position, 1)
+	await get_tree().create_timer(12.0).timeout
 	var lit := _ecran(monde, "InterieurHeros")
 	_verifier(monde._ko == false and not monde.en_transition, "la séquence d'évanouissement est terminée")
 	_verifier(joueur.coeurs == joueur.coeurs_max(), "cœurs rendus au réveil (%d)" % joueur.coeurs)

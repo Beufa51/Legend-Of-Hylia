@@ -62,7 +62,10 @@ func _demarrer() -> void:
 		_sprite.texture = a.atlas
 		_sprite.scale = Vector2.ONE * (12.0 / maxf(a.atlas.get_size().x, 1.0))
 	else:
-		_sprite.texture = load(GEMMES[_genre][0])
+		var hd := Ecran.charger_hd("rubis_" + _genre)   # rubis HD (Outils/traiter_hd.py::rubis), sinon la gemme pixel du pack
+		_sprite.texture = hd if hd != null else load(GEMMES[_genre][0])
+		if hd != null:
+			_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_sprite.position = Vector2(0, -4)
 	add_child(_sprite)
 	# petit saut : monte, retombe, rebondit
