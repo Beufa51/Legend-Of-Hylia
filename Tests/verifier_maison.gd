@@ -33,6 +33,7 @@ func _ready() -> void:
 	Etat.drapeaux.erase("decors_init")
 	Etat.drapeaux.erase("maison_agrandie")
 	Etat.drapeaux.erase(Decors.DRAPEAU_MAISON)
+	Etat.drapeaux.erase("terrain_nettoye")
 	Etat.rubis = 100
 	var monde: Node = load("res://Scenes/village.tscn").instantiate()
 	add_child(monde)
@@ -44,16 +45,35 @@ func _ready() -> void:
 		if n is AchatMaison:
 			achat = n
 	_verifier(achat != null, "l'achat de la maison existe dans le monde")
-	var etat_choix := {"demande": false, "portail": false}
-	var ouest: Ecran = _ecran(monde, "VillageOuest")
-	var portail: Portail = null
-	for n in ouest.get_children():
-		if n is Portail:
-			portail = n
-	_verifier(portail != null, "le portail du terrain à vendre existe (village ouest)")
+	var etat_choix := {"demande": false}
+	var propriete: Ecran = _ecran(monde, "Propriete")
+	var monstres: Array = propriete.get_children().filter(func(n): return n is Ennemi)
+	_verifier(monstres.size() == 6, "6 monstres squattent la propriété (%d)" % monstres.size())
 	Etat.choix_demande.connect(func(_n, _l, _o): etat_choix["demande"] = true)
-	Etat.maison_touchee.emit()
-	_verifier(etat_choix["demande"], "marcher sur la porte à vendre propose l'achat")
+	# 1) le terrain est infesté : le vendeur ne vend pas encore
+	Etat.rubis = 250
+	Etat.minijeu_demande.emit("maison")
+	_verifier(not etat_choix["demande"], "monstres encore là : le vendeur ne propose rien (prix absurde)")
+	# 2) un monstre : 2 coups de lance (le 2e après l'immunité), il lâche des rubis
+	var premier: Ennemi = monstres[0]
+	var pv0 := premier.pv
+	premier.frapper()
+	_verifier(premier.pv == pv0 - 1, "un coup de lance blesse le monstre (%d -> %d)" % [pv0, premier.pv])
+	# 3) on les bat tous : le terrain est nettoyé
+	for m in monstres:
+		if is_instance_valid(m):
+			for k in 4:
+				m._immunite = 0.0
+				m.frapper()
+	await get_tree().create_timer(0.5).timeout
+	_verifier(Etat.est("terrain_nettoye"), "tous les monstres battus : le terrain est nettoyé")
+	var butins := propriete.get_children().filter(func(n): return n is Butin)
+	_verifier(butins.size() >= 6, "les monstres lâchent des rubis (%d)" % butins.size())
+	# 4) refus faute de rubis, puis achat
+	Etat.rubis = 100
+	Etat.en_dialogue = false
+	Etat.minijeu_demande.emit("maison")
+	_verifier(etat_choix["demande"], "terrain nettoyé : le vendeur propose la maison")
 	Etat.choix_fait.emit(0)
 	Etat.dialogue_fini.emit()
 	await get_tree().create_timer(0.2).timeout
@@ -61,13 +81,11 @@ func _ready() -> void:
 	Etat.rubis = 250
 	Etat.en_dialogue = false   # (la vraie boîte de choix du monde s'était ouverte : on la ferme à la main)
 	Etat.decors = [{"id": "chaise", "x": 9, "y": 9}, {"id": "tonneau", "x": 16, "y": 7}, {"id": "pot", "x": 13, "y": 5}, {"id": "table_ronde", "x": 7, "y": 8}]
-	Etat.maison_touchee.emit()
+	Etat.minijeu_demande.emit("maison")
 	Etat.choix_fait.emit(0)
 	Etat.dialogue_fini.emit()
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(0.5).timeout
 	_verifier(Etat.est(Decors.DRAPEAU_MAISON) and Etat.rubis == 250 - Decors.PRIX_MAISON, "250 rubis : la maison est achetée (%d rubis restants)" % Etat.rubis)
-	await get_tree().create_timer(1.0).timeout
-	_verifier(portail == null or not is_instance_valid(portail), "après l'achat le portail s'est ouvert (poteaux retirés)")
 	for d in Etat.decors:
 		_verifier(d["x"] == -1, "les anciens meubles sont rangés dans la malle")
 	Etat.decors = [{"id": "chaise", "x": 9, "y": 9}, {"id": "tonneau", "x": 16, "y": 7}, {"id": "pot", "x": 13, "y": 5}, {"id": "table_ronde", "x": 7, "y": 8}]
@@ -151,12 +169,11 @@ func _ready() -> void:
 	_verifier(int(Etat.graines.get("navet", 0)) == 2 and Etat.rubis == 50 - 2 * Jardin.CULTURES["navet"]["prix"], "2 graines de navet achetées (%d rubis restants)" % Etat.rubis)
 
 	# --- le jardin de la propriété ---
-	var propriete: Ecran = _ecran(monde, "Propriete")
 	var jardin: Jardin = null
 	for n in propriete.get_children():
 		if n is Jardin:
 			jardin = n
-	_verifier(jardin != null and jardin.get_child_count() == 56, "le jardin a 56 parcelles")
+	_verifier(jardin != null and jardin.get_child_count() == 49, "le jardin a 49 parcelles")
 	var parcelle = jardin.get_child(0)
 	var cle: String = parcelle.cle()
 	parcelle.frapper()
@@ -170,11 +187,8 @@ func _ready() -> void:
 	parcelle._attente = 0.0
 	parcelle.frapper()
 	_verifier(Etat.jardin[cle]["etat"] == "labouree", "récolte : la parcelle redevient labourée")
-	var butins := 0
-	for n in propriete.get_children():
-		if n is Butin:
-			butins += 1
-	_verifier(butins >= 2, "la récolte fait jaillir des rubis (%d)" % butins)
+	var butins_recolte := propriete.get_children().filter(func(n): return n is Butin).size()
+	_verifier(butins_recolte > butins.size(), "la récolte fait jaillir des rubis en plus (%d)" % butins_recolte)
 	Etat.graines.clear()
 	var parcelle2 = jardin.get_child(1)
 	parcelle2.frapper()

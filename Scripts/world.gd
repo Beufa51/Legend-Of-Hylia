@@ -111,7 +111,7 @@ func _evanouir() -> void:
 	joueur.set_physics_process(false)
 	joueur.velocity = Vector2.ZERO
 	_jouer_son("res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit3.wav", -2.0)
-	Etat.annoncer("Tu t'évanouis sous les coups de bec...")
+	Etat.annoncer("Tu t'évanouis...")
 	var chute := create_tween()
 	chute.tween_property(joueur.sprite, "rotation", PI / 2.0, 0.35)
 	chute.parallel().tween_property(joueur.sprite, "modulate", Color(0.6, 0.6, 0.7), 0.35)

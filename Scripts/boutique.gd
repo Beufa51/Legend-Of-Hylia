@@ -110,7 +110,7 @@ func ouvrir() -> void:
 	if _ouverte:
 		return
 	if not Etat.est(Decors.DRAPEAU_MAISON):   # pas de maison, pas de meubles : la maison orange du village ouest est à vendre
-		Etat.annoncer("Rosine : « Il te faut une maison d'abord ! La maison orange, à l'ouest de la place. »")
+		Etat.annoncer("Rosine : « Il te faut une maison d'abord ! Le terrain à vendre, au sud de chez Maman. »")
 		return
 	_ouverte = true
 	_achats = 0
@@ -137,7 +137,7 @@ func fermer() -> void:
 	if joueur:
 		joueur.set_physics_process(true)
 	if _achats > 0:
-		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (à l'ouest du village). Frappe-la avec ta lance pour décorer !")
+		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (au sud du village). Frappe-la avec ta lance pour décorer !")
 
 
 # --- Les articles ------------------------------------------------------------------------------------

@@ -237,8 +237,19 @@ func _poser_passages() -> void:
 		if m[2].begins_with("$stele"):   # une stèle-patte (parvis) : "$stele_g" ou "$stele_d" ; on y dépose le symbole d'une aile (en montant vers elle)
 			var cote_stele := "droite" if m[2].begins_with("$stele_d") else "gauche"
 			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.stele_touchee.emit(cote_stele))
-		elif m[2].begins_with("$maison"):   # la maison à vendre : achat (ou entrée si elle est à nous), voir achat_maison.gd
-			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.maison_touchee.emit())
+		elif m[2].begins_with("?"):   # porte fermée tant qu'un drapeau n'est pas levé : "?drapeau Ecran dx dy" (ex. la maison achetée)
+			var d := m[2].substr(1).split(" ")
+			if d.size() >= 4:
+				var drapeau_porte := d[0]
+				var cible_porte := d[1]
+				var case_porte := Vector2i(int(d[2]), int(d[3]))
+				zone.body_entered.connect(func(corps):
+					if corps.is_in_group("joueur"):
+						if Etat.est(drapeau_porte):
+							Etat.passage_texte = ""
+							Etat.passage.emit(cible_porte, case_porte)
+						else:
+							Etat.annoncer("C'est fermé à clé : cette maison ne t'appartient pas encore."))
 		elif m[2].begins_with("$records"):   # tableau d'honneur : records et rubans des mini-jeux
 			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.annoncer(Etat.texte_records()))
 		elif m[2].begins_with("!"):

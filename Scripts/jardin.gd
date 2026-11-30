@@ -94,6 +94,10 @@ class Parcelle extends StaticBody2D:
 		if _attente > 0.0:
 			return
 		_attente = 0.6
+		if not Etat.est(Decors.DRAPEAU_MAISON):
+			_attente = 2.0
+			Etat.annoncer("Ce jardin n'est pas à toi... pas encore.")
+			return
 		var d = donnees()
 		if d == null:
 			_labourer()

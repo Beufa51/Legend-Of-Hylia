@@ -36,7 +36,14 @@ erreurs = []
 
 
 def passages_de(nom):
-    return [l.split(" ", 2) for l in props[nom].get('passages', [])]
+    # "x y ?drapeau Ecran dx dy" = porte fermée tant que le drapeau n'est pas levé : on la compte comme une porte normale
+    sortie = []
+    for l in props[nom].get('passages', []):
+        p = l.split(" ", 2)
+        if len(p) > 2 and p[2].startswith("?"):
+            p[2] = p[2].split(" ", 1)[1]
+        sortie.append(p)
+    return sortie
 
 
 def solides_ext(nom):

@@ -107,7 +107,8 @@ const ANIMAUX := {
 # HERBES À COUPER : "x y largeur hauteur" = un champ rectangulaire de touffes (1 case sur 1, sauf obstacles). POTS : "x y" = un pot cassable à rubis.
 @export var herbes: PackedStringArray
 @export var pots_village: PackedStringArray
-@export var portails: PackedStringArray   # "x y largeur hauteur drapeau" : rangée de poteaux qui barre le passage jusqu'à ce que le drapeau soit levé (portail.gd)
+@export var ennemis: PackedStringArray    # "type x y" (voir ennemi.gd) : des monstres optionnels dans l'écran
+@export var drapeau_ennemis := ""         # drapeau levé quand ils sont TOUS battus (ils ne reviennent plus ensuite)
 @export var jardin: PackedStringArray     # "x y largeur hauteur" : zone de parcelles à labourer et cultiver (jardin.gd)
 
 var _solides := {}   # cases bloquées par un objet
@@ -134,20 +135,33 @@ func _ready() -> void:
 	_poser_minijeu()
 	_poser_coffres()
 	_poser_herbes_et_pots()
-	_poser_portails_et_jardin()
+	_poser_ennemis_et_jardin()
 	lisser_hd(self)   # images HD (Assets/HD/) : lissées
 
 
-# Portails fermés (poteaux) et jardin cultivable de la propriété.
-func _poser_portails_et_jardin() -> void:
-	for ligne in portails:
-		var m := ligne.split(" ", false)
-		if m.size() >= 5:
-			Portail.creer(self, Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])), m[4], _image("v_poteau"))
+# Monstres optionnels (la propriété à vendre en est pleine) et jardin cultivable.
+var _ennemis_vivants := 0
+
+
+func _poser_ennemis_et_jardin() -> void:
+	if drapeau_ennemis == "" or not Etat.est(drapeau_ennemis):
+		for ligne in ennemis:
+			var m := ligne.split(" ", false)
+			if m.size() >= 3:
+				var e := Ennemi.creer(self, m[0], Vector2(int(m[1]), int(m[2])) * TUILE + Vector2(8, 8))
+				_ennemis_vivants += 1
+				e.vaincu.connect(_ennemi_vaincu)
 	for ligne in jardin:
 		var m := ligne.split(" ", false)
 		if m.size() >= 4:
 			Jardin.creer(self, Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])))
+
+
+func _ennemi_vaincu() -> void:
+	_ennemis_vivants -= 1
+	if _ennemis_vivants <= 0 and drapeau_ennemis != "":
+		Etat.poser(drapeau_ennemis)
+		Etat.annoncer("Plus un monstre ! Le vendeur va sûrement baisser son prix...")
 
 
 # Le vent : les petites plantes se décalent d'un pixel selon une vague qui traverse l'écran.
