@@ -38,8 +38,8 @@ drapeau_revele = "corps_revele"
 teinte_revele = Color(0.5, 0.56, 0.85, 1.0)
 layout_revele = PackedStringArray("......P..bb:::ba..b.....b", "..fw.......:::......g.f.b", "....g......:::..........b", ".u.........:::......uw...", "...........:::...........", ".......V...:::.X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::..f.....a..", "a.....w....:::.....w.....", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
 passages_revele = PackedStringArray("7 6 $stele_g", "8 6 $stele_g", "9 6 $stele_g", "15 6 $stele_d", "16 6 $stele_d", "17 6 $stele_d")
-coffres = PackedStringArray("2 2 insigne_pa1 | Un insigne de la Garde ! (%d / 9)")
-secrets = PackedStringArray("21 2 23 2 insigne_pa2 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("2 2 insigne_pa1 | Un insigne de la Garde ! (%d / 10)")
+secrets = PackedStringArray("21 2 23 2 insigne_pa2 | Un insigne de la Garde ! (%d / 10)")
 layout = PackedStringArray("......P..a..A..a..b.....b", "..fw................g.f.b", "....g......A............b", ".u..................uw...", ".........................", ".......V.......X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::..f.....a..", "a.....w....:::.....w.....", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="TempleDroit" parent="." instance=ExtResource("2")]
@@ -68,7 +68,7 @@ terrasses = PackedStringArray("16 1 7 6")
 escaliers = PackedStringArray("18 4")
 herbes = PackedStringArray("14 1 2 12", "16 7 7 2")
 pots_village = PackedStringArray("10 3", "10 9")
-coffres = PackedStringArray("21 3 insigne_vg1 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("21 3 insigne_vg1 | Un insigne de la Garde ! (%d / 10)")
 secrets = PackedStringArray()
 layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::..........b", "..........f:::f..f.g.w..b", "a.....a....:::....w..f..b", "...A.....B.:::......g...b", "..........g:::w.........b", "b.........u:::..........b", "a.....a...n:::..........b", "...A.......:::BA.....A..b", "..........B:::g...P.....b", "b.........w:::u.........b", "a..P..A....:::.P..A..a..b", "..........f:::w.........b", ".........bb:::b.........b")
 
@@ -78,8 +78,8 @@ animaux = PackedStringArray("c 10 4")
 terrasses = PackedStringArray("0 1 8 8", "17 1 8 8")
 escaliers = PackedStringArray("3 6", "20 6")
 herbes = PackedStringArray("14 8 6 3", "1 9 6 3")
-coffres = PackedStringArray("4 3 insigne_gc1 | Un insigne de la Garde ! (%d / 9)")
-secrets = PackedStringArray("20 3 22 5 insigne_gc2 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("4 3 insigne_gc1 | Un insigne de la Garde ! (%d / 10)")
+secrets = PackedStringArray("20 3 22 5 insigne_gc2 | Un insigne de la Garde ! (%d / 10)")
 layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "...........:::..........b", "....g......:::.....w...ub", "..f...w....:::.g..r..g...", "...w.....f.:::.....f..w..", "......f....:::...........", "..u..gr..w.:::....g....f.", "..........n:::...........", "...........:::.f.........", "A........g.:::..........b", "...........:::.w........b", "a..P..A....:::.P..A..a..b", ".........w.:::..........b", ".........bb:::b.........b")
 
 [node name="TerrainGarde" parent="." instance=ExtResource("2")]
@@ -90,7 +90,7 @@ terrasses = PackedStringArray("1 2 8 7")
 escaliers = PackedStringArray("4 6")
 herbes = PackedStringArray("16 3 8 8", "1 9 9 2")
 pots_village = PackedStringArray("2 1", "5 1", "22 9")
-coffres = PackedStringArray("5 4 insigne_tg1 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("5 4 insigne_tg1 | Un insigne de la Garde ! (%d / 10)")
 secrets = PackedStringArray()
 layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.........g:::..A...a...b", "b.o...xo...:::f.........b", "b....w.....:::..........b", "b.xf...o...:::..........b", "b.....g...w:::.j.....j..b", "b..........:::..........b", "b..........:::wa........b", "b..........:::....A.....b", "b.........f:::..........b", "a..P..A....:::gP..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
@@ -133,7 +133,7 @@ terrasses = PackedStringArray("0 0 9 6")
 escaliers = PackedStringArray("3 3")
 herbes = PackedStringArray("1 9 9 4", "15 9 7 3")
 pots_village = PackedStringArray("3 12", "5 12", "12 12", "16 10", "21 10")
-coffres = PackedStringArray("5 2 insigne_ve1 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("5 2 insigne_ve1 | Un insigne de la Garde ! (%d / 10)")
 secrets = PackedStringArray()
 layout = PackedStringArray(".........bb:::ba..P..a..b", "....g.r....:::..........b", ".wf....u...:::..........b", "..u..wfgj..:::j...o.....b", "......o.w..:::.wK.......b", ".......f.g.:::..........b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "b..........:::.....o..a..", "b...E...o..:::w........w.", "a..........:::.P..A.aa...", "...........:::..........b", "...bbbbbbbb:::b.........b")
 
@@ -179,10 +179,13 @@ layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.a.....A.
 [node name="Sentier2" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 4)
 animaux = PackedStringArray("c 6 7")
+pnjs = PackedStringArray("Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_ermite] Alors, ce petit trésor ? Les vieux rochers gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : les rochers fissurés, tout au bout à gauche, cachent parfois un trésor. Frappe-les ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu.")
 teinte = Color(0.88, 0.96, 0.9, 1.0)
 herbes = PackedStringArray("2 9 7 2", "14 9 9 2", "2 3 7 2")
 pots_village = PackedStringArray("20 7")
-layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "...............A.....a..b", "...P..a..A..............b", "b.......................b", "b...........u...........b", "b.r.w..f..w...B....g...bb", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "bbg..uB....bg....b..fr..b", "b...b...b....r..w.....w.b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
+coffres = PackedStringArray()
+secrets = PackedStringArray("1 4 1 3 insigne_er1 | Un insigne de la Garde ! (%d / 10)")
+layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "...............A.....a..b", "...P..a..A..............b", "b.......................b", "b...........u...........b", "b...w..f..w...B....g...bb", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "bbg..uB....bg....b..fr..b", "b...b...b....r..w.....w.b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
 
 [node name="RouteSud" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 4)
@@ -191,8 +194,8 @@ pnjs = PackedStringArray("Villager3 12 9 bas | Garde de la route | [epreuve_reus
 terrasses = PackedStringArray("0 2 8 8", "17 2 8 8")
 escaliers = PackedStringArray("3 7", "20 7")
 herbes = PackedStringArray("1 5 9 5", "14 5 9 5")
-coffres = PackedStringArray("2 4 insigne_rs1 | Un insigne de la Garde ! (%d / 9)")
-secrets = PackedStringArray("19 4 22 5 insigne_rs2 | Un insigne de la Garde ! (%d / 9)")
+coffres = PackedStringArray("2 4 insigne_rs1 | Un insigne de la Garde ! (%d / 10)")
+secrets = PackedStringArray("19 4 22 5 insigne_rs2 | Un insigne de la Garde ! (%d / 10)")
 layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b........w.:::..........b", "...........:::..........b", "..f...u....:::.g..u..f...", ".....g...f.:::........w..", "...w.......:::.....g.....", "..........w:::.f.........", "...........:::...........", ".........g.:::w..........", "...........:::...........", "b.........n:::..........b", "a..P....ze.e.e.e.zA..a..b", "........................b", "......bbbbbbbbbbbb......b")
 
 [node name="InterieurHeros" parent="." instance=ExtResource("4")]

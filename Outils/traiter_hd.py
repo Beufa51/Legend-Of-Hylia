@@ -358,6 +358,18 @@ def pnj():
     # Le vendeur de la propriété (vendeur_hd.jpg : petit marchand jovial, 3 poses) : un peu plus haut que les autres (chapeau)
     v = np.array(Image.open(O + "vendeur_hd.jpg").convert("RGB")).astype(int)
     persos["Vendeur"] = [ajuster(piece(v, b, 6), None, (HAUTEUR_PNJ + 1) * F) for b in ((212, 306, 892, 1230), (1080, 306, 1760, 1230), (1959, 317, 2581, 1230))]
+    # L'ermite (ermite_hd.jpg : 3 poses) : on efface d'abord les 2 petites plantes parasites posées entre les poses
+    er = np.array(Image.open(O + "ermite_hd.jpg").convert("RGB")).astype(int)
+    for (x0, y0, x1, y1) in ((850, 540, 1085, 740), (1690, 1010, 1975, 1225)):
+        er[y0:y1, x0:x1] = (255, 0, 255)
+    fond = (er[..., 0] > 190) & (er[..., 2] > 190) & (er[..., 1] < 90)
+    lab, n = ndimage.label(ndimage.binary_dilation(~fond, iterations=3))
+    boites = []
+    for i, sl in enumerate(ndimage.find_objects(lab)):
+        if (lab[sl] == i + 1).sum() > 20000:
+            boites.append((sl[1].start, sl[0].start, sl[1].stop, sl[0].stop))
+    boites.sort()
+    persos["Ermite"] = [ajuster(piece(er, b, 6), None, (HAUTEUR_PNJ + 1) * F) for b in boites[:3]]
     for nom, poses in persos.items():
         def case(im, dy=0, angle=0.0, ecrase=1.0):
             if ecrase != 1.0:

@@ -237,11 +237,12 @@ chemin(sentier2, 0, 24, 6, 8)
 bordure(sentier2)
 for k, x in enumerate((3, 6, 9)): put(sentier2, 'PaA'[k], (x, 2))
 for k, x in enumerate((15, 18, 21)): put(sentier2, 'APa'[k], (x, 1 + (k % 2) * 3))
-put(sentier2, 'u', (12, 4), (5, 9)); put(sentier2, 'r', (2, 5), (13, 10), (21, 9))
+put(sentier2, 'u', (12, 4), (5, 9)); put(sentier2, 'r', (13, 10), (21, 9))
 put(sentier2, 'b', (1, 9), (8, 10), (11, 9), (17, 9), (23, 5), (0, 4), (4, 10)); put(sentier2, 'B', (14, 5), (6, 9))
 put(sentier2, 'w', (4, 5), (10, 5), (16, 10), (22, 10)); put(sentier2, 'g', (12, 9), (19, 5), (2, 9)); put(sentier2, 'f', (7, 5), (20, 9))
 passages_sentier1 = ["9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »"]
 animaux_sentier = ['c 6 7']
+pnjs_sentier2 = ["Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_ermite] Alors, ce petit trésor ? Les vieux rochers gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : les rochers fissurés, tout au bout à gauche, cachent parfois un trésor. Frappe-les ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu."]
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
 #     Entrée par l'ouest (la place). L'est mène à la maison du héros (pas encore construite) : fermé.
@@ -533,13 +534,14 @@ for _g in (parvis, parvis_revele):
     put(_g, 'f', (2, 1), (22, 1)); put(_g, 'w', (3, 1), (21, 3)); put(_g, 'g', (4, 2), (20, 1)); put(_g, 'u', (1, 3), (20, 3))
 put(est, 'f', (2, 2), (6, 3)); put(est, 'g', (4, 1), (7, 3)); put(est, 'w', (1, 2), (5, 3)); put(est, 'u', (7, 2), (2, 3)); put(est, 'r', (6, 1))
 
-# COFFRES et SECRETS sur les terrasses : ("x y drapeau | texte") et ("sx sy cx cy drapeau | texte" : rocher fissuré en (sx,sy), coffre caché en (cx,cy)). Chaque coffre donne un INSIGNE de la Garde (9 en tout, voir Etat.TOTAL_INSIGNES).
-INS = "Un insigne de la Garde ! (%d / 9)"
+# COFFRES et SECRETS sur les terrasses : ("x y drapeau | texte") et ("sx sy cx cy drapeau | texte" : rocher fissuré en (sx,sy), coffre caché en (cx,cy)). Chaque coffre donne un INSIGNE de la Garde (10 en tout, voir Etat.TOTAL_INSIGNES).
+INS = "Un insigne de la Garde ! (%d / 10)"
 COFFRES = {
     'GrandChemin': (["4 3 insigne_gc1 | " + INS], ["20 3 22 5 insigne_gc2 | " + INS]),
     'Parvis': (["2 2 insigne_pa1 | " + INS], ["21 2 23 2 insigne_pa2 | " + INS]),
     'VillageEst': (["5 2 insigne_ve1 | " + INS], []),
     'Verger': (["21 3 insigne_vg1 | " + INS], []),
+    'Sentier2': ([], ["1 4 1 3 insigne_er1 | " + INS]),
     'TerrainGarde': (["5 4 insigne_tg1 | " + INS], []),
     'RouteSud': (["2 4 insigne_rs1 | " + INS], ["19 4 22 5 insigne_rs2 | " + INS]),
 }
@@ -571,7 +573,7 @@ ecrans = [
     ('Ferme', (3, 3), ferme, {'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
     # --- le sentier du sous-bois vers la propriété (y=4)
     ('Sentier1', (1, 4), sentier1, {'passages': passages_sentier1, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
-    ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
+    ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'pnjs': pnjs_sentier2, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     # --- queue (y=4)
     ('RouteSud', (2, 4), route, {'animaux': animaux_route, 'pnjs': pnjs_route, 'terrasses': terrasses_route, 'escaliers': escaliers_route}),
 ]

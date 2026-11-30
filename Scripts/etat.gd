@@ -77,7 +77,7 @@ func noter(nom: String) -> void:
 
 
 # Combien d'INSIGNES de la Garde (trouvés dans les coffres du village, drapeaux « insigne_... ») ?
-const TOTAL_INSIGNES := 9
+const TOTAL_INSIGNES := 10
 func nombre_insignes() -> int:
 	var n := 0
 	for nom in drapeaux:
