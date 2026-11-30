@@ -12,7 +12,10 @@ DST = {"base": "Assets/Heros/heros_tiny_casque.png", "or": "Assets/Heros/heros_t
 C = 128
 # vue de chaque ligne de la feuille : F = face, D = dos, G = gauche, R = droite
 VUES = "FDFDGRFDGRF"
-ACIER_BASE = ACIER = [(205, 211, 220), (178, 186, 198), (152, 161, 175), (126, 135, 150), (100, 108, 122), (76, 83, 96), (58, 63, 74)]
+ACIER_BASE = ACIER = [(176, 192, 212), (146, 164, 188), (118, 138, 164), (96, 114, 140), (76, 92, 118), (58, 70, 92), (40, 48, 66)]   # acier BLEUTÉ du héros manga
+ARGENT = [(206, 211, 224), (170, 176, 194), (132, 138, 158)]       # cheveux gris argenté qui dépassent sous le casque
+BRUN_COL = [(132, 88, 52), (104, 66, 38), (78, 48, 28)]            # col, bottes (cuir brun)
+ROUGE_CLAIR = (240, 96, 96)
 HAIR = np.array([(161, 97, 57), (146, 92, 49), (139, 82, 47), (117, 74, 40), (116, 65, 36), (88, 53, 25), (71, 43, 20)])
 SOURCE_PEAU = [(252, 203, 159), (244, 171, 119), (209, 131, 87)]
 ROUGE, ROUGE_OMBRE, NOIR = (214, 48, 48), (150, 26, 34), (10, 7, 7)
@@ -113,6 +116,94 @@ def doree_armure(a, visage, tete):
                 a[y, x, :3] = OR[min(k + 1, 5)]
 
 
+def dessiner(a, masque, couleur):
+    """Pose `masque` (booléens) avec couleur(y, x) et un contour noir sur les pixels vides voisins."""
+    contour = ndimage.binary_dilation(masque, structure=ndimage.generate_binary_structure(2, 1)) & ~masque & (a[..., 3] < 200)
+    a[contour] = (*NOIR, 255)
+    for y, x in zip(*np.nonzero(masque)):
+        a[y, x] = (*couleur(y, x), 255)
+
+
+def plume_manga(a, vue, cx, y0, y1):
+    """Le grand cimier rouge du héros manga : une plume haute qui se recourbe (face), une traînée le long du dos (dos), une longue queue qui flotte (profil)."""
+    m = np.zeros(a.shape[:2], bool)
+    def px(x, y):
+        if 0 <= y < m.shape[0] and 0 <= x < m.shape[1]:
+            m[y, x] = True
+    if vue in "FGR":   # de face et de 3/4 : plume haute qui se recourbe (vers l'arrière de la tête en 3/4)
+        sens = 1 if vue == "F" else (1 if vue == "G" else -1)
+        pente = 0.4 if vue == "F" else 0.65
+        largeurs = [6, 6, 6, 5, 5, 4, 3, 2, 1]
+        for k, w in enumerate(largeurs):
+            g = cx - w // 2 + int(round(sens * k * pente))
+            for x in range(g, g + w):
+                px(x, y0 - 1 - k)
+        gauche, droite = {}, {}
+        for y, x in zip(*np.nonzero(m)):
+            gauche[y] = min(gauche.get(y, 999), x)
+            droite[y] = max(droite.get(y, -1), x)
+        def col(y, x):
+            if x == (droite[y] if sens > 0 else gauche[y]): return ROUGE_OMBRE
+            if x == (gauche[y] if sens > 0 else droite[y]) and y0 - 8 <= y <= y0 - 2: return ROUGE_CLAIR
+            return ROUGE
+        dessiner(a, m, col)
+    elif vue == "D":
+        for y in range(y0 - 3, y0 + int((y1 - y0) * 0.72) + 1):
+            w = 3 if y < y0 + 2 else 2 if y < y0 + 4 else 1
+            for x in range(cx - w // 2, cx - w // 2 + w):
+                px(x, y)
+        dessiner(a, m, lambda y, x: ROUGE_OMBRE if x > cx else ROUGE)
+
+
+def fentes_visiere(a, vue, cheveux, x0, x1, y0, y1):
+    """Les fentes verticales sombres de la visière (1 px de large, 3 px de haut), comme sur le dessin manga."""
+    cx = (x0 + x1) // 2
+    if vue == "F":
+        xs = list(range(x0 + 2, x1 - 1, 2))
+    elif vue == "R":
+        xs = list(range(cx + 1, x1 - 1, 2))
+    else:
+        xs = list(range(x0 + 2, cx, 2))
+    for x in xs:
+        for y in range(max(y0 + 2, y1 - 4), y1 - 1):
+            if cheveux[y, x]:
+                a[y, x, :3] = ACIER_BASE[6]
+
+
+def frange_argent(a, visage, vue_face):
+    """Cheveux gris argentés : une frange en dents de scie au-dessus des yeux et les pattes sur les côtés du visage."""
+    ys, xs = np.nonzero(visage)
+    fx0, fx1, fy0 = xs.min(), xs.max(), ys.min()
+    for x in range(fx0, fx1 + 1):
+        if visage[fy0, x]:
+            if vue_face and (x - fx0) % 3 == 1:
+                a[fy0, x, :3] = ARGENT[1]
+            elif vue_face:
+                a[fy0, x, :3] = ARGENT[0] if (x - fx0) % 3 == 2 else ARGENT[2]
+    for y in range(fy0, fy0 + 3):
+        for x in (fx0, fx1):
+            if visage[y, x] and vue_face:
+                a[y, x, :3] = ARGENT[1]
+
+
+def col_et_bottes(a, x0, x1, haut, base):
+    """Col brun sous le menton (les 2 premières rangées de tunique grise) et bottes brunes (les 3 dernières rangées utiles)."""
+    for y in range(haut, haut + 2):
+        for x in range(x0 - 1, x1 + 2):
+            r, g, b = (int(v) for v in a[y, x, :3])
+            if a[y, x, 3] > 200 and abs(r - g) <= 6 and abs(g - b) <= 6 and 60 <= r <= 200:
+                a[y, x, :3] = BRUN_COL[0] if y == haut else BRUN_COL[1]
+    ys, xs = np.nonzero((a[..., 3] > 200) & (a[..., :3].max(-1) > 45))
+    colonne = (xs >= x0 - 3) & (xs <= x1 + 3)
+    if colonne.any():
+        bas = ys[colonne].max()
+        for y in range(bas - 2, bas + 1):
+            for x in range(x0 - 3, x1 + 4):
+                r, g, b = (int(v) for v in a[y, x, :3])
+                if a[y, x, 3] > 200 and abs(r - g) <= 8 and abs(g - b) <= 8 and 40 <= r <= 200:
+                    a[y, x, :3] = BRUN_COL[min(2, bas - y)]
+
+
 def casque(case, vue, variante="base", ligne=0):
     global ACIER, ROUGE, ROUGE_OMBRE
     gold = variante == "or"
@@ -194,22 +285,16 @@ def casque(case, vue, variante="base", ligne=0):
         for dx in (-2, 2): point(cx + dx, y0 - 1, NOIR); point(cx + dx, y0 - 2, NOIR)
         for dx in (-1, 1): point(cx + dx, y0 - 3, NOIR)
         point(cx, y0 - 4, NOIR); point(cx, y0, NOIR) if False else None
-    elif vue in "FD":
-        for k in range(4):                      # plume verticale (3 de large, 4 de haut, arrondie)
-            largeur = 1 if k == 3 else 2
-            for dx in range(-largeur, largeur):
-                point(cx + dx, y0 - 1 - k, ROUGE_OMBRE if dx == largeur - 1 else ROUGE)
-            point(cx - largeur - 1, y0 - 1 - k, NOIR); point(cx + largeur, y0 - 1 - k, NOIR)
-        for dx in (-1, 0): point(cx + dx, y0 - 5, NOIR)
-    else:
-        sens = -1 if vue == "R" else 1           # la queue du cimier part vers l'ARRIERE de la tête
-        for dx in range(-3, 4):                  # crête (2 de haut) le long du dessus
-            point(cx + dx, y0 - 1, ROUGE_OMBRE); point(cx + dx, y0 - 2, ROUGE); point(cx + dx, y0 - 3, NOIR)
-        for k, dx in enumerate(range(4, 8)):     # queue qui retombe derrière la tête
-            point(cx + sens * dx, y0 - 2 + k, ROUGE); point(cx + sens * dx, y0 - 1 + k, ROUGE_OMBRE)
-            point(cx + sens * dx, y0 - 3 + k, NOIR)
+    else:                                        # grand cimier rouge du héros manga
+        if vue in "FGR":
+            fentes_visiere(a, vue, cheveux, x0, x1, y0, y1)
+        plume_manga(a, vue, cx, y0, y1)
     if visage is not None and ligne != 10:
         redessiner_visage(a, visage, vue == "F")
+        frange_argent(a, visage, vue == "F")
+    if not gold:
+        haut_torse = (np.nonzero(visage)[0].max() + 1) if visage is not None else y1 + 2
+        col_et_bottes(a, x0, x1, haut_torse, None)
     if gold:
         doree_armure(a, visage, (x0, x1, y1))
     return Image.fromarray(a, "RGBA")
