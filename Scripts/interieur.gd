@@ -60,6 +60,20 @@ const MEUBLES := {
 	"N": ["v_banniere", Vector2i(1, 2), false],
 	"m": ["v_paillasson", Vector2i(1, 1), false],
 	"Z": ["v_coffre", Vector2i(2, 2), true],
+	# La BOUTIQUE de Rosine (images HD : Outils/traiter_hd2.py)
+	"a": ["v_etagere_bocaux", Vector2i(3, 2), true],
+	"b": ["v_etagere_graines", Vector2i(2, 2), true],
+	"c": ["v_comptoir", Vector2i(4, 2), true],
+	"d": ["v_etal_fruits", Vector2i(3, 2), true],
+	"e": ["v_presentoir", Vector2i(2, 2), true],
+	"f": ["v_tonneau_pommes", Vector2i(1, 2), true],
+	"g": ["v_caisse_legumes", Vector2i(2, 1), true],
+	"h": ["v_balance_marchand", Vector2i(2, 2), true],
+	"i": ["v_sac_grains", Vector2i(1, 1), true],
+	"j": ["v_panier_oeufs", Vector2i(1, 1), true],
+	"n": ["v_lanterne_table", Vector2i(1, 2), true],
+	"r": ["v_tapis_bleu", Vector2i(2, 3), false],
+	"s": ["v_ficus", Vector2i(1, 2), true],
 }
 
 var _solides := {}           # cases bloquées par le plan (murs, meubles fixes) ; les décors du joueur n'y sont pas

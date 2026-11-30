@@ -873,6 +873,8 @@ func _passer_porte(nom: String, case: Vector2i, texte: String) -> void:
 		joueur._jouer_son(SON_PORTE, -3.0)
 		var t := create_tween().set_parallel(true)
 		t.tween_property(joueur, "position", joueur.position + pas * 14.0, 0.32)
+		if pas == Vector2.UP and depart != null and not depart.interieur:
+			t.tween_property(joueur, "modulate:a", 0.0, 0.3).set_delay(0.08)   # il s'efface dans l'encadrement de la porte
 		await t.finished
 		joueur.modulate.a = 1.0
 		en_transition = false

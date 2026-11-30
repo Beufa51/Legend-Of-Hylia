@@ -98,13 +98,13 @@ layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::.........
 grille = Vector2i(-1, 4)
 passages = PackedStringArray("16 6 ?maison_achetee InterieurMaisonOuest 12 11")
 jardin = PackedStringArray("3 3 7 7")
-ennemis = PackedStringArray("gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 12 4", "chef_gobelin 18 7")
+ennemis = PackedStringArray("gobelin 5 5", "gobeline 8 9", "gobelin 4 8", "gobeline 16 10", "gobelin 12 4", "chef_gobelin 18 7")
 drapeau_ennemis = "terrain_nettoye"
-pnjs = PackedStringArray("Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison")
+pnjs = PackedStringArray()
 drapeau_revele = "terrain_nettoye"
 layout_revele = PackedStringArray("bbbbbbbbbbbbA..a..P..a..b", "b.......................b", "b.e.e.e.e...............b", "bgz.......z...........A..", "b.z.......z...M..........", "bsz.......z..............", "b.z......n...f..::.::::::", "b.z.......:::::::::::::::", "bkz.......::::::::f::::::", "b.z.......zlg.f...woio..b", "b.e.e.e.e....W........xgb", "ad.P..Ag.a.....P..A..a..b", "........................b", "............bbb.........b")
 passages_revele = PackedStringArray("16 6 ?maison_achetee InterieurMaisonOuest 12 11")
-pnjs_revele = PackedStringArray("Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison")
+pnjs_revele = PackedStringArray()
 layout = PackedStringArray("bbbbbbbbbbbbA..a..P..a..b", "b.......................b", "b.e.e.e.e...............b", "b.z.......z...........A..", "bcz.......z...M..........", "b.z.......z..............", "b.z......p...f..::.::::::", "b.z.......:::::::::::::::", "b.z.......::::::::f::::::", "bcz.......z.g.f...wo.o.cb", "b.e.e.e.e..c.W........x.b", "a..Py.Ay.a..t..Pv.At.a..b", ".c..............t.......b", "............bbb.........b")
 
 [node name="VillageOuest" parent="." instance=ExtResource("2")]
@@ -119,10 +119,11 @@ layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.........
 [node name="PlaceDuCoq" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 2)
 animaux = PackedStringArray("c 9 9", "c 15 10", "h 14 4", "k 6 7", "d 17 8")
+pnjs = PackedStringArray("Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors, ça te plaît, ta maison ? Prends soin du jardin ! ## [terrain_nettoye] Tu as chassé tous les gobelins ?! Je ne m'y attendais pas... // Sans eux, ma maison ne vaut plus 4000 rubis : je te la laisse à 200 ! >> vendeur_calme ## Psst ! Je vends ma maison, au bout du sentier, au sud de chez Maman : 4000 rubis ! // Mais personne n'en veut : une bande de gobelins campe devant la porte. // Si quelqu'un les chassait, je baisserais mon prix à 200 rubis... | maison")
 passages = PackedStringArray("5 6 InterieurBoutique 12 11", "20 6 ! La porte est fermée à clé.")
 herbes = PackedStringArray("16 3 8 1", "7 9 4 2", "15 9 3 2")
 pots_village = PackedStringArray("3 3", "5 3", "18 3", "21 3")
-layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "A.w.....fw.:::.gw.......b", "........gf.:::..f.......b", "...M....:::Q:::::gT.....b", "b.....:.:.:::::j:::.....b", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "A..oE.::::::::::::W...f.b", "..w....o:::::::::....ow.b", "ab.P..A...f:::gP..A..a.bb", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "A.w.....fw.:::.gw.......b", "........gf.:::..f.......b", "...M.1..:::Q:::::gT.....b", "b.....:.:.:::::j:::.....b", ":::::::::::::::::::::::::", "::::::4:::5::::::::::::::", ":::::::::::::::::::::::::", "A..oE.::::::::::::W...f.b", "..w.....:::::::::....ow.b", "ab.P..A...f:::gP..A..a.bb", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="VillageEst" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 2)
@@ -215,9 +216,9 @@ layout = PackedStringArray("                         ", "                       
 
 [node name="InterieurBoutique" parent="." instance=ExtResource("4")]
 grille = Vector2i(0, 5)
-pnjs = PackedStringArray("Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut un terrain d'abord : celui qui est à vendre, au sud de chez Maman. Il est plein de monstres, paraît-il... Les chasser le rendrait bien moins cher ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique")
+pnjs = PackedStringArray("Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique")
 passages = PackedStringArray("12 12 PlaceDuCoq 5 7")
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#v#x#z#x#y#w##  ", "   ####################  ", "   #.S...S....S...S...#  ", "   #..................#  ", "   #.............p....#  ", "   #..T.p.....p.T.....#  ", "   #.......t..........#  ", "   #o...............o.#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#v#x#z#x#y#w##  ", "   ####################  ", "   #.a...b....b..a....#  ", "   #s................s#  ", "   #...............n..#  ", "   #.d.........c......#  ", "   #....i.r...........#  ", "   #f.e.j.......h..g..#  ", "   #..................#  ", "   #########m##########  ", "                         ")
 
 [node name="InterieurStand" parent="." instance=ExtResource("4")]
 grille = Vector2i(1, 5)

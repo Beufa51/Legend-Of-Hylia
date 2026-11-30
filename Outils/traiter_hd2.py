@@ -172,6 +172,19 @@ def decors():
         print("%-18s %2dx%-2d px jeu  emprise %dx%d" % (ident, pw, ph, w, h))
 
 
+def enseigne_boutique():
+    """L'enseigne de la boutique : l'enseigne de bois vierge + une grosse gemme verte (un rubis) peinte sur la planche, pour qu'on voie que c'est un magasin."""
+    ens = Image.open(HD + "v_enseigne.png").convert("RGBA")
+    gem = Image.open(HD + "rubis_vert.png").convert("RGBA")
+    h = round(ens.height * 0.46)
+    gem = gem.resize((round(gem.width * h / gem.height), h), Image.LANCZOS)
+    # la planche = la moitié basse de l'image (la potence est en haut)
+    ens.alpha_composite(gem, (round(ens.width * 0.56 - gem.width / 2), round(ens.height * 0.64 - gem.height / 2)))
+    ens.save(HD + "v_enseigne_boutique.png")
+    print("enseigne_boutique", ens.size)
+
+
 if __name__ == "__main__":
     jardin()
     decors()
+    enseigne_boutique()

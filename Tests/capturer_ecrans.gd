@@ -43,6 +43,9 @@ func _lancer() -> void:
 				for i in 3:
 					await bloc.pousser(Vector2i.RIGHT)
 		monde._teleporter(ecran)
+		if OS.get_environment("PORTE") != "":
+			var pc := OS.get_environment("PORTE").split(",")
+			ecran.ouvrir_porte(Vector2i(int(pc[0]), int(pc[1])), 6.0)
 		monde._menu_dev = null
 		for i in 8:
 			await get_tree().process_frame
