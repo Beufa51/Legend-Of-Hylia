@@ -383,19 +383,19 @@ func _menu_peinture(type: String) -> void:
 	var entrees: Array = []
 	for c in liste:
 		entrees.append({"texte": c["nom"], "couleur": c["couleur"]})
-	var gardee: int = Etat.peinture[type]
-	var menu := MenuListe.ouvrir(self, "Peinture des murs" if type == "murs" else "Revêtement du sol", entrees, gardee, true)
+	var memo := {"gardee": int(Etat.peinture[type])}   # (un dictionnaire : une lambda GDScript copie les variables simples, elle ne verrait pas le changement)
+	var menu := MenuListe.ouvrir(self, "Peinture des murs" if type == "murs" else "Revêtement du sol", entrees, memo["gardee"], true)
 	menu.survol.connect(func(i):
 		Etat.peinture[type] = i
 		appliquer_peinture())
 	menu.choisi.connect(func(i):
-		gardee = i
+		memo["gardee"] = i
 		Etat.peinture[type] = i
 		appliquer_peinture()
 		Etat.sauver()
 		Etat.annoncer("« %s » : c'est peint !" % liste[i]["nom"]))
 	menu.ferme.connect(func():
-		Etat.peinture[type] = gardee
+		Etat.peinture[type] = memo["gardee"]
 		appliquer_peinture()
 		await get_tree().create_timer(0.3).timeout
 		ouvrir_menu_deco())

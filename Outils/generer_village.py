@@ -637,6 +637,39 @@ PROFONDEURS = {'Propriete': {'E': 6}, 'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O'
 RELIEF = {'GrandChemin': (terrasses_grand, escaliers_grand), 'Parvis': (terrasses_parvis, escaliers_parvis), 'VillageEst': (terrasses_est, escaliers_est), 'Verger': (terrasses_verger, escaliers_verger), 'TerrainGarde': (terrasses_terrain, escaliers_terrain), 'RouteSud': (terrasses_route, escaliers_route)}
 for _nom, (_s, _g) in SORTIES.items():
     finaliser(_g, _s, PROFONDEURS.get(_nom), *RELIEF.get(_nom, ((), ())))
+
+
+# --- COHÉRENCE DU DÉCOR : un tonneau, une caisse ou un pot ne traîne jamais seul au milieu d'un pré ---
+# Règle : ils vivent CONTRE un bâtiment (mur d'une maison), un étal, un puits ou la girouette.
+# Les orphelins sont retirés ; chaque maison reçoit ensuite, sur ses côtés, un petit tas logique (tonneau + caisse à droite, pots à gauche).
+ANCRES = set(TAILLES_MAISONS) - set('FGJH') | set('EWQ')
+def _voisin(g, x, y, lettres):
+    """Vrai si la case (x, y) touche (8 voisins) une case d'un objet dont la lettre est dans `lettres`."""
+    for yy in range(H):
+        for xx in range(W):
+            if g[yy][xx] in lettres:
+                for (cx, cy) in cases_objet(g, xx, yy):
+                    if max(abs(cx - x), abs(cy - y)) <= 1 and (cx, cy) != (x, y): return True
+    return False
+def _libre(g, x, y):
+    return 1 <= x < W - 1 and 2 <= y < H - 2 and g[y][x] == '.'
+EXEMPTES = {'TerrainGarde', 'Ferme', 'Champ'}   # estrade d'entraînement, ferme et champ : leur logique est propre
+for _nom, _gr, _g, _p in ecrans:
+    if _nom in EXEMPTES: continue
+    for y in range(H):   # 1) tonneaux et caisses orphelins
+        for x in range(W):
+            if _g[y][x] in 'ox' and not _voisin(_g, x, y, ANCRES): _g[y][x] = '.'
+    maisons_ici = [(x, y, _g[y][x]) for y in range(H) for x in range(W) if _g[y][x] in ANCRES - set('EWQ')]
+    pots = [tuple(map(int, q.split())) for q in _p.get('pots_village', [])]
+    pots = [q for q in pots if _voisin(_g, q[0], q[1], ANCRES | set('ox'))]   # 2) pots orphelins retirés
+    for (x, y, c) in maisons_ici:   # 3) tas logique sur les côtés de chaque maison
+        w, h = TAILLES_MAISONS[c]
+        bas = y + h - 1
+        if _libre(_g, x + w, bas) and not _voisin(_g, x + w, bas, set('ox')): _g[bas][x + w] = 'o'
+        if _libre(_g, x + w, bas - 1) and _g[bas][x + w] == 'o' and not _voisin(_g, x + w, bas - 1, set('x')): _g[bas - 1][x + w] = 'x'
+        if _libre(_g, x - 1, bas) and (x - 1, bas) not in pots: pots.append((x - 1, bas))
+    if pots: _p['pots_village'] = ["%d %d" % q for q in pots]
+    elif 'pots_village' in _p: del _p['pots_village']
 for _x in range(W):   # Queue : sous la façade, la bande de sol de l'image (haies sur les bords)
     for _y in (12, 13):
         queue[_y][_x] = ':' if _x in (11, 12, 13) else '.'
