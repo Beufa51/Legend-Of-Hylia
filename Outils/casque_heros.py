@@ -20,6 +20,23 @@ OR = [(240, 222, 160), (222, 196, 124), (200, 170, 96), (170, 138, 72), (130, 10
 MAILLE = [(150, 168, 188), (118, 136, 160), (92, 108, 132), (66, 80, 104)]   # mailles bleu-gris des manches
 MARINE = [(52, 56, 88), (36, 40, 66), (24, 26, 46)]                           # short sombre
 POINTE, POINTE_CLAIRE, POINTE_OMBRE = (214, 138, 40), (250, 204, 96), (150, 92, 24)   # pointe du casque
+VISAGE_GEMINI = int(__import__("os").environ.get("VISAGE", "1"))   # 0 neutre, 1 déterminé, 2 calme, 3 sourire, 4 surpris, 5 concentré (planche originaux/visages.png)
+_VISAGES = []
+
+
+def masque_visage(k, w, h):
+    """Le visage numéro k de la planche Gemini (6 visages, fond magenta) : masque des traits sombres, réduit à w x h pixels (moyenne par zone, seuil 40 %)."""
+    if not _VISAGES:
+        im = np.array(Image.open("Assets/Gemini/originaux/visages.png").convert("RGB")).astype(int)
+        peau = (abs(im[..., 0] - 250) < 25) & (abs(im[..., 1] - 200) < 30) & (abs(im[..., 2] - 150) < 35)
+        lab, n = ndimage.label(ndimage.binary_closing(peau, iterations=3))
+        boites = sorted([o for o in ndimage.find_objects(lab) if o[0].stop - o[0].start > 150], key=lambda o: (o[0].start // 200, o[1].start))
+        for o in boites:
+            _VISAGES.append(((im[o[0], o[1]].sum(-1) < 200).astype(np.float32)))
+    petit = Image.fromarray((_VISAGES[k] * 255).astype(np.uint8)).resize((w, h), Image.BOX)
+    return np.array(petit) > 100
+
+
 OR_CIMIER, OR_CIMIER_OMBRE = (255, 226, 96), (196, 140, 36)
 BOUCHE, YEUX = (150, 86, 72), (44, 26, 28)
 
@@ -29,18 +46,31 @@ def est_brun(a):
     return (a[..., 3] > 200) & (r > g) & (g > b) & (r - b >= 28) & (r <= 205) & (g <= 135)
 
 
-def redessiner_visage(a, visage):
+def redessiner_visage(a, visage, vue_face=True):
     """Efface la « barre » plate qui servait de bouche, dessine un petit sourire, et donne aux yeux (points isolés de 1 px) 2 px de haut."""
     ys, xs = np.nonzero(visage)
     fx0, fx1, fy0, fy1 = xs.min(), xs.max(), ys.min(), ys.max()
     PEAU = (252, 203, 159)
     claire = visage & (a[..., :3] == PEAU).all(-1)
-    # yeux : pixel sombre dont les 4 voisins sont de la peau
-    for y in range(fy0 + 1, fy1):
-        for x in range(fx0 + 1, fx1):
-            if a[y, x, 3] > 200 and int(a[y, x, :3].max()) < 70 and visage[y - 1, x] and visage[y + 1, x] and visage[y, x - 1] and visage[y, x + 1]:
-                a[y, x, :3] = YEUX
-                a[y + 1, x, :3] = YEUX
+    # traits du visage : ceux de la planche Gemini (vue de face), placés dans la zone de peau sous la visière
+    if vue_face:
+        yeux_existants = [(y, x) for y in range(fy0, fy1 + 1) for x in range(fx0 + 1, fx1) if a[y, x, 3] > 200 and int(a[y, x, :3].max()) < 70 and visage[y - 1, x] and visage[y + 1, x] and visage[y, x - 1] and visage[y, x + 1]]
+        for y, x in yeux_existants:
+            a[y, x, :3] = PEAU
+        # la zone du dessin = la peau visible : on retire la bande du menton (2 dernières rangées) et on garde la largeur de la face
+        hauteur = max(fy1 - fy0 - 1, 4)
+        largeur = fx1 - fx0 + 1
+        trait = masque_visage(VISAGE_GEMINI, largeur, hauteur + 1)
+        for j in range(trait.shape[0]):
+            for i in range(trait.shape[1]):
+                if trait[j, i] and visage[fy0 + j, fx0 + i]:
+                    a[fy0 + j, fx0 + i, :3] = YEUX
+    else:
+        for y in range(fy0 + 1, fy1):
+            for x in range(fx0 + 1, fx1):
+                if a[y, x, 3] > 200 and int(a[y, x, :3].max()) < 70 and visage[y - 1, x] and visage[y + 1, x] and visage[y, x - 1] and visage[y, x + 1]:
+                    a[y, x, :3] = YEUX
+                    a[y + 1, x, :3] = YEUX
     # bouche : petit morceau de peau foncée entouré de peau claire (largeur 2 à 6, hauteur <= 2), pas la bande du menton
     foncee = visage & (((a[..., :3] == (209, 131, 87)).all(-1)) | ((a[..., :3] == (244, 171, 119)).all(-1)))
     lab, n = ndimage.label(foncee)
@@ -174,7 +204,7 @@ def casque(case, vue, variante="base", ligne=0):
             point(cx + sens * dx, y0 - 2 + k, ROUGE); point(cx + sens * dx, y0 - 1 + k, ROUGE_OMBRE)
             point(cx + sens * dx, y0 - 3 + k, NOIR)
     if visage is not None and ligne != 10:
-        redessiner_visage(a, visage)
+        redessiner_visage(a, visage, vue == "F")
     if gold:
         doree_armure(a, visage, (x0, x1, y1))
     return Image.fromarray(a, "RGBA")
