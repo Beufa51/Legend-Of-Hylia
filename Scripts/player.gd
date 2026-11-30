@@ -30,12 +30,20 @@ const UTILISER_HEROS_HD := false
 const HEROS_TINY_OR_HD := "res://Assets/HD/heros_tiny_or_hd.png"   # armure et casque dorés (boutique ou adoubement)
 const HEROS_TINY_HD := "res://Assets/HD/heros_tiny_hd.png"   # fait par Outils/preparer_tiny_hd.py (cases 240x288)
 const CASE_TINY_HD := Vector2i(240, 288)
+# HÉROS « MYSTIC WOODS » (pack gratuit de Game Endeavor, NON COMMERCIAL) : héros d'ESSAI, fait par Outils/preparer_mystic.py (cases de 192 px = x4).
+# Mettre UTILISER_MYSTIC à false pour revenir au héros manga à l'épée (Tiny Questers).
+const HEROS_MYSTIC_HD := "res://Assets/HD/heros_mystic_hd.png"
+const UTILISER_MYSTIC := true
+const CASE_MYSTIC := 192
+const LIGNE_MYSTIC := {"repos_bas": 0, "repos_droite": 1, "repos_haut": 2, "marche_bas": 3, "marche_droite": 4, "marche_haut": 5,
+	"attaque_bas": 6, "attaque_droite": 7, "attaque_haut": 8, "touche": 9, "repos_gauche": 10, "marche_gauche": 11, "attaque_gauche": 12}
 const CASE_HD := 144
 const RANGEE_HD := {"bas": 0, "haut": 1, "droite": 2, "gauche": 3}
 var _hd := false
 const CASE_TINY := Vector2i(128, 128)
 var _tiny := false
 var _tiny_hd := false
+var _mystic := false
 const ECHELLE_PC := 0.8   # taille du héros Pixel Crawler (1.0 = taille d'origine, 31 px)
 # Recrue à l'épée (pack Fantasy Tileset) : héros de toute l'épreuve ; la lance ne lui est remise qu'à l'adoubement (drapeau "lance_recue").
 const RECRUE_REPOS := "res://Assets/Heros/recrue_Idle_p.png"
@@ -108,8 +116,9 @@ func _ready() -> void:
 	add_to_group("joueur")
 	Etat.drapeau_change.connect(_changer_tenue)
 	_hd = UTILISER_HEROS_HD and Ecran.existe(HEROS_HD)
-	_tiny_hd = not _hd and Ecran.existe(HEROS_TINY_HD)
-	_tiny = not _hd and (_tiny_hd or ResourceLoader.exists(HEROS_TINY))
+	_mystic = not _hd and UTILISER_MYSTIC and Ecran.existe(HEROS_MYSTIC_HD)
+	_tiny_hd = not _hd and not _mystic and Ecran.existe(HEROS_TINY_HD)
+	_tiny = not _hd and (_mystic or _tiny_hd or ResourceLoader.exists(HEROS_TINY))
 	_lpc = not _hd and not _tiny and ResourceLoader.exists(HEROS_LPC)
 	_recrue = not _hd and not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
 	if _hd:
@@ -118,8 +127,12 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		sprite.offset = Vector2(0, -33)   # pieds à la ligne 120 d'une case de 144 : -11 px à l'écran, posés sur la collision
 	elif _tiny:
-		sprite.sprite_frames = _creer_animations_tiny()
-		if _tiny_hd:
+		sprite.sprite_frames = _creer_animations_mystic() if _mystic else _creer_animations_tiny()
+		if _mystic:
+			sprite.scale = Vector2.ONE / 3.0   # x4 affiché à 4/3 : le héros fait ~27 px
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			sprite.offset = Vector2(0, -80)   # pieds (ombre) à la ligne ~166 d'une case de 192 : posés sur la collision
+		elif _tiny_hd:
 			sprite.scale = Vector2.ONE / 3.0
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # image x3 lissée : moins pixelisé
 			sprite.offset = Vector2(0, -42)   # = -14 px à l'écran : pieds alignés sur la collision (sous le joueur)
@@ -651,6 +664,24 @@ func _changer_tenue(nom: String) -> void:
 	sprite.sprite_frames = _creer_animations_tiny()
 	sprite.play(courante)
 	sprite.frame = image
+
+
+# Héros Mystic Woods : repos 6 images, marche 6, coup 4 (le coup « sur place » est géré par le code), touché 2 (images de la mort).
+func _creer_animations_mystic() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.remove_animation("default")
+	var planche: Texture2D = Ecran.charger_brut(HEROS_MYSTIC_HD)
+	for nom in LIGNE_MYSTIC:
+		frames.add_animation(nom)
+		var n := 6 if nom.begins_with("repos") or nom.begins_with("marche") else (4 if nom.begins_with("attaque") else 2)
+		frames.set_animation_speed(nom, 5.0 if nom.begins_with("repos") else (10.0 if nom.begins_with("marche") else (15.0 if nom.begins_with("attaque") else 8.0)))
+		frames.set_animation_loop(nom, nom.begins_with("repos") or nom.begins_with("marche"))
+		for col in n:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = planche
+			atlas.region = Rect2(col * CASE_MYSTIC, LIGNE_MYSTIC[nom] * CASE_MYSTIC, CASE_MYSTIC, CASE_MYSTIC)
+			frames.add_frame(nom, atlas)
+	return frames
 
 
 func _creer_animations_tiny() -> SpriteFrames:
