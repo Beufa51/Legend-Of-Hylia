@@ -35,6 +35,7 @@ const CASE_TINY_HD := Vector2i(240, 288)
 const HEROS_MYSTIC_HD := "res://Assets/HD/heros_mystic_hd.png"
 const UTILISER_MYSTIC := true
 const CASE_MYSTIC := 192
+const ECHELLE_MYSTIC := 0.25   # 0,25 = ~20 px de haut ; 0,33 = ~27 px ; 0,2 = ~16 px
 const LIGNE_MYSTIC := {"repos_bas": 0, "repos_droite": 1, "repos_haut": 2, "marche_bas": 3, "marche_droite": 4, "marche_haut": 5,
 	"attaque_bas": 6, "attaque_droite": 7, "attaque_haut": 8, "touche": 9, "repos_gauche": 10, "marche_gauche": 11, "attaque_gauche": 12}
 const CASE_HD := 144
@@ -129,9 +130,9 @@ func _ready() -> void:
 	elif _tiny:
 		sprite.sprite_frames = _creer_animations_mystic() if _mystic else _creer_animations_tiny()
 		if _mystic:
-			sprite.scale = Vector2.ONE / 3.0   # x4 affiché à 4/3 : le héros fait ~27 px
+			sprite.scale = Vector2.ONE * ECHELLE_MYSTIC   # x4 réduit à ECHELLE_MYSTIC : 0,25 = taille d'origine du pack (~20 px)
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			sprite.offset = Vector2(0, -80)   # pieds (ombre) à la ligne ~166 d'une case de 192 : posés sur la collision
+			sprite.offset = Vector2(0, -70.0 - 3.5 / ECHELLE_MYSTIC)   # pieds (ombre) à la ligne ~166 d'une case de 192 : posés sur la collision
 		elif _tiny_hd:
 			sprite.scale = Vector2.ONE / 3.0
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # image x3 lissée : moins pixelisé
