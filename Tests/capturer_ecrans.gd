@@ -18,6 +18,9 @@ func _lancer() -> void:
 	if args.size() > 2:
 		for d in args[2].split(","):
 			Etat.noter(d)
+	if OS.get_environment("PEINTURE") != "":   # PEINTURE=murs,sol (index des couleurs) : capture une maison repeinte
+		var pc := OS.get_environment("PEINTURE").split(",")
+		Etat.peinture = {"murs": int(pc[0]), "sol": int(pc[1])}
 	var monde = load(args[0]).instantiate()
 	add_child(monde)
 	for i in 4:

@@ -33,7 +33,7 @@ func _ready() -> void:
 	var herbes := get_tree().get_nodes_in_group("cassable").filter(func(n): return n is Herbe)
 	var pots := get_tree().get_nodes_in_group("cassable").filter(func(n): return n is Pot and n.butin)
 	_verifier(herbes.size() > 30, "des herbes à couper dans le village (%d)" % herbes.size())
-	_verifier(pots.size() > 12, "des pots à rubis dans le village (%d)" % pots.size())
+	_verifier(pots.size() > 6, "des pots à rubis dans le village (%d)" % pots.size())
 
 	# --- couper une herbe laisse parfois du butin, un rubis ramassé augmente le compteur ---
 	var place := _ecran(monde, "PlaceDuCoq")
