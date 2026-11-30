@@ -27,6 +27,7 @@ const HEROS_TINY := "res://Assets/Heros/heros_tiny.png"
 const HEROS_HD := "res://Assets/HD/heros_hd.png"
 # Le héros HD de Gemini (lance) est DÉSACTIVÉ (animation jugée peu naturelle) : on revient au guerrier à l'épée, agrandi x3 et lissé.
 const UTILISER_HEROS_HD := false
+const HEROS_TINY_OR_HD := "res://Assets/HD/heros_tiny_or_hd.png"   # armure et casque dorés (boutique ou adoubement)
 const HEROS_TINY_HD := "res://Assets/HD/heros_tiny_hd.png"   # fait par Outils/preparer_tiny_hd.py (cases 240x288)
 const CASE_TINY_HD := Vector2i(240, 288)
 const CASE_HD := 144
@@ -105,6 +106,7 @@ var _invulnerable := 0.0      # temps restant pendant lequel on ne peut plus êt
 
 func _ready() -> void:
 	add_to_group("joueur")
+	Etat.drapeau_change.connect(_changer_tenue)
 	_hd = UTILISER_HEROS_HD and Ecran.existe(HEROS_HD)
 	_tiny_hd = not _hd and Ecran.existe(HEROS_TINY_HD)
 	_tiny = not _hd and (_tiny_hd or ResourceLoader.exists(HEROS_TINY))
@@ -636,10 +638,25 @@ func _creer_animations_hd() -> SpriteFrames:
 	return frames
 
 
+# Quelle feuille HD : l'armure dorée (achetée chez Rosine ou offerte à l'adoubement) change toute la tenue.
+func _chemin_tiny_hd() -> String:
+	return HEROS_TINY_OR_HD if Etat.est("armure_doree") and Ecran.existe(HEROS_TINY_OR_HD) else HEROS_TINY_HD
+
+
+func _changer_tenue(nom: String) -> void:
+	if nom != "armure_doree" or not _tiny_hd:
+		return
+	var courante: String = sprite.animation
+	var image: int = sprite.frame
+	sprite.sprite_frames = _creer_animations_tiny()
+	sprite.play(courante)
+	sprite.frame = image
+
+
 func _creer_animations_tiny() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	var planche: Texture2D = Ecran.charger_brut(HEROS_TINY_HD) if _tiny_hd else load(HEROS_TINY)
+	var planche: Texture2D = Ecran.charger_brut(_chemin_tiny_hd()) if _tiny_hd else load(HEROS_TINY)
 	var case_t: Vector2i = CASE_TINY_HD if _tiny_hd else CASE_TINY
 	for nom in LIGNE_TINY:
 		frames.add_animation(nom)

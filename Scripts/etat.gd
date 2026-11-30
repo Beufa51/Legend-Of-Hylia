@@ -95,6 +95,8 @@ func _equipement_obtenu(nom: String) -> void:
 		texte = "Bottes de la garde obtenues ! Tu cours bien plus vite."
 	elif nom == "fragment_droite":
 		texte = "Lame aiguisée obtenue ! Elle porte plus loin et frappe deux fois plus fort."
+	elif nom == "armure_doree":
+		texte = "Armure dorée de la garde ! Casque et cimier d'or : te voilà digne du royaume."
 	elif nom.begins_with("insigne_") and nombre_insignes() == INSIGNES_AIMANT:
 		texte = "Aimant à rubis obtenu ! Les rubis viennent à toi de plus loin."
 	if texte != "":
@@ -106,6 +108,7 @@ func texte_equipement() -> String:
 	var l := PackedStringArray()
 	l.append("Bottes de la garde : " + ("oui" if a_bottes() else "aile gauche"))
 	l.append("Lame aiguisée : " + ("oui" if a_lame() else "aile droite"))
+	l.append("Armure dorée : " + ("oui" if est("armure_doree") else "boutique ou adoubement"))
 	l.append("Aimant à rubis : " + ("oui" if a_aimant() else "%d insignes" % INSIGNES_AIMANT))
 	return " // ".join(l)
 

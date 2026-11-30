@@ -180,6 +180,10 @@ func _ready() -> void:
 	gob2.frapper()
 	await get_tree().create_timer(0.3).timeout
 	_verifier(gob2._mort and is_instance_valid(gob2), "le gobelin joue sa mort (encore là 0,3 s après)")
+	var ancienne = joueur.sprite.sprite_frames
+	Etat.poser("armure_doree")
+	await get_tree().process_frame
+	_verifier(joueur.sprite.sprite_frames != ancienne and Ecran.existe("res://Assets/HD/heros_tiny_or_hd.png"), "l'armure dorée change la tenue du héros")
 	for i in 5: Etat.poser("insigne_test_%d" % i)
 	_verifier(Etat.a_aimant(), "5 insignes = aimant à rubis")
 

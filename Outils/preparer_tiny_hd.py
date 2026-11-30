@@ -7,8 +7,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 import os
-SRC = "Assets/Heros/heros_tiny_casque.png" if os.path.exists("Assets/Heros/heros_tiny_casque.png") else "Assets/Heros/heros_tiny.png"   # (casque_heros.py donne un casque de garde au héros)
-DST = "Assets/HD/heros_tiny_hd.png"
+
 F = 3
 ZONE = (24, 12, 104, 108)   # x0, y0, x1, y1 dans une case de 128 px (contient tout le perso, épée comprise)
 LIGNES, COLONNES = 11, 20
@@ -28,24 +27,34 @@ def scale2x(a):
     return sortie
 
 
-im = Image.open(SRC).convert("RGBA")
-w, h = ZONE[2] - ZONE[0], ZONE[3] - ZONE[1]
-sortie = Image.new("RGBA", (COLONNES * w * F, LIGNES * h * F), (0, 0, 0, 0))
-for r in range(LIGNES):
-    for c in range(COLONNES):
-        case = im.crop((c * 128 + ZONE[0], r * 128 + ZONE[1], c * 128 + ZONE[2], r * 128 + ZONE[3]))
-        if case.getbbox() is None:
-            continue
-        a = scale2x(scale2x(np.array(case)))   # x4 aux bords arrondis, puis réduit à x3 par Lanczos
-        case = Image.fromarray(a, "RGBA")
-        a = a.astype(np.float32)
-        a[..., :3] *= a[..., 3:4] / 255.0   # alpha prémultiplié
-        pre = Image.fromarray(a.astype(np.uint8), "RGBA")
-        grand = pre.resize((w * F, h * F), Image.LANCZOS)   # (x4 -> x3)
-        # pas de flou : contours lissés par le seul Lanczos
-        g = np.array(grand).astype(np.float32)
-        al = g[..., 3:4]
-        g[..., :3] = np.where(al > 0, np.clip(g[..., :3] * 255.0 / np.maximum(al, 1), 0, 255), 0)
-        sortie.paste(Image.fromarray(g.astype(np.uint8), "RGBA"), (c * w * F, r * h * F))
-sortie.save(DST, optimize=True)
-print(DST, sortie.size)
+VARIANTES = [("Assets/Heros/heros_tiny_casque.png", "Assets/HD/heros_tiny_hd.png"),   # acier + cimier rouge
+             ("Assets/Heros/heros_tiny_or.png", "Assets/HD/heros_tiny_or_hd.png")]      # armure et casque dorés (voir casque_heros.py)
+
+
+def fabriquer(SRC, DST):
+    im = Image.open(SRC).convert("RGBA")
+    w, h = ZONE[2] - ZONE[0], ZONE[3] - ZONE[1]
+    sortie = Image.new("RGBA", (COLONNES * w * F, LIGNES * h * F), (0, 0, 0, 0))
+    for r in range(LIGNES):
+        for c in range(COLONNES):
+            case = im.crop((c * 128 + ZONE[0], r * 128 + ZONE[1], c * 128 + ZONE[2], r * 128 + ZONE[3]))
+            if case.getbbox() is None:
+                continue
+            a = scale2x(scale2x(np.array(case)))   # x4 aux bords arrondis, puis réduit à x3 par Lanczos
+            case = Image.fromarray(a, "RGBA")
+            a = a.astype(np.float32)
+            a[..., :3] *= a[..., 3:4] / 255.0   # alpha prémultiplié
+            pre = Image.fromarray(a.astype(np.uint8), "RGBA")
+            grand = pre.resize((w * F, h * F), Image.LANCZOS)   # (x4 -> x3)
+            # pas de flou : contours lissés par le seul Lanczos
+            g = np.array(grand).astype(np.float32)
+            al = g[..., 3:4]
+            g[..., :3] = np.where(al > 0, np.clip(g[..., :3] * 255.0 / np.maximum(al, 1), 0, 255), 0)
+            sortie.paste(Image.fromarray(g.astype(np.uint8), "RGBA"), (c * w * F, r * h * F))
+    sortie.save(DST, optimize=True)
+    print(DST, sortie.size)
+
+
+
+for src, dst in VARIANTES:
+    fabriquer(src if os.path.exists(src) else "Assets/Heros/heros_tiny.png", dst)

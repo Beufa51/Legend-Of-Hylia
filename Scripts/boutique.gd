@@ -148,6 +148,8 @@ func _articles() -> Array:
 		liste.append(id)
 	for graine in Jardin.ORDRE:   # les graines du jardin, après les meubles
 		liste.append("graine:" + graine)
+	if not Etat.est("armure_doree"):
+		liste.append("tenue:armure")   # l'armure dorée de la garde (aussi offerte à l'adoubement)
 	return liste
 
 
@@ -155,17 +157,30 @@ func _graine(id: String) -> bool:
 	return id.begins_with("graine:")
 
 
+func _tenue(id: String) -> bool:
+	return id.begins_with("tenue:")
+
+
+const PRIX_ARMURE := 400
+
+
 func _nom(id: String) -> String:
+	if _tenue(id):
+		return "Armure dorée de la garde"
 	if _graine(id):
 		return "Graines de " + String(Jardin.CULTURES[id.substr(7)]["nom"]).to_lower()
 	return Decors.CATALOGUE[id]["nom"]
 
 
 func _prix(id: String) -> int:
+	if _tenue(id):
+		return PRIX_ARMURE
 	return Jardin.CULTURES[id.substr(7)]["prix"] if _graine(id) else Decors.CATALOGUE[id]["prix"]
 
 
 func _complet(id: String) -> bool:
+	if _tenue(id):
+		return Etat.est("armure_doree")
 	if _graine(id):
 		return int(Etat.graines.get(id.substr(7), 0)) >= 20
 	return Decors.nombre(id) >= Decors.CATALOGUE[id]["max"]
@@ -191,9 +206,11 @@ func _afficher() -> void:
 		style.set_border_width_all(1 if i == _choix else 0)
 		style.border_color = OR
 		l[0].add_theme_stylebox_override("panel", style)
-		l[1].texture = _charger("v_pot_fleurs") if _graine(id) else _charger(Decors.CATALOGUE[id]["image"])
+		l[1].texture = _charger("insigne") if _tenue(id) else (_charger("v_pot_fleurs") if _graine(id) else _charger(Decors.CATALOGUE[id]["image"]))
 		var nom := _nom(id)
-		if _graine(id):
+		if _tenue(id):
+			pass
+		elif _graine(id):
 			nom += "   (tu en as %d)" % int(Etat.graines.get(id.substr(7), 0))
 		else:
 			nom += "   %d/%d" % [Decors.nombre(id), Decors.CATALOGUE[id]["max"]]
@@ -205,7 +222,9 @@ func _afficher() -> void:
 	_fleche_haut.visible = _haut > 0
 	_fleche_bas.visible = _haut + VISIBLES < articles.size()
 	var choisi: String = articles[_choix]
-	if _graine(choisi):
+	if _tenue(choisi):
+		_texte.text = "Un casque à cimier d'or et une armure dorée : la tenue des gardes du roi. Elle te sera aussi offerte à ton adoubement."
+	elif _graine(choisi):
 		var c: Dictionary = Jardin.CULTURES[choisi.substr(7)]
 		_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, ça rapporte %d rubis." % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
 	else:
@@ -232,6 +251,12 @@ func _acheter() -> void:
 		_texte.text = "Il te manque %d rubis. Coupe des herbes, casse des pots... et reviens !" % (_prix(id) - Etat.rubis)
 		return
 	_jouer(SON_ACHAT)
+	if _tenue(id):
+		Etat.poser("armure_doree")
+		_choix = 0
+		_afficher()
+		_texte.text = "Elle te va comme un gant ! Regarde-toi !"
+		return
 	if _graine(id):
 		var g := id.substr(7)
 		Etat.graines[g] = int(Etat.graines.get(g, 0)) + 1
