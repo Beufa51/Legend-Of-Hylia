@@ -56,6 +56,12 @@ const OBJETS_G := {
 	"E": ["v_etal", Vector2i(3, 2), true, 0.0],   # étal de marché Gemini (table ronde + auvent rayé)
 	"e": ["v_cloture", Vector2i(2, 1), true, 0.0],   # clôture (2 cases de large)
 	"z": ["v_poteau", Vector2i(1, 1), true, 0.0],    # poteau de clôture
+	# DEVANTURE DE LA BOUTIQUE (place du village) : enseigne, tonneau de pommes, caisse de légumes, panier d'oeufs (images : Outils/traiter_hd2.py)
+	"1": ["v_enseigne_boutique", Vector2i(2, 1), false, 0.04],
+	"2": ["v_etal_fruits", Vector2i(3, 2), true, 0.0],
+	"3": ["v_tonneau_pommes", Vector2i(1, 2), true, 0.0],
+	"4": ["v_caisse_legumes", Vector2i(2, 1), true, 0.0],
+	"5": ["v_panier_oeufs", Vector2i(1, 1), true, 0.0],
 	# LA PROPRIÉTÉ : terrain envahi (ronces, mauvaises herbes, vieille brouette, panneau penché) puis remis en état (épouvantail, brouette neuve, boîte aux lettres...). Images : Outils/traiter_hd2.py
 	"c": ["v_ronces_m", Vector2i(1, 1), true, 0.04],
 	"y": ["v_ronces_g", Vector2i(2, 2), true, 0.03],
@@ -305,6 +311,8 @@ func ouvrir_porte(case: Vector2i, duree := 1.4) -> void:
 			lettre = l
 	if lettre == "" or lettre == "U":
 		return   # (l'entrée de donjon est déjà une arche ouverte et sombre)
+	if lettre != "Z":
+		return   # maisons : plus de rectangle noir plaqué sur la porte (laid) ; le héros s'efface dans l'encadrement (voir world.gd::_passer_porte)
 	var taille := Vector2(24, 24) if lettre == "Z" else Vector2(12, 19)
 	var ouverture := ColorRect.new()
 	ouverture.color = Color(0.04, 0.025, 0.03)
@@ -535,6 +543,8 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 	var lettre_objet := layout[cellule.y][cellule.x]
 	if STELES.has(lettre_objet) and Etat.est("stele_" + STELES[lettre_objet][0]):
 		image.texture = _image(STELES[lettre_objet][1])   # le symbole est déjà déposé
+	if lettre_objet == "1":
+		image.z_index = 2   # l'enseigne de la boutique est accrochée SUR la façade (devant l'image de la maison)
 	if def[2] and image.texture.get_height() >= 24:   # grand objet : le héros doit pouvoir passer derrière
 		image.z_index = 1   # arbres/maisons : devant le sol ; chaque acteur choisit de passer devant (2) ou derrière (0)
 		_hauts.append([image, (cellule.y + emprise.y) * TUILE, Vector2(cellule.x * TUILE - 8, (cellule.x + emprise.x) * TUILE + 8)])

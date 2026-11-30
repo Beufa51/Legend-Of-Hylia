@@ -142,7 +142,9 @@ maison(place, 'M', 3, 2); maison(place, 'T', 18, 2)   # maisons 7x4 : portes en 
 # Statue du coq au centre, bannières de part et d'autre
 put(place, 'Q', (11, 4)); put(place, 'j', (9, 5), (15, 5))   # girouette 3x3 au centre
 # Marché (en bas à gauche) et puits (en bas à droite)
-put(place, 'E', (4, 9)); put(place, 'o', (7, 10), (3, 9))
+put(place, 'E', (4, 9)); put(place, 'o', (3, 9))
+# DEVANTURE DE LA BOUTIQUE (maison de gauche) : enseigne au-dessus de la porte, tonneau de pommes, caisse de légumes, panier d'oeufs
+put(place, '1', (5, 4)); put(place, '4', (6, 7)); put(place, '5', (10, 7))
 put(place, 'W', (18, 9)); put(place, 'o', (21, 10))
 # Fleurs (f tournesol, g fleur rouge, w marguerite) : par petits massifs
 put(place, 'f', (8, 2), (9, 3), (16, 3), (22, 9), (10, 11))
@@ -161,7 +163,7 @@ def degager_maisons(g):
                 w, h = TAILLES_MAISONS[g[y][x]]
                 for dy in range(h):
                     for dx in range(w):
-                        if (dx, dy) != (0, 0) and x + dx < W and y + dy < H and g[y + dy][x + dx] != ':':
+                        if (dx, dy) != (0, 0) and x + dx < W and y + dy < H and g[y + dy][x + dx] not in ':1':
                             g[y + dy][x + dx] = '.'
 
 def bordure(g, haut=True, bas=True, trou=None):
@@ -196,7 +198,7 @@ pnjs_ouest = [
 animaux_ouest = ['c 6 10', 'h 20 9', 'c 16 10']
 
 # --- LA PROPRIÉTÉ (-1,4) : au bout d'un SENTIER de 2 écrans (Sentier1 (1,4) puis Sentier2 (0,4)) au sud de chez Maman : un coin isolé dans les bois. Un écran avec une grande maison (vide, à décorer) et un GRAND JARDIN à cultiver
-#     (façon Stardew Valley). Le terrain est infesté de MONSTRES : le vendeur demande 1 000 000 de rubis, mais une fois les monstres battus
+#     (façon Stardew Valley). Le terrain est infesté de GOBELINS : le vendeur (sur la place, devant la boutique) demande 4000 rubis, mais une fois les monstres battus
 #     (drapeau « terrain_nettoye ») le prix tombe à 200 (Scripts/achat_maison.gd). La porte de la maison est fermée tant qu'elle n'est pas achetée.
 prop = vide()
 chemin(prop, 10, 24, 7, 8)                      # vers le jardin (ouest) et la maison (est)
@@ -218,8 +220,9 @@ put(prop_revele, 'i', (20, 9)); put(prop_revele, 'k', (1, 8)); put(prop_revele, 
 put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
 put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
 jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
-ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 12 4", "chef_gobelin 18 7"]   # (slime / champignon / crane de Ninja Adventure restent disponibles)
-pnjs_prop = ["Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
+ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "gobelin 4 8", "gobeline 16 10", "gobelin 12 4", "chef_gobelin 18 7"]   # que des gobelins (les plantes carnivores sont retirées)
+pnjs_prop = []
+pnjs_place = ["Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors, ça te plaît, ta maison ? Prends soin du jardin ! ## [terrain_nettoye] Tu as chassé tous les gobelins ?! Je ne m'y attendais pas... // Sans eux, ma maison ne vaut plus 4000 rubis : je te la laisse à 200 ! >> vendeur_calme ## Psst ! Je vends ma maison, au bout du sentier, au sud de chez Maman : 4000 rubis ! // Mais personne n'en veut : une bande de gobelins campe devant la porte. // Si quelqu'un les chassait, je baisserais mon prix à 200 rubis... | maison"]
 animaux_prop = []
 
 
@@ -414,9 +417,9 @@ int_maison = interieur(12, MEUBLES_MAISON, ['w', 'y', 'x', 'z', 'x', 'v', 'x', '
 VITALES_MAISON = ["12 11", "19 9", "19 10"]   # porte (en 1er), accès à la malle
 
 # LA BOUTIQUE DE ROSINE (intérieur visitable, dans la maison de gauche de la place) : étagères, tables, tonneaux ; Rosine au centre.
-MEUBLES_BOUTIQUE = [('S', 5, 5), ('S', 9, 5), ('S', 14, 5), ('S', 18, 5), ('T', 6, 8), ('T', 16, 8), ('o', 4, 10), ('o', 20, 10), ('t', 11, 9), ('p', 8, 8), ('p', 17, 7), ('p', 14, 8)]
+MEUBLES_BOUTIQUE = [('a', 5, 5), ('b', 9, 5), ('b', 14, 5), ('a', 17, 5), ('s', 4, 6), ('s', 21, 6), ('d', 5, 8), ('f', 4, 10), ('i', 8, 9), ('j', 8, 10), ('c', 15, 8), ('h', 16, 10), ('g', 19, 10), ('e', 6, 10), ('r', 10, 9), ('n', 19, 7)]
 int_boutique = interieur(12, MEUBLES_BOUTIQUE, ['w', 'y', 'x', 'v', 'x', 'z', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)
-pnjs_int_boutique = ["Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut un terrain d'abord : celui qui est à vendre, au sud de chez Maman. Il est plein de monstres, paraît-il... Les chasser le rendrait bien moins cher ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique"]
+pnjs_int_boutique = ["Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique"]
 pnjs_int_heros = ["Woman 10 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Ma fille, garde du royaume ! // Ton père aurait été si fier de toi. Viens, le repas de fête est prêt ! ## [fragment_gauche] Ma fille, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // N'oublie pas la lance de ton père, près de la porte. ... Ah, tu l'as déjà !"]
 int_caserne = interieur(12, [('G', 7, 5), ('G', 10, 5), ('H', 13, 5), ('J', 15, 7), ('F', 7, 8), ('M', 8, 8), ('D', 15, 8)],
                         ['w', 'z', 'x', 'w', 'x'])
@@ -564,7 +567,7 @@ ecrans = [
     ('Propriete', (-1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop,
         'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
-    ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'passages': ferme_place}),
+    ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'pnjs': pnjs_place, 'passages': ferme_place}),
     ('VillageEst', (3, 2), est, {'animaux': animaux_est, 'pnjs': pnjs_est, 'passages': passages_est, 'terrasses': terrasses_est, 'escaliers': escaliers_est}),
     # --- pattes (y=3)
     ('MaisonHeros', (1, 3), heros, {'animaux': animaux_heros, 'passages': passages_heros}),
