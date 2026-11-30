@@ -212,7 +212,7 @@ put(prop, 'f', (18, 8), (20, 6), (22, 6), (13, 6), (14, 9)); put(prop, 'g', (19,
 put(prop, 'A', (22, 3)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
 jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
 ennemis_prop = ["slime 5 5", "slime 8 9", "champignon 4 8", "crane 16 10", "crane 21 4", "champignon 19 8"]
-pnjs_prop = ["OldMan 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme | maison ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
+pnjs_prop = ["Villager 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme | maison ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
 animaux_prop = []
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
