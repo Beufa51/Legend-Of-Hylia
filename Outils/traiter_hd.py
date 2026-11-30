@@ -355,6 +355,9 @@ def pnj():
               for nom, (r, cols) in PNJ.items()}
     for nom, boites in GARDES.items():   # les gardes : un peu plus grands (casque, lance), jamais plus larges que la case
         persos[nom] = [ajuster(piece(g, b, 4), CASE - 6, (HAUTEUR_PNJ + 1) * F) for b in boites]
+    # Le vendeur de la propriété (vendeur_hd.jpg : petit marchand jovial, 3 poses) : un peu plus haut que les autres (chapeau)
+    v = np.array(Image.open(O + "vendeur_hd.jpg").convert("RGB")).astype(int)
+    persos["Vendeur"] = [ajuster(piece(v, b, 6), None, (HAUTEUR_PNJ + 1) * F) for b in ((212, 306, 892, 1230), (1080, 306, 1760, 1230), (1959, 317, 2581, 1230))]
     for nom, poses in persos.items():
         def case(im, dy=0, angle=0.0, ecrase=1.0):
             if ecrase != 1.0:

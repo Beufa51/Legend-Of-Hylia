@@ -15,6 +15,7 @@ Intérieurs : rangée 5 de la grille (RÈGLE : aucun écran en y=4 sauf (2,4)).
 Chaque plan est complété par `finaliser(g, sorties)` : les sorties sont creusées (chemin + arbres retirés) et TOUS les autres
 bords sont fermés par des buissons. `Outils/verifier_carte.py` contrôle que les bords et les portes sont cohérents.
 """
+import copy
 import os
 import sys
 
@@ -210,9 +211,16 @@ put(prop, 'W', (13, 10)); put(prop, 'o', (19, 9), (21, 9)); put(prop, 'x', (22, 
 put(prop, 'n', (9, 6))                                       # panneau du jardin
 put(prop, 'f', (18, 8), (20, 6), (22, 6), (13, 6), (14, 9)); put(prop, 'g', (19, 6), (21, 8), (12, 9)); put(prop, 'w', (18, 9), (23, 8), (15, 6))
 put(prop, 'A', (22, 3)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
+# TERRAIN REMIS EN ÉTAT (drapeau « terrain_nettoye », appliqué au chargement de l'écran) : épouvantail, brouette neuve, boîte aux lettres, banc, bois, arrosoir, foin.
+prop_revele = copy.deepcopy(prop)
+put(prop_revele, 's', (1, 5)); put(prop_revele, 'h', (21, 7)); put(prop_revele, 'm', (23, 6)); put(prop_revele, 'l', (11, 9))
+put(prop_revele, 'i', (20, 9)); put(prop_revele, 'k', (1, 8)); put(prop_revele, 'd', (1, 11)); put(prop_revele, 'g', (1, 3), (23, 10), (7, 11))
+# TERRAIN ENVAHI (avant) : ronces, mauvaises herbes, vieille brouette, panneau penché.
+put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
+put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
 jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
 ennemis_prop = ["slime 5 5", "slime 8 9", "champignon 4 8", "crane 16 10", "crane 21 4", "champignon 19 8"]
-pnjs_prop = ["Villager 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme | maison ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
+pnjs_prop = ["Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
 animaux_prop = []
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
@@ -531,7 +539,8 @@ ecrans = [
     ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop}),
+    ('Propriete', (1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop,
+        'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'passages': ferme_place}),
     ('VillageEst', (3, 2), est, {'animaux': animaux_est, 'pnjs': pnjs_est, 'passages': passages_est, 'terrasses': terrasses_est, 'escaliers': escaliers_est}),
@@ -604,6 +613,7 @@ for _y in (12, 13):
 for _x in range(W):
     if _x not in (11, 12, 13): queue[13][_x] = 'b'
 queue[12][1] = 'q'
+finaliser(prop_revele, 'N')
 finaliser(parvis_revele, 'NSOE', PROFONDEURS['Parvis'], terrasses_parvis, escaliers_parvis)
 finaliser(temple_d_ouvert, 'S', {'S': 2})
 

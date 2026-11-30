@@ -53,9 +53,15 @@ func nombre_mures() -> int:
 class Parcelle extends StaticBody2D:
 	const SON_BECHE := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
 	const SON_RECOLTE := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
+	const HD_JARDIN := "res://Assets/HD/jardin_%s.png"   # images Gemini (Outils/traiter_hd2.py) : la terre 48x48 et 4 stades par plante (toile 80x96)
 	var case := Vector2i.ZERO
 	var _attente := 0.0
 	var _rafraichir := 0.0
+	var _sol: Sprite2D
+	var _plante: Sprite2D
+	var _eclat: Node2D
+	var _cle_image := ""
+	var _images_ok := false
 
 	func cle() -> String:
 		return "%d,%d" % [case.x, case.y]
@@ -72,6 +78,42 @@ class Parcelle extends StaticBody2D:
 		c.shape = forme
 		c.position = Vector2(8, 8)
 		add_child(c)
+		_images_ok = Ecran.existe(HD_JARDIN % "terre")
+		if _images_ok:   # terre et plante = deux Sprite2D (le dessin direct de textures en _draw affichait du blanc sur certains PC)
+			_sol = _faire_sprite(Vector2(0, 0))
+			_plante = _faire_sprite(Vector2(-16.0 / Ecran.FACTEUR_HD, -16.0))   # la toile de la plante (80x96) dépasse de la terre (48x48)
+			_eclat = Jardin.Eclat.new()
+			_eclat.visible = false
+			add_child(_eclat)
+
+	func _faire_sprite(pos: Vector2) -> Sprite2D:
+		var sp := Sprite2D.new()
+		sp.centered = false
+		sp.position = pos
+		sp.scale = Vector2.ONE / Ecran.FACTEUR_HD
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		add_child(sp)
+		return sp
+
+	# Choisit les images selon l'état de la parcelle (changées seulement quand elles changent).
+	func _maj_images() -> void:
+		var d = donnees()
+		var cle := "vide"
+		if d != null:
+			cle = "terre"
+			if d["etat"] == "plantee" and Jardin.CULTURES.has(d["graine"]):
+				var pr := progres()
+				cle = "%s_%d" % [d["graine"], 3 if pr >= 1.0 else int(pr * 3.0)]
+		if cle == _cle_image:
+			return
+		_cle_image = cle
+		_sol.visible = cle != "vide"
+		if _sol.visible and _sol.texture == null:
+			_sol.texture = Ecran.charger_brut(HD_JARDIN % "terre")
+		_plante.visible = cle != "vide" and cle != "terre"
+		if _plante.visible:
+			_plante.texture = Ecran.charger_brut(HD_JARDIN % cle)
+		_eclat.visible = cle.ends_with("_3")
 
 	# 0..1 : avancement de la pousse (1 = mûre) ; -1 si rien n'est planté.
 	func progres() -> float:
@@ -88,6 +130,8 @@ class Parcelle extends StaticBody2D:
 		_rafraichir -= delta
 		if _rafraichir <= 0.0 and get_parent().get_parent().grille == Etat.salle_courante:   # (on n'anime que l'écran visible)
 			_rafraichir = 0.12
+			if _images_ok:
+				_maj_images()
 			queue_redraw()
 
 	func frapper() -> void:
@@ -209,6 +253,11 @@ class Parcelle extends StaticBody2D:
 
 	func _draw() -> void:
 		var d = donnees()
+		if _images_ok:   # (la terre et la plante sont des sprites ; l'herbe à labourer garde son petit carré clair)
+			if d == null:
+				draw_rect(Rect2(1, 1, 14, 14), Color(0.8, 0.92, 0.45, 0.22))
+				draw_rect(Rect2(1, 1, 14, 14), Color(0.95, 1.0, 0.6, 0.35), false, 1.0)
+			return
 		if d == null:   # une parcelle d'herbe : un petit carré clair pour qu'on voie où l'on peut labourer
 			draw_rect(Rect2(1, 1, 14, 14), Color(0.8, 0.92, 0.45, 0.22))
 			draw_rect(Rect2(1, 1, 14, 14), Color(0.95, 1.0, 0.6, 0.35), false, 1.0)
@@ -268,3 +317,18 @@ class Parcelle extends StaticBody2D:
 				var o := Vector2(12.5, 3.0)
 				draw_line(o + Vector2(-2, 0), o + Vector2(2, 0), Color(1, 1, 0.8, e), 1.0)
 				draw_line(o + Vector2(0, -2), o + Vector2(0, 2), Color(1, 1, 0.8, e), 1.0)
+
+
+# Petite étincelle sur une plante mûre : au-dessus de la plante (nœud enfant dessiné après les sprites).
+class Eclat extends Node2D:
+	func _process(_delta: float) -> void:
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		var parcelle: Node2D = get_parent()
+		var t := Time.get_ticks_msec() / 1000.0
+		var e := 0.5 + 0.5 * sin(t * 5.0 + float(parcelle.position.x / 16.0 * 3.0 + parcelle.position.y / 16.0))
+		var o := Vector2(12.5, 3.0)
+		draw_line(o + Vector2(-2, 0), o + Vector2(2, 0), Color(1, 1, 0.8, e), 1.0)
+		draw_line(o + Vector2(0, -2), o + Vector2(0, 2), Color(1, 1, 0.8, e), 1.0)
