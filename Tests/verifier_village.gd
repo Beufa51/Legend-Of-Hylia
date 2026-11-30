@@ -112,8 +112,13 @@ func _ready() -> void:
 		if n is MiniChamp:
 			jeu = n
 	_verifier(jeu != null, "le mini-jeu du champ est posé")
+	_verifier(not jeu._ouvert and jeu._portail != null, "la barrière du champ est fermée tant qu'on n'a pas accepté le jeu")
 	Etat.minijeu_demande.emit("champ")
 	await get_tree().process_frame
+	_verifier(jeu._ouvert, "Léon ouvre la barrière quand le joueur accepte")
+	joueur.global_position = champ.global_position + Vector2(8 * 16, 7 * 16)   # le joueur entre dans le champ : le chrono démarre
+	await get_tree().create_timer(0.3).timeout
+	_verifier(jeu._entre, "le chrono démarre quand le joueur franchit la clôture")
 	_verifier(jeu.en_cours and jeu._touffes.size() > 100, "la partie commence, le champ a repoussé (%d touffes)" % jeu._touffes.size())
 	var cachette: Herbe = jeu._cachette
 	var pos_c: Vector2 = cachette.global_position + Vector2(8, 8)
@@ -127,6 +132,7 @@ func _ready() -> void:
 	jeu._temps = MiniChamp.DUREE - 0.05
 	await get_tree().create_timer(0.3).timeout
 	_verifier(not jeu.en_cours and Etat.records.has("champ"), "fin de partie : score noté au tableau d'honneur")
+	_verifier(not jeu._ouvert, "la barrière se referme à la fin (coup de sifflet)")
 	_verifier(Etat.est("ruban_champ_argent"), "50 rubis = ruban d'argent")
 
 	print("=== TOUT EST BON ===" if _erreurs == 0 else "=== %d ÉCHEC(S) ===" % _erreurs)
