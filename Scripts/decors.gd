@@ -35,9 +35,33 @@ const AGRANDIR := "agrandir"
 const PRIX_AGRANDIR := 150
 const DRAPEAU_AGRANDIE := "maison_agrandie"
 
-# L'ordre des articles dans la boutique (du moins cher au plus cher, l'agrandissement à la fin)
+# L'ordre des articles dans la boutique (du moins cher au plus cher). Les GRAINES du jardin sont ajoutées par boutique.gd (« graine:navet »...).
+# (« Agrandir la maison » n'est plus en vente : la maison achetée est déjà grande.)
 const ORDRE := ["pot", "seau", "foin", "chaise", "caisse", "pot_fleurs", "tonneau", "banc", "tapis_rouge", "table_ronde",
-	"tapis_rond", "banniere", "coffre", "etagere", "mannequin", "table", "armoire", "ratelier", "lit_bleu", AGRANDIR]
+	"tapis_rond", "banniere", "coffre", "etagere", "mannequin", "table", "armoire", "ratelier", "lit_bleu"]
+
+# PEINTURE de la maison (menu de la malle) : couleur (teinte appliquée par shader en gardant les détails du bois) et force du mélange.
+const COULEURS_MURS := [
+	{"nom": "Bois naturel", "couleur": Color(1, 1, 1), "force": 0.0},
+	{"nom": "Crème", "couleur": Color(0.97, 0.91, 0.74), "force": 0.85},
+	{"nom": "Blanc chaux", "couleur": Color(0.96, 0.96, 0.94), "force": 0.9},
+	{"nom": "Bleu ciel", "couleur": Color(0.55, 0.75, 0.92), "force": 0.85},
+	{"nom": "Vert sauge", "couleur": Color(0.6, 0.76, 0.58), "force": 0.85},
+	{"nom": "Rose poudré", "couleur": Color(0.93, 0.68, 0.72), "force": 0.85},
+	{"nom": "Jaune miel", "couleur": Color(0.95, 0.78, 0.35), "force": 0.85},
+	{"nom": "Lavande", "couleur": Color(0.7, 0.62, 0.88), "force": 0.85},
+	{"nom": "Bordeaux", "couleur": Color(0.62, 0.2, 0.25), "force": 0.85},
+	{"nom": "Gris ardoise", "couleur": Color(0.45, 0.5, 0.56), "force": 0.85},
+]
+const COULEURS_SOL := [
+	{"nom": "Parquet naturel", "couleur": Color(1, 1, 1), "force": 0.0},
+	{"nom": "Chêne clair", "couleur": Color(0.92, 0.76, 0.5), "force": 0.6},
+	{"nom": "Noyer", "couleur": Color(0.5, 0.32, 0.2), "force": 0.7},
+	{"nom": "Ébène", "couleur": Color(0.3, 0.24, 0.22), "force": 0.75},
+	{"nom": "Pierre claire", "couleur": Color(0.78, 0.78, 0.74), "force": 0.85},
+	{"nom": "Carreaux bleus", "couleur": Color(0.5, 0.65, 0.8), "force": 0.7},
+	{"nom": "Terre cuite", "couleur": Color(0.78, 0.45, 0.32), "force": 0.75},
+]
 
 # La maison achetée est vide : plus de meubles de départ (ceux de Maman sont fixes dans la maison du héros).
 const DEPART := []

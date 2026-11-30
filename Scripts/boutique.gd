@@ -40,7 +40,7 @@ func _ready() -> void:
 	_panneau.visible = false
 	add_child(_panneau)
 	var titre := _label(Vector2(10, 4), Vector2(200, 14), 10, OR)
-	titre.text = "Les meubles de Rosine"
+	titre.text = "La boutique de Rosine"
 	var gemme := TextureRect.new()
 	gemme.texture = load(ICONE_RUBIS)
 	gemme.position = Vector2(258, 3)
@@ -137,7 +137,7 @@ func fermer() -> void:
 	if joueur:
 		joueur.set_physics_process(true)
 	if _achats > 0:
-		Etat.annoncer("Tes achats t'attendent dans la malle de ta maison, au village ouest. Frappe-la avec ta lance pour décorer !")
+		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (à l'ouest du village). Frappe-la avec ta lance pour décorer !")
 
 
 # --- Les articles ------------------------------------------------------------------------------------
@@ -145,22 +145,30 @@ func fermer() -> void:
 func _articles() -> Array:
 	var liste := []
 	for id in Decors.ORDRE:
-		if id == Decors.AGRANDIR and Etat.est(Decors.DRAPEAU_AGRANDIE):
-			continue   # déjà fait : l'article disparaît
 		liste.append(id)
+	for graine in Jardin.ORDRE:   # les graines du jardin, après les meubles
+		liste.append("graine:" + graine)
 	return liste
 
 
+func _graine(id: String) -> bool:
+	return id.begins_with("graine:")
+
+
 func _nom(id: String) -> String:
-	return "Agrandir la maison" if id == Decors.AGRANDIR else Decors.CATALOGUE[id]["nom"]
+	if _graine(id):
+		return "Graines de " + String(Jardin.CULTURES[id.substr(7)]["nom"]).to_lower()
+	return Decors.CATALOGUE[id]["nom"]
 
 
 func _prix(id: String) -> int:
-	return Decors.PRIX_AGRANDIR if id == Decors.AGRANDIR else Decors.CATALOGUE[id]["prix"]
+	return Jardin.CULTURES[id.substr(7)]["prix"] if _graine(id) else Decors.CATALOGUE[id]["prix"]
 
 
 func _complet(id: String) -> bool:
-	return id != Decors.AGRANDIR and Decors.nombre(id) >= Decors.CATALOGUE[id]["max"]
+	if _graine(id):
+		return int(Etat.graines.get(id.substr(7), 0)) >= 20
+	return Decors.nombre(id) >= Decors.CATALOGUE[id]["max"]
 
 
 func _afficher() -> void:
@@ -183,9 +191,11 @@ func _afficher() -> void:
 		style.set_border_width_all(1 if i == _choix else 0)
 		style.border_color = OR
 		l[0].add_theme_stylebox_override("panel", style)
-		l[1].texture = load("res://Assets/Gemini/tuiles/v_maison_bleue.png") if id == Decors.AGRANDIR else _charger(Decors.CATALOGUE[id]["image"])
+		l[1].texture = _charger("v_pot_fleurs") if _graine(id) else _charger(Decors.CATALOGUE[id]["image"])
 		var nom := _nom(id)
-		if id != Decors.AGRANDIR:
+		if _graine(id):
+			nom += "   (tu en as %d)" % int(Etat.graines.get(id.substr(7), 0))
+		else:
 			nom += "   %d/%d" % [Decors.nombre(id), Decors.CATALOGUE[id]["max"]]
 		l[2].text = nom
 		var complet := _complet(id)
@@ -195,8 +205,9 @@ func _afficher() -> void:
 	_fleche_haut.visible = _haut > 0
 	_fleche_bas.visible = _haut + VISIBLES < articles.size()
 	var choisi: String = articles[_choix]
-	if choisi == Decors.AGRANDIR:
-		_texte.text = "Des ouvriers du village abattent les murs de côté : ta maison devient deux fois plus large !"
+	if _graine(choisi):
+		var c: Dictionary = Jardin.CULTURES[choisi.substr(7)]
+		_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, ça rapporte %d rubis." % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
 	else:
 		_texte.text = Decors.CATALOGUE[choisi]["texte"]
 
@@ -211,23 +222,25 @@ func _acheter() -> void:
 	var id: String = articles[_choix]
 	if _complet(id):
 		_jouer(SON_NON)
-		_texte.text = "Tu en as déjà assez ! Ta maison n'est pas une boutique."
+		_texte.text = "Tu en as déjà assez ! Plante-les d'abord." if _graine(id) else "Tu en as déjà assez ! Ta maison n'est pas une boutique."
 		return
 	if not Etat.depenser_rubis(_prix(id)):
 		_jouer(SON_NON)
 		_texte.text = "Il te manque %d rubis. Coupe des herbes, casse des pots... et reviens !" % (_prix(id) - Etat.rubis)
 		return
 	_jouer(SON_ACHAT)
-	_achats += 1
-	if id == Decors.AGRANDIR:
-		Etat.poser(Decors.DRAPEAU_AGRANDIE)
+	if _graine(id):
+		var g := id.substr(7)
+		Etat.graines[g] = int(Etat.graines.get(g, 0)) + 1
+		Etat.sauver()
 		_afficher()
-		_texte.text = "Marché conclu ! Ta maison est plus grande. Va voir !"
+		_texte.text = "Merci ! Une graine de %s de plus dans ta poche." % String(Jardin.CULTURES[g]["nom"]).to_lower()
 		return
+	_achats += 1
 	Etat.decors.append({"id": id, "x": -1, "y": -1})
 	Etat.sauver()
 	_afficher()
-	_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison (village ouest)." % _nom(id)
+	_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison." % _nom(id)
 
 
 # --- Entrées -------------------------------------------------------------------------------------------

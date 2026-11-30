@@ -1,0 +1,266 @@
+extends Node2D
+class_name Jardin
+# Le JARDIN de la propriété (façon Stardew Valley, en plus simple) : des parcelles de 16 x 16 px.
+#  - un coup de lance sur une parcelle d'herbe la LABOURE ;
+#  - un coup de lance sur une parcelle labourée PLANTE une graine (achetée chez Rosine) ; plusieurs sortes = petit menu ;
+#  - la plante POUSSE en temps réel (même quand le jeu est fermé : on retient l'heure de la plantation) ;
+#  - un coup de lance sur une plante mûre la RÉCOLTE : des rubis jaillissent (et parfois une graine de plus).
+# État sauvegardé dans Etat.jardin ("x,y" -> { etat, graine, t }) et Etat.graines (graines possédées).
+
+const CULTURES := {
+	"navet":      {"nom": "Navet",      "prix": 5,  "duree": 90.0,  "gain": 12, "couleur": Color(0.88, 0.7, 0.95)},
+	"carotte":    {"nom": "Carotte",    "prix": 8,  "duree": 150.0, "gain": 22, "couleur": Color(0.95, 0.55, 0.15)},
+	"tournesol":  {"nom": "Tournesol",  "prix": 12, "duree": 240.0, "gain": 40, "couleur": Color(1.0, 0.85, 0.15)},
+	"citrouille": {"nom": "Citrouille", "prix": 25, "duree": 420.0, "gain": 95, "couleur": Color(0.95, 0.5, 0.1)},
+}
+const ORDRE := ["navet", "carotte", "tournesol", "citrouille"]
+
+
+static func maintenant() -> float:
+	return Time.get_unix_time_from_system()
+
+
+# Les parcelles d'une zone ("x y largeur hauteur" en cases) dans l'écran `ecran`.
+static func creer(ecran: Node, zone: Rect2i) -> Jardin:
+	var j := Jardin.new()
+	ecran.add_child(j)
+	for y in zone.size.y:
+		for x in zone.size.x:
+			var p := Parcelle.new()
+			p.case = Vector2i(zone.position.x + x, zone.position.y + y)
+			p.position = Vector2(p.case * Ecran.TUILE)
+			j.add_child(p)
+	return j
+
+
+# Nombre de graines possédées, tous types confondus.
+static func total_graines() -> int:
+	var n := 0
+	for id in Etat.graines:
+		n += int(Etat.graines[id])
+	return n
+
+
+# Combien de parcelles sont mûres ?
+func nombre_mures() -> int:
+	var n := 0
+	for p in get_children():
+		if p is Parcelle and p.mure():
+			n += 1
+	return n
+
+
+class Parcelle extends StaticBody2D:
+	const SON_BECHE := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
+	const SON_RECOLTE := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
+	var case := Vector2i.ZERO
+	var _attente := 0.0
+	var _rafraichir := 0.0
+
+	func cle() -> String:
+		return "%d,%d" % [case.x, case.y]
+
+	func donnees() -> Variant:
+		return Etat.jardin.get(cle())
+
+	func _ready() -> void:
+		collision_layer = 2   # comme l'herbe haute : on marche dessus, la lance la touche
+		collision_mask = 0
+		var forme := RectangleShape2D.new()
+		forme.size = Vector2(12, 12)
+		var c := CollisionShape2D.new()
+		c.shape = forme
+		c.position = Vector2(8, 8)
+		add_child(c)
+
+	# 0..1 : avancement de la pousse (1 = mûre) ; -1 si rien n'est planté.
+	func progres() -> float:
+		var d = donnees()
+		if d == null or d["etat"] != "plantee" or not Jardin.CULTURES.has(d["graine"]):
+			return -1.0
+		return clampf((Jardin.maintenant() - float(d["t"])) / float(Jardin.CULTURES[d["graine"]]["duree"]), 0.0, 1.0)
+
+	func mure() -> bool:
+		return progres() >= 1.0
+
+	func _process(delta: float) -> void:
+		_attente = maxf(_attente - delta, 0.0)
+		_rafraichir -= delta
+		if _rafraichir <= 0.0 and get_parent().get_parent().grille == Etat.salle_courante:   # (on n'anime que l'écran visible)
+			_rafraichir = 0.12
+			queue_redraw()
+
+	func frapper() -> void:
+		if _attente > 0.0:
+			return
+		_attente = 0.6
+		var d = donnees()
+		if d == null:
+			_labourer()
+		elif d["etat"] == "labouree":
+			_planter()
+		elif mure():
+			_recolter(d["graine"])
+		else:
+			var reste := int((1.0 - progres()) * float(Jardin.CULTURES[d["graine"]]["duree"]))
+			_attente = 2.0
+			Etat.annoncer("%s : ça pousse... encore %s." % [Jardin.CULTURES[d["graine"]]["nom"], _duree(reste)])
+
+	func _duree(s: int) -> String:
+		return "%d min %02d s" % [s / 60, s % 60] if s >= 60 else "%d s" % maxi(s, 1)
+
+	func _labourer() -> void:
+		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+		Etat.sauver()
+		_son(SON_BECHE, -6.0, 0.8)
+		_poussiere(Color(0.5, 0.36, 0.2))
+		queue_redraw()
+
+	func _planter() -> void:
+		var possedees: Array = []
+		for id in Jardin.ORDRE:
+			if int(Etat.graines.get(id, 0)) > 0:
+				possedees.append(id)
+		if possedees.is_empty():
+			Etat.annoncer("Il te faut des graines : Rosine, la marchande, en vend.")
+			return
+		if possedees.size() == 1:
+			_semer(possedees[0])
+			return
+		var entrees: Array = []
+		for id in possedees:
+			entrees.append({"texte": "%s   x%d" % [Jardin.CULTURES[id]["nom"], int(Etat.graines[id])], "couleur": Jardin.CULTURES[id]["couleur"]})
+		var menu := MenuListe.ouvrir(get_tree().current_scene, "Quelle graine planter ?", entrees)
+		menu.choisi.connect(func(i): _semer(possedees[i]))
+
+	func _semer(id: String) -> void:
+		if int(Etat.graines.get(id, 0)) <= 0:
+			return
+		Etat.graines[id] = int(Etat.graines[id]) - 1
+		if int(Etat.graines[id]) <= 0:
+			Etat.graines.erase(id)
+		Etat.jardin[cle()] = {"etat": "plantee", "graine": id, "t": Jardin.maintenant()}
+		Etat.sauver()
+		_son(SON_BECHE, -10.0, 1.3)
+		_poussiere(Color(0.45, 0.3, 0.16))
+		queue_redraw()
+
+	func _recolter(id: String) -> void:
+		var gain: int = Jardin.CULTURES[id]["gain"]
+		var reste := gain
+		var centre := global_position + Vector2(8, 8)
+		var n := 0
+		for genre in [["rouge", 20], ["jaune", 5], ["vert", 1]]:
+			while reste >= genre[1] and n < 10:
+				reste -= genre[1]
+				n += 1
+				Butin.creer(get_parent().get_parent(), centre + Vector2(randf_range(-6, 6), randf_range(-4, 4)), genre[0])
+		if randf() < 0.25:
+			Etat.graines[id] = int(Etat.graines.get(id, 0)) + 1
+			Etat.annoncer("Bonne récolte ! Tu gardes une graine de %s." % String(Jardin.CULTURES[id]["nom"]).to_lower())
+		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+		Etat.sauver()
+		_son(SON_RECOLTE, -6.0, 1.0)
+		_poussiere(Jardin.CULTURES[id]["couleur"])
+		queue_redraw()
+
+	func _son(chemin: String, db: float, hauteur: float) -> void:
+		var flux = load(chemin)
+		if flux == null:
+			return
+		var l := AudioStreamPlayer.new()
+		l.stream = flux
+		l.volume_db = db
+		l.pitch_scale = hauteur
+		add_child(l)
+		l.finished.connect(l.queue_free)
+		l.play()
+
+	func _poussiere(couleur: Color) -> void:
+		var p := CPUParticles2D.new()
+		p.position = Vector2(8, 10)
+		p.one_shot = true
+		p.emitting = true
+		p.amount = 10
+		p.lifetime = 0.5
+		p.explosiveness = 1.0
+		p.direction = Vector2(0, -1)
+		p.spread = 60.0
+		p.initial_velocity_min = 18.0
+		p.initial_velocity_max = 36.0
+		p.gravity = Vector2(0, 80)
+		p.scale_amount_min = 1.0
+		p.scale_amount_max = 1.8
+		p.color = couleur
+		add_child(p)
+		get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
+	# --- Dessin (rectangles et polygones : pas de texture, ça marche partout) ---
+	func _ellipse(c: Vector2, rx: float, ry: float, couleur: Color) -> void:
+		var pts := PackedVector2Array()
+		for k in 14:
+			var a := TAU * k / 14.0
+			pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+		draw_colored_polygon(pts, couleur)
+
+	func _draw() -> void:
+		var d = donnees()
+		if d == null:   # une parcelle d'herbe : un petit carré clair pour qu'on voie où l'on peut labourer
+			draw_rect(Rect2(1, 1, 14, 14), Color(0.8, 0.92, 0.45, 0.22))
+			draw_rect(Rect2(1, 1, 14, 14), Color(0.95, 1.0, 0.6, 0.35), false, 1.0)
+			return
+		draw_rect(Rect2(0, 0, 16, 16), Color(0.38, 0.25, 0.14))
+		draw_rect(Rect2(0, 0, 16, 1), Color(0.5, 0.35, 0.2))
+		for y in [4, 8, 12]:
+			draw_line(Vector2(1, y), Vector2(15, y), Color(0.27, 0.17, 0.09), 1.0)
+			draw_line(Vector2(1, y - 1), Vector2(15, y - 1), Color(0.47, 0.32, 0.18), 1.0)
+		if d["etat"] != "plantee" or not Jardin.CULTURES.has(d["graine"]):
+			return
+		var pr := progres()
+		var stade := 3 if pr >= 1.0 else int(pr * 3.0)   # 0 graine, 1 pousse, 2 grande, 3 mûre
+		var t := Time.get_ticks_msec() / 1000.0
+		var balancement := sin(t * 2.0 + float(case.x + case.y)) * 0.9
+		var vert := Color(0.3, 0.7, 0.25)
+		var vert_clair := Color(0.5, 0.85, 0.35)
+		match stade:
+			0:
+				_ellipse(Vector2(8, 11), 2.2, 1.5, Color(0.3, 0.2, 0.1))
+				draw_circle(Vector2(8, 10), 1.2, vert_clair)
+			1:
+				draw_line(Vector2(8, 13), Vector2(8 + balancement * 0.5, 9), vert, 1.5)
+				_ellipse(Vector2(6.2 + balancement * 0.3, 9), 2.2, 1.2, vert_clair)
+				_ellipse(Vector2(9.8 + balancement * 0.3, 9), 2.2, 1.2, vert_clair)
+			2:
+				draw_line(Vector2(8, 13), Vector2(8 + balancement, 6), vert, 1.6)
+				_ellipse(Vector2(5.5 + balancement, 7), 3.0, 1.5, vert)
+				_ellipse(Vector2(10.5 + balancement, 7), 3.0, 1.5, vert)
+				_ellipse(Vector2(8 + balancement, 4.5), 2.0, 2.2, vert_clair)
+			3:
+				var c: Color = Jardin.CULTURES[d["graine"]]["couleur"]
+				match d["graine"]:
+					"navet":
+						_ellipse(Vector2(8, 11.5), 3.6, 3.2, c)
+						draw_line(Vector2(8, 8), Vector2(8 + balancement, 3), vert, 1.4)
+						_ellipse(Vector2(5.5 + balancement, 4.5), 2.6, 1.3, vert_clair)
+						_ellipse(Vector2(10.5 + balancement, 4.5), 2.6, 1.3, vert_clair)
+					"carotte":
+						draw_colored_polygon(PackedVector2Array([Vector2(5, 9), Vector2(11, 9), Vector2(8, 14.5)]), c)
+						_ellipse(Vector2(6 + balancement, 6.5), 2.0, 2.8, vert)
+						_ellipse(Vector2(10 + balancement, 6.5), 2.0, 2.8, vert)
+						_ellipse(Vector2(8 + balancement, 5.5), 1.8, 3.2, vert_clair)
+					"tournesol":
+						draw_line(Vector2(8, 14), Vector2(8 + balancement, 4), vert, 1.7)
+						_ellipse(Vector2(5.5, 10), 2.4, 1.2, vert)
+						for k in 8:
+							var a := TAU * k / 8.0
+							_ellipse(Vector2(8 + balancement + cos(a) * 3.4, 3.5 + sin(a) * 3.4), 1.5, 1.5, c)
+						draw_circle(Vector2(8 + balancement, 3.5), 2.0, Color(0.45, 0.28, 0.1))
+					"citrouille":
+						_ellipse(Vector2(8, 10.5), 5.2, 4.0, c)
+						_ellipse(Vector2(8, 10.5), 2.4, 4.0, c.darkened(0.12))
+						draw_line(Vector2(8, 6.8), Vector2(8.5, 4.2), vert, 1.8)
+				# petite étincelle : la plante est mûre, on peut la cueillir
+				var e := 0.5 + 0.5 * sin(t * 5.0 + float(case.x * 3 + case.y))
+				var o := Vector2(12.5, 3.0)
+				draw_line(o + Vector2(-2, 0), o + Vector2(2, 0), Color(1, 1, 0.8, e), 1.0)
+				draw_line(o + Vector2(0, -2), o + Vector2(0, 2), Color(1, 1, 0.8, e), 1.0)

@@ -1,7 +1,7 @@
 extends StaticBody2D
 class_name MalleDeco
 # La MALLE À DÉCORS de la maison du héros (lettre Z de interieur.gd) : l'image est posée par l'intérieur,
-# ce corps reçoit le coup de lance (méthode `frapper`, comme les pots) et ouvre le mode décoration.
+# ce corps reçoit le coup de lance (méthode `frapper`, comme les pots) et ouvre le menu déco (meubles, peinture).
 # Elle « respire » un peu quand elle contient des décors pas encore placés (pour qu'on pense à l'ouvrir).
 
 var interieur: Interieur
@@ -50,4 +50,4 @@ func frapper() -> void:
 	if _attente > 0.0 or interieur == null:
 		return
 	_attente = 1.0
-	interieur.ouvrir_decoration()
+	interieur.ouvrir_menu_deco()

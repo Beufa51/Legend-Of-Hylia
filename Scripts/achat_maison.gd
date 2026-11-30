@@ -1,13 +1,10 @@
 extends Node
 class_name AchatMaison
-# L'ACHAT DE LA MAISON À VENDRE (village ouest, la maison orange). Le joueur marche sur sa porte (passage « $maison ») :
-#  - maison déjà à nous : on entre ;
-#  - sinon : le panneau « À vendre » propose de l'acheter (Decors.PRIX_MAISON rubis). Acheter = la clé + on entre.
-# La maison est vide : on la meuble avec les achats de Rosine (malle + mode décoration, voir decoration.gd).
+# L'ACHAT DE LA PROPRIÉTÉ (un terrain avec une maison et un jardin, à l'OUEST du village ouest). Un portail de poteaux barre le chemin ;
+# le joueur marche devant (passage « $maison ») : le panneau « À vendre » propose de l'acheter (Decors.PRIX_MAISON rubis).
+# Acheter = le portail s'ouvre pour de bon (portail.gd). La maison est vide : on la meuble avec Rosine (malle + menu déco), et on cultive le jardin.
 
 const SON_ACHAT := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
-const ECRAN := "InterieurMaisonOuest"
-const CASE_ARRIVEE := Vector2i(12, 9)
 
 var _occupe := false
 
@@ -20,11 +17,10 @@ func _sur_porte() -> void:
 	if _occupe or Etat.en_dialogue:
 		return
 	if Etat.est(Decors.DRAPEAU_MAISON):
-		_entrer()
-		return
+		return   # déjà à nous : le portail est ouvert, rien à faire
 	_occupe = true
 	var lignes := PackedStringArray([
-		"« À VENDRE » — Belle maison de village, toit solide, cheminée qui tire. Aucun meuble.",
+		"« À VENDRE » — Terrain avec maison et grand jardin, derrière ce portail. Aucun meuble.",
 		"Prix : %d rubis. Tu en as %d. Les herbes hautes, les pots et le grand champ en cachent beaucoup !" % [Decors.PRIX_MAISON, Etat.rubis]])
 	Etat.choix_fait.connect(_sur_choix, CONNECT_ONE_SHOT)
 	Etat.choix_demande.emit("À vendre", lignes, PackedStringArray(["Acheter (%d rubis)" % Decors.PRIX_MAISON, "Pas maintenant"]))
@@ -41,17 +37,11 @@ func _sur_choix(index: int) -> void:
 	for d in Etat.decors:   # d'anciens meubles (placés dans l'ancienne maison) vont dans la malle de la nouvelle
 		d["x"] = -1
 		d["y"] = -1
-	Etat.noter(Decors.DRAPEAU_MAISON)
+	Etat.poser(Decors.DRAPEAU_MAISON)   # (le portail s'ouvre en direct)
 	var son := AudioStreamPlayer.new()
 	son.stream = load(SON_ACHAT) if ResourceLoader.exists(SON_ACHAT) else null
 	add_child(son)
 	if son.stream != null:
 		son.play()
-	Etat.annoncer("La maison est à toi ! Rosine vend des meubles : ils arrivent dans la malle.")
-	await get_tree().create_timer(0.8).timeout
-	_entrer()
+	Etat.annoncer("Le terrain est à toi ! Le portail s'ouvre, à l'ouest. Rosine vend des meubles et des graines !")
 
-
-func _entrer() -> void:
-	Etat.passage_texte = ""
-	Etat.passage.emit(ECRAN, CASE_ARRIVEE)

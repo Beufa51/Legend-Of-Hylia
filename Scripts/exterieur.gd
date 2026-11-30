@@ -107,6 +107,8 @@ const ANIMAUX := {
 # HERBES À COUPER : "x y largeur hauteur" = un champ rectangulaire de touffes (1 case sur 1, sauf obstacles). POTS : "x y" = un pot cassable à rubis.
 @export var herbes: PackedStringArray
 @export var pots_village: PackedStringArray
+@export var portails: PackedStringArray   # "x y largeur hauteur drapeau" : rangée de poteaux qui barre le passage jusqu'à ce que le drapeau soit levé (portail.gd)
+@export var jardin: PackedStringArray     # "x y largeur hauteur" : zone de parcelles à labourer et cultiver (jardin.gd)
 
 var _solides := {}   # cases bloquées par un objet
 var _couvertes := {} # cases recouvertes par un objet (bloquant ou non) : pas de touffe d'herbe dessus
@@ -132,7 +134,20 @@ func _ready() -> void:
 	_poser_minijeu()
 	_poser_coffres()
 	_poser_herbes_et_pots()
+	_poser_portails_et_jardin()
 	lisser_hd(self)   # images HD (Assets/HD/) : lissées
+
+
+# Portails fermés (poteaux) et jardin cultivable de la propriété.
+func _poser_portails_et_jardin() -> void:
+	for ligne in portails:
+		var m := ligne.split(" ", false)
+		if m.size() >= 5:
+			Portail.creer(self, Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])), m[4], _image("v_poteau"))
+	for ligne in jardin:
+		var m := ligne.split(" ", false)
+		if m.size() >= 4:
+			Jardin.creer(self, Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])))
 
 
 # Le vent : les petites plantes se décalent d'un pixel selon une vague qui traverse l'écran.

@@ -26,6 +26,9 @@ const FICHIER_MANUEL := "user://sauvegarde_manuelle.json"      # sauvegarde choi
 
 var drapeaux := {}
 var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) : sert à acheter des décors pour la maison
+var graines := {}                    # graines possédées : { "navet": 3, ... } (jardin de la propriété, voir jardin.gd)
+var jardin := {}                     # parcelles du jardin : { "x,y": { "etat": "labouree" | "plantee", "graine": "navet", "t": temps unix } }
+var peinture := {"murs": 0, "sol": 0}   # couleurs choisies pour la maison achetée (indices dans Decors.COULEURS_MURS / COULEURS_SOL)
 var decors: Array = []                # meubles achetés pour la maison : [{ "id", "x", "y" }] (x = -1 : dans la malle), voir decors.gd
 var en_menu := false                  # vrai dans la boutique ou le mode décoration : un appui tactile ne vaut pas « attack »
 var records := {}                     # meilleurs scores des mini-jeux : { "tir": 14, "poules": 38.5 }
@@ -154,6 +157,9 @@ func _ecrire(chemin: String) -> bool:
 		"records": records,
 		"rubis": rubis,
 		"decors": decors,
+		"graines": graines,
+		"jardin": jardin,
+		"peinture": peinture,
 		"version": 2,
 		"scene": scene_sauvee,
 		"ecran": ecran_sauve,
@@ -179,6 +185,17 @@ func charger(chemin := FICHIER) -> void:
 	for d in donnees.get("decors", []):   # (le JSON rend des nombres à virgule : on les remet en entiers)
 		if d is Dictionary and Decors.CATALOGUE.has(str(d.get("id", ""))):
 			decors.append({"id": str(d["id"]), "x": int(d.get("x", -1)), "y": int(d.get("y", -1))})
+	graines = {}
+	for id in donnees.get("graines", {}):
+		if Jardin.CULTURES.has(str(id)):
+			graines[str(id)] = int(donnees["graines"][id])
+	jardin = {}
+	for cle in donnees.get("jardin", {}):
+		var p = donnees["jardin"][cle]
+		if p is Dictionary:
+			jardin[str(cle)] = {"etat": str(p.get("etat", "labouree")), "graine": str(p.get("graine", "")), "t": float(p.get("t", 0.0))}
+	var pe = donnees.get("peinture", {})
+	peinture = {"murs": int(pe.get("murs", 0)) if pe is Dictionary else 0, "sol": int(pe.get("sol", 0)) if pe is Dictionary else 0}
 	for cle in donnees.get("visites", []):
 		visites[cle] = true
 	position_sauvee = Vector2(donnees.get("x", 0.0), donnees.get("y", 0.0))
@@ -205,6 +222,9 @@ func charger_manuel() -> bool:
 	drapeaux.clear()
 	records.clear()
 	rubis = 0
+	graines = {}
+	jardin = {}
+	peinture = {"murs": 0, "sol": 0}
 	visites.clear()
 	position_sauvee = Vector2.ZERO
 	scene_sauvee = ""
@@ -225,6 +245,9 @@ func effacer() -> void:
 	records.clear()
 	rubis = 0
 	decors = []
+	graines = {}
+	jardin = {}
+	peinture = {"murs": 0, "sol": 0}
 	visites.clear()
 	position_sauvee = Vector2.ZERO
 	scene_sauvee = ""

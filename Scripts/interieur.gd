@@ -66,6 +66,8 @@ var _solides := {}           # cases bloquées par le plan (murs, meubles fixes)
 var _calque_tapis: Node2D    # décors posés à plat (tapis, bannières), sous les meubles
 var _calque_decors: Node2D   # décors du joueur (images + collisions)
 var _malle: MalleDeco
+var _sprites_murs: Array = []   # pans de mur et murs de côté (repeints par appliquer_peinture)
+var _sprites_sol: Array = []
 
 
 func _init() -> void:
@@ -90,6 +92,8 @@ func _reconstruire() -> void:
 		remove_child(enfant)
 		enfant.queue_free()
 	_solides.clear()
+	_sprites_murs.clear()
+	_sprites_sol.clear()
 	_construire()
 
 
@@ -111,12 +115,12 @@ func _construire() -> void:
 			if c == " ":
 				_solides[cellule] = true
 			elif c == "#":
-				_poser(def["mur"], Vector2(cellule * TUILE))
+				_sprites_murs.append(_poser(def["mur"], Vector2(cellule * TUILE)))
 				_solides[cellule] = true
 			elif def["haut"].has(c):
 				_solides[cellule] = true   # (le dessin du pan de mur vient après)
 			else:
-				_poser(sols[(x * 7 + y * 13) % sols.size()], Vector2(cellule * TUILE))
+				_sprites_sol.append(_poser(sols[(x * 7 + y * 13) % sols.size()], Vector2(cellule * TUILE)))
 	_calque_tapis = Node2D.new()   # (les tapis du joueur : au-dessus du sol, sous les meubles)
 	add_child(_calque_tapis)
 	# 2) les pans de mur du haut (2x2), puis 3) les meubles, de haut en bas
@@ -124,7 +128,9 @@ func _construire() -> void:
 		for x in layout[y].length():
 			var c := layout[y][x]
 			if def["haut"].has(c):
-				_poser(def["haut"][c], Vector2(x * TUILE, y * TUILE))
+				var pan := _poser(def["haut"][c], Vector2(x * TUILE, y * TUILE))
+				if c == "w" or c == "x":   # les pans unis se repeignent (pas la fenêtre, le tableau ni la cheminée)
+					_sprites_murs.append(pan)
 				for dx in 2:
 					for dy in 2:
 						_solides[Vector2i(x + dx, y + dy)] = true
@@ -151,6 +157,7 @@ func _construire() -> void:
 	if decorable:
 		Decors.preparer()
 		poser_decors()
+		appliquer_peinture()
 	_poser_pnjs()
 	_poser_passages()
 	_poser_minijeu()
@@ -328,7 +335,82 @@ func _vitales_atteignables(occupe: Dictionary) -> bool:
 	return true
 
 
-# Coup de lance sur la malle : le mode décoration s'ouvre.
+# Coup de lance sur la malle : le MENU DÉCO s'ouvre (placer les meubles, peindre les murs, changer le sol).
+func ouvrir_menu_deco() -> void:
+	if not decorable or Etat.en_dialogue:
+		return
+	var menu := MenuListe.ouvrir(self, "Ma maison", [
+		{"texte": "Placer les meubles"},
+		{"texte": "Peindre les murs", "couleur": Decors.COULEURS_MURS[Etat.peinture["murs"]]["couleur"]},
+		{"texte": "Changer le sol", "couleur": Decors.COULEURS_SOL[Etat.peinture["sol"]]["couleur"]},
+		{"texte": "Fermer"}])
+	menu.choisi.connect(func(i):
+		await get_tree().create_timer(0.2).timeout   # (le menu finit de se fermer)
+		match i:
+			0: ouvrir_decoration()
+			1: _menu_peinture("murs")
+			2: _menu_peinture("sol"))
+
+
+# Le mode décoration (placer les meubles à la souris / au curseur).
 func ouvrir_decoration() -> void:
 	if decorable and not Etat.en_dialogue:
 		add_child(Decoration.creer(self))
+
+
+# Choisir une couleur : on voit le résultat tout de suite (survol), Espace garde, Échap annule l'essai.
+func _menu_peinture(type: String) -> void:
+	var liste: Array = Decors.COULEURS_MURS if type == "murs" else Decors.COULEURS_SOL
+	var entrees: Array = []
+	for c in liste:
+		entrees.append({"texte": c["nom"], "couleur": c["couleur"]})
+	var gardee: int = Etat.peinture[type]
+	var menu := MenuListe.ouvrir(self, "Peinture des murs" if type == "murs" else "Revêtement du sol", entrees, gardee, true)
+	menu.survol.connect(func(i):
+		Etat.peinture[type] = i
+		appliquer_peinture())
+	menu.choisi.connect(func(i):
+		gardee = i
+		Etat.peinture[type] = i
+		appliquer_peinture()
+		Etat.sauver()
+		Etat.annoncer("« %s » : c'est peint !" % liste[i]["nom"]))
+	menu.ferme.connect(func():
+		Etat.peinture[type] = gardee
+		appliquer_peinture()
+		await get_tree().create_timer(0.3).timeout
+		ouvrir_menu_deco())
+
+
+const SHADER_PEINTURE := """shader_type canvas_item;
+uniform vec3 teinte = vec3(1.0, 1.0, 1.0);
+uniform float force = 0.0;
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+	vec3 peint = teinte * (0.4 + 0.95 * l);
+	COLOR = vec4(mix(c.rgb, peint, force), c.a);
+}
+"""
+
+
+# Applique les couleurs choisies (Etat.peinture) aux murs et au sol : la teinte suit la lumière du bois, les détails restent.
+func appliquer_peinture() -> void:
+	if not decorable:
+		return
+	_peindre(_sprites_murs, Decors.COULEURS_MURS[clampi(Etat.peinture["murs"], 0, Decors.COULEURS_MURS.size() - 1)])
+	_peindre(_sprites_sol, Decors.COULEURS_SOL[clampi(Etat.peinture["sol"], 0, Decors.COULEURS_SOL.size() - 1)])
+
+
+func _peindre(sprites: Array, couleur: Dictionary) -> void:
+	var materiel: ShaderMaterial = null
+	if couleur["force"] > 0.0:
+		var shader := Shader.new()
+		shader.code = SHADER_PEINTURE
+		materiel = ShaderMaterial.new()
+		materiel.shader = shader
+		materiel.set_shader_parameter("teinte", Vector3(couleur["couleur"].r, couleur["couleur"].g, couleur["couleur"].b))
+		materiel.set_shader_parameter("force", couleur["force"])
+	for s in sprites:
+		if is_instance_valid(s):
+			s.material = materiel
