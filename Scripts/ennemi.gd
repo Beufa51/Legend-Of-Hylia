@@ -17,14 +17,15 @@ const TYPES := {
 	"plante_rouge":    {"image": "res://Assets/Ennemis/plante_rouge.png",    "case": 64, "pv": 2, "vitesse": 22.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
 	"plante_bleue":    {"image": "res://Assets/Ennemis/plante_bleue.png",    "case": 64, "pv": 2, "vitesse": 24.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
 	"plante_violette": {"image": "res://Assets/Ennemis/plante_violette.png", "case": 64, "pv": 3, "vitesse": 28.0, "vue": 72.0, "gain": 9,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
-	"gobelin":         {"image": "res://Assets/Ennemis/gobelin.png",         "case": 96, "pv": 2, "vitesse": 34.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
-	"gobeline":        {"image": "res://Assets/Ennemis/gobeline.png",        "case": 96, "pv": 2, "vitesse": 38.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
-	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 96, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -6), "rayon": 8.0, "contact": 10.0},
+	"gobelin":         {"image": "res://Assets/Ennemis/gobelin.png",         "case": 128, "pv": 2, "vitesse": 34.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "anim": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
+	"gobeline":        {"image": "res://Assets/Ennemis/gobeline.png",        "case": 128, "pv": 2, "vitesse": 38.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "anim": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
+	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 128, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "anim": true, "decalage": Vector2(0, -6), "rayon": 8.0, "contact": 10.0},
 }
 const SON_COUP := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
 const SON_MORT := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit3.wav"
 const DIRECTIONS := {"bas": 0, "haut": 1, "gauche": 2, "droite": 3}
 const IMAGES_MARCHE := [0, 1, 2, 1]
+const ATTAQUE_DUREE := 0.55   # secondes : il lève son arme (on a le temps de reculer), puis frappe vers la fin
 
 var type := "slime"
 var pv := 2
@@ -38,6 +39,9 @@ var _errance := Vector2.ZERO
 var _changer := 0.0
 var _depart := Vector2.ZERO
 var _mort := false
+var _atk := 0.0            # > 0 : attaque en cours (secondes restantes) ; les types « anim » préviennent avant de frapper
+var _atk_attente := 0.0    # délai avant la prochaine attaque
+var _temps_mort := 0.0     # temps depuis la mort (animation de mort)
 
 
 static func creer(parent: Node, genre: String, pos: Vector2) -> Ennemi:
@@ -80,6 +84,13 @@ func _afficher() -> void:
 	var k: int = _def["case"]
 	var images: Array = _def.get("images", IMAGES_MARCHE)
 	var ligne: int = images[int(_temps * 6.0) % images.size()]
+	if _def.get("anim", false):   # planche complète : lignes 0-3 marche, 4-7 attaque, 8-9 touché, 10-13 mort
+		if _mort:
+			ligne = 10 + mini(int(_temps_mort / 0.15), 3)
+		elif _atk > 0.0:
+			ligne = 4 + clampi(int((1.0 - _atk / ATTAQUE_DUREE) * 4.0), 0, 3)
+		elif _immunite > 0.25:
+			ligne = 8 + (int(_immunite * 20.0) % 2)
 	_sprite.region_rect = Rect2(DIRECTIONS[_dir] * k, ligne * k, k, k)
 
 
@@ -100,6 +111,22 @@ func _physics_process(delta: float) -> void:
 			_errance = (Vector2.from_angle(randf() * TAU) * 0.5 + (retour.normalized() * 0.6 if retour.length() > 36.0 else Vector2.ZERO)).normalized() * _def["vitesse"] * 0.5 if randf() < 0.75 else Vector2.ZERO
 		vers = _errance
 	_recul = _recul.move_toward(Vector2.ZERO, 420.0 * delta)
+	_atk_attente = maxf(_atk_attente - delta, 0.0)
+	if _def.get("anim", false) and joueur != null:
+		var proche: bool = joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0) + 9.0
+		if _atk <= 0.0 and proche and _atk_attente <= 0.0 and _immunite <= 0.25:
+			_atk = ATTAQUE_DUREE   # il lève son arme
+			_dir = ("droite" if joueur.global_position.x > global_position.x else "gauche") if absf(joueur.global_position.x - global_position.x) > absf(joueur.global_position.y - global_position.y) else ("bas" if joueur.global_position.y > global_position.y else "haut")
+		if _atk > 0.0:
+			var avant := _atk
+			_atk -= delta
+			vers = Vector2.ZERO   # immobile pendant le coup
+			if avant > ATTAQUE_DUREE * 0.3 and _atk <= ATTAQUE_DUREE * 0.3:   # le coup part
+				if joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0) + 6.0:
+					joueur.blesser(global_position)
+				_atk_attente = 1.1
+			if _atk <= 0.0:
+				_atk_attente = maxf(_atk_attente, 1.1)
 	velocity = vers + _recul
 	move_and_slide()
 	if vers.length() > 1.0:
@@ -110,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_sprite.modulate = Color.WHITE
 	# contact : 1 cœur (le héros clignote ensuite 1,2 s, voir player.gd::blesser)
-	if joueur != null and joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0):   # il ne te blesse que s'il te touche vraiment
+	if not _def.get("anim", false) and joueur != null and joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0):   # il ne te blesse que s'il te touche vraiment
 		joueur.blesser(global_position)
 		_recul = (global_position - joueur.global_position).normalized() * 90.0
 
@@ -120,7 +147,8 @@ func frapper() -> void:
 	if _mort or _immunite > 0.0:
 		return
 	_immunite = 0.45
-	pv -= 1
+	_atk = 0.0   # touché : son attaque est interrompue
+	pv -= Etat.degats()
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
 	if joueur != null:
 		_recul = (global_position - joueur.global_position).normalized() * 220.0
@@ -156,6 +184,17 @@ func _mourir() -> void:
 	if randf() < 0.3:
 		Butin.creer(get_parent(), position, "coeur")
 	vaincu.emit()
+	if _def.get("anim", false):   # il s'effondre (images de mort), reste un instant au sol, puis s'efface
+		_sprite.modulate = Color.WHITE
+		while _temps_mort < 0.75:
+			await get_tree().process_frame
+			_temps_mort += get_process_delta_time()
+			_afficher()
+		var fondu := create_tween()
+		fondu.tween_property(_sprite, "modulate:a", 0.0, 0.5)
+		await fondu.finished
+		queue_free()
+		return
 	var t := create_tween().set_parallel(true)
 	t.tween_property(_sprite, "scale", _sprite.scale * Vector2(1.4, 0.1), 0.25)
 	t.tween_property(_sprite, "modulate:a", 0.0, 0.25)

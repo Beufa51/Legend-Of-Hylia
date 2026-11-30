@@ -188,7 +188,7 @@ func _physics_process(delta: float) -> void:
 	if _gerer_glace(entree, delta):
 		return
 	var court := Input.is_action_pressed("run")
-	velocity = entree * VITESSE * (FACTEUR_COURSE if court else 1.0) * (0.85 if porte != null else 1.0) + _recul
+	velocity = entree * VITESSE * (FACTEUR_COURSE * (1.3 if Etat.a_bottes() else 1.0) if court else 1.0) * (0.85 if porte != null else 1.0) + _recul
 	_recul = _recul.move_toward(Vector2.ZERO, 600.0 * delta)
 	sprite.speed_scale = 1.6 if court else 1.0   # les jambes vont plus vite quand on court
 	move_and_slide()
@@ -489,6 +489,8 @@ func _creer_lance() -> void:
 # Un coup de lance : la lance sort devant le joueur, reste un instant, puis rentre.
 func _attaquer() -> void:
 	attaque = true
+	var forme_zone := (zone.get_child(0) as CollisionShape2D).shape as RectangleShape2D
+	forme_zone.size = Vector2(9, 24) if Etat.a_lame() else Vector2(6, 16)   # la lame aiguisée porte plus loin
 	var vecteur: Vector2 = VECTEURS[direction]
 	sprite.play("attaque_" + direction)
 	lance.rotation = vecteur.angle() - PI / 2.0   # l'image a la pointe vers le BAS : on la tourne pour qu'elle pointe dans la direction du coup

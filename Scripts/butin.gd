@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
 	if joueur and _age > 0.5 and not _ramasse:
 		var d := joueur.global_position.distance_to(global_position)
-		if d < 22.0:   # aspiré
+		if d < (46.0 if Etat.a_aimant() else 22.0):   # aspiré (l'aimant à rubis double la distance)
 			global_position = global_position.move_toward(joueur.global_position, 110.0 * delta)
 		if d < 9.0:
 			_prendre()

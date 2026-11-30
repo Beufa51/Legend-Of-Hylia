@@ -158,5 +158,30 @@ func _ready() -> void:
 		perdu._sur_corps(joueur)
 		_verifier(Etat.est("q_seau_trouve"), "ramasser le seau lève q_seau_trouve")
 
+	# ÉQUIPEMENT et ENNEMIS ANIMÉS
+	_verifier(not Etat.a_bottes() and not Etat.a_lame() and Etat.degats() == 1, "au départ : pas de bottes, pas de lame")
+	Etat.noter("fragment_droite")
+	_verifier(Etat.a_lame() and Etat.degats() == 2, "aile droite = lame aiguisée (2 dégâts)")
+	var pro = monde.get_node("Propriete")
+	var gob: Ennemi = Ennemi.creer(pro, "gobelin", Vector2(200, 100))
+	await get_tree().process_frame
+	var pv0 := gob.pv
+	gob.frapper()
+	_verifier(gob.pv == pv0 - 2, "la lame aiguisée enlève 2 PV (%d -> %d)" % [pv0, gob.pv])
+	var gob2: Ennemi = Ennemi.creer(pro, "gobelin", Vector2(300, 100))
+	Etat.salle_courante = pro.grille
+	joueur.global_position = pro.global_position + Vector2(300, 100 + 12)
+	gob2._atk_attente = 0.0
+	await get_tree().create_timer(0.3).timeout
+	_verifier(gob2._atk > 0.0 or gob2._atk_attente > 0.0, "un gobelin proche lève son arme (attaque annoncée)")
+	var n_butin := 0
+	gob2._immunite = 0.0
+	gob2.pv = 1
+	gob2.frapper()
+	await get_tree().create_timer(0.3).timeout
+	_verifier(gob2._mort and is_instance_valid(gob2), "le gobelin joue sa mort (encore là 0,3 s après)")
+	for i in 5: Etat.poser("insigne_test_%d" % i)
+	_verifier(Etat.a_aimant(), "5 insignes = aimant à rubis")
+
 	print("=== TOUT EST BON ===" if _erreurs == 0 else "=== %d ÉCHEC(S) ===" % _erreurs)
 	get_tree().quit(1 if _erreurs > 0 else 0)

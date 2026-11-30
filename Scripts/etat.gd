@@ -59,6 +59,7 @@ const VILLAGE := "res://Scenes/village.tscn"
 func _ready() -> void:
 	Reglages.demarrer()   # volumes du joueur (bus « Musique »)
 	charger()
+	drapeau_change.connect(_equipement_obtenu)
 
 
 func poser(nom: String) -> void:
@@ -74,6 +75,39 @@ func poser(nom: String) -> void:
 func noter(nom: String) -> void:
 	drapeaux[nom] = true
 	sauver()
+
+
+# --- ÉQUIPEMENT : trois récompenses qui changent vraiment le jeu (déduites des drapeaux, rien de plus à sauvegarder) ---
+const INSIGNES_AIMANT := 5
+func a_bottes() -> bool:     # aile gauche réussie : on court plus vite
+	return est("fragment_gauche")
+func a_lame() -> bool:       # aile droite réussie : l'épée porte plus loin et frappe 2 fois plus fort
+	return est("fragment_droite")
+func a_aimant() -> bool:     # 5 insignes : les rubis et les cœurs sont attirés de plus loin
+	return nombre_insignes() >= INSIGNES_AIMANT
+func degats() -> int:
+	return 2 if a_lame() else 1
+
+
+func _equipement_obtenu(nom: String) -> void:
+	var texte := ""
+	if nom == "fragment_gauche":
+		texte = "Bottes de la garde obtenues ! Tu cours bien plus vite."
+	elif nom == "fragment_droite":
+		texte = "Lame aiguisée obtenue ! Elle porte plus loin et frappe deux fois plus fort."
+	elif nom.begins_with("insigne_") and nombre_insignes() == INSIGNES_AIMANT:
+		texte = "Aimant à rubis obtenu ! Les rubis viennent à toi de plus loin."
+	if texte != "":
+		await get_tree().create_timer(3.0).timeout   # après le jingle et le message de l'objet trouvé
+		annoncer(texte)
+
+
+func texte_equipement() -> String:
+	var l := PackedStringArray()
+	l.append("Bottes de la garde : " + ("oui" if a_bottes() else "aile gauche"))
+	l.append("Lame aiguisée : " + ("oui" if a_lame() else "aile droite"))
+	l.append("Aimant à rubis : " + ("oui" if a_aimant() else "%d insignes" % INSIGNES_AIMANT))
+	return " // ".join(l)
 
 
 # Combien d'INSIGNES de la Garde (trouvés dans les coffres du village, drapeaux « insigne_... ») ?
@@ -104,7 +138,10 @@ func appliquer_pose(pose: String) -> void:
 			gains.append("+%d graines de %s" % [int(m[2]), m[1]])
 			sauver()
 		else:
-			noter(action)
+			if action.begins_with("insigne_"):
+				poser(action)
+			else:
+				noter(action)
 			if action.begins_with("insigne_"):
 				gains.append("un insigne de la Garde ! (%d / %d)" % [nombre_insignes(), TOTAL_INSIGNES])
 	if gains.size() > 0:
@@ -307,6 +344,7 @@ func texte_records() -> String:
 		var valeur := "jamais joué" if record == null else "%s %s" % [str(int(record)) if is_equal_approx(record, roundf(record)) else "%.1f" % record, jeu[2]]
 		lignes.append("%s : %s (%s)" % [jeu[1], valeur, ruban])
 	lignes.append("Insignes de la Garde : %d / %d (un cœur de plus tous les 3)" % [nombre_insignes(), TOTAL_INSIGNES])
+	lignes.append(texte_equipement())
 	return "Tableau d'honneur. " + " // ".join(lignes)
 
 
