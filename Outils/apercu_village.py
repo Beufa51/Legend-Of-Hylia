@@ -20,13 +20,18 @@ for m in re.finditer(r'"(.)": \["(v_\w+)", Vector2i\((\d+), (\d+)\)', open(os.pa
 
 
 def img(nom):
+    """Comme le jeu : la version HD (Assets/HD, 3 fois plus grande) est prioritaire ; on la ramène à la taille « jeu »."""
+    hd = os.path.join(RACINE, "Assets", "HD", nom + ".png")
+    if os.path.exists(hd):
+        i = Image.open(hd).convert("RGBA")
+        return i.resize((max(1, round(i.width / 3)), max(1, round(i.height / 3))), Image.LANCZOS)
     return Image.open(os.path.join(T, nom + ".png")).convert("RGBA")
 
 
 def rendre(nom, g, props, grille):
     gx, gy = grille
     out = Image.new("RGBA", (W * 16, H * 16))
-    chemin = lambda x, y: g[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)] == ':'
+    chemin = lambda x, y: g[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)] in ':;'
     eau = lambda x, y: g[min(max(y, 0), H - 1)][min(max(x, 0), W - 1)] in '~='
     for y in range(H):
         for x in range(W):
@@ -41,6 +46,8 @@ def rendre(nom, g, props, grille):
                 if c == '=':
                     cote = "g" if g[y][max(x - 1, 0)] != '=' else ("d" if g[y][min(x + 1, W - 1)] != '=' else "m")
                     out.alpha_composite(img("v_pont_" + cote), (x * 16, y * 16))
+            elif c == ';':
+                out.alpha_composite(img("v_pave_%d" % (1 + (x * 7 + y * 3) % 3)), (x * 16, y * 16))
             elif chemin(x, y):
                 bits = (1 if chemin(x, y - 1) else 0) | (2 if chemin(x, y + 1) else 0) | (4 if chemin(x - 1, y) else 0) | (8 if chemin(x + 1, y) else 0)
                 if bits == 15:

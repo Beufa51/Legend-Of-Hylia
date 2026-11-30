@@ -150,6 +150,10 @@ put(place, 'W', (18, 9)); put(place, 'o', (21, 10))
 put(place, 'f', (8, 2), (9, 3), (16, 3), (22, 9), (10, 11))
 put(place, 'g', (15, 2), (14, 11), (8, 3), (2, 6), (7, 5), (17, 4), (21, 5))
 put(place, 'w', (9, 2), (16, 2), (2, 10), (3, 11), (15, 11), (11, 11), (22, 10), (2, 2), (7, 4), (22, 5))
+# PLACE PAVÉE : un ovale de dalles (`;`) autour de la girouette, entouré par la terre du chemin
+for _y in range(H):
+    for _x in range(W):
+        if place[_y][_x] == ':' and ((_x - 12) / 5.6) ** 2 + ((_y - 6.6) / 2.7) ** 2 <= 1.0: place[_y][_x] = ';'
 # Animaux : 3 poules (c blanche, h rousse) qui picorent sur la place, un chat qui dort devant la maison, un chien
 animaux_place = ['c 9 9', 'c 15 10', 'h 14 4', 'k 6 7', 'd 17 8']
 
@@ -199,12 +203,19 @@ put(ouest, 'E', (5, 10)); put(ouest, 'o', (9, 11), (17, 10), (17, 11))
 put(ouest, 'j', (9, 5), (21, 5))
 put(ouest, 'f', (2, 6 - 1), (7, 4), (19, 5), (3, 11)); put(ouest, 'g', (8, 5), (10, 3), (20, 4), (6, 11), (5, 10))
 put(ouest, 'w', (2, 5), (11, 4), (18, 5), (4, 10), (21, 12))
+# PARCELLES : un jardinet à côté de la maison rouge (fleurs + bac) et un POTAGER RANGÉ au sud-est (rangées de fleurs-légumes)
+parcelle(ouest, 20, 2, 23, 5, porte=(21, 22), cote='S')
+put(ouest, 'f', (21, 3)); put(ouest, 'g', (22, 3)); put(ouest, '7', (21, 4))
+parcelle(ouest, 15, 9, 22, 12, porte=(18, 19), cote='N')
+for _x in range(16, 22):
+    ouest[10][_x] = 'f' if _x % 2 == 0 else 'g'
+    ouest[11][_x] = 'w' if _x % 2 == 0 else 'f'
 pnjs_ouest = [
     "Woman 10 9 haut | Colette | [fragment_gauche] Tu as rapporté l'aile ?! Vue du ciel, elle a la forme d'une plume géante, dit-on. // Moi, je savais bien que tu réussirais. ## [plume2] Tu as allumé des braseros dans le noir ? Attention à tes moustaches ! ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve d'adoubement. // On raconte que la Forteresse, là-haut, a la forme d'un grand coq. // Un coq dans une forteresse... Moi, je préfère ceux de ma basse-cour !",
     "OldMan 9 7 droite | Vieux Gaspard | [fragment_gauche] Une aile entière... Ton père n'a jamais dépassé la quatrième plume. // Il serait fier. Moi aussi, petite. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // Ton père tenait la lance avant toi. Garde-la bien, petite.",
     "Boy 20 8 gauche | Tom | [plume4] On dit que des statues de pierre surveillent la quatrième plume ! // Moi, je me serais caché derrière un pilier. Et toi ? ## Tu as une vraie lance de la garde ! Tu me la prêtes ? // ... Non ? Tant pis. // Un conseil : n'embête pas les poules. Elles se vengent.",
 ]
-animaux_ouest = ['c 6 10', 'h 20 9', 'c 16 10']
+animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 
 # --- LA PROPRIÉTÉ (-1,4) : au bout d'un SENTIER de 2 écrans (Sentier1 (1,4) puis Sentier2 (0,4)) au sud de chez Maman : un coin isolé dans les bois. Un écran avec une grande maison (vide, à décorer) et un GRAND JARDIN à cultiver
 #     (façon Stardew Valley). Le terrain est infesté de GOBELINS : le vendeur (sur la place, devant la boutique) demande 4000 rubis, mais une fois les monstres battus
@@ -270,6 +281,10 @@ put(est, 'P', (3, 2), (21, 5))
 put(est, 'E', (4, 10)); put(est, 'o', (8, 10), (19, 9))
 put(est, 'g', (9, 5), (16, 5), (13, 10), (2, 6)); put(est, 'f', (7, 5), (17, 4), (12, 11))
 put(est, 'w', (8, 4), (15, 4), (14, 10), (23, 10), (1, 7))
+# PARCELLE de la caserne : bûcher et réserve rangés (bûches, jarres, bacs, échelle), ouverte vers la route
+parcelle(est, 15, 9, 22, 12, porte=(18, 19), cote='N')
+put(est, '6', (16, 10), (18, 10)); put(est, '8', (20, 10), (21, 10))
+put(est, '7', (16, 11), (18, 11)); put(est, '9', (20, 11))
 pnjs_est = [
     "KnightGold 16 7 gauche | Capitaine Aubrac | [fin_paix] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu as baissé ta lance devant lui... Il faut plus de courage pour cela que pour frapper. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fin_combat] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu l'as vaincu en l'observant, sans colère. C'est ainsi que se bat un garde. // Agenouille-toi. ... Par le coq qui chante à l'aube, je te fais GARDE DU ROYAUME. // Bienvenue dans la Garde. Ta mère va être si fière ! ## [fragment_gauche] Une aile complète ! Je n'y croyais plus. // Mais ce n'est que la moitié du blason : l'aile droite t'attend, et au centre, l'épreuve finale. // Repose-toi, recrue. Tu l'as mérité. ## [capitaine_vu] Alors, cette épreuve ? La Forteresse est au nord du village. // Souviens-toi : observer, réfléchir, et frapper seulement ce qui doit l'être. ## Te voilà enfin, recrue ! L'épreuve d'adoubement t'attend à la Forteresse, au nord du village. // Deux ailes et un corps : voilà la forme de la Forteresse. Observe, réfléchis. // Un garde ne se bat pas pour rien : il comprend d'abord. Va, et reviens avec l'honneur. >> capitaine_vu",
     "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde et je n'ai jamais vu le fond de la Forteresse. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !",
@@ -607,9 +622,9 @@ HERBES = {
     'Verger': ["14 1 2 12", "16 7 7 2"],
     'GrandChemin': ["14 8 6 3", "1 9 6 3"],
     'TerrainGarde': ["16 3 8 8", "1 9 9 2"],
-    'VillageOuest': ["3 10 7 3", "15 10 8 3", "3 3 7 1"],
+    'VillageOuest': ["3 10 7 3", "3 3 7 1"],
     'PlaceDuCoq': ["16 3 8 1", "7 9 4 2", "15 9 3 2"],
-    'VillageEst': ["1 9 9 4", "15 9 7 3"],
+    'VillageEst': ["1 9 9 4"],
     'MaisonHeros': ["1 3 7 1", "4 9 12 2"],
     'Riviere': ["1 9 8 3", "14 9 9 3"],
     'RouteSud': ["1 5 9 5", "14 5 9 5"],
@@ -619,8 +634,8 @@ HERBES = {
 }
 POTS = {
     'PlaceDuCoq': ["3 3", "5 3", "18 3", "21 3"],
-    'VillageOuest': ["3 12", "5 12", "16 12"],
-    'VillageEst': ["3 12", "5 12", "12 12", "16 10", "21 10"],
+    'VillageOuest': ["3 12", "5 12"],
+    'VillageEst': ["3 12", "5 12", "12 12"],
     'MaisonHeros': ["2 3", "6 3", "10 10", "15 3"],
     'TerrainGarde': ["2 1", "5 1", "22 9"],
     'Verger': ["10 3", "10 9"],

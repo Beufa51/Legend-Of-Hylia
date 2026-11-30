@@ -301,6 +301,8 @@ func _poser_sol() -> void:
 				else:
 					_solides[Vector2i(x, y)] = true
 					_couvertes[Vector2i(x, y)] = true
+			elif layout[y][x] == ";":
+				_poser("v_pave_%d" % (1 + (x * 7 + y * 3) % 3), pos)   # PLACE PAVÉE : dalles de pierre (voir Outils/fabriquer_pave.py)
 			elif _est_chemin(x, y):
 				_poser(_nom_chemin(x, y), pos)
 			else:
@@ -516,13 +518,17 @@ func _nom_eau(x: int, y: int) -> String:
 func _est_chemin(x: int, y: int) -> bool:
 	y = clampi(y, 0, layout.size() - 1)
 	x = clampi(x, 0, layout[y].length() - 1)
-	return layout[y][x] == ":"
+	return layout[y][x] == ":" or layout[y][x] == ";"   # le pavé compte comme du chemin pour les bords de terre voisins
 
 
 # Bruit des pas : terre sur le chemin, herbe ailleurs.
 func surface_pas(pos: Vector2) -> String:
 	var l := to_local(pos)
-	return "terre" if _est_chemin(int(l.x / TUILE), int(l.y / TUILE)) else "herbe"
+	var cx := int(l.x / TUILE)
+	var cy := int(l.y / TUILE)
+	if cy >= 0 and cy < layout.size() and cx >= 0 and cx < layout[cy].length() and layout[cy][cx] == ";":
+		return "dalle"
+	return "terre" if _est_chemin(cx, cy) else "herbe"
 
 
 # Quelle image de chemin ? Elle dépend des 4 voisins (bits : 1 nord, 2 sud, 4 ouest, 8 est) ;
