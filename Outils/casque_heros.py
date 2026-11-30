@@ -53,11 +53,7 @@ def redessiner_visage(a, visage):
             for y, x in zip(yy, xx):
                 a[y, x, :3] = PEAU
             break
-    if bouche is not None:
-        mx, my = bouche
-        for dx, dy in ((-1, 0), (1, 0), (0, 1)):   # petit sourire en « u »
-            a[my + dy, mx + dx, :3] = BOUCHE
-        a[my, mx, :3] = PEAU
+    # (pas de sourire : visage neutre, la bouche plate d'origine est simplement effacée)
 
 
 def doree_armure(a, visage, tete):
