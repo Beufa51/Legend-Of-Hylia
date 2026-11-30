@@ -23,6 +23,40 @@ const CATALOGUE := {
 	"table":        {"nom": "Grande table",     "image": "v_table",           "emprise": Vector2i(4, 2), "bloque": true,  "prix": 50, "max": 1, "texte": "Assez grande pour inviter tout le village."},
 	"armoire":      {"nom": "Armoire",          "image": "v_armoire",         "emprise": Vector2i(2, 3), "bloque": true,  "prix": 60, "max": 1, "texte": "Une grande armoire de chêne."},
 	"ratelier":     {"nom": "Râtelier de lances", "image": "v_ratelier_lances", "emprise": Vector2i(4, 2), "bloque": true, "prix": 70, "max": 1, "texte": "Le rêve de toute recrue de la Garde."},
+	"cactus": {"nom": "Petit cactus", "image": "v_cactus", "emprise": Vector2i(1, 1), "bloque": true, "prix": 8, "max": 4, "texte": "Il pique, mais il fleurit !"},
+	"jacinthe": {"nom": "Jacinthes", "image": "v_jacinthe", "emprise": Vector2i(1, 2), "bloque": true, "prix": 12, "max": 4, "texte": "Elles sentent merveilleusement bon."},
+	"vase_fleurs": {"nom": "Bouquet sauvage", "image": "v_vase_fleurs", "emprise": Vector2i(1, 2), "bloque": true, "prix": 14, "max": 3, "texte": "Cueilli ce matin, avec amour."},
+	"tournesol_seau": {"nom": "Tournesol en seau", "image": "v_tournesol_seau", "emprise": Vector2i(1, 2), "bloque": true, "prix": 14, "max": 3, "texte": "Il regarde la fenêtre. Il attend le soleil."},
+	"herbes": {"nom": "Bac d'herbes", "image": "v_herbes", "emprise": Vector2i(2, 1), "bloque": true, "prix": 16, "max": 3, "texte": "Du romarin, du thym et de la menthe."},
+	"ficus": {"nom": "Ficus", "image": "v_ficus", "emprise": Vector2i(1, 2), "bloque": true, "prix": 22, "max": 2, "texte": "Un grand ficus. Il aime la lumière, comme toi."},
+	"bonsai": {"nom": "Bonsaï", "image": "v_bonsai", "emprise": Vector2i(1, 2), "bloque": true, "prix": 40, "max": 2, "texte": "Un petit arbre patient, comme un bon garde."},
+	"fougere_suspendue": {"nom": "Fougère suspendue", "image": "v_fougere_suspendue", "emprise": Vector2i(1, 2), "bloque": false, "prix": 18, "max": 2, "texte": "Elle pend du plafond. Très chic."},
+	"lanterne_table": {"nom": "Lanterne de table", "image": "v_lanterne_table", "emprise": Vector2i(1, 2), "bloque": true, "prix": 12, "max": 3, "texte": "Une lueur douce pour les longues soirées."},
+	"tonneau_pommes": {"nom": "Tonneau de pommes", "image": "v_tonneau_pommes", "emprise": Vector2i(1, 2), "bloque": true, "prix": 14, "max": 2, "texte": "Des pommes bien rouges. Miam."},
+	"caisse_legumes": {"nom": "Caisse de légumes", "image": "v_caisse_legumes", "emprise": Vector2i(2, 1), "bloque": true, "prix": 12, "max": 2, "texte": "Navets, patates... de quoi faire une soupe."},
+	"sac_grains": {"nom": "Sac de grains", "image": "v_sac_grains", "emprise": Vector2i(1, 1), "bloque": true, "prix": 8, "max": 3, "texte": "Il est lourd, mais il est à toi."},
+	"panier_oeufs": {"nom": "Panier d'oeufs", "image": "v_panier_oeufs", "emprise": Vector2i(1, 1), "bloque": true, "prix": 10, "max": 3, "texte": "Les poules du village sont généreuses."},
+	"balance_marchand": {"nom": "Balance de marchand", "image": "v_balance_marchand", "emprise": Vector2i(2, 2), "bloque": true, "prix": 30, "max": 1, "texte": "Pour peser tes rubis. Ou tes poules."},
+	"presentoir": {"nom": "Présentoir à miniatures", "image": "v_presentoir", "emprise": Vector2i(2, 2), "bloque": true, "prix": 40, "max": 1, "texte": "De tout petits meubles, très mignons."},
+	"etagere_graines": {"nom": "Étagère à graines", "image": "v_etagere_graines", "emprise": Vector2i(2, 2), "bloque": true, "prix": 45, "max": 1, "texte": "Chaque petit sachet a son dessin."},
+	"etagere_bocaux": {"nom": "Étagère à bocaux", "image": "v_etagere_bocaux", "emprise": Vector2i(3, 2), "bloque": true, "prix": 50, "max": 1, "texte": "Confitures, épices et trésors de grand-mère."},
+	"etal_fruits": {"nom": "Étal de fruits", "image": "v_etal_fruits", "emprise": Vector2i(3, 3), "bloque": true, "prix": 55, "max": 1, "texte": "Un petit marché rien que pour toi."},
+	"comptoir": {"nom": "Comptoir de boutique", "image": "v_comptoir", "emprise": Vector2i(4, 2), "bloque": true, "prix": 60, "max": 1, "texte": "Tu peux jouer à la marchande."},
+	"tapis_bleu": {"nom": "Tapis bleu", "image": "v_tapis_bleu", "emprise": Vector2i(2, 3), "bloque": false, "prix": 25, "max": 2, "texte": "Des losanges dorés sur fond bleu."},
+	"peau_ours": {"nom": "Peau d'ours", "image": "v_peau_ours", "emprise": Vector2i(3, 3), "bloque": false, "prix": 45, "max": 1, "texte": "Elle a l'air féroce. Elle est très douce."},
+	"tableau_colline": {"nom": "Tableau : les collines", "image": "v_tableau_colline", "emprise": Vector2i(2, 1), "bloque": false, "prix": 20, "max": 3, "texte": "Le village vu du haut de la colline."},
+	"tableau_coq": {"nom": "Tableau : le coq", "image": "v_tableau_coq", "emprise": Vector2i(2, 2), "bloque": false, "prix": 30, "max": 2, "texte": "Le coq héraldique en grand portrait."},
+	"tableau_fruits": {"nom": "Tableau : nature morte", "image": "v_tableau_fruits", "emprise": Vector2i(2, 1), "bloque": false, "prix": 25, "max": 2, "texte": "Des fruits qui n'ont jamais pourri."},
+	"etagere_murale": {"nom": "Étagère murale", "image": "v_etagere_murale", "emprise": Vector2i(2, 1), "bloque": false, "prix": 25, "max": 3, "texte": "Quelques livres et une chandelle."},
+	"lanterne_murale": {"nom": "Lanterne murale", "image": "v_lanterne_murale", "emprise": Vector2i(1, 2), "bloque": false, "prix": 15, "max": 4, "texte": "Elle éclaire le mur à sa façon."},
+	"enseigne": {"nom": "Enseigne de bois", "image": "v_enseigne", "emprise": Vector2i(2, 1), "bloque": false, "prix": 18, "max": 2, "texte": "Une enseigne vierge : à toi d'imaginer le nom."},
+	"horloge": {"nom": "Horloge à balancier", "image": "v_horloge", "emprise": Vector2i(1, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Tic-tac. Elle donne l'heure du jardin aussi."},
+	"carte": {"nom": "Carte du royaume", "image": "v_carte", "emprise": Vector2i(3, 2), "bloque": false, "prix": 35, "max": 1, "texte": "Il y a même un dragon dans un coin."},
+	"bouclier_coq": {"nom": "Bouclier au coq", "image": "v_bouclier_coq", "emprise": Vector2i(2, 2), "bloque": false, "prix": 35, "max": 2, "texte": "Le coq doré sur le fer sombre."},
+	"epees_croisees": {"nom": "Épées croisées", "image": "v_epees_croisees", "emprise": Vector2i(2, 2), "bloque": false, "prix": 40, "max": 2, "texte": "Deux lames qui se saluent."},
+	"rosette": {"nom": "Rosette de ruban", "image": "v_rosette", "emprise": Vector2i(1, 2), "bloque": false, "prix": 20, "max": 3, "texte": "Pour les grands jours de victoire."},
+	"rubans_mur": {"nom": "Panneau des rubans", "image": "v_rubans_mur", "emprise": Vector2i(3, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Bronze, argent, or : tes rubans de mini-jeux."},
+	"vitrine": {"nom": "Vitrine en verre", "image": "v_vitrine", "emprise": Vector2i(2, 3), "bloque": true, "prix": 80, "max": 1, "texte": "Pour exposer tes plus belles médailles."},
 	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Pour recevoir un ami... ou un soldat fatigué."},
 }
 
@@ -37,8 +71,11 @@ const DRAPEAU_AGRANDIE := "maison_agrandie"
 
 # L'ordre des articles dans la boutique (du moins cher au plus cher). Les GRAINES du jardin sont ajoutées par boutique.gd (« graine:navet »...).
 # (« Agrandir la maison » n'est plus en vente : la maison achetée est déjà grande.)
-const ORDRE := ["pot", "seau", "foin", "chaise", "caisse", "pot_fleurs", "tonneau", "banc", "tapis_rouge", "table_ronde",
-	"tapis_rond", "banniere", "coffre", "etagere", "mannequin", "table", "armoire", "ratelier", "lit_bleu"]
+const ORDRE := ["pot", "cactus", "seau", "sac_grains", "foin", "chaise", "panier_oeufs", "jacinthe", "caisse", "caisse_legumes", "pot_fleurs", "lanterne_table",
+	"vase_fleurs", "tournesol_seau", "tonneau", "tonneau_pommes", "banc", "herbes", "rosette", "lanterne_murale", "fougere_suspendue", "enseigne", "tableau_colline",
+	"tapis_rouge", "ficus", "tapis_bleu", "tableau_fruits", "etagere_murale", "table_ronde", "balance_marchand", "tapis_rond", "banniere", "tableau_coq", "bouclier_coq",
+	"carte", "coffre", "epees_croisees", "bonsai", "etagere", "presentoir", "peau_ours", "horloge", "etagere_graines", "mannequin", "rubans_mur", "etagere_bocaux",
+	"table", "etal_fruits", "armoire", "comptoir", "ratelier", "lit_bleu", "vitrine"]
 
 # PEINTURE de la maison (menu de la malle) : couleur (teinte appliquée par shader en gardant les détails du bois) et force du mélange.
 const COULEURS_MURS := [

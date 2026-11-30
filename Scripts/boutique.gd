@@ -213,6 +213,9 @@ func _afficher() -> void:
 
 
 func _charger(image: String) -> Texture2D:
+	var hd := Ecran.charger_hd(image)   # image HD (Assets/HD) si elle existe
+	if hd != null:
+		return hd
 	var chemin := Ecran.DOSSIER + image + ".png"
 	return load(chemin) if ResourceLoader.exists(chemin) else null
 

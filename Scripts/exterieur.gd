@@ -56,6 +56,19 @@ const OBJETS_G := {
 	"E": ["v_etal", Vector2i(3, 2), true, 0.0],   # étal de marché Gemini (table ronde + auvent rayé)
 	"e": ["v_cloture", Vector2i(2, 1), true, 0.0],   # clôture (2 cases de large)
 	"z": ["v_poteau", Vector2i(1, 1), true, 0.0],    # poteau de clôture
+	# LA PROPRIÉTÉ : terrain envahi (ronces, mauvaises herbes, vieille brouette, panneau penché) puis remis en état (épouvantail, brouette neuve, boîte aux lettres...). Images : Outils/traiter_hd2.py
+	"c": ["v_ronces_m", Vector2i(1, 1), true, 0.04],
+	"y": ["v_ronces_g", Vector2i(2, 2), true, 0.03],
+	"t": ["v_mauvaises_herbes", Vector2i(2, 1), false, 0.12],
+	"v": ["v_vieille_brouette", Vector2i(2, 1), true, 0.0],
+	"p": ["v_panneau_penche", Vector2i(1, 2), true, 0.0],
+	"s": ["v_epouvantail", Vector2i(1, 2), true, 0.05],
+	"h": ["v_brouette_neuve", Vector2i(2, 1), true, 0.0],
+	"m": ["v_boite_lettres", Vector2i(1, 2), true, 0.0],
+	"l": ["v_banc_jardin", Vector2i(2, 1), true, 0.0],
+	"i": ["v_tas_bois", Vector2i(1, 1), true, 0.0],
+	"k": ["v_arrosoir", Vector2i(1, 1), true, 0.0],
+	"d": ["v_foin_rond", Vector2i(1, 1), true, 0.0],
 	# Maisons du pack « Village Top Down » : emprise = les murs (le toit dépasse vers le haut) ; la porte est sur la dernière rangée (colonne dans PORTES_MAISONS)
 	"M": ["v_maison_orange", Vector2i(8, 3), true, 0.0],
 	"N": ["v_maison_bleue", Vector2i(5, 3), true, 0.0],
