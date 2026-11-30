@@ -77,13 +77,38 @@ func noter(nom: String) -> void:
 
 
 # Combien d'INSIGNES de la Garde (trouvés dans les coffres du village, drapeaux « insigne_... ») ?
-const TOTAL_INSIGNES := 10
+const TOTAL_INSIGNES := 14
 func nombre_insignes() -> int:
 	var n := 0
 	for nom in drapeaux:
 		if str(nom).begins_with("insigne_"):
 			n += 1
 	return n
+
+
+# Applique la « pose » d'une conversation (voir ecran.gd) : une liste séparée par des virgules d'actions.
+#   nom_de_drapeau   = lève ce drapeau en silence ; rubis:25 = donne 25 rubis ; graine:navet:2 = donne 2 graines de navet ;
+#   un drapeau « insigne_... » donne un insigne de la Garde (message à part).
+func appliquer_pose(pose: String) -> void:
+	var gains := PackedStringArray()
+	for action in pose.split(","):
+		action = action.strip_edges()
+		var m := action.split(":")
+		if action == "":
+			continue
+		if m[0] == "rubis" and m.size() == 2:
+			gagner_rubis(int(m[1]))
+			gains.append("+%d rubis" % int(m[1]))
+		elif m[0] == "graine" and m.size() == 3:
+			graines[m[1]] = int(graines.get(m[1], 0)) + int(m[2])
+			gains.append("+%d graines de %s" % [int(m[2]), m[1]])
+			sauver()
+		else:
+			noter(action)
+			if action.begins_with("insigne_"):
+				gains.append("un insigne de la Garde ! (%d / %d)" % [nombre_insignes(), TOTAL_INSIGNES])
+	if gains.size() > 0:
+		annoncer("Récompense : " + ", ".join(gains))
 
 
 func gagner_rubis(n: int) -> void:

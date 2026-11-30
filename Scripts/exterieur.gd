@@ -136,6 +136,7 @@ const ANIMAUX := {
 @export var ennemis: PackedStringArray    # "type x y" (voir ennemi.gd) : des monstres optionnels dans l'écran
 @export var drapeau_ennemis := ""         # drapeau levé quand ils sont TOUS battus (ils ne reviennent plus ensuite)
 @export var jardin: PackedStringArray     # "x y largeur hauteur" : zone de parcelles à labourer et cultiver (jardin.gd)
+@export var trouvailles: PackedStringArray   # QUÊTES : "x y image drapeau_requis drapeau_pris | message" = un objet perdu à ramasser (trouvaille.gd)
 
 var _solides := {}   # cases bloquées par un objet
 var _couvertes := {} # cases recouvertes par un objet (bloquant ou non) : pas de touffe d'herbe dessus
@@ -160,6 +161,7 @@ func _ready() -> void:
 	_poser_passages()
 	_poser_minijeu()
 	_poser_coffres()
+	_poser_trouvailles()
 	_poser_herbes_et_pots()
 	_poser_ennemis_et_jardin()
 	lisser_hd(self)   # images HD (Assets/HD/) : lissées
@@ -419,7 +421,22 @@ func _poser_herbes_et_pots() -> void:
 		pot.butin = true
 
 
+# Objets perdus des quêtes (export `trouvailles`).
+func _poser_trouvailles() -> void:
+	for ligne in trouvailles:
+		var m := ligne.split("|", false, 1)
+		var t := m[0].strip_edges().split(" ", false)
+		if t.size() != 5:
+			push_warning("Exterieur : trouvaille mal écrite : " + ligne)
+			continue
+		var objet := Trouvaille.new()
+		objet.position = Vector2(int(t[0]) * TUILE + 8, int(t[1]) * TUILE + 8)
+		add_child(objet)
+		objet.initialiser(_image(t[2]), t[3], t[4], m[1].strip_edges() if m.size() > 1 else "")
+
+
 # COFFRES et SECRETS (voir les exports `coffres` et `secrets`).
+# Un secret sans coffre (cx = -1) est un ROCHER QUI BARRE UN PASSAGE : le briser ouvre le chemin vers un écran caché.
 func _poser_coffres() -> void:
 	var images: Array[Texture2D] = []
 	for i in range(1, 6):
@@ -439,16 +456,21 @@ func _poser_coffres() -> void:
 		var case_coffre := Vector2i(int(t[2]), int(t[3]))
 		var drapeau := t[4]
 		var texte := m[1].strip_edges() if m.size() > 1 else ""
+		var sans_coffre := case_coffre.x < 0
 		if Etat.est("secret_" + drapeau):
-			_creer_coffre(case_coffre, drapeau, texte, images)   # déjà découvert : le coffre est là
+			if not sans_coffre:
+				_creer_coffre(case_coffre, drapeau, texte, images)   # déjà découvert : le coffre est là
 			continue
 		var pierre := SecretPierre.new()
 		pierre.position = Vector2(int(t[0]), int(t[1])) * TUILE
 		add_child(pierre)
 		pierre.initialiser(_image("v_roche_fissuree"), func():
 			Etat.noter("secret_" + drapeau)
-			Etat.annoncer("Un coffre était caché derrière le rocher !")
-			_creer_coffre(case_coffre, drapeau, texte, images))
+			if sans_coffre:
+				Etat.annoncer(texte if texte != "" else "Un passage secret s'ouvre !")
+			else:
+				Etat.annoncer("Un coffre était caché derrière le rocher !")
+				_creer_coffre(case_coffre, drapeau, texte, images))
 
 
 func _creer_coffre(case: Vector2i, drapeau: String, texte: String, images: Array[Texture2D]) -> void:

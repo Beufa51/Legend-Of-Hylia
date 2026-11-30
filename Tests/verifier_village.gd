@@ -135,5 +135,28 @@ func _ready() -> void:
 	_verifier(not jeu._ouvert, "la barrière se referme à la fin (coup de sifflet)")
 	_verifier(Etat.est("ruban_champ_argent"), "50 rubis = ruban d'argent")
 
+	# QUÊTES : récompenses de conversation et objet perdu
+	var rubis0 := Etat.rubis
+	var graines0 := int(Etat.graines.get("navet", 0))
+	var ins0 := Etat.nombre_insignes()
+	Etat.appliquer_pose("q_test_rendu,rubis:25,graine:navet:2,insigne_q_test")
+	_verifier(Etat.est("q_test_rendu") and Etat.rubis == rubis0 + 25, "pose : drapeau + 25 rubis")
+	_verifier(int(Etat.graines.get("navet", 0)) == graines0 + 2, "pose : 2 graines de navet")
+	_verifier(Etat.nombre_insignes() == ins0 + 1, "pose : un insigne")
+	var riv = monde.get_node("Riviere")
+	var perdu: Trouvaille = null
+	for n in riv.get_children():
+		if n is Trouvaille:
+			perdu = n
+	_verifier(perdu != null, "la rivière cache le seau d'Anselme")
+	if perdu != null:
+		await get_tree().process_frame
+		_verifier(not perdu.visible, "le seau est invisible tant que la quête n'est pas prise")
+		Etat.noter("q_seau_pris")
+		await get_tree().process_frame
+		_verifier(perdu.visible, "le seau apparaît quand la quête est prise")
+		perdu._sur_corps(joueur)
+		_verifier(Etat.est("q_seau_trouve"), "ramasser le seau lève q_seau_trouve")
+
 	print("=== TOUT EST BON ===" if _erreurs == 0 else "=== %d ÉCHEC(S) ===" % _erreurs)
 	get_tree().quit(1 if _erreurs > 0 else 0)

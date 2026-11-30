@@ -63,6 +63,8 @@ def solides_ext(nom):
         s.add(tuple(int(v) for v in ligne.split("|")[0].split()[:2]))
     for ligne in props[nom].get('secrets', []):      # le rocher fissuré et le coffre caché aussi
         t = [int(v) for v in ligne.split("|")[0].split()[:4]]
+        if t[2] < 0:
+            continue    # rocher qui barre un passage (sans coffre) : on peut le briser, il ne compte pas comme obstacle
         s |= {(t[0], t[1]), (t[2], t[3])}
     for p in passages_de(nom):
         s.discard((int(p[0]), int(p[1])))     # on marche dans la porte
@@ -179,12 +181,21 @@ for nom, p in props.items():
         elif (nom, x, y) not in vus:
             erreurs.append("%s : un %s est inatteignable en (%d,%d)" % (nom, qui, x, y))
 
-# --- 5. coffres et rochers : atteignables (une case voisine libre et atteinte)
+# --- 5. trouvailles de quetes : dans l'ecran, pas dans un obstacle, atteignables
+for nom, p in props.items():
+    for l in p.get('trouvailles', []):
+        x, y = (int(v) for v in l.split("|")[0].split()[:2])
+        if not libre(nom, x, y):
+            erreurs.append("%s : la trouvaille (%d,%d) est dans un obstacle" % (nom, x, y))
+        elif (nom, x, y) not in vus:
+            erreurs.append("%s : la trouvaille (%d,%d) est inatteignable" % (nom, x, y))
+
+# --- 5b. coffres et rochers : atteignables (une case voisine libre et atteinte)
 for nom, p in props.items():
     cibles = [tuple(int(v) for v in l.split("|")[0].split()[:2]) for l in p.get('coffres', [])]
     for l in p.get('secrets', []):
         t = [int(v) for v in l.split("|")[0].split()[:4]]
-        cibles += [(t[0], t[1]), (t[2], t[3])]
+        cibles += [(t[0], t[1])] + ([] if t[2] < 0 else [(t[2], t[3])])
     for (x, y) in cibles:
         if not any((nom, x + dx, y + dy) in vus for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
             erreurs.append("%s : le coffre/rocher (%d,%d) n'est pas atteignable à pied" % (nom, x, y))

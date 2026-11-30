@@ -222,7 +222,7 @@ func parler(joueur: Node2D) -> void:
 	var v := _version_courante()
 	var pose: String = v["pose"]
 	if pose != "":
-		Etat.dialogue_fini.connect(func(): Etat.noter(pose), CONNECT_ONE_SHOT)
+		Etat.dialogue_fini.connect(func(): Etat.appliquer_pose(pose), CONNECT_ONE_SHOT)
 	if minijeu != "":
 		Etat.dialogue_fini.connect(func(): Etat.minijeu_demande.emit(minijeu), CONNECT_ONE_SHOT)
 	Etat.dialogue_demande.emit(nom_affiche, v["texte"])

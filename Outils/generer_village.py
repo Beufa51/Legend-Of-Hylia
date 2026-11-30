@@ -209,9 +209,9 @@ for _x in range(16, 22):
     ouest[10][_x] = 'f' if _x % 2 == 0 else 'g'
     ouest[11][_x] = 'w' if _x % 2 == 0 else 'f'
 pnjs_ouest = [
-    "Woman 10 9 haut | Colette | [fragment_gauche] Tu as rapporté l'aile ?! Vue du ciel, elle a la forme d'une plume géante, dit-on. // Moi, je savais bien que tu réussirais. ## [plume2] Tu as allumé des braseros dans le noir ? Attention à tes moustaches ! ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve d'adoubement. // On raconte que la Forteresse, là-haut, a la forme d'un grand coq. // Un coq dans une forteresse... Moi, je préfère ceux de ma basse-cour !",
+    "Woman 10 9 haut | Colette | [q_panier_rendu] Mon linge sèche, et mon cœur est léger : merci ! Moi, je préfère les coqs de ma basse-cour. ## [q_panier_trouve] Mon panier de linge ! Et pas une chaussette de perdue ! // Tiens, tu l'as bien mérité : des rubis, et un insigne de ma collection. >> q_panier_rendu,rubis:60,insigne_q_colette ## [q_panier_pris] Mon panier a été emporté par le vent, vers l'est de l'allée de la Forteresse. Il y aurait une source cachée, derrière un rocher fissuré... ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve. // Dis-moi, le vent a emporté mon panier de linge jusque dans les bois, à l'est de l'allée de la Forteresse. // Personne n'ose y aller. Tu pourrais le chercher ? >> q_panier_pris",
     "OldMan 9 7 droite | Vieux Gaspard | [fragment_gauche] Une aile entière... Ton père n'a jamais dépassé la quatrième plume. // Il serait fier. Moi aussi, petite. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // Ton père tenait la lance avant toi. Garde-la bien, petite.",
-    "Boy 20 8 gauche | Tom | [plume4] On dit que des statues de pierre surveillent la quatrième plume ! // Moi, je me serais caché derrière un pilier. Et toi ? ## Tu as une vraie lance de la garde ! Tu me la prêtes ? // ... Non ? Tant pis. // Un conseil : n'embête pas les poules. Elles se vengent.",
+    "Boy 20 8 gauche | Tom | [q_pot_rendu] Mon pot de fleurs trône sur ma fenêtre, grâce à toi ! // Un conseil : n'embête pas les poules. Elles se vengent. ## [q_pot_trouve] Mon pot de fleurs ! Maman ne me grondera pas ! // Tiens, pour toi : des rubis, et un insigne que j'avais trouvé. >> q_pot_rendu,rubis:30,insigne_q_tom ## [q_pot_pris] Le vent a emporté mon pot dans un bois secret ! On dit qu'un sentier caché part de l'allée de la Forteresse, vers l'ouest. Cherche un rocher qui a l'air fissuré... ## Oh non, le vent a emporté le pot de fleurs de Maman ! // Il a volé dans un bois dont personne ne connaît l'entrée. Tu peux le retrouver pour moi ? Tu as une lance : les rochers fissurés, ça se brise ! >> q_pot_pris",
 ]
 animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 
@@ -369,7 +369,7 @@ for x in range(W):                      # (l'eau passe avant les décors : on re
     for y in rangees_eau(x):
         if riviere[y][x] != '=': riviere[y][x] = '~'
 animaux_riviere = ['c 6 9', 'd 19 6']
-pnjs_riviere = ["Villager4 6 5 haut | Pêcheur Bastien | Chut ! Tu fais fuir les poissons. // Cette rivière coupe le pays en deux. Le pont est tout ce qu'il y a de plus sûr... enfin, je crois. // Au sud, c'est la route du royaume. Mais la garde en interdit l'accès aux recrues."]
+pnjs_riviere = ["Villager4 6 5 haut | Pêcheur Bastien | [q_jarre_rendu] Les poissons mordent comme jamais ! Merci, petite. ## [q_jarre_trouve] Ma jarre d'appâts ! Les vers sont tous là. // Les poissons vont se régaler. Tiens, ta part ! >> q_jarre_rendu,rubis:40 ## [q_jarre_pris] Ma jarre d'appâts, je l'ai posée près de la ferme, à l'est de la rivière. Elle sent mauvais : tu la trouveras ! ## Chut ! Tu fais fuir les poissons. // Dis, tu ne pourrais pas me ramener ma jarre d'appâts ? Je l'ai oubliée près de la ferme, à l'est de la rivière. >> q_jarre_pris ## Chut ! Tu fais fuir les poissons. // Cette rivière coupe le pays en deux. Le pont est tout ce qu'il y a de plus sûr... enfin, je crois. // Au sud, c'est la route du royaume. Mais la garde en interdit l'accès aux recrues."]
 
 # --- ROUTE DU SUD (2,4) : la queue du coq. La route du royaume est BARRÉE (clôture + garde) jusqu'à la fin de l'épreuve.
 route = vide()
@@ -409,7 +409,7 @@ put(verger, 'f', (14, 2), (17, 2), (21, 3)); put(verger, 'g', (14, 9), (19, 2), 
 terrasses_verger = ["16 1 7 6"]
 escaliers_verger = ["18 4"]
 animaux_verger = ['c 8 6', 'h 15 6']
-pnjs_verger = ["OldMan 10 6 droite | Jardinier Anselme | Mes pommiers ont vu passer bien des recrues. // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. // Prends ton temps : l'épreuve ne se gagne pas en courant. ... Quoique tu aies un joli coup de jarret."]
+pnjs_verger = ["OldMan 10 6 droite | Jardinier Anselme | [q_seau_rendu] Mes pommiers te remercient, et mon dos aussi ! // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. Prends ton temps : l'épreuve ne se gagne pas en courant. ## [q_seau_trouve] Mon seau ! Tu l'as retrouvé ! // Tiens, pour ta peine : des rubis et des graines de navet. Fais-les pousser dans ton jardin ! >> q_seau_rendu,rubis:25,graine:navet:2 ## [q_seau_pris] Mon seau doit traîner près de la rivière, au sud de la place. J'y ai fait boire mon âne hier. ## Mes pommiers ont vu passer bien des recrues. // Dis-moi, petite : j'ai perdu mon seau en revenant de la rivière. Tu voudrais bien le chercher ? Il doit être près de l'eau, au sud de la place. >> q_seau_pris"]
 
 # --- TERRAIN DE LA GARDE (3,1) : l'aile droite du coq, entre le temple (nord) et la caserne (sud).
 terrain = vide()
@@ -535,6 +535,8 @@ def allee(cote):
     return g
 allee_g = allee('gauche')
 allee_d = allee('droite')
+chemin(allee_g, 8, 10, 6, 8)      # SECRET : un chemin part vers l'ouest dans la forêt, barré par un rocher fissuré (voir « passage_bois » dans COFFRES)
+chemin(allee_d, 14, 16, 6, 8)     # SECRET : idem vers l'est (« passage_source »)
 
 # --- ENTRÉE DE L'AILE GAUCHE (1,0) : 5 plumes de pierre de plus en plus hautes vers la droite ; porte au centre ; on y arrive par le sud (verger)
 temple_g = facade_ecran('F')
@@ -572,8 +574,41 @@ for _g in (parvis, parvis_revele):
 put(est, 'f', (2, 2), (6, 3)); put(est, 'g', (4, 1), (7, 3)); put(est, 'w', (1, 2), (5, 3)); put(est, 'u', (7, 2), (2, 3)); put(est, 'r', (6, 1))
 
 # COFFRES et SECRETS sur les terrasses : ("x y drapeau | texte") et ("sx sy cx cy drapeau | texte" : rocher fissuré en (sx,sy), coffre caché en (cx,cy)). Chaque coffre donne un INSIGNE de la Garde (10 en tout, voir Etat.TOTAL_INSIGNES).
-INS = "Un insigne de la Garde ! (%d / 10)"
+INS = "Un insigne de la Garde ! (%d / 14)"
+# --- LES DEUX ÉCRANS SECRETS (au-delà des allées de la Forteresse, derrière un rocher fissuré à briser à la lance) ---
+def foret_dense(g):
+    """Remplit l'écran d'arbres 3x3 en quinconce ; les chemins et la clairière en retirent ensuite (finaliser -> nettoyer_arbres)."""
+    for yy in (0, 3, 6, 9):
+        for k, xx in enumerate(range(0, 22, 3)):
+            put(g, 'AaPaA'[(k + yy // 3) % 5], (xx, yy))
+
+def clairiere(g, x0, x1, y0, y1):
+    """Une clairière d'herbe : on la marque d'abord comme chemin (pour que les arbres s'effacent), puis on rend l'herbe (voir CLAIRIERES)."""
+    chemin(g, x0, x1, y0, y1)
+
+CLAIRIERES = {}
+# BOIS SECRET (0,0) : entrée par l'est (l'allée de gauche), clairière au nord avec un coffre.
+bois = vide()
+foret_dense(bois)
+chemin(bois, 13, 24, 6, 8); chemin(bois, 11, 13, 5, 8)
+clairiere(bois, 8, 16, 1, 4)
+CLAIRIERES['BoisSecret'] = (bois, 8, 16, 1, 4)
+# SOURCE CACHÉE (4,0) : entrée par l'ouest (l'allée de droite), clairière avec une mare au nord.
+source = vide()
+foret_dense(source)
+chemin(source, 0, 11, 6, 8); chemin(source, 11, 13, 5, 8)
+clairiere(source, 8, 16, 1, 4)
+CLAIRIERES['SourceSecrete'] = (source, 8, 16, 1, 4)
+trouvailles_secretes = {
+    'BoisSecret': ["9 3 v_pot_fleurs q_pot_pris q_pot_trouve | Tu as retrouvé le pot de fleurs de Tom !"],
+    'SourceSecrete': ["10 4 v_panier_linge q_panier_pris q_panier_trouve | Tu as retrouvé le panier de linge de Colette !"],
+}
+
 COFFRES = {
+    'BoisSecret': (["12 2 insigne_bs1 | " + INS], []),
+    'SourceSecrete': (["16 2 insigne_sc1 | " + INS], []),
+    'AlleeGauche': ([], ["8 7 -1 -1 passage_bois | Un passage secret s'ouvre dans le bois !"]),
+    'AlleeDroite': ([], ["16 7 -1 -1 passage_source | Un passage secret s'ouvre dans le bois !"]),
     'GrandChemin': (["4 3 insigne_gc1 | " + INS], ["20 3 22 5 insigne_gc2 | " + INS]),
     'Parvis': (["2 2 insigne_pa1 | " + INS], ["21 2 23 2 insigne_pa2 | " + INS]),
     'VillageEst': (["5 2 insigne_ve1 | " + INS], []),
@@ -593,6 +628,9 @@ ecrans = [
         'drapeau_revele': 'fragment_gauche', 'layout_revele': temple_d_ouvert, 'passages_revele': passages_temple_d_ouvert, 'pnjs_revele': []}),
     # --- la QUEUE du coq (y=-1) : au nord du parvis (accessible une fois la forêt écartée)
     ('Queue', (2, -1), queue, {'teinte': (0.82, 0.86, 1.0, 1.0), 'passages': passages_queue, 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
+    # --- ÉCRANS SECRETS (y=0, aux deux extrémités)
+    ('BoisSecret', (0, 0), bois, {'teinte': (0.8, 0.92, 0.82, 1.0), 'trouvailles': trouvailles_secretes['BoisSecret'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
+    ('SourceSecrete', (4, 0), source, {'teinte': (0.84, 0.94, 1.0, 1.0), 'trouvailles': trouvailles_secretes['SourceSecrete'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
     # --- cou et ailes basses (y=1)
     ('Verger', (1, 1), verger, {'animaux': animaux_verger, 'pnjs': pnjs_verger, 'terrasses': terrasses_verger, 'escaliers': escaliers_verger}),
     ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
@@ -605,9 +643,9 @@ ecrans = [
     ('VillageEst', (3, 2), est, {'animaux': animaux_est, 'pnjs': pnjs_est, 'passages': passages_est, 'terrasses': terrasses_est, 'escaliers': escaliers_est}),
     # --- pattes (y=3)
     ('MaisonHeros', (1, 3), heros, {'animaux': animaux_heros, 'passages': passages_heros}),
-    ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere}),
+    ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere, 'trouvailles': ["9 10 v_seau q_seau_pris q_seau_trouve | Tu as retrouvé le seau d'Anselme !"]}),
     ('Champ', (0, 3), champ, {'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
-    ('Ferme', (3, 3), ferme, {'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
+    ('Ferme', (3, 3), ferme, {'trouvailles': ["4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !"], 'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
     # --- le sentier du sous-bois vers la propriété (y=4)
     ('Sentier1', (1, 4), sentier1, {'passages': passages_sentier1, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'pnjs': pnjs_sentier2, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
@@ -662,15 +700,31 @@ depart = (4 * 400 + 7 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans
 
 # Sorties de chaque écran (N, S, E, O) ; `profondeurs` = longueur du chemin creusé quand ce n'est pas la valeur par défaut (voir ouvrir())
 SORTIES = {
-    'TempleGauche': ('S', temple_g), 'AlleeGauche': ('NSE', allee_g), 'AlleeDroite': ('NSO', allee_d), 'Parvis': ('SOE', parvis), 'TempleDroit': ('S', temple_d), 'Queue': ('S', queue),
+    'TempleGauche': ('S', temple_g), 'AlleeGauche': ('NSEO', allee_g), 'AlleeDroite': ('NSOE', allee_d), 'Parvis': ('SOE', parvis), 'TempleDroit': ('S', temple_d), 'Queue': ('S', queue),
+    'BoisSecret': ('E', bois), 'SourceSecrete': ('O', source),
     'Verger': ('NS', verger), 'GrandChemin': ('NS', grand), 'TerrainGarde': ('NS', terrain),
     'VillageOuest': ('NES', ouest), 'Propriete': ('E', prop), 'Sentier1': ('NO', sentier1), 'Sentier2': ('EO', sentier2), 'PlaceDuCoq': ('NOES', place), 'VillageEst': ('NOS', est),
     'MaisonHeros': ('NOES', heros), 'Champ': ('E', champ), 'Riviere': ('NOES', riviere), 'Ferme': ('NO', ferme), 'RouteSud': ('N', route),
 }
-PROFONDEURS = {'Propriete': {'E': 6}, 'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O': 6}, 'Riviere': {'N': 2}, 'Parvis': {'S': 6, 'O': 12, 'E': 12}, 'TempleGauche': {'S': 2}, 'TempleDroit': {'S': 2}, 'Queue': {'S': 2}}
+PROFONDEURS = {'AlleeGauche': {'O': 8}, 'AlleeDroite': {'E': 8}, 'BoisSecret': {'E': 12}, 'SourceSecrete': {'O': 12}, 'Propriete': {'E': 6}, 'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O': 6}, 'Riviere': {'N': 2}, 'Parvis': {'S': 6, 'O': 12, 'E': 12}, 'TempleGauche': {'S': 2}, 'TempleDroit': {'S': 2}, 'Queue': {'S': 2}}
 RELIEF = {'GrandChemin': (terrasses_grand, escaliers_grand), 'Parvis': (terrasses_parvis, escaliers_parvis), 'VillageEst': (terrasses_est, escaliers_est), 'Verger': (terrasses_verger, escaliers_verger), 'TerrainGarde': (terrasses_terrain, escaliers_terrain), 'RouteSud': (terrasses_route, escaliers_route)}
 for _nom, (_s, _g) in SORTIES.items():
     finaliser(_g, _s, PROFONDEURS.get(_nom), *RELIEF.get(_nom, ((), ())))
+put(allee_g, 'b', (8, 6), (8, 8))      # les buissons qui flanquent le rocher fissuré (8,7)
+put(allee_d, 'b', (16, 6), (16, 8))    # idem (16,7)
+for _nom, (_g, _x0, _x1, _y0, _y1) in CLAIRIERES.items():
+    for _y in range(_y0, _y1 + 1):
+        for _x in range(_x0, _x1 + 1):
+            _g[_y][_x] = '.'
+# décor des clairières
+put(bois, 'u', (15, 3)); put(bois, 'B', (8, 1), (16, 1), (8, 4)); put(bois, 'r', (14, 3))
+for _c, _pts in (('f', [(9, 1), (10, 2), (13, 1), (15, 2)]), ('g', [(11, 3), (14, 1), (9, 4)]), ('w', [(10, 1), (12, 4), (16, 3), (8, 3)])):
+    put(bois, _c, *_pts)
+put(source, 'r', (8, 3), (15, 4)); put(source, 'B', (8, 1), (16, 1), (16, 4)); put(source, 'u', (9, 4))
+for _x in range(10, 15):
+    for _y in (1, 2): source[_y][_x] = '~'
+for _c, _pts in (('f', [(9, 1), (15, 1), (15, 2), (11, 4)]), ('g', [(16, 3), (13, 4)]), ('w', [(8, 2), (14, 4), (12, 3)])):
+    put(source, _c, *_pts)
 
 
 # --- COHÉRENCE DU DÉCOR : un tonneau, une caisse ou un pot ne traîne jamais seul au milieu d'un pré ---
