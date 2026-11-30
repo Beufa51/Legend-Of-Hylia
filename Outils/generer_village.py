@@ -195,12 +195,11 @@ pnjs_ouest = [
 ]
 animaux_ouest = ['c 6 10', 'h 20 9', 'c 16 10']
 
-# --- LA PROPRIÉTÉ (1,4) : au SUD de chez Maman (sentier). Un écran avec une grande maison (vide, à décorer) et un GRAND JARDIN à cultiver
+# --- LA PROPRIÉTÉ (-1,4) : au bout d'un SENTIER de 2 écrans (Sentier1 (1,4) puis Sentier2 (0,4)) au sud de chez Maman : un coin isolé dans les bois. Un écran avec une grande maison (vide, à décorer) et un GRAND JARDIN à cultiver
 #     (façon Stardew Valley). Le terrain est infesté de MONSTRES : le vendeur demande 1 000 000 de rubis, mais une fois les monstres battus
 #     (drapeau « terrain_nettoye ») le prix tombe à 200 (Scripts/achat_maison.gd). La porte de la maison est fermée tant qu'elle n'est pas achetée.
 prop = vide()
-chemin(prop, 11, 13, 0, 8)                      # le sentier qui arrive du nord (chez Maman)
-chemin(prop, 10, 20, 7, 8)                      # vers le jardin (ouest) et la maison (est)
+chemin(prop, 10, 24, 7, 8)                      # vers le jardin (ouest) et la maison (est)
 chemin(prop, 16, 17, 6, 6)                      # devant la porte de la maison
 bordure(prop)
 maison(prop, 'M', 14, 2)                        # la maison : porte en (16,6)
@@ -219,9 +218,30 @@ put(prop_revele, 'i', (20, 9)); put(prop_revele, 'k', (1, 8)); put(prop_revele, 
 put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
 put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
 jardin_prop = ["3 3 7 7"]                                    # 7 x 7 = 49 parcelles
-ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 21 4", "chef_gobelin 18 7"]   # (slime / champignon / crane de Ninja Adventure restent disponibles)
+ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 12 4", "chef_gobelin 18 7"]   # (slime / champignon / crane de Ninja Adventure restent disponibles)
 pnjs_prop = ["Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison"]
 animaux_prop = []
+
+
+# --- LE SENTIER (1,4) puis (0,4) : deux écrans de sous-bois qui mènent à la propriété (isolée, à l'ouest de chez Maman). Entrée par le nord de Sentier1.
+sentier1 = vide()
+chemin(sentier1, 11, 13, 0, 5); chemin(sentier1, 0, 13, 6, 8)
+bordure(sentier1)
+for k, x in enumerate((0, 3, 6)): put(sentier1, 'AaP'[k], (x, 2))
+for k, x in enumerate((15, 18, 21)): put(sentier1, 'aPA'[k], (x, 1 + (k % 2) * 3))
+put(sentier1, 'n', (9, 5)); put(sentier1, 'u', (3, 9), (16, 9)); put(sentier1, 'r', (7, 10), (14, 10), (20, 7))
+put(sentier1, 'b', (1, 10), (10, 10), (18, 9), (23, 9), (9, 2), (13, 10)); put(sentier1, 'B', (5, 9), (21, 6))
+put(sentier1, 'g', (8, 9), (15, 5), (4, 5)); put(sentier1, 'w', (11, 9), (2, 10), (19, 10), (17, 5)); put(sentier1, 'f', (22, 8), (6, 10))
+sentier2 = vide()
+chemin(sentier2, 0, 24, 6, 8)
+bordure(sentier2)
+for k, x in enumerate((3, 6, 9)): put(sentier2, 'PaA'[k], (x, 2))
+for k, x in enumerate((15, 18, 21)): put(sentier2, 'APa'[k], (x, 1 + (k % 2) * 3))
+put(sentier2, 'u', (12, 4), (5, 9)); put(sentier2, 'r', (2, 5), (13, 10), (21, 9))
+put(sentier2, 'b', (1, 9), (8, 10), (11, 9), (17, 9), (23, 5), (0, 4), (4, 10)); put(sentier2, 'B', (14, 5), (6, 9))
+put(sentier2, 'w', (4, 5), (10, 5), (16, 10), (22, 10)); put(sentier2, 'g', (12, 9), (19, 5), (2, 9)); put(sentier2, 'f', (7, 5), (20, 9))
+passages_sentier1 = ["9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »"]
+animaux_sentier = ['c 6 7']
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
 #     Entrée par l'ouest (la place). L'est mène à la maison du héros (pas encore construite) : fermé.
@@ -539,7 +559,7 @@ ecrans = [
     ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop,
+    ('Propriete', (-1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop,
         'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'passages': ferme_place}),
@@ -549,6 +569,9 @@ ecrans = [
     ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere}),
     ('Champ', (0, 3), champ, {'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
     ('Ferme', (3, 3), ferme, {'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
+    # --- le sentier du sous-bois vers la propriété (y=4)
+    ('Sentier1', (1, 4), sentier1, {'passages': passages_sentier1, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
+    ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     # --- queue (y=4)
     ('RouteSud', (2, 4), route, {'animaux': animaux_route, 'pnjs': pnjs_route, 'terrasses': terrasses_route, 'escaliers': escaliers_route}),
 ]
@@ -564,6 +587,8 @@ HERBES = {
     'Riviere': ["1 9 8 3", "14 9 9 3"],
     'RouteSud': ["1 5 9 5", "14 5 9 5"],
     'Champ': ["2 3 14 9"],
+    'Sentier1': ["1 9 8 2", "14 9 8 2", "14 3 8 2"],
+    'Sentier2': ["2 9 7 2", "14 9 9 2", "2 3 7 2"],
 }
 POTS = {
     'PlaceDuCoq': ["3 3", "5 3", "18 3", "21 3"],
@@ -572,6 +597,8 @@ POTS = {
     'MaisonHeros': ["2 3", "6 3", "10 10", "15 3"],
     'TerrainGarde': ["2 1", "5 1", "22 9"],
     'Verger': ["10 3", "10 9"],
+    'Sentier1': ["2 7"],
+    'Sentier2': ["20 7"],
 }
 for _n, _gr, _g, _p in ecrans:
     if _n in HERBES:
@@ -598,10 +625,10 @@ depart = (4 * 400 + 9 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans
 SORTIES = {
     'TempleGauche': ('S', temple_g), 'AlleeGauche': ('NSE', allee_g), 'AlleeDroite': ('NSO', allee_d), 'Parvis': ('SOE', parvis), 'TempleDroit': ('S', temple_d), 'Queue': ('S', queue),
     'Verger': ('NS', verger), 'GrandChemin': ('NS', grand), 'TerrainGarde': ('NS', terrain),
-    'VillageOuest': ('NES', ouest), 'Propriete': ('N', prop), 'PlaceDuCoq': ('NOES', place), 'VillageEst': ('NOS', est),
+    'VillageOuest': ('NES', ouest), 'Propriete': ('E', prop), 'Sentier1': ('NO', sentier1), 'Sentier2': ('EO', sentier2), 'PlaceDuCoq': ('NOES', place), 'VillageEst': ('NOS', est),
     'MaisonHeros': ('NOES', heros), 'Champ': ('E', champ), 'Riviere': ('NOES', riviere), 'Ferme': ('NO', ferme), 'RouteSud': ('N', route),
 }
-PROFONDEURS = {'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O': 6}, 'Riviere': {'N': 2}, 'Parvis': {'S': 6, 'O': 12, 'E': 12}, 'TempleGauche': {'S': 2}, 'TempleDroit': {'S': 2}, 'Queue': {'S': 2}}
+PROFONDEURS = {'Propriete': {'E': 6}, 'PlaceDuCoq': {'N': 4, 'S': 4, 'E': 6, 'O': 6}, 'Riviere': {'N': 2}, 'Parvis': {'S': 6, 'O': 12, 'E': 12}, 'TempleGauche': {'S': 2}, 'TempleDroit': {'S': 2}, 'Queue': {'S': 2}}
 RELIEF = {'GrandChemin': (terrasses_grand, escaliers_grand), 'Parvis': (terrasses_parvis, escaliers_parvis), 'VillageEst': (terrasses_est, escaliers_est), 'Verger': (terrasses_verger, escaliers_verger), 'TerrainGarde': (terrasses_terrain, escaliers_terrain), 'RouteSud': (terrasses_route, escaliers_route)}
 for _nom, (_s, _g) in SORTIES.items():
     finaliser(_g, _s, PROFONDEURS.get(_nom), *RELIEF.get(_nom, ((), ())))
@@ -613,7 +640,7 @@ for _y in (12, 13):
 for _x in range(W):
     if _x not in (11, 12, 13): queue[13][_x] = 'b'
 queue[12][1] = 'q'
-finaliser(prop_revele, 'N')
+finaliser(prop_revele, 'E', PROFONDEURS['Propriete'])
 finaliser(parvis_revele, 'NSOE', PROFONDEURS['Parvis'], terrasses_parvis, escaliers_parvis)
 finaliser(temple_d_ouvert, 'S', {'S': 2})
 

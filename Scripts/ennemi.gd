@@ -14,12 +14,12 @@ const TYPES := {
 	"slime":      {"image": DOSSIER + "Slime/Slime.png",           "case": 16, "pv": 2, "vitesse": 26.0, "vue": 72.0, "gain": 5},
 	"champignon": {"image": DOSSIER + "Mushroom/mushroom.png",     "case": 16, "pv": 1, "vitesse": 20.0, "vue": 56.0, "gain": 2},
 	"crane":      {"image": DOSSIER + "Skull/SpriteSheet.png",     "case": 16, "pv": 2, "vitesse": 36.0, "vue": 84.0, "gain": 9},
-	"plante_rouge":    {"image": "res://Assets/Ennemis/plante_rouge.png",    "case": 64, "pv": 2, "vitesse": 22.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
-	"plante_bleue":    {"image": "res://Assets/Ennemis/plante_bleue.png",    "case": 64, "pv": 2, "vitesse": 24.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
-	"plante_violette": {"image": "res://Assets/Ennemis/plante_violette.png", "case": 64, "pv": 3, "vitesse": 28.0, "vue": 72.0, "gain": 9,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12)},
-	"gobelin":         {"image": "res://Assets/Ennemis/gobelin.png",         "case": 96, "pv": 2, "vitesse": 34.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5)},
-	"gobeline":        {"image": "res://Assets/Ennemis/gobeline.png",        "case": 96, "pv": 2, "vitesse": 38.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5)},
-	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 96, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -6)},
+	"plante_rouge":    {"image": "res://Assets/Ennemis/plante_rouge.png",    "case": 64, "pv": 2, "vitesse": 22.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
+	"plante_bleue":    {"image": "res://Assets/Ennemis/plante_bleue.png",    "case": 64, "pv": 2, "vitesse": 24.0, "vue": 64.0, "gain": 6,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
+	"plante_violette": {"image": "res://Assets/Ennemis/plante_violette.png", "case": 64, "pv": 3, "vitesse": 28.0, "vue": 72.0, "gain": 9,  "images": [0, 1, 2, 3, 4, 5], "decalage": Vector2(0, -12), "rayon": 7.0, "contact": 9.0},
+	"gobelin":         {"image": "res://Assets/Ennemis/gobelin.png",         "case": 96, "pv": 2, "vitesse": 34.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
+	"gobeline":        {"image": "res://Assets/Ennemis/gobeline.png",        "case": 96, "pv": 2, "vitesse": 38.0, "vue": 80.0, "gain": 8,  "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -5), "rayon": 6.5, "contact": 8.0},
+	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 96, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "decalage": Vector2(0, -6), "rayon": 8.0, "contact": 10.0},
 }
 const SON_COUP := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
 const SON_MORT := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit3.wav"
@@ -56,7 +56,7 @@ func _ready() -> void:
 	collision_layer = 1       # la lance le touche (couches 1 et 2)
 	collision_mask = 1
 	var forme := CircleShape2D.new()
-	forme.radius = 5.0
+	forme.radius = _def.get("rayon", 5.0)   # zone où la lance le touche (et qui le garde hors des murs)
 	var c := CollisionShape2D.new()
 	c.shape = forme
 	c.position = Vector2(0, 2)
@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_sprite.modulate = Color.WHITE
 	# contact : 1 cœur (le héros clignote ensuite 1,2 s, voir player.gd::blesser)
-	if joueur != null and joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < 11.0:
+	if joueur != null and joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0):   # il ne te blesse que s'il te touche vraiment
 		joueur.blesser(global_position)
 		_recul = (global_position - joueur.global_position).normalized() * 90.0
 
