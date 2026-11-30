@@ -95,17 +95,17 @@ secrets = PackedStringArray()
 layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.........g:::..A...a...b", "b.o...xo...:::f.........b", "b....w.....:::..........b", "b.xf...o...:::..........b", "b.....g...w:::.j.....j..b", "b..........:::..........b", "b..........:::wa........b", "b..........:::....A.....b", "b.........f:::..........b", "a..P..A....:::gP..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="Propriete" parent="." instance=ExtResource("2")]
-grille = Vector2i(1, 4)
+grille = Vector2i(-1, 4)
 passages = PackedStringArray("16 6 ?maison_achetee InterieurMaisonOuest 12 11")
 jardin = PackedStringArray("3 3 7 7")
-ennemis = PackedStringArray("gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 21 4", "chef_gobelin 18 7")
+ennemis = PackedStringArray("gobelin 5 5", "gobeline 8 9", "plante_rouge 4 8", "plante_violette 16 10", "plante_bleue 12 4", "chef_gobelin 18 7")
 drapeau_ennemis = "terrain_nettoye"
 pnjs = PackedStringArray("Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison")
 drapeau_revele = "terrain_nettoye"
-layout_revele = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.e.e.e.e..:::..........b", "bgz.......z:::........A..", "b.z.......z:::M..........", "bsz.......z:::...........", "b.z......n.:::..::....fmb", "b.z.......:::::::::::h..b", "bkz.......::::::::f::g.wb", "b.z.......zlg.f...woio..b", "b.e.e.e.e....W........xgb", "ad.P..Ag.a.....P..A..a..b", "........................b", "............bbb.........b")
+layout_revele = PackedStringArray("bbbbbbbbbbbbA..a..P..a..b", "b.......................b", "b.e.e.e.e...............b", "bgz.......z...........A..", "b.z.......z...M..........", "bsz.......z..............", "b.z......n...f..::.::::::", "b.z.......:::::::::::::::", "bkz.......::::::::f::::::", "b.z.......zlg.f...woio..b", "b.e.e.e.e....W........xgb", "ad.P..Ag.a.....P..A..a..b", "........................b", "............bbb.........b")
 passages_revele = PackedStringArray("16 6 ?maison_achetee InterieurMaisonOuest 12 11")
 pnjs_revele = PackedStringArray("Vendeur 15 9 haut | Le vendeur | [maison_achetee] Alors, ça te plaît ? Un terrain pareil, c'est une affaire ! Prends soin du jardin. ## [terrain_nettoye] Tu as chassé tous les monstres ?! Je ne m'y attendais pas... // Bon, sans eux, ce terrain ne vaut plus grand-chose. Je te le laisse à 200 rubis ! >> vendeur_calme ## Ma propriété ? Un jardin magnifique, une grande maison... pour 1 000 000 de rubis ! // Évidemment, des monstres y ont élu domicile. Si quelqu'un osait les chasser, je baisserais peut-être le prix... | maison")
-layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.e.e.e.e..:::..........b", "b.z.......z:::........A..", "bcz.......z:::M..........", "b.z.......z:::...........", "b.z......p.:::..::....f.b", "b.z.......:::::::::::...b", "b.z.......::::::::f::g.wb", "bcz.......z.g.f...wo.o.cb", "b.e.e.e.e..c.W........x.b", "a..Py.Ay.a..t..Pv.At.a..b", ".c..............t.......b", "............bbb.........b")
+layout = PackedStringArray("bbbbbbbbbbbbA..a..P..a..b", "b.......................b", "b.e.e.e.e...............b", "b.z.......z...........A..", "bcz.......z...M..........", "b.z.......z..............", "b.z......p...f..::.::::::", "b.z.......:::::::::::::::", "b.z.......::::::::f::::::", "bcz.......z.g.f...wo.o.cb", "b.e.e.e.e..c.W........x.b", "a..Py.Ay.a..t..Pv.At.a..b", ".c..............t.......b", "............bbb.........b")
 
 [node name="VillageOuest" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 2)
@@ -167,6 +167,22 @@ animaux = PackedStringArray("c 7 9", "h 12 9")
 passages = PackedStringArray("5 6 ! La grange est fermée à clé.")
 minijeu = "poules"
 layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "a..........:::..........b", "..w.....gxx:::.e.e.e.e..b", "...L.......:::.zkkkkkkz.b", "b..........:::.zkkkkkkz.b", "::::::::::::::.zkkkkkkz.b", "::::::::::::::.zkkkkkkz.b", "::::::::::::::.e...e.zz.b", "bo......s.w..f..n::.....b", "a..s..s.f.s...g..::wf.w.b", "a....oA.aa..a....:A..a..b", "........................b", "...bbb.........bbb......b")
+
+[node name="Sentier1" parent="." instance=ExtResource("2")]
+grille = Vector2i(1, 4)
+passages = PackedStringArray("9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »")
+teinte = Color(0.88, 0.96, 0.9, 1.0)
+herbes = PackedStringArray("1 9 8 2", "14 9 8 2", "14 3 8 2")
+pots_village = PackedStringArray("2 7")
+layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.a.....A..b", "A..a..P..b.:::..........b", "...........:::..........b", "...........:::....P.....b", "b...g....n.:::.g.w......b", "::::::::::::::.......B..b", "::::::::::::::......r...b", "::::::::::::::........f.b", "b..u.B..g..w....u.b....bb", "bbw...fr..b..br....w....b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
+
+[node name="Sentier2" parent="." instance=ExtResource("2")]
+grille = Vector2i(0, 4)
+animaux = PackedStringArray("c 6 7")
+teinte = Color(0.88, 0.96, 0.9, 1.0)
+herbes = PackedStringArray("2 9 7 2", "14 9 9 2", "2 3 7 2")
+pots_village = PackedStringArray("20 7")
+layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "...............A.....a..b", "...P..a..A..............b", "b.......................b", "b...........u...........b", "b.r.w..f..w...B....g...bb", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "bbg..uB....bg....b..fr..b", "b...b...b....r..w.....w.b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
 
 [node name="RouteSud" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 4)
