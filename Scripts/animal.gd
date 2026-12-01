@@ -30,6 +30,9 @@ var _colere := 0.0            # temps restant de colère (poule qui fonce sur le
 var _bec := 0.0               # délai entre deux coups de bec
 var _becs := 0               # coups de bec donnés pendant cette colère
 var _recul := 0.0             # après un coup de bec, la poule recule un instant
+var _img_marche := 2          # images de marche (les 2 premières des anciennes planches, 4 pour les poules)
+var _img_repos := 0           # image au repos
+var _img_pique := 1           # image « il picore »
 var _base_y := -5.0           # hauteur du sprite au repos (dépend de l'image : pixel ou HD)
 var _sans_contact := false    # le héros traverse les animaux : ils ne peuvent jamais le coincer
 var _renfort := false         # poule venue en renfort : disparaît après la colère
@@ -38,11 +41,12 @@ var _dernier_coup := -10.0
 var _plumes: CPUParticles2D
 
 # Planche pixel (Ninja Adventure) -> sa version HD (Outils/traiter_hd.py::animaux), utilisée si le fichier existe.
+# Les poules (Outils/preparer_poules.py) ont 6 images : marche x4, repos, picore ; la couleur est tirée au sort parmi la liste.
 const ANIMAUX_HD := {
-	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetWhite.png": "animal_poule_blanche",
-	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetBrown.png": "animal_poule_rousse",
-	"res://Assets/Ninja_adventure/Actor/Animal/Cat/SpriteSheet.png": "animal_chat",
-	"res://Assets/Ninja_adventure/Actor/Animal/Dog/SpriteSheet.png": "animal_chien",
+	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetWhite.png": ["animal_poule_blanche"],
+	"res://Assets/Ninja_adventure/Actor/Animal/Chicken/SpriteSheetBrown.png": ["animal_poule_rousse", "animal_poule_brune", "animal_poule_noire"],
+	"res://Assets/Ninja_adventure/Actor/Animal/Cat/SpriteSheet.png": ["animal_chat"],
+	"res://Assets/Ninja_adventure/Actor/Animal/Dog/SpriteSheet.png": ["animal_chien"],
 }
 
 
@@ -60,9 +64,15 @@ func initialiser(planche: String, vitesse: float, peureux: bool, espece: String,
 	collision.shape = forme
 	add_child(collision)
 	_sprite = Sprite2D.new()
-	var hd: Texture2D = Ecran.charger_hd(ANIMAUX_HD.get(planche, "")) if ANIMAUX_HD.has(planche) else null
+	var noms: Array = ANIMAUX_HD.get(planche, [])
+	var hd: Texture2D = Ecran.charger_hd(noms[randi() % noms.size()]) if not noms.is_empty() else null
 	_sprite.texture = hd if hd != null else load(planche)
 	_sprite.hframes = 2
+	if hd != null and hd.get_width() > hd.get_height() * 3:   # planche des poules : 6 images
+		_sprite.hframes = 6
+		_img_marche = 4
+		_img_repos = 4
+		_img_pique = 5
 	_sprite.position = Vector2(0, -5)
 	if hd != null:   # version HD (Assets/HD/animal_*.png) : lissée, pattes posées au même endroit que la planche pixel
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -115,7 +125,7 @@ func _process(delta: float) -> void:
 	if not portee:
 		return
 	_debat += delta
-	_sprite.frame = int(_debat * 16.0) % 2
+	_sprite.frame = int(_debat * 16.0) % _img_marche
 	_sprite.rotation = sin(_debat * 28.0) * 0.22
 	_sprite.scale = Vector2(1.15 + sin(_debat * 20.0) * 0.06, 1.15 - sin(_debat * 20.0) * 0.06)
 	if fmod(_debat, 1.3) < delta:
@@ -225,11 +235,11 @@ func _direction_libre(voulue: Vector2) -> Vector2:
 func _animer(delta: float) -> void:
 	_image_chrono += delta
 	if velocity.length() > 1.0:
-		_sprite.frame = int(_image_chrono * (14.0 if _fuite > 0.0 else 6.0)) % 2
+		_sprite.frame = int(_image_chrono * (14.0 if _fuite > 0.0 else 6.0) * (_img_marche / 2.0)) % _img_marche
 		if absf(velocity.x) > 1.0:
 			_sprite.flip_h = velocity.x < 0.0
 	else:
-		_sprite.frame = 1 if fmod(_image_chrono, 1.6) > 1.35 else 0
+		_sprite.frame = _img_pique if fmod(_image_chrono, 1.6) > 1.35 else _img_repos
 
 
 func _fuir(joueur: Node2D, duree: float) -> void:
