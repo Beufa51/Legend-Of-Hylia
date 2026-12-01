@@ -691,7 +691,7 @@ func _creer_animations_mystic() -> SpriteFrames:
 		var n := 6 if nom.begins_with("repos") or nom.begins_with("marche") else (4 if nom.begins_with("attaque") else 2)
 		frames.set_animation_speed(nom, 5.0 if nom.begins_with("repos") else (10.0 if nom.begins_with("marche") else (15.0 if nom.begins_with("attaque") else 8.0)))
 		if _rogue:   # nombre d'images propre à chaque animation ; le coup dure ~0,3 s quel que soit le nombre d'images
-			var cle := nom.substr(0, nom.find("_")) if nom.begins_with("repos") or nom.begins_with("marche") else nom
+			var cle: String = nom.substr(0, nom.find("_")) if nom.begins_with("repos") or nom.begins_with("marche") else nom
 			n = IMAGES_ROGUE[cle]
 			frames.set_animation_speed(nom, n / 0.3 if nom.begins_with("attaque") else (n / 0.5 if nom == "touche" else (8.0 if nom.begins_with("repos") else 16.0)))
 		frames.set_animation_loop(nom, nom.begins_with("repos") or nom.begins_with("marche"))
