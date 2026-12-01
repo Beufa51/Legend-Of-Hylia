@@ -42,6 +42,8 @@ var _marche := false
 var _gauche := false          # regarde à gauche (miroir)
 var _vue := 2                 # rangée de la planche à 3 vues : 0 bas, 1 haut, 2 côté
 var _rangees := 1             # 1 ou 3 rangées dans les planches animées
+var _n_repos := 4             # nombre d'images de la planche de repos (4 pour les anciennes, 8 pour les habitants faits sur le corps du héros)
+var _n_marche := 6            # idem pour la marche
 var _temps := 0.0
 var _perso := ""            # nom du personnage (sert à reconnaître les gardes)
 var fixe := false             # un garde qui ne bouge pas de sa place (direction écrite avec un « ! » dans `pnjs`, ex. « haut! »)
@@ -75,6 +77,8 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 		_tex_repos = Ecran.charger_brut(HD % perso + "_repos.png")
 		_tex_marche = Ecran.charger_brut(HD % perso + "_marche.png")
 		_rangees = maxi(1, _tex_repos.get_height() / taille_case)
+		_n_repos = maxi(1, _tex_repos.get_width() / taille_case)
+		_n_marche = maxi(1, _tex_marche.get_width() / taille_case)
 		_anime = true
 	elif ResourceLoader.exists(HEROS % perso):
 		_sprite.texture = load(HEROS % perso)
@@ -83,6 +87,8 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 			_tex_repos = load(REPOS % perso)
 			_tex_marche = load(MARCHE % perso)
 			_rangees = maxi(1, _tex_repos.get_height() / taille_case)
+			_n_repos = maxi(1, _tex_repos.get_width() / taille_case)
+			_n_marche = maxi(1, _tex_marche.get_width() / taille_case)
 			_anime = true
 	else:
 		_sprite.texture = load(DOSSIER % perso)
@@ -99,14 +105,14 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 
 func _afficher_repos() -> void:
 	_sprite.texture = _tex_repos
-	_sprite.hframes = 4
+	_sprite.hframes = _n_repos
 	_sprite.vframes = _rangees
 	_sprite.flip_h = _gauche and (_vue == 2 or _rangees == 1)
 
 
 func _afficher_marche() -> void:
 	_sprite.texture = _tex_marche
-	_sprite.hframes = 6
+	_sprite.hframes = _n_marche
 	_sprite.vframes = _rangees
 	_sprite.flip_h = _gauche and (_vue == 2 or _rangees == 1)
 
@@ -152,7 +158,7 @@ func _animer(delta: float, joueur: Node2D, proche: bool) -> void:
 			_arreter()
 		if joueur:
 			_orienter(joueur.global_position - global_position)
-		_montrer(int(_temps * 3.0) % 4)
+		_montrer(int(_temps * (3.0 if _n_repos <= 4 else 6.0)) % _n_repos)
 		return
 	if _marche:
 		_delai_marche -= delta
@@ -166,9 +172,9 @@ func _animer(delta: float, joueur: Node2D, proche: bool) -> void:
 			if get_slide_collision_count() > 0:   # un obstacle : il s'arrête là
 				_arreter()
 			else:
-				_montrer(int(_temps * 8.0) % 6)
+				_montrer(int(_temps * (8.0 if _n_marche <= 6 else 7.0)) % _n_marche)
 		return
-	_montrer(int(_temps * 3.0) % 4)
+	_montrer(int(_temps * (3.0 if _n_repos <= 4 else 6.0)) % _n_repos)
 	_chrono -= delta
 	if _chrono <= 0.0 and (fixe or _perso in GARDES):   # les gardes restent à leur poste (leur marche paraissait étrange)
 		_chrono = 2.0   # il reste à son poste
