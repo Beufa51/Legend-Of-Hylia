@@ -143,7 +143,7 @@ pnjs = PackedStringArray("Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors,
 passages = PackedStringArray("5 6 InterieurBoutique 12 11", "20 6 ! La porte est fermée à clé.")
 herbes = PackedStringArray("16 3 8 1", "7 9 4 2", "15 9 3 2")
 pots_village = PackedStringArray("3 3", "5 3", "18 3", "21 3")
-layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "A.......fw.:::.gw.......b", "........gf.:::..f.......b", "...M.1..:::Q;;:::gT.....b", "b.....:....;;;;;;::.....b", ":::::::.%..;;;%;;;:::::::", "::::::4;;;;;;;;;;;:::::::", "::::::::;;;;;;;;;::::::::", "A.....::::;;;;;:::W...f.b", "........:::::::::.....w.b", "ab.P..A....:::.P..A..a.bb", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "A.......fw.:::.gw.......b", "........gf.:::..f.......b", "...M.1..:::Q;;:::gT.....b", "b.....:....;;;;;;::.....b", ":::::::....;;;;;;;:::::::", "::::::4;;;;;;;;;;;:::::::", "::::::::;%;;;;%;;::::::::", "A.....::::;;;;;:::W...f.b", "........:::::::::.....w.b", "ab.P..A....:::.P..A..a.bb", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="VillageEst" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 2)
