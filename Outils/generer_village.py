@@ -756,7 +756,7 @@ for _nom, _gr, _g, _p in ecrans:
                     _g[y][x] = '.'; RAPPORT['fleurs'] += 1
     for y in range(H):   # 4bis) la place est un vrai lieu de vie : deux bancs face à la girouette
         for x in range(W):
-            if _g[y][x] == 'Q': _g[y + 2][x - 3] = '%'; _g[y + 2][x + 3] = '%'; RAPPORT['ajoutes'] += 2
+            if _g[y][x] == 'Q': _g[y + 4][x - 2] = '%'; _g[y + 4][x + 3] = '%'; RAPPORT['ajoutes'] += 2
     maisons_ici = [(x, y, _g[y][x]) for y in range(H) for x in range(W) if _g[y][x] in ANCRES - set('EWQ')]
     pots = [tuple(map(int, q.split())) for q in _p.get('pots_village', [])]
     n0 = len(pots)

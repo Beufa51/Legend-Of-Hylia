@@ -266,6 +266,9 @@ func _creer_decor() -> void:
 				_poser_objet_g(OBJETS_G[c], Vector2i(x, y))
 			elif c == "Q":   # girouette : mât + coq qui tourne au vent (3x3)
 				_poser_objet(["tuile:girouette_mat", Rect2i(0, 0, 3, 3), true, 0.0], Vector2i(x, y))
+				for dx in 3:   # seul le socle (rangée du bas) est solide : on peut passer derrière le mât, sinon il barre tout le chemin venant du nord
+					_solides.erase(Vector2i(x + dx, y))
+					_solides.erase(Vector2i(x + dx, y + 1))
 			elif c == "E":   # étal du marché : paniers sur une table
 				_poser_region(MAISONS, Rect2i(16, 16, 3, 1), Vector2i(x, y + 1))
 				_poser_region(MAISONS, Rect2i(16, 13, 3, 1), Vector2i(x, y))
