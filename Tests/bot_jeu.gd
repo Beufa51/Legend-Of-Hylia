@@ -321,3 +321,72 @@ func _scenario_profil() -> void:
 			await get_tree().create_timer(0.07).timeout
 		Input.action_release(touche)
 		await get_tree().create_timer(0.3).timeout
+
+
+## Scénario « melodie » (`-- melodie Plume3c`) : frappe la statue, joue une bonne note, puis une FAUSSE, re-frappe la statue : la mélodie doit se rejouer
+## et la progression repartir de zéro. Appels directs (logique) : l'état des cloches est affiché à chaque étape.
+func _scenario_melodie() -> void:
+	var m: String = salle.melodie
+	print("mélodie ", m)
+	var etat := func(titre: String) -> void:
+		var s := []
+		for n in salle._cloches.keys():
+			s.append("%d:%s" % [n, "ON" if salle._cloches[n]._active else "-"])
+		print("  %-28s progression %d, en_chant %s, cloches %s" % [titre, salle._progression, salle._en_chant, s])
+	salle.statue_frappee()
+	await get_tree().create_timer(0.6 * m.length() + 0.5).timeout
+	etat.call("après le chant")
+	salle.cloche_frappee(int(m[0]))
+	etat.call("bonne note 1")
+	var fausse := 1 if m[1] != "1" else 2
+	salle.cloche_frappee(fausse)
+	await get_tree().create_timer(0.8).timeout
+	etat.call("fausse note")
+	salle.statue_frappee()
+	await get_tree().create_timer(0.3).timeout
+	etat.call("statue re-frappée (0,3 s)")
+	await get_tree().create_timer(0.6 * m.length()).timeout
+	etat.call("fin du 2e chant")
+	for i in m.length():
+		salle.cloche_frappee(int(m[i]))
+	await get_tree().create_timer(0.5).timeout
+	etat.call("mélodie rejouée")
+	print("drapeau ", salle.drapeau_melodie, " : ", Etat.est(salle.drapeau_melodie))
+	if not Etat.est(salle.drapeau_melodie):
+		_echec = true
+
+
+func _coup(touche: String) -> void:
+	Input.action_press(touche)
+	await get_tree().create_timer(0.08).timeout
+	Input.action_release(touche)
+	Input.action_press("attack")
+	await get_tree().create_timer(0.1).timeout
+	Input.action_release("attack")
+	await get_tree().create_timer(0.5).timeout
+
+
+## Scénario « melodie_reel » (`-- melodie_reel Plume3c 12 11`) : vrais coups de lance : statue, fausse cloche (1), statue de nouveau, journal des états.
+func _scenario_melodie_reel() -> void:
+	var etat := func(titre: String) -> void:
+		var s := []
+		for n in salle._cloches.keys():
+			s.append("%d:%s" % [n, "ON" if salle._cloches[n]._active else "-"])
+		print("  %-30s progression %d, en_chant %s, cloches %s" % [titre, salle._progression, salle._en_chant, s])
+	await marcher(Vector2i(12, 10), true)
+	await _coup("move_up")
+	etat.call("statue frappée (vrai coup)")
+	await get_tree().create_timer(3.4).timeout
+	etat.call("fin du chant")
+	# cloche 3 (3,6) = bonne : on va près d'elle ; puis cloche 1 (14,7) = fausse
+	await marcher(Vector2i(14, 8), true)
+	await _coup("move_up")
+	etat.call("cloche 1 (fausse) frappée")
+	await get_tree().create_timer(0.7).timeout
+	etat.call("0,7 s après")
+	await marcher(Vector2i(14, 10), false)
+	await marcher(Vector2i(12, 10), true)
+	await _coup("move_up")
+	etat.call("statue re-frappée")
+	await get_tree().create_timer(3.4).timeout
+	etat.call("fin du 2e chant")
