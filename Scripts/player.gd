@@ -44,6 +44,7 @@ const HEROS_ROGUE_HD := "res://Assets/HD/heros_rogue_hd.png"
 const UTILISER_ROGUE := true
 const CASE_ROGUE := 128
 const ECHELLE_ROGUE := 0.28   # ~24 px de haut ; 0,33 = ~28 px ; 0,24 = ~21 px
+const PIEDS_ROGUE := 8.0      # hauteur (px jeu, sous l'origine) du bas des bottes : = bas de la boîte de collision (8x6, centre à +5)
 const IMAGES_ROGUE := {"repos": 8, "marche": 8, "attaque_bas": 7, "attaque_haut": 7, "attaque_droite": 9, "attaque_gauche": 11, "touche": 15}
 var _rogue := false
 const CASE_HD := 144
@@ -141,7 +142,7 @@ func _ready() -> void:
 		if _rogue:
 			sprite.scale = Vector2.ONE * ECHELLE_ROGUE
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			sprite.offset = Vector2(0, -43.0 - 3.5 / ECHELLE_ROGUE)   # pieds à la ligne ~107 d'une case de 128 : posés sur la collision
+			sprite.offset = Vector2(0, -42.0 + PIEDS_ROGUE / ECHELLE_ROGUE)   # bottes à la ligne ~106 d'une case de 128 : leur bas tombe sur le bas de la boîte de collision (PIEDS_ROGUE)
 		elif _mystic:
 			sprite.scale = Vector2.ONE * ECHELLE_MYSTIC   # x4 réduit à ECHELLE_MYSTIC : 0,25 = taille d'origine du pack (~20 px)
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
