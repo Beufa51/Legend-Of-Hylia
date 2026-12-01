@@ -12,11 +12,15 @@ const ICONE_RUBIS := "res://Assets/Ninja_adventure/Items/Resource/GemGreen.png"
 const OR := Color(0.98, 0.84, 0.4)
 const VISIBLES := 6        # lignes de la liste visibles à la fois
 const HAUTEUR_LIGNE := 20
+# Les RAYONS (gauche / droite pour changer) : nom affiché, filtre.
+const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Graines de légumes", "legume"], ["Graines de fleurs", "fleur"]]
 
 var _ouverte := false
 var _choix := 0
 var _haut := 0             # première ligne visible (la liste défile)
 var _achats := 0           # achats faits pendant cette visite
+var _rayon := 0            # rayon choisi (←/→) : voir RAYONS
+var _etiquette_rayon: Label
 var _panneau: Panel
 var _lignes: Array = []    # [Panel, TextureRect, Label nom, Label prix]
 var _rubis: Label
@@ -41,6 +45,10 @@ func _ready() -> void:
 	add_child(_panneau)
 	var titre := _label(Vector2(10, 4), Vector2(200, 14), 10, OR)
 	titre.text = "La boutique de Rosine"
+	_etiquette_rayon = _label(Vector2(100, 4), Vector2(150, 14), 9, Color(0.75, 0.9, 1.0))
+	_etiquette_rayon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_etiquette_rayon.mouse_filter = Control.MOUSE_FILTER_STOP
+	_etiquette_rayon.gui_input.connect(func(ev): if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT: _changer_rayon(1))
 	var gemme := TextureRect.new()
 	gemme.texture = load(ICONE_RUBIS)
 	gemme.position = Vector2(258, 3)
@@ -74,7 +82,7 @@ func _ready() -> void:
 	_texte = _label(Vector2(10, 150), Vector2(308, 26), 9, Color(0.85, 0.87, 0.95))
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var aide := _label(Vector2(10, 178), Vector2(230, 12), 8, Color(0.55, 0.58, 0.7))
-	aide.text = "Espace : acheter     Échap : partir"
+	aide.text = "Espace : acheter    ← → : rayon    Échap : partir"
 	var partir := Panel.new()   # bouton « Partir » (souris / doigt)
 	partir.position = Vector2(266, 176)
 	partir.size = Vector2(54, 14)
@@ -114,6 +122,9 @@ func ouvrir() -> void:
 		return
 	_ouverte = true
 	_achats = 0
+	_rayon = 0
+	_choix = 0
+	_haut = 0
 	Etat.en_dialogue = true
 	Etat.en_menu = true
 	var joueur := get_tree().get_first_node_in_group("joueur")
@@ -143,14 +154,28 @@ func fermer() -> void:
 # --- Les articles ------------------------------------------------------------------------------------
 
 func _articles() -> Array:
+	var filtre: String = RAYONS[_rayon][1]
 	var liste := []
 	for id in Decors.ORDRE:
-		liste.append(id)
-	for graine in Jardin.ORDRE:   # les graines du jardin, après les meubles
-		liste.append("graine:" + graine)
-	if not Etat.est("armure_doree"):
+		if filtre == "" or filtre == Decors.categorie(id):
+			liste.append(id)
+	if filtre == "" or filtre == "legume":
+		for graine in Jardin.ORDRE:   # les graines du jardin, après les meubles
+			liste.append("graine:" + graine)
+	if filtre == "" or filtre == "fleur":
+		for graine in Jardin.ORDRE_FLEURS:
+			liste.append("graine:" + graine)
+	if filtre == "" and not Etat.est("armure_doree"):
 		liste.append("tenue:armure")   # l'armure dorée de la garde (aussi offerte à l'adoubement)
 	return liste
+
+
+func _changer_rayon(sens: int) -> void:
+	_rayon = posmod(_rayon + sens, RAYONS.size())
+	_choix = 0
+	_haut = 0
+	_jouer(SON_CHOIX)
+	_afficher()
 
 
 func _graine(id: String) -> bool:
@@ -188,12 +213,13 @@ func _complet(id: String) -> bool:
 
 func _afficher() -> void:
 	var articles := _articles()
-	_choix = clampi(_choix, 0, articles.size() - 1)
+	_choix = clampi(_choix, 0, maxi(articles.size() - 1, 0))
 	if _choix < _haut:
 		_haut = _choix
 	elif _choix >= _haut + VISIBLES:
 		_haut = _choix - VISIBLES + 1
 	_rubis.text = str(Etat.rubis)
+	_etiquette_rayon.text = "◀  %s  ▶" % RAYONS[_rayon][0]
 	for k in VISIBLES:
 		var l: Array = _lignes[k]
 		var i := _haut + k
@@ -206,7 +232,7 @@ func _afficher() -> void:
 		style.set_border_width_all(1 if i == _choix else 0)
 		style.border_color = OR
 		l[0].add_theme_stylebox_override("panel", style)
-		l[1].texture = _charger("insigne") if _tenue(id) else (_charger("v_pot_fleurs") if _graine(id) else _charger(Decors.CATALOGUE[id]["image"]))
+		l[1].texture = _charger("insigne") if _tenue(id) else (_charger("jardin_%s_%d" % [id.substr(7), Jardin.stades(id.substr(7)) - 1]) if _graine(id) else _charger(Decors.CATALOGUE[id]["image"]))
 		var nom := _nom(id)
 		if _tenue(id):
 			pass
@@ -221,12 +247,18 @@ func _afficher() -> void:
 		l[3].add_theme_color_override("font_color", Color(0.6, 0.62, 0.7) if complet else (OR if Etat.rubis >= _prix(id) else Color(1, 0.45, 0.4)))
 	_fleche_haut.visible = _haut > 0
 	_fleche_bas.visible = _haut + VISIBLES < articles.size()
+	if articles.is_empty():
+		_texte.text = "Rien dans ce rayon pour l'instant."
+		return
 	var choisi: String = articles[_choix]
 	if _tenue(choisi):
 		_texte.text = "Un casque à cimier d'or et une armure dorée : la tenue des gardes du roi. Elle te sera aussi offerte à ton adoubement."
 	elif _graine(choisi):
 		var c: Dictionary = Jardin.CULTURES[choisi.substr(7)]
-		_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, ça rapporte %d rubis." % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
+		if Jardin.est_fleur(choisi.substr(7)):
+			_texte.text = "Une fleur pour embellir ton jardin. Épanouie en %d min %02d s, elle reste fleurie. Cueillie, elle fait un bouquet pour la maison." % [int(c["duree"]) / 60, int(c["duree"]) % 60]
+		else:
+			_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, ça rapporte %d rubis." % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
 	else:
 		_texte.text = Decors.CATALOGUE[choisi]["texte"]
 
@@ -241,6 +273,8 @@ func _charger(image: String) -> Texture2D:
 
 func _acheter() -> void:
 	var articles := _articles()
+	if articles.is_empty():
+		return
 	var id: String = articles[_choix]
 	if _complet(id):
 		_jouer(SON_NON)
@@ -279,9 +313,12 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("run"):
 		get_viewport().set_input_as_handled()
 		fermer()
+	elif event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+		get_viewport().set_input_as_handled()
+		_changer_rayon(1 if event.is_action_pressed("move_right") else -1)
 	elif event.is_action_pressed("move_down", true) or event.is_action_pressed("move_up", true):
 		get_viewport().set_input_as_handled()
-		_choix = posmod(_choix + (1 if event.is_action_pressed("move_down", true) else -1), _articles().size())
+		_choix = posmod(_choix + (1 if event.is_action_pressed("move_down", true) else -1), maxi(_articles().size(), 1))
 		_jouer(SON_CHOIX)
 		_afficher()
 	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept"):

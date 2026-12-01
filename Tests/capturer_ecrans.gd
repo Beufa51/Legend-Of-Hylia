@@ -26,6 +26,17 @@ func _lancer() -> void:
 		for e in OS.get_environment("DECORS").split(","):
 			var q := e.split(":")
 			Etat.decors.append({"id": q[0], "x": int(q[1]), "y": int(q[2])})
+	if OS.get_environment("JARDIN") != "":   # JARDIN=x,y:graine:stade(0..)  (stade = dernier -> mûr) : parcelles déjà plantées (ex. 4,3:rose:4;5,3:navet:3;6,3:labouree)
+		Etat.jardin = {}
+		for e in OS.get_environment("JARDIN").split(";"):
+			var q := e.split(":")
+			if q[1] == "labouree":
+				Etat.jardin[q[0]] = {"etat": "labouree", "graine": "", "t": 0.0}
+			else:
+				var duree: float = Jardin.CULTURES[q[1]]["duree"]
+				var n := Jardin.stades(q[1])
+				var t := Jardin.maintenant() - duree * (1.0 if int(q[2]) >= n - 1 else (int(q[2]) + 0.5) / float(n - 1))
+				Etat.jardin[q[0]] = {"etat": "plantee", "graine": q[1], "t": t}
 	var monde = load(args[0]).instantiate()
 	add_child(monde)
 	for i in 4:

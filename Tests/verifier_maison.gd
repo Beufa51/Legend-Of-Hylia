@@ -5,6 +5,13 @@ extends Node
 var _erreurs := 0
 
 
+func _menu_ouvert() -> MenuListe:
+	for n in get_tree().current_scene.get_children():
+		if n is MenuListe:
+			return n
+	return null
+
+
 func _verifier(condition: bool, texte: String) -> void:
 	if condition:
 		print("  ok : ", texte)
@@ -180,21 +187,96 @@ func _ready() -> void:
 	_verifier(Etat.jardin.has(cle) and Etat.jardin[cle]["etat"] == "labouree", "un coup de lance laboure la parcelle")
 	parcelle._attente = 0.0
 	parcelle.frapper()
+	await get_tree().process_frame
+	var menu_terre := _menu_ouvert()
+	_verifier(menu_terre != null and menu_terre.entrees.size() == 3, "un coup de lance sur la terre labourée ouvre un MENU (planter / herbe / laisser)")
+	_verifier(Etat.jardin[cle]["etat"] == "labouree" and int(Etat.graines.get("navet", 0)) == 2, "rien n'est planté tant qu'on n'a pas choisi")
+	menu_terre._choix = 0
+	menu_terre.valider()
+	await get_tree().create_timer(0.3).timeout
 	_verifier(Etat.jardin[cle]["etat"] == "plantee" and int(Etat.graines.get("navet", 0)) == 1, "une graine est plantée (il en reste 1)")
 	_verifier(not parcelle.mure() and parcelle.progres() >= 0.0, "la plante vient d'être plantée : pas mûre")
 	Etat.jardin[cle]["t"] = Jardin.maintenant() - 1000.0   # le temps passe (même jeu fermé)
 	_verifier(parcelle.mure(), "après assez de temps la plante est mûre")
 	parcelle._attente = 0.0
+	var rubis_avant := Etat.rubis
 	parcelle.frapper()
 	_verifier(Etat.jardin[cle]["etat"] == "labouree", "récolte : la parcelle redevient labourée")
-	var butins_recolte := propriete.get_children().filter(func(n): return n is Butin).size()
-	_verifier(butins_recolte > butins.size(), "la récolte fait jaillir des rubis en plus (%d)" % butins_recolte)
+	var recoltes := propriete.get_children().filter(func(n): return n is Butin and n._garanti)
+	_verifier(recoltes.size() > 0, "la récolte fait jaillir des rubis qui ne disparaissent pas (%d)" % recoltes.size())
+	var valeur := 0
+	for b in recoltes:
+		valeur += Butin.GEMMES[b._genre][1]
+	_verifier(valeur == Jardin.CULTURES["navet"]["gain"], "la récolte vaut bien %d rubis (%d)" % [Jardin.CULTURES["navet"]["gain"], valeur])
+	for b in recoltes:
+		b._age = 100.0   # bien plus que la vie d'un rubis ordinaire
+	await get_tree().process_frame
+	_verifier(recoltes.all(func(b): return is_instance_valid(b)), "une récolte laissée par terre ne s'efface pas")
+	for b in recoltes:
+		b.queue_free()   # l'écran se décharge avant le ramassage : le rubis est compté quand même
+	await get_tree().process_frame
+	_verifier(Etat.rubis == rubis_avant + valeur, "une récolte non ramassée est comptée quand l'écran se décharge (%d -> %d)" % [rubis_avant, Etat.rubis])
 	Etat.graines.clear()
 	var parcelle2 = jardin.get_child(1)
 	parcelle2.frapper()
 	parcelle2._attente = 0.0
 	parcelle2.frapper()
-	_verifier(Etat.jardin[parcelle2.cle()]["etat"] == "labouree", "sans graines on ne plante rien")
+	await get_tree().process_frame
+	var menu_herbe := _menu_ouvert()
+	_verifier(menu_herbe != null and menu_herbe.entrees.size() == 2, "sans graines : le menu ne propose que « remettre en herbe » et « laisser »")
+	menu_herbe._choix = 0
+	menu_herbe.valider()
+	await get_tree().create_timer(0.3).timeout
+	_verifier(not Etat.jardin.has(parcelle2.cle()), "« remettre en herbe » : la parcelle redevient de l'herbe")
+	# --- les FLEURS de décor ---
+	Etat.graines["rose"] = 1
+	var parcelle3 = jardin.get_child(2)
+	parcelle3.frapper()
+	parcelle3._attente = 0.0
+	parcelle3.frapper()
+	await get_tree().process_frame
+	var menu_rose := _menu_ouvert()
+	_verifier(menu_rose != null and menu_rose.entrees.size() == 3, "graine de rose possédée : menu de la terre")
+	menu_rose._choix = 0
+	menu_rose.valider()
+	await get_tree().create_timer(0.3).timeout
+	_verifier(Etat.jardin[parcelle3.cle()]["graine"] == "rose" and Etat.graines.get("rose", 0) == 0, "la rose est plantée")
+	Etat.jardin[parcelle3.cle()]["t"] = Jardin.maintenant() - 1000.0
+	parcelle3._attente = 0.0
+	var vases := Decors.nombre("vase_fleurs")
+	parcelle3.frapper()
+	await get_tree().process_frame
+	var menu_fleur := _menu_ouvert()
+	_verifier(menu_fleur != null and menu_fleur.entrees.size() == 3, "une fleur épanouie ne se récolte pas toute seule : menu (cueillir / arracher / laisser)")
+	_verifier(Etat.jardin[parcelle3.cle()]["etat"] == "plantee", "la fleur reste fleurie tant qu'on ne choisit pas")
+	menu_fleur._choix = 0
+	menu_fleur.valider()
+	await get_tree().create_timer(0.3).timeout
+	_verifier(Decors.nombre("vase_fleurs") == vases + 1, "un bouquet est dans la malle")
+	_verifier(Etat.jardin[parcelle3.cle()]["etat"] == "labouree", "la terre est libre après la cueillette")
+	for id in Jardin.ORDRE_FLEURS:
+		_verifier(Jardin.est_fleur(id) and Ecran.existe("res://Assets/HD/jardin_%s_%d.png" % [id, Jardin.stades(id) - 1]), "image de la fleur %s" % id)
+
+	# --- les décors MURAUX (accrochés au mur, jamais au sol) ---
+	Etat.decors.append({"id": "horloge", "x": -1, "y": -1})
+	var ih := Etat.decors.size() - 1
+	_verifier(maison.peut_poser(ih, Vector2i(8, 3)), "l'horloge s'accroche au mur du haut")
+	_verifier(not maison.peut_poser(ih, Vector2i(8, 6)), "l'horloge ne se pose pas au milieu de la pièce")
+	_verifier(not maison.peut_poser(ih, Vector2i(6, 3)), "pas sur une fenêtre")
+	_verifier(not maison.peut_poser(ih, Vector2i(3, 3)), "pas dans l'angle du mur de côté")
+	Etat.decors[ih]["x"] = 8
+	Etat.decors[ih]["y"] = 3
+	Etat.decors.append({"id": "carte", "x": -1, "y": -1})
+	var ic2 := Etat.decors.size() - 1
+	_verifier(not maison.peut_poser(ic2, Vector2i(7, 3)), "pas sur un autre décor mural")
+	maison.poser_decors()
+	_verifier(maison._calque_murs.get_child_count() == 1, "le décor mural est dessiné sur le mur")
+	# une vieille sauvegarde : tableau posé au sol -> rangé dans la malle
+	Etat.decors.append({"id": "tableau_coq", "x": 10, "y": 8})
+	maison._ranger_murs_mal_places()
+	_verifier(Etat.decors[Etat.decors.size() - 1]["x"] == -1, "un décor mural posé au sol (ancienne sauvegarde) retourne dans la malle")
+	Etat.decors.resize(Etat.decors.size() - 3)
+	maison.poser_decors()
 
 	# --- peinture et menu déco ---
 	Etat.peinture = {"murs": 3, "sol": 2}

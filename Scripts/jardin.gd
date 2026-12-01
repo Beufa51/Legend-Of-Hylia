@@ -12,8 +12,26 @@ const CULTURES := {
 	"carotte":    {"nom": "Carotte",    "prix": 8,  "duree": 150.0, "gain": 22, "couleur": Color(0.95, 0.55, 0.15)},
 	"tournesol":  {"nom": "Tournesol",  "prix": 12, "duree": 240.0, "gain": 40, "couleur": Color(1.0, 0.85, 0.15)},
 	"citrouille": {"nom": "Citrouille", "prix": 25, "duree": 420.0, "gain": 95, "couleur": Color(0.95, 0.5, 0.1)},
+	"rose":       {"nom": "Rose",       "prix": 12, "duree": 150.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.85, 0.12, 0.2)},
+	"tulipe":     {"nom": "Tulipe",     "prix": 8,  "duree": 90.0,  "gain": 0, "fleur": true, "stades": 5, "couleur": Color(1.0, 0.8, 0.15)},
+	"marguerite": {"nom": "Marguerite", "prix": 6,  "duree": 100.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.97, 0.97, 0.9)},
+	"lavande":    {"nom": "Lavande",    "prix": 10, "duree": 130.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.62, 0.45, 0.88)},
+	"pivoine":    {"nom": "Pivoine",    "prix": 16, "duree": 210.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.95, 0.4, 0.6)},
+	"bleuet":     {"nom": "Bleuet",     "prix": 8,  "duree": 110.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.3, 0.42, 0.92)},
 }
 const ORDRE := ["navet", "carotte", "tournesol", "citrouille"]
+# Les FLEURS DE DÉCOR sont dans CULTURES (clé « fleur ») (planche `fleurs_hd`, 5 stades) : elles ne rapportent rien, mais restent fleuries pour embellir le jardin ;
+# cueillies, elles donnent un bouquet (décor « vase_fleurs ») dans la malle de la maison.
+const ORDRE_FLEURS := ["marguerite", "tulipe", "bleuet", "lavande", "rose", "pivoine"]
+
+
+static func est_fleur(id: String) -> bool:
+	return bool(CULTURES.get(id, {}).get("fleur", false))
+
+
+# Nombre d'images de croissance (4 pour un légume, 5 pour une fleur).
+static func stades(id: String) -> int:
+	return int(CULTURES.get(id, {}).get("stades", 4))
 
 
 static func maintenant() -> float:
@@ -60,6 +78,7 @@ class Parcelle extends StaticBody2D:
 	var _sol: Sprite2D
 	var _plante: Sprite2D
 	var _eclat: Node2D
+	var _petales: CPUParticles2D
 	var _cle_image := ""
 	var _images_ok := false
 
@@ -103,7 +122,8 @@ class Parcelle extends StaticBody2D:
 			cle = "terre"
 			if d["etat"] == "plantee" and Jardin.CULTURES.has(d["graine"]):
 				var pr := progres()
-				cle = "%s_%d" % [d["graine"], 3 if pr >= 1.0 else int(pr * 3.0)]
+				var n := Jardin.stades(d["graine"])
+				cle = "%s_%d" % [d["graine"], n - 1 if pr >= 1.0 else int(pr * float(n - 1))]
 		if cle == _cle_image:
 			return
 		_cle_image = cle
@@ -113,7 +133,10 @@ class Parcelle extends StaticBody2D:
 		_plante.visible = cle != "vide" and cle != "terre"
 		if _plante.visible:
 			_plante.texture = Ecran.charger_brut(HD_JARDIN % cle)
-		_eclat.visible = cle.ends_with("_3")
+		var mure_ici := mure()
+		var fleur := d != null and Jardin.est_fleur(str(d["graine"]))
+		_eclat.visible = mure_ici and not fleur           # un légume mûr scintille ; une fleur épanouie lâche des pétales
+		_petales_visibles(mure_ici and fleur)
 
 	# 0..1 : avancement de la pousse (1 = mûre) ; -1 si rien n'est planté.
 	func progres() -> float:
@@ -146,13 +169,17 @@ class Parcelle extends StaticBody2D:
 		if d == null:
 			_labourer()
 		elif d["etat"] == "labouree":
-			_planter()
+			_menu_terre()
 		elif mure():
-			_recolter(d["graine"])
+			if Jardin.est_fleur(d["graine"]):
+				_menu_fleur(d["graine"])
+			else:
+				_recolter(d["graine"])
 		else:
 			var reste := int((1.0 - progres()) * float(Jardin.CULTURES[d["graine"]]["duree"]))
 			_attente = 2.0
-			Etat.annoncer("%s : ça pousse... encore %s." % [Jardin.CULTURES[d["graine"]]["nom"], _duree(reste)])
+			var verbe := "elle s'épanouit" if Jardin.est_fleur(d["graine"]) else "ça pousse"
+			Etat.annoncer("%s : %s... encore %s." % [Jardin.CULTURES[d["graine"]]["nom"], verbe, _duree(reste)])
 
 	func _duree(s: int) -> String:
 		return "%d min %02d s" % [s / 60, s % 60] if s >= 60 else "%d s" % maxi(s, 1)
@@ -164,22 +191,84 @@ class Parcelle extends StaticBody2D:
 		_poussiere(Color(0.5, 0.36, 0.2))
 		queue_redraw()
 
-	func _planter() -> void:
+	# Coup de lance sur une terre labourée : un MENU (plus jamais de graine plantée par accident).
+	func _menu_terre() -> void:
 		var possedees: Array = []
-		for id in Jardin.ORDRE:
+		for id in Jardin.ORDRE + Jardin.ORDRE_FLEURS:
 			if int(Etat.graines.get(id, 0)) > 0:
 				possedees.append(id)
-		if possedees.is_empty():
-			Etat.annoncer("Il te faut des graines : Rosine, la marchande, en vend.")
-			return
-		if possedees.size() == 1:
-			_semer(possedees[0])
-			return
 		var entrees: Array = []
 		for id in possedees:
-			entrees.append({"texte": "%s   x%d" % [Jardin.CULTURES[id]["nom"], int(Etat.graines[id])], "couleur": Jardin.CULTURES[id]["couleur"]})
-		var menu := MenuListe.ouvrir(get_tree().current_scene, "Quelle graine planter ?", entrees)
-		menu.choisi.connect(func(i): _semer(possedees[i]))
+			var suite := "  (fleur)" if Jardin.est_fleur(id) else ""
+			entrees.append({"texte": "Planter : %s   x%d%s" % [Jardin.CULTURES[id]["nom"], int(Etat.graines[id]), suite], "couleur": Jardin.CULTURES[id]["couleur"]})
+		entrees.append({"texte": "Remettre en herbe"})
+		entrees.append({"texte": "Laisser comme ça"})
+		var titre := "Que faire de cette terre ?" if not possedees.is_empty() else "Plus de graines (Rosine en vend)"
+		var menu := MenuListe.ouvrir(get_tree().current_scene, titre, entrees)
+		menu.ferme.connect(func(): _attente = 0.8)
+		menu.choisi.connect(func(i):
+			_attente = 0.8
+			if i < possedees.size():
+				_semer(possedees[i])
+			elif i == possedees.size():
+				_defricher())
+
+	func _defricher() -> void:
+		Etat.jardin.erase(cle())
+		Etat.sauver()
+		_son(SON_BECHE, -8.0, 0.7)
+		_poussiere(Color(0.4, 0.62, 0.28))
+		queue_redraw()
+
+	# Coup de lance sur une fleur épanouie : la cueillir pour la maison, l'arracher, ou la laisser.
+	func _menu_fleur(id: String) -> void:
+		var nom := String(Jardin.CULTURES[id]["nom"]).to_lower()
+		var entrees := [{"texte": "Cueillir un bouquet pour la maison", "couleur": Jardin.CULTURES[id]["couleur"]}, {"texte": "Arracher la fleur"}, {"texte": "Laisser fleurie"}]
+		var menu := MenuListe.ouvrir(get_tree().current_scene, "Une belle %s !" % nom, entrees)
+		menu.ferme.connect(func(): _attente = 0.8)
+		menu.choisi.connect(func(i):
+			_attente = 0.8
+			if i == 0:
+				_cueillir(id)
+			elif i == 1:
+				_defricher())
+
+	func _cueillir(id: String) -> void:
+		if Decors.nombre("vase_fleurs") >= Decors.MAX_BOUQUETS:
+			Etat.annoncer("Ta maison est déjà pleine de bouquets ! Laisse-la fleurie, ou arrache-la.")
+			return
+		Etat.decors.append({"id": "vase_fleurs", "x": -1, "y": -1})
+		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+		Etat.sauver()
+		_son(SON_RECOLTE, -8.0, 1.3)
+		_poussiere(Jardin.CULTURES[id]["couleur"])
+		Etat.annoncer("Un bouquet de %s t'attend dans la malle de ta maison !" % String(Jardin.CULTURES[id]["nom"]).to_lower())
+		queue_redraw()
+
+	# Pétales qui tombent doucement d'une fleur épanouie (créés à la demande, un seul émetteur par parcelle).
+	func _petales_visibles(actif: bool) -> void:
+		if not actif:
+			if _petales != null:
+				_petales.emitting = false
+			return
+		if _petales == null:
+			_petales = CPUParticles2D.new()
+			_petales.position = Vector2(8, -2)
+			_petales.amount = 3
+			_petales.lifetime = 3.2
+			_petales.direction = Vector2(0.4, 1)
+			_petales.spread = 35.0
+			_petales.initial_velocity_min = 3.0
+			_petales.initial_velocity_max = 8.0
+			_petales.gravity = Vector2(2, 5)
+			_petales.scale_amount_min = 0.8
+			_petales.scale_amount_max = 1.4
+			_petales.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			_petales.emission_rect_extents = Vector2(5, 2)
+			var d = donnees()
+			_petales.color = Jardin.CULTURES[d["graine"]]["couleur"] if d != null and Jardin.CULTURES.has(d["graine"]) else Color.WHITE
+			add_child(_petales)
+		_petales.emitting = true
 
 	func _semer(id: String) -> void:
 		if int(Etat.graines.get(id, 0)) <= 0:
@@ -188,6 +277,9 @@ class Parcelle extends StaticBody2D:
 		if int(Etat.graines[id]) <= 0:
 			Etat.graines.erase(id)
 		Etat.jardin[cle()] = {"etat": "plantee", "graine": id, "t": Jardin.maintenant()}
+		if _petales != null:
+			_petales.queue_free()
+			_petales = null
 		Etat.sauver()
 		_son(SON_BECHE, -10.0, 1.3)
 		_poussiere(Color(0.45, 0.3, 0.16))
@@ -202,7 +294,7 @@ class Parcelle extends StaticBody2D:
 			while reste >= genre[1] and n < 10:
 				reste -= genre[1]
 				n += 1
-				Butin.creer(get_parent().get_parent(), centre + Vector2(randf_range(-6, 6), randf_range(-4, 4)), genre[0])
+				Butin.creer(get_parent().get_parent(), centre + Vector2(randf_range(-6, 6), randf_range(-4, 4)), genre[0], true)
 		if randf() < 0.25:
 			Etat.graines[id] = int(Etat.graines.get(id, 0)) + 1
 			Etat.annoncer("Bonne récolte ! Tu gardes une graine de %s." % String(Jardin.CULTURES[id]["nom"]).to_lower())

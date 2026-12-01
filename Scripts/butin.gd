@@ -18,6 +18,7 @@ var _genre := "vert"          # "vert" | "jaune" | "rouge" | "coeur"
 var _sprite: Sprite2D
 var _age := 0.0
 var _ramasse := false
+var _garanti := false         # une RÉCOLTE du jardin : ne disparaît jamais, vient seule vers le joueur (rien ne se perd)
 var _vol := Vector2.ZERO      # petit déplacement horizontal pendant le saut
 
 
@@ -35,9 +36,10 @@ static func lacher(parent: Node, pos: Vector2, chance_rubis := 0.3, chance_coeur
 	creer(parent, pos, genre)
 
 
-static func creer(parent: Node, pos: Vector2, genre: String) -> Butin:
+static func creer(parent: Node, pos: Vector2, genre: String, garanti := false) -> Butin:
 	var b := Butin.new()
 	b._genre = genre
+	b._garanti = garanti
 	parent.add_child(b)
 	b.global_position = pos
 	b._demarrer()
@@ -82,15 +84,20 @@ func _process(delta: float) -> void:
 	_age += delta
 	if _age < 0.45:
 		global_position += _vol * delta * (1.0 - _age / 0.45)
-	if _age > VIE - 3.0 and _sprite:
+	if not _garanti and _age > VIE - 3.0 and _sprite:
 		_sprite.visible = int(_age * 10.0) % 2 == 0   # clignote avant de disparaître
-	if _age > VIE:
+	if not _garanti and _age > VIE:
 		queue_free()
 		return
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
 	if joueur and _age > 0.5 and not _ramasse:
 		var d := joueur.global_position.distance_to(global_position)
-		if d < (46.0 if Etat.a_aimant() else 22.0):   # aspiré (l'aimant à rubis double la distance)
+		if _garanti and _age > 1.0:   # la récolte te suit partout (vitesse croissante) ; trop loin : elle est comptée aussitôt
+			if d > 260.0:
+				_prendre()
+				return
+			global_position = global_position.move_toward(joueur.global_position, minf(60.0 + (_age - 1.0) * 60.0, 200.0) * delta)
+		elif d < (46.0 if Etat.a_aimant() else 22.0):   # aspiré (l'aimant à rubis double la distance)
 			global_position = global_position.move_toward(joueur.global_position, 110.0 * delta)
 		if d < 9.0:
 			_prendre()
@@ -114,6 +121,12 @@ func _prendre() -> void:
 		Etat.gagner_rubis(GEMMES[_genre][1])
 		_son(SON_RUBIS)
 	queue_free()
+
+
+func _exit_tree() -> void:
+	if _garanti and not _ramasse and _genre != "coeur":   # l'écran est déchargé avant le ramassage : la récolte est comptée quand même
+		_ramasse = true
+		Etat.gagner_rubis(GEMMES[_genre][1])
 
 
 func _son(chemin: String) -> void:

@@ -17,7 +17,7 @@ const CATALOGUE := {
 	"banniere":     {"nom": "Bannière du coq",  "image": "v_banniere",        "emprise": Vector2i(1, 2), "bloque": false, "prix": 30, "max": 2, "texte": "Le coq doré du village, fier sur son drap rouge."},
 	"banc":         {"nom": "Petit banc",       "image": "v_banc",            "emprise": Vector2i(2, 1), "bloque": true,  "prix": 15, "max": 2, "texte": "Un banc de bois pour deux."},
 	"table_ronde":  {"nom": "Table ronde",      "image": "v_table_ronde",     "emprise": Vector2i(2, 2), "bloque": true,  "prix": 25, "max": 2, "texte": "La table des repas de famille."},
-	"coffre":       {"nom": "Coffre",           "image": "v_coffre",          "emprise": Vector2i(2, 2), "bloque": true,  "prix": 35, "max": 1, "texte": "Un beau coffre ferré."},
+	"coffre":       {"nom": "Coffre",           "image": "v_coffre",          "emprise": Vector2i(2, 2), "bloque": true,  "prix": 35, "max": 1, "texte": "Un beau coffre ferré, solide et bien fermé."},
 	"mannequin":    {"nom": "Mannequin d'armure", "image": "v_mannequin",     "emprise": Vector2i(1, 2), "bloque": true,  "prix": 45, "max": 1, "texte": "Comme à la caserne. Tu t'y crois déjà !"},
 	"etagere":      {"nom": "Étagère",          "image": "v_etagere",         "emprise": Vector2i(3, 2), "bloque": true,  "prix": 40, "max": 1, "texte": "Des livres, des pots, des souvenirs."},
 	"table":        {"nom": "Grande table",     "image": "v_table",           "emprise": Vector2i(4, 2), "bloque": true,  "prix": 50, "max": 1, "texte": "Assez grande pour inviter tout le village."},
@@ -50,15 +50,39 @@ const CATALOGUE := {
 	"etagere_murale": {"nom": "Étagère murale", "image": "v_etagere_murale", "emprise": Vector2i(2, 1), "bloque": false, "prix": 25, "max": 3, "texte": "Quelques livres et une chandelle."},
 	"lanterne_murale": {"nom": "Lanterne murale", "image": "v_lanterne_murale", "emprise": Vector2i(1, 2), "bloque": false, "prix": 15, "max": 4, "texte": "Elle éclaire le mur à sa façon."},
 	"enseigne": {"nom": "Enseigne de bois", "image": "v_enseigne", "emprise": Vector2i(2, 1), "bloque": false, "prix": 18, "max": 2, "texte": "Une enseigne vierge : à toi d'imaginer le nom."},
-	"horloge": {"nom": "Horloge à balancier", "image": "v_horloge", "emprise": Vector2i(1, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Tic-tac. Elle donne l'heure du jardin aussi."},
+	"horloge": {"nom": "Horloge à balancier", "image": "v_horloge", "emprise": Vector2i(1, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Tic-tac, tic-tac. Une maison avec une horloge, ça fait tout de suite sérieux."},
 	"carte": {"nom": "Carte du royaume", "image": "v_carte", "emprise": Vector2i(3, 2), "bloque": false, "prix": 35, "max": 1, "texte": "Il y a même un dragon dans un coin."},
 	"bouclier_coq": {"nom": "Bouclier au coq", "image": "v_bouclier_coq", "emprise": Vector2i(2, 2), "bloque": false, "prix": 35, "max": 2, "texte": "Le coq doré sur le fer sombre."},
 	"epees_croisees": {"nom": "Épées croisées", "image": "v_epees_croisees", "emprise": Vector2i(2, 2), "bloque": false, "prix": 40, "max": 2, "texte": "Deux lames qui se saluent."},
 	"rosette": {"nom": "Rosette de ruban", "image": "v_rosette", "emprise": Vector2i(1, 2), "bloque": false, "prix": 20, "max": 3, "texte": "Pour les grands jours de victoire."},
 	"rubans_mur": {"nom": "Panneau des rubans", "image": "v_rubans_mur", "emprise": Vector2i(3, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Bronze, argent, or : tes rubans de mini-jeux."},
 	"vitrine": {"nom": "Vitrine en verre", "image": "v_vitrine", "emprise": Vector2i(2, 3), "bloque": true, "prix": 80, "max": 1, "texte": "Pour exposer tes plus belles médailles."},
-	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Pour recevoir un ami... ou un soldat fatigué."},
+	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait, avec des draps bleus et un gros oreiller."},
 }
+
+# DÉCORS MURAUX : accrochés au mur du haut (jamais posés au sol, on ne marche pas dessus).
+const MURAUX := ["banniere", "tableau_colline", "tableau_coq", "tableau_fruits", "etagere_murale", "lanterne_murale", "enseigne", "horloge", "carte",
+	"bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "fougere_suspendue"]
+const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "ficus", "bonsai", "fougere_suspendue"]
+const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
+const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
+const MAX_BOUQUETS := 6   # bouquets cueillis au jardin (décor « vase_fleurs ») qu'on peut avoir en tout
+
+
+static func est_mural(id: String) -> bool:
+	return id in MURAUX
+
+
+# Rayon de la boutique : "plante", "mural", "tapis" ou "meuble".
+static func categorie(id: String) -> String:
+	if id in PLANTES:
+		return "plante"
+	if id in MURAUX:
+		return "mural"
+	if id in TAPIS:
+		return "tapis"
+	return "meuble"
+
 
 # LA MAISON À VENDRE (village ouest, porte « À vendre ») : achetée une fois, vide, à meubler.
 const PRIX_MAISON := 200

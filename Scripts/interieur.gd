@@ -79,6 +79,7 @@ const MEUBLES := {
 var _solides := {}           # cases bloquées par le plan (murs, meubles fixes) ; les décors du joueur n'y sont pas
 var _calque_tapis: Node2D    # décors posés à plat (tapis, bannières), sous les meubles
 var _calque_decors: Node2D   # décors du joueur (images + collisions)
+var _calque_murs: Node2D     # décors accrochés au mur du haut (tableaux, horloge...), au-dessus des pans de mur
 var _malle: MalleDeco
 var _sprites_murs: Array = []   # pans de mur et murs de côté (repeints par appliquer_peinture)
 var _sprites_sol: Array = []
@@ -148,6 +149,8 @@ func _construire() -> void:
 				for dx in 2:
 					for dy in 2:
 						_solides[Vector2i(x + dx, y + dy)] = true
+	_calque_murs = Node2D.new()   # (les décors muraux du joueur : sur les pans de mur, derrière les meubles et le héros)
+	add_child(_calque_murs)
 	for y in layout.size():
 		for x in layout[y].length():
 			var c := layout[y][x]
@@ -170,6 +173,7 @@ func _construire() -> void:
 	add_child(_calque_decors)
 	if decorable:
 		Decors.preparer()
+		_ranger_murs_mal_places()
 		poser_decors()
 		appliquer_peinture()
 	_poser_pnjs()
@@ -214,7 +218,7 @@ func _def(id: String) -> Dictionary:
 
 # (Re)pose tous les décors du joueur : images alignées comme les meubles (centrées sur l'emprise, posées en bas), + collisions.
 func poser_decors() -> void:
-	for calque in [_calque_tapis, _calque_decors]:
+	for calque in [_calque_tapis, _calque_murs, _calque_decors]:
 		for enfant in calque.get_children():
 			enfant.queue_free()
 	var places := []
@@ -224,7 +228,7 @@ func poser_decors() -> void:
 	places.sort_custom(func(a, b): return a["y"] + _def(a["id"])["emprise"].y < b["y"] + _def(b["id"])["emprise"].y)
 	for d in places:
 		var def := _def(d["id"])
-		var calque := _calque_decors if def["bloque"] else _calque_tapis
+		var calque := _calque_murs if Decors.est_mural(d["id"]) else (_calque_decors if def["bloque"] else _calque_tapis)
 		var sprite := Sprite2D.new()
 		sprite.texture = _image(def["image"])
 		if est_hd(sprite.texture):
@@ -255,6 +259,8 @@ const ETAGERES_VITRINE := [[31.0, 4], [58.0, 3], [84.0, 3]]            # (dessus
 
 
 func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
+	if id in Decors.LUMINEUX:
+		_poser_lueur(sprite)
 	if id == "rubans_mur":
 		for colonne in COLONNES_RUBANS.size():
 			for niveau in 3:
@@ -309,6 +315,31 @@ func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
 				numero += 1
 
 
+# Petite lueur chaude qui vacille autour d'une lanterne (halo additif, sans lumière réelle : la pièce n'est pas dans le noir).
+func _poser_lueur(sprite: Sprite2D) -> void:
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(1.0, 0.82, 0.45, 0.6), Color(1.0, 0.7, 0.3, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var halo := Sprite2D.new()
+	halo.texture = tex
+	var taille := Vector2(sprite.texture.get_size())
+	halo.position = Vector2(taille.x / 2.0, taille.y * 0.4)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	halo.material = mat
+	halo.z_index = 1
+	sprite.add_child(halo)
+	var tween := halo.create_tween().set_loops()
+	tween.tween_property(halo, "modulate:a", randf_range(0.55, 0.75), randf_range(0.5, 0.9))
+	tween.tween_property(halo, "modulate:a", 1.0, randf_range(0.5, 0.9))
+
+
 # Les cases (de l'écran) couvertes par un décor posé en `case`.
 func cases_de(id: String, case: Vector2i) -> Array[Vector2i]:
 	var liste: Array[Vector2i] = []
@@ -346,6 +377,61 @@ func _sol_libre(case: Vector2i) -> bool:
 	return layout[case.y][case.x] == "." and not _solides.has(case)
 
 
+# Anciennes sauvegardes : un décor mural qui avait été posé au sol retourne dans la malle (il se raccroche au mur ensuite).
+func _ranger_murs_mal_places() -> void:
+	var change := false
+	for i in Etat.decors.size():
+		var d: Dictionary = Etat.decors[i]
+		if d["x"] >= 0 and Decors.est_mural(d["id"]) and not _mur_libre(i, cases_de(d["id"], Vector2i(d["x"], d["y"]))):
+			d["x"] = -1
+			d["y"] = -1
+			change = true
+	if change:
+		Etat.sauver()
+
+
+# La 1re rangée de sol de la pièce (au-dessus : le mur du haut).
+func _haut_du_sol() -> int:
+	for y in layout.size():
+		if layout[y].contains("."):
+			return y
+	return 5
+
+
+# Les cases couvertes par un pan de mur qui n'est pas uni (fenêtre, tableau, cheminée) : on n'y accroche rien.
+func _pans_pris() -> Dictionary:
+	var pris := {}
+	for y in layout.size():
+		for x in layout[y].length():
+			var c := layout[y][x]
+			if c in ["y", "z", "v"]:
+				for dx in 2:
+					for dy in 2:
+						pris[Vector2i(x + dx, y + dy)] = true
+	return pris
+
+
+# Un décor mural peut-il être accroché sur ces cases ? (mur du haut, au-dessus du sol, pas sur un pan spécial ni un autre décor mural)
+func _mur_libre(index: int, cases: Array[Vector2i]) -> bool:
+	var sol_y := _haut_du_sol()
+	var pris := _pans_pris()
+	for c in cases:
+		if c.y < 3 or c.y >= sol_y or c.x < 0 or c.y >= layout.size() or c.x >= layout[c.y].length():
+			return false
+		var lettre := layout[c.y][c.x]
+		if lettre == " " or lettre == "." or lettre == "m" or pris.has(c):
+			return false
+		if layout[sol_y][c.x] != ".":   # (pas au-dessus d'un coin ou d'un mur de côté)
+			return false
+	for i in Etat.decors.size():
+		var d: Dictionary = Etat.decors[i]
+		if i != index and d["x"] >= 0 and Decors.est_mural(d["id"]):
+			for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
+				if c in cases:
+					return false
+	return true
+
+
 # Les cases occupées par les décors bloquants (sauf celui d'index `sauf`).
 func _cases_decors(sauf: int) -> Dictionary:
 	var occupe := {}
@@ -363,13 +449,15 @@ func peut_poser(index: int, case: Vector2i) -> bool:
 	var id: String = Etat.decors[index]["id"]
 	var def := _def(id)
 	var cases := cases_de(id, case)
+	if Decors.est_mural(id):   # un décor mural : seulement sur le mur du haut, jamais sur une fenêtre, un tableau fixe ou la cheminée, ni sur un autre décor mural
+		return _mur_libre(index, cases)
 	for c in cases:
 		if not _sol_libre(c):
 			return false
 	if not def["bloque"]:   # un tapis : seulement pas sur un autre tapis
 		for i in Etat.decors.size():
 			var d: Dictionary = Etat.decors[i]
-			if i != index and d["x"] >= 0 and not _def(d["id"])["bloque"]:
+			if i != index and d["x"] >= 0 and not _def(d["id"])["bloque"] and not Decors.est_mural(d["id"]):
 				for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 					if c in cases:
 						return false
