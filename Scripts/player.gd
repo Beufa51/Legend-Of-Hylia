@@ -38,6 +38,14 @@ const CASE_MYSTIC := 192
 const ECHELLE_MYSTIC := 0.25   # 0,25 = ~20 px de haut ; 0,33 = ~27 px ; 0,2 = ~16 px
 const LIGNE_MYSTIC := {"repos_bas": 0, "repos_droite": 1, "repos_haut": 2, "marche_bas": 3, "marche_droite": 4, "marche_haut": 5,
 	"attaque_bas": 6, "attaque_droite": 7, "attaque_haut": 8, "touche": 9, "repos_gauche": 10, "marche_gauche": 11, "attaque_gauche": 12}
+# HÉROS « ROGUE » (Tiny Questers, Bobddadoo : usage commercial autorisé, crédit apprécié) : héros d'ESSAI, fait par Outils/preparer_rogue.py (cases de 128 px).
+# Prioritaire sur le Mystic ; mettre UTILISER_ROGUE à false pour revenir au chevalier Mystic (puis UTILISER_MYSTIC à false pour le héros manga).
+const HEROS_ROGUE_HD := "res://Assets/HD/heros_rogue_hd.png"
+const UTILISER_ROGUE := true
+const CASE_ROGUE := 128
+const ECHELLE_ROGUE := 0.28   # ~24 px de haut ; 0,33 = ~28 px ; 0,24 = ~21 px
+const IMAGES_ROGUE := {"repos": 8, "marche": 8, "attaque_bas": 7, "attaque_haut": 7, "attaque_droite": 9, "attaque_gauche": 11, "touche": 15}
+var _rogue := false
 const CASE_HD := 144
 const RANGEE_HD := {"bas": 0, "haut": 1, "droite": 2, "gauche": 3}
 var _hd := false
@@ -117,9 +125,10 @@ func _ready() -> void:
 	add_to_group("joueur")
 	Etat.drapeau_change.connect(_changer_tenue)
 	_hd = UTILISER_HEROS_HD and Ecran.existe(HEROS_HD)
-	_mystic = not _hd and UTILISER_MYSTIC and Ecran.existe(HEROS_MYSTIC_HD)
-	_tiny_hd = not _hd and not _mystic and Ecran.existe(HEROS_TINY_HD)
-	_tiny = not _hd and (_mystic or _tiny_hd or ResourceLoader.exists(HEROS_TINY))
+	_rogue = not _hd and UTILISER_ROGUE and Ecran.existe(HEROS_ROGUE_HD)
+	_mystic = not _hd and not _rogue and UTILISER_MYSTIC and Ecran.existe(HEROS_MYSTIC_HD)
+	_tiny_hd = not _hd and not _mystic and not _rogue and Ecran.existe(HEROS_TINY_HD)
+	_tiny = not _hd and (_mystic or _rogue or _tiny_hd or ResourceLoader.exists(HEROS_TINY))
 	_lpc = not _hd and not _tiny and ResourceLoader.exists(HEROS_LPC)
 	_recrue = not _hd and not _tiny and not _lpc and ResourceLoader.exists(RECRUE_MARCHE) and ResourceLoader.exists(RECRUE_COUP) and ResourceLoader.exists(RECRUE_REPOS) and not Etat.est("lance_recue")
 	if _hd:
@@ -128,8 +137,12 @@ func _ready() -> void:
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		sprite.offset = Vector2(0, -33)   # pieds à la ligne 120 d'une case de 144 : -11 px à l'écran, posés sur la collision
 	elif _tiny:
-		sprite.sprite_frames = _creer_animations_mystic() if _mystic else _creer_animations_tiny()
-		if _mystic:
+		sprite.sprite_frames = _creer_animations_mystic() if (_mystic or _rogue) else _creer_animations_tiny()
+		if _rogue:
+			sprite.scale = Vector2.ONE * ECHELLE_ROGUE
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			sprite.offset = Vector2(0, -43.0 - 3.5 / ECHELLE_ROGUE)   # pieds à la ligne ~107 d'une case de 128 : posés sur la collision
+		elif _mystic:
 			sprite.scale = Vector2.ONE * ECHELLE_MYSTIC   # x4 réduit à ECHELLE_MYSTIC : 0,25 = taille d'origine du pack (~20 px)
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 			sprite.offset = Vector2(0, -70.0 - 3.5 / ECHELLE_MYSTIC)   # pieds (ombre) à la ligne ~166 d'une case de 192 : posés sur la collision
@@ -671,16 +684,21 @@ func _changer_tenue(nom: String) -> void:
 func _creer_animations_mystic() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
-	var planche: Texture2D = Ecran.charger_brut(HEROS_MYSTIC_HD)
+	var planche: Texture2D = Ecran.charger_brut(HEROS_ROGUE_HD if _rogue else HEROS_MYSTIC_HD)
+	var case_h := CASE_ROGUE if _rogue else CASE_MYSTIC
 	for nom in LIGNE_MYSTIC:
 		frames.add_animation(nom)
 		var n := 6 if nom.begins_with("repos") or nom.begins_with("marche") else (4 if nom.begins_with("attaque") else 2)
 		frames.set_animation_speed(nom, 5.0 if nom.begins_with("repos") else (10.0 if nom.begins_with("marche") else (15.0 if nom.begins_with("attaque") else 8.0)))
+		if _rogue:   # nombre d'images propre à chaque animation ; le coup dure ~0,3 s quel que soit le nombre d'images
+			var cle := nom.substr(0, nom.find("_")) if nom.begins_with("repos") or nom.begins_with("marche") else nom
+			n = IMAGES_ROGUE[cle]
+			frames.set_animation_speed(nom, n / 0.3 if nom.begins_with("attaque") else (n / 0.5 if nom == "touche" else (8.0 if nom.begins_with("repos") else 16.0)))
 		frames.set_animation_loop(nom, nom.begins_with("repos") or nom.begins_with("marche"))
 		for col in n:
 			var atlas := AtlasTexture.new()
 			atlas.atlas = planche
-			atlas.region = Rect2(col * CASE_MYSTIC, LIGNE_MYSTIC[nom] * CASE_MYSTIC, CASE_MYSTIC, CASE_MYSTIC)
+			atlas.region = Rect2(col * case_h, LIGNE_MYSTIC[nom] * case_h, case_h, case_h)
 			frames.add_frame(nom, atlas)
 	return frames
 

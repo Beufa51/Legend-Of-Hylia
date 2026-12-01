@@ -201,7 +201,7 @@ func _ready() -> void:
 	var ancienne = joueur.sprite.sprite_frames
 	Etat.poser("armure_doree")
 	await get_tree().process_frame
-	_verifier(joueur._mystic or (joueur.sprite.sprite_frames != ancienne and Ecran.existe("res://Assets/HD/heros_tiny_or_hd.png")), "l'armure dorée change la tenue du héros (pas de tenue dorée pour le héros d'essai Mystic Woods)")
+	_verifier(joueur._mystic or joueur._rogue or (joueur.sprite.sprite_frames != ancienne and Ecran.existe("res://Assets/HD/heros_tiny_or_hd.png")), "l'armure dorée change la tenue du héros (pas de tenue dorée pour le héros d'essai Mystic Woods)")
 	for i in 5: Etat.poser("insigne_test_%d" % i)
 	_verifier(Etat.a_aimant(), "5 insignes = aimant à rubis")
 
