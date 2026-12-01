@@ -8,10 +8,10 @@ class_name Jardin
 # État sauvegardé dans Etat.jardin ("x,y" -> { etat, graine, t }) et Etat.graines (graines possédées).
 
 const CULTURES := {
-	"navet":      {"nom": "Navet",      "prix": 5,  "duree": 90.0,  "gain": 12, "couleur": Color(0.88, 0.7, 0.95)},
-	"carotte":    {"nom": "Carotte",    "prix": 8,  "duree": 150.0, "gain": 22, "couleur": Color(0.95, 0.55, 0.15)},
-	"tournesol":  {"nom": "Tournesol",  "prix": 12, "duree": 240.0, "gain": 40, "couleur": Color(1.0, 0.85, 0.15)},
-	"citrouille": {"nom": "Citrouille", "prix": 25, "duree": 420.0, "gain": 95, "couleur": Color(0.95, 0.5, 0.1)},
+	"navet":      {"nom": "Navet",      "prix": 5,  "duree": 90.0,  "gain": 8, "couleur": Color(0.88, 0.7, 0.95)},
+	"carotte":    {"nom": "Carotte",    "prix": 8,  "duree": 150.0, "gain": 14, "couleur": Color(0.95, 0.55, 0.15)},
+	"tournesol":  {"nom": "Tournesol",  "prix": 12, "duree": 240.0, "gain": 26, "couleur": Color(1.0, 0.85, 0.15)},
+	"citrouille": {"nom": "Citrouille", "prix": 25, "duree": 420.0, "gain": 60, "couleur": Color(0.95, 0.5, 0.1)},
 	"rose":       {"nom": "Rose",       "prix": 12, "duree": 150.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.85, 0.12, 0.2)},
 	"tulipe":     {"nom": "Tulipe",     "prix": 8,  "duree": 90.0,  "gain": 0, "fleur": true, "stades": 5, "couleur": Color(1.0, 0.8, 0.15)},
 	"marguerite": {"nom": "Marguerite", "prix": 6,  "duree": 100.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.97, 0.97, 0.9)},
@@ -19,6 +19,11 @@ const CULTURES := {
 	"pivoine":    {"nom": "Pivoine",    "prix": 16, "duree": 210.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.95, 0.4, 0.6)},
 	"bleuet":     {"nom": "Bleuet",     "prix": 8,  "duree": 110.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.3, 0.42, 0.92)},
 }
+# « gain » = le prix auquel Rosine rachète un légume du sac. ARROSAGE : un coup de lance sur une plante qui pousse l'arrose
+# (elle gagne BONUS_ARROSAGE de sa durée, la terre reste humide DUREE_HUMIDE s, 4 arrosages au plus par plante).
+const BONUS_ARROSAGE := 0.15
+const DUREE_HUMIDE := 45.0
+const ARROSAGES_MAX := 4
 const ORDRE := ["navet", "carotte", "tournesol", "citrouille"]
 # Les FLEURS DE DÉCOR sont dans CULTURES (clé « fleur ») (planche `fleurs_hd`, 5 stades) : elles ne rapportent rien, mais restent fleuries pour embellir le jardin ;
 # cueillies, elles donnent un bouquet (décor « vase_fleurs ») dans la malle de la maison.
@@ -70,6 +75,7 @@ func nombre_mures() -> int:
 
 class Parcelle extends StaticBody2D:
 	const SON_BECHE := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
+	const SON_EAU := "res://Assets/Ninja_adventure/Audio/Sounds/Elemental/Bubble.wav"
 	const SON_RECOLTE := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
 	const HD_JARDIN := "res://Assets/HD/jardin_%s.png"   # images Gemini (Outils/traiter_hd2.py) : la terre 48x48 et 4 stades par plante (toile 80x96)
 	var case := Vector2i.ZERO
@@ -155,6 +161,7 @@ class Parcelle extends StaticBody2D:
 			_rafraichir = 0.12
 			if _images_ok:
 				_maj_images()
+				_sol.modulate = Color(0.68, 0.6, 0.58) if humide() else Color.WHITE   # terre arrosée : plus sombre
 			queue_redraw()
 
 	func frapper() -> void:
@@ -174,22 +181,65 @@ class Parcelle extends StaticBody2D:
 			if Jardin.est_fleur(d["graine"]):
 				_menu_fleur(d["graine"])
 			else:
-				_recolter(d["graine"])
-		else:
+				_recolter_zone()
+		elif humide() or int(d.get("arr", 0)) >= Jardin.ARROSAGES_MAX:
 			var reste := int((1.0 - progres()) * float(Jardin.CULTURES[d["graine"]]["duree"]))
 			_attente = 2.0
 			var verbe := "elle s'épanouit" if Jardin.est_fleur(d["graine"]) else "ça pousse"
 			Etat.annoncer("%s : %s... encore %s." % [Jardin.CULTURES[d["graine"]]["nom"], verbe, _duree(reste)])
+		else:
+			_arroser()
+
+	# La terre est-elle encore humide (arrosée il y a moins de DUREE_HUMIDE secondes) ?
+	func humide() -> bool:
+		var d = donnees()
+		return d != null and float(d.get("eau", 0.0)) > 0.0 and Jardin.maintenant() - float(d["eau"]) < Jardin.DUREE_HUMIDE
+
+	func _arroser() -> void:
+		var d = donnees()
+		d["t"] = float(d["t"]) - float(Jardin.CULTURES[d["graine"]]["duree"]) * Jardin.BONUS_ARROSAGE   # la plante a de l'avance
+		d["eau"] = Jardin.maintenant()
+		d["arr"] = int(d.get("arr", 0)) + 1
+		Etat.sauver()
+		_son(SON_EAU, -8.0, 1.0)
+		_poussiere(Color(0.45, 0.7, 1.0))
+		queue_redraw()
+
+	# Les légumes mûrs de la parcelle ET des 8 voisines sont cueillis d'un seul coup de lance.
+	func _recolter_zone() -> void:
+		var lot: Array = []
+		for p in get_parent().get_children():
+			if p is Parcelle and absi(p.case.x - case.x) <= 1 and absi(p.case.y - case.y) <= 1 and p.mure():
+				var d = p.donnees()
+				if d != null and not Jardin.est_fleur(d["graine"]):
+					lot.append(p)
+		var noms := {}
+		var graines_gagnees := 0
+		for p in lot:
+			var id: String = p.donnees()["graine"]
+			noms[id] = int(noms.get(id, 0)) + 1
+			if p._recolter(id):
+				graines_gagnees += 1
+		var morceaux := PackedStringArray()
+		for id in noms:
+			morceaux.append("%d %s" % [noms[id], String(Jardin.CULTURES[id]["nom"]).to_lower()])
+		var texte := "Dans le sac : " + ", ".join(morceaux) + "."
+		if graines_gagnees > 0:
+			texte += " Et %d graine%s de plus !" % [graines_gagnees, "s" if graines_gagnees > 1 else ""]
+		Etat.annoncer(texte)
 
 	func _duree(s: int) -> String:
 		return "%d min %02d s" % [s / 60, s % 60] if s >= 60 else "%d s" % maxi(s, 1)
 
+	# Labour : la parcelle et ses deux voisines de la même rangée (si c'est encore de l'herbe).
 	func _labourer() -> void:
-		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+		for p in get_parent().get_children():
+			if p is Parcelle and p.case.y == case.y and absi(p.case.x - case.x) <= 1 and p.donnees() == null:
+				Etat.jardin[p.cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+				p._poussiere(Color(0.5, 0.36, 0.2))
+				p.queue_redraw()
 		Etat.sauver()
 		_son(SON_BECHE, -6.0, 0.8)
-		_poussiere(Color(0.5, 0.36, 0.2))
-		queue_redraw()
 
 	# Coup de lance sur une terre labourée : un MENU (plus jamais de graine plantée par accident).
 	func _menu_terre() -> void:
@@ -285,24 +335,39 @@ class Parcelle extends StaticBody2D:
 		_poussiere(Color(0.45, 0.3, 0.16))
 		queue_redraw()
 
-	func _recolter(id: String) -> void:
-		var gain: int = Jardin.CULTURES[id]["gain"]
-		var reste := gain
-		var centre := global_position + Vector2(8, 8)
-		var n := 0
-		for genre in [["rouge", 20], ["jaune", 5], ["vert", 1]]:
-			while reste >= genre[1] and n < 10:
-				reste -= genre[1]
-				n += 1
-				Butin.creer(get_parent().get_parent(), centre + Vector2(randf_range(-6, 6), randf_range(-4, 4)), genre[0], true)
-		if randf() < 0.25:
+	# Cueille UN légume : il part dans le SAC (à vendre chez Rosine, ou à livrer pour une commande). Renvoie vrai si une graine est regagnée.
+	func _recolter(id: String) -> bool:
+		Etat.ajouter_recolte(id, 1)
+		var graine := randf() < 0.25
+		if graine:
 			Etat.graines[id] = int(Etat.graines.get(id, 0)) + 1
-			Etat.annoncer("Bonne récolte ! Tu gardes une graine de %s." % String(Jardin.CULTURES[id]["nom"]).to_lower())
 		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
 		Etat.sauver()
 		_son(SON_RECOLTE, -6.0, 1.0)
 		_poussiere(Jardin.CULTURES[id]["couleur"])
+		_envoler_legume(id)
 		queue_redraw()
+		return graine
+
+	# Le légume s'élève au-dessus de la parcelle puis disparaît dans le sac.
+	func _envoler_legume(id: String) -> void:
+		if not _images_ok:
+			return
+		var tex := Ecran.charger_brut(HD_JARDIN % ("%s_%d" % [id, Jardin.stades(id) - 1]))
+		if tex == null:
+			return
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = false
+		sp.scale = Vector2.ONE / Ecran.FACTEUR_HD
+		sp.position = Vector2(-16.0 / Ecran.FACTEUR_HD, -16.0)
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sp.z_index = 3
+		add_child(sp)
+		var t := sp.create_tween().set_parallel(true)
+		t.tween_property(sp, "position:y", sp.position.y - 22.0, 0.7).set_ease(Tween.EASE_OUT)
+		t.tween_property(sp, "modulate:a", 0.0, 0.7).set_delay(0.25)
+		t.chain().tween_callback(sp.queue_free)
 
 	func _son(chemin: String, db: float, hauteur: float) -> void:
 		var flux = load(chemin)

@@ -57,7 +57,7 @@ const CATALOGUE := {
 	"rosette": {"nom": "Rosette de ruban", "image": "v_rosette", "emprise": Vector2i(1, 2), "bloque": false, "prix": 20, "max": 3, "texte": "Pour les grands jours de victoire."},
 	"rubans_mur": {"nom": "Panneau des rubans", "image": "v_rubans_mur", "emprise": Vector2i(3, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Bronze, argent, or : tes rubans de mini-jeux."},
 	"vitrine": {"nom": "Vitrine en verre", "image": "v_vitrine", "emprise": Vector2i(2, 3), "bloque": true, "prix": 80, "max": 1, "texte": "Pour exposer tes plus belles médailles."},
-	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait, avec des draps bleus et un gros oreiller."},
+	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ta lance pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
 }
 
 # DÉCORS MURAUX : accrochés au mur du haut (jamais posés au sol, on ne marche pas dessus).
@@ -65,6 +65,7 @@ const MURAUX := ["banniere", "tableau_colline", "tableau_coq", "tableau_fruits",
 	"bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "fougere_suspendue"]
 const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "ficus", "bonsai", "fougere_suspendue"]
 const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
+const ACTIFS := ["lit_bleu"]   # réagissent au coup de lance (voir interieur.gd::utiliser_decor)
 const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
 const MAX_BOUQUETS := 6   # bouquets cueillis au jardin (décor « vase_fleurs ») qu'on peut avoir en tout
 

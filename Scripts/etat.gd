@@ -25,6 +25,7 @@ const FICHIER_MANUEL := "user://sauvegarde_manuelle.json"      # sauvegarde choi
 
 var drapeaux := {}
 var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) : sert à acheter des décors pour la maison
+var recoltes := {}                  # légumes récoltés au jardin (le SAC) : { "navet": 4, ... } ; on les vend chez Rosine ou on les livre (commandes)
 var graines := {}                    # graines possédées : { "navet": 3, ... } (jardin de la propriété, voir jardin.gd)
 var jardin := {}                     # parcelles du jardin : { "x,y": { "etat": "labouree" | "plantee", "graine": "navet", "t": temps unix } }
 var peinture := {"murs": 0, "sol": 0}   # couleurs choisies pour la maison achetée (indices dans Decors.COULEURS_MURS / COULEURS_SOL)
@@ -136,6 +137,8 @@ func appliquer_pose(pose: String) -> void:
 		if m[0] == "rubis" and m.size() == 2:
 			gagner_rubis(int(m[1]))
 			gains.append("+%d rubis" % int(m[1]))
+		elif m[0] == "prend" and m.size() == 3:   # prend:navet:3 = retire 3 navets du sac (livraison)
+			ajouter_recolte(m[1], -int(m[2]))
 		elif m[0] == "graine" and m.size() == 3:
 			graines[m[1]] = int(graines.get(m[1], 0)) + int(m[2])
 			gains.append("+%d graines de %s" % [int(m[2]), m[1]])
@@ -166,7 +169,29 @@ func depenser_rubis(n: int) -> bool:
 
 
 func est(nom: String) -> bool:
+	if "&" in nom:   # « a&!b » : toutes les parties doivent être vraies
+		for partie in nom.split("&"):
+			var p := partie.strip_edges()
+			if p.begins_with("!"):
+				if est(p.substr(1)):
+					return false
+			elif not est(p):
+				return false
+		return true
+	if nom.begins_with("a_"):   # « a_navet_3 » : on a au moins 3 navets dans le sac
+		var m := nom.split("_")
+		return m.size() == 3 and int(recoltes.get(m[1], 0)) >= int(m[2])
 	return nom != "" and drapeaux.get(nom, false)
+
+
+# Ajoute (ou retire, si n < 0) des légumes du sac.
+func ajouter_recolte(id: String, n := 1) -> void:
+	var v := maxi(int(recoltes.get(id, 0)) + n, 0)
+	if v <= 0:
+		recoltes.erase(id)
+	else:
+		recoltes[id] = v
+	sauver()
 
 
 func annoncer(texte: String) -> void:
@@ -222,6 +247,7 @@ func _ecrire(chemin: String) -> bool:
 		"rubis": rubis,
 		"decors": decors,
 		"graines": graines,
+		"recoltes": recoltes,
 		"jardin": jardin,
 		"peinture": peinture,
 		"version": 2,
@@ -253,11 +279,15 @@ func charger(chemin := FICHIER) -> void:
 	for id in donnees.get("graines", {}):
 		if Jardin.CULTURES.has(str(id)):
 			graines[str(id)] = int(donnees["graines"][id])
+	recoltes = {}
+	for id in donnees.get("recoltes", {}):
+		if Jardin.CULTURES.has(str(id)) and not Jardin.est_fleur(str(id)) and int(donnees["recoltes"][id]) > 0:
+			recoltes[str(id)] = int(donnees["recoltes"][id])
 	jardin = {}
 	for cle in donnees.get("jardin", {}):
 		var p = donnees["jardin"][cle]
 		if p is Dictionary:
-			jardin[str(cle)] = {"etat": str(p.get("etat", "labouree")), "graine": str(p.get("graine", "")), "t": float(p.get("t", 0.0))}
+			jardin[str(cle)] = {"etat": str(p.get("etat", "labouree")), "graine": str(p.get("graine", "")), "t": float(p.get("t", 0.0)), "eau": float(p.get("eau", 0.0)), "arr": int(p.get("arr", 0))}
 	var pe = donnees.get("peinture", {})
 	peinture = {"murs": int(pe.get("murs", 0)) if pe is Dictionary else 0, "sol": int(pe.get("sol", 0)) if pe is Dictionary else 0}
 	for cle in donnees.get("visites", []):
@@ -287,6 +317,7 @@ func charger_manuel() -> bool:
 	records.clear()
 	rubis = 0
 	graines = {}
+	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
 	visites.clear()
@@ -310,6 +341,7 @@ func effacer() -> void:
 	rubis = 0
 	decors = []
 	graines = {}
+	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
 	visites.clear()

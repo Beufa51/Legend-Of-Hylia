@@ -198,27 +198,104 @@ func _ready() -> void:
 	_verifier(not parcelle.mure() and parcelle.progres() >= 0.0, "la plante vient d'être plantée : pas mûre")
 	Etat.jardin[cle]["t"] = Jardin.maintenant() - 1000.0   # le temps passe (même jeu fermé)
 	_verifier(parcelle.mure(), "après assez de temps la plante est mûre")
+	# ARROSAGE : une plante qui pousse s'arrose d'un coup de lance (avance de 15 %, terre humide)
 	parcelle._attente = 0.0
-	var rubis_avant := Etat.rubis
-	parcelle.frapper()
-	_verifier(Etat.jardin[cle]["etat"] == "labouree", "récolte : la parcelle redevient labourée")
-	var recoltes := propriete.get_children().filter(func(n): return n is Butin and n._garanti)
-	_verifier(recoltes.size() > 0, "la récolte fait jaillir des rubis qui ne disparaissent pas (%d)" % recoltes.size())
-	var valeur := 0
-	for b in recoltes:
-		valeur += Butin.GEMMES[b._genre][1]
-	_verifier(valeur == Jardin.CULTURES["navet"]["gain"], "la récolte vaut bien %d rubis (%d)" % [Jardin.CULTURES["navet"]["gain"], valeur])
-	for b in recoltes:
-		b._age = 100.0   # bien plus que la vie d'un rubis ordinaire
+	Etat.graines["navet"] = 1
+	var cle_a: String = jardin.get_child(3).cle()
+	var pa = jardin.get_child(3)
+	pa.frapper()
+	pa._attente = 0.0
+	pa.frapper()
 	await get_tree().process_frame
-	_verifier(recoltes.all(func(b): return is_instance_valid(b)), "une récolte laissée par terre ne s'efface pas")
-	for b in recoltes:
-		b.queue_free()   # l'écran se décharge avant le ramassage : le rubis est compté quand même
-	await get_tree().process_frame
-	_verifier(Etat.rubis == rubis_avant + valeur, "une récolte non ramassée est comptée quand l'écran se décharge (%d -> %d)" % [rubis_avant, Etat.rubis])
+	var menu_a := _menu_ouvert()
+	menu_a._choix = 0
+	menu_a.valider()
+	await get_tree().create_timer(0.3).timeout
+	var progres0: float = pa.progres()
+	pa._attente = 0.0
+	pa.frapper()
+	_verifier(pa.humide() and pa.progres() > progres0 + 0.1, "un coup de lance arrose : la terre est humide et la plante avance (%.2f -> %.2f)" % [progres0, pa.progres()])
+	var arr: int = int(Etat.jardin[cle_a]["arr"])
+	pa._attente = 0.0
+	pa.frapper()
+	_verifier(int(Etat.jardin[cle_a]["arr"]) == arr, "terre encore humide : pas de 2e arrosage (on voit le temps restant)")
+	Etat.jardin[cle_a]["t"] = Jardin.maintenant() - 1000.0
+	# RÉCOLTE EN ZONE : 3 voisines mûres cueillies d'un coup, légumes dans le SAC
 	Etat.graines.clear()
-	var parcelle2 = jardin.get_child(1)
-	parcelle2.frapper()
+	Etat.recoltes.clear()
+	for k in [1, 6, 7]:
+		Etat.jardin[jardin.get_child(k).cle()] = {"etat": "plantee", "graine": "carotte", "t": Jardin.maintenant() - 1000.0}
+	Etat.jardin[jardin.get_child(6).cle()]["graine"] = "navet"
+	var rubis_av := Etat.rubis
+	parcelle._attente = 0.0
+	Etat.jardin[cle] = {"etat": "plantee", "graine": "navet", "t": Jardin.maintenant() - 1000.0}
+	parcelle.frapper()
+	_verifier(Etat.rubis == rubis_av, "la récolte ne donne plus de rubis tout de suite")
+	_verifier(int(Etat.recoltes.get("navet", 0)) >= 1 and Etat.recoltes.size() >= 1, "les légumes vont dans le sac (%s)" % str(Etat.recoltes))
+	var total_sac := 0
+	for id in Etat.recoltes:
+		total_sac += int(Etat.recoltes[id])
+	_verifier(total_sac >= 3, "une récolte en zone cueille plusieurs parcelles d'un coup (%d)" % total_sac)
+	_verifier(Etat.jardin[cle]["etat"] == "labouree", "récolte : la parcelle redevient labourée")
+	# une récolte garantie (rubis) ne disparaît pas
+	var rubis_avant := Etat.rubis
+	var b := Butin.creer(propriete, Vector2(100, 100), "vert", true)
+	b._age = 100.0
+	await get_tree().process_frame
+	_verifier(is_instance_valid(b), "un butin garanti ne s'efface pas")
+	b.queue_free()
+	await get_tree().process_frame
+	_verifier(Etat.rubis == rubis_avant + 1, "un butin garanti non ramassé est compté quand l'écran se décharge")
+	# VENTE au rayon « Vendre mes récoltes »
+	Etat.recoltes = {"navet": 2}
+	Etat.rubis = 0
+	Etat.minijeu_demande.emit("boutique")
+	await get_tree().process_frame
+	boutique._rayon = Boutique.RAYONS.size() - 1
+	boutique._choix = 0
+	_verifier(boutique._articles() == ["recolte:navet"], "le rayon vente montre le sac")
+	boutique._acheter()
+	_verifier(Etat.rubis == Jardin.CULTURES["navet"]["gain"] and int(Etat.recoltes.get("navet", 0)) == 1, "vendre un navet : +%d rubis, 1 reste dans le sac" % Jardin.CULTURES["navet"]["gain"])
+	boutique.fermer()
+	await get_tree().create_timer(0.3).timeout
+	# COMMANDES : « a_navet_3 » et « prend: »
+	Etat.recoltes = {"navet": 3}
+	_verifier(Etat.est("a_navet_3") and not Etat.est("a_navet_4") and Etat.est("a_navet_3&!zzz") and not Etat.est("a_navet_3&zzz"), "conditions « a_x_n » et « & »")
+	Etat.appliquer_pose("prend:navet:3,rubis:10")
+	_verifier(Etat.recoltes.is_empty(), "livrer : les navets quittent le sac")
+	# LIT : dormir rend les cœurs, sauve et arrose le jardin
+	var cle_l: String = jardin.get_child(30).cle()
+	Etat.jardin[cle_l] = {"etat": "plantee", "graine": "carotte", "t": Jardin.maintenant() - 10.0}
+	var p_avant: float = jardin.get_child(30).progres()
+	var heros_l := get_tree().get_first_node_in_group("joueur")
+	heros_l.coeurs = 1
+	maison._au_reveil()
+	_verifier(heros_l.coeurs == heros_l.coeurs_max(), "dormir : tous les cœurs reviennent")
+	_verifier(jardin.get_child(30).progres() > p_avant + 0.15 and jardin.get_child(30).humide(), "dormir : le jardin a bu pendant la nuit")
+	Etat.decors.append({"id": "lit_bleu", "x": 8, "y": 7})
+	maison.poser_decors()
+	var lit_actif := maison._calque_decors.get_children().filter(func(n): return n is DecorActif)
+	_verifier(lit_actif.size() == 1, "le lit posé réagit au coup de lance (DecorActif)")
+	Etat.decors.pop_back()
+	maison.poser_decors()
+	# COMMANDES d'Odette (village ouest)
+	var odette: Pnj = null
+	for n in get_tree().get_nodes_in_group("pnj"):
+		if n.nom_affiche == "Cuisinière Odette":
+			odette = n
+	_verifier(odette != null, "Odette existe au village ouest")
+	if odette != null:
+		Etat.recoltes = {}
+		var v1: Dictionary = odette._version_courante()
+		_verifier("odette1" == v1["pose"], "1re rencontre : elle passe sa commande (3 navets)")
+		Etat.noter("odette1")
+		_verifier("TROIS NAVETS" in odette._version_courante()["texte"][0], "sans navets : elle rappelle la commande")
+		Etat.recoltes = {"navet": 3}
+		_verifier("prend:navet:3" in odette._version_courante()["pose"], "avec 3 navets : elle les prend et paie")
+		Etat.recoltes = {}
+		Etat.drapeaux.erase("odette1")
+	Etat.graines.clear()
+	var parcelle2 = jardin.get_child(1)   # (déjà labourée par la récolte en zone)
 	parcelle2._attente = 0.0
 	parcelle2.frapper()
 	await get_tree().process_frame
@@ -229,8 +306,9 @@ func _ready() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_verifier(not Etat.jardin.has(parcelle2.cle()), "« remettre en herbe » : la parcelle redevient de l'herbe")
 	# --- les FLEURS de décor ---
+	Etat.graines.clear()
 	Etat.graines["rose"] = 1
-	var parcelle3 = jardin.get_child(2)
+	var parcelle3 = jardin.get_child(20)
 	parcelle3.frapper()
 	parcelle3._attente = 0.0
 	parcelle3.frapper()

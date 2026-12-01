@@ -240,7 +240,11 @@ func poser_decors() -> void:
 		calque.add_child(sprite)
 		_vivifier_decor(sprite, d["id"])
 		if def["bloque"]:
-			var corps := StaticBody2D.new()
+			var corps: StaticBody2D = StaticBody2D.new()
+			if d["id"] in Decors.ACTIFS:
+				corps = DecorActif.new()
+				corps.interieur = self
+				corps.id = d["id"]
 			var forme := RectangleShape2D.new()
 			forme.size = Vector2(emprise * TUILE)
 			var collision := CollisionShape2D.new()
@@ -375,6 +379,59 @@ func _sol_libre(case: Vector2i) -> bool:
 	if case.y < 0 or case.y >= layout.size() or case.x < 0 or case.x >= layout[case.y].length():
 		return false
 	return layout[case.y][case.x] == "." and not _solides.has(case)
+
+
+# Coup de lance sur un décor actif.
+func utiliser_decor(id: String) -> void:
+	if id == "lit_bleu" and not Etat.en_dialogue:
+		var menu := MenuListe.ouvrir(self, "Un bon lit", [{"texte": "Dormir un peu"}, {"texte": "Pas maintenant"}])
+		menu.choisi.connect(func(i):
+			if i == 0:
+				_dormir())
+
+
+static var dernier_dodo := -1000.0
+
+
+func _dormir() -> void:
+	if Jardin.maintenant() - dernier_dodo < 300.0:   # pas deux siestes de suite (le jardin ne boit pas 10 fois !)
+		Etat.annoncer("Tu n'as pas sommeil... Reviens un peu plus tard.")
+		return
+	dernier_dodo = Jardin.maintenant()
+	Etat.en_dialogue = true
+	var voile := CanvasLayer.new()
+	voile.layer = 20
+	var noir := ColorRect.new()
+	noir.color = Color(0.02, 0.02, 0.08, 0.0)
+	noir.size = Vector2(TAILLE_SALLE)
+	voile.add_child(noir)
+	add_child(voile)
+	var t := create_tween()
+	t.tween_property(noir, "color:a", 1.0, 0.9)
+	t.tween_interval(0.8)
+	t.tween_callback(_au_reveil)
+	t.tween_property(noir, "color:a", 0.0, 0.9)
+	t.tween_callback(func():
+		voile.queue_free()
+		Etat.en_dialogue = false)
+
+
+# Pendant la nuit : cœurs rendus, partie sauvée, chaque plante qui pousse a bu (avance de 20 %, terre humide).
+func _au_reveil() -> void:
+	var joueur := get_tree().get_first_node_in_group("joueur")
+	if joueur and joueur.has_method("soigner"):
+		joueur.soigner()
+	var arrosees := 0
+	for cle in Etat.jardin:
+		var d: Dictionary = Etat.jardin[cle]
+		if d["etat"] == "plantee" and Jardin.CULTURES.has(d["graine"]):
+			var duree: float = Jardin.CULTURES[d["graine"]]["duree"]
+			if (Jardin.maintenant() - float(d["t"])) < duree:
+				d["t"] = float(d["t"]) - duree * 0.2
+				d["eau"] = Jardin.maintenant()
+				arrosees += 1
+	Etat.sauver()
+	Etat.annoncer("Bien dormi ! Tes cœurs sont rétablis et la partie est sauvée." + (" Le jardin a bu pendant la nuit." if arrosees > 0 else ""))
 
 
 # Anciennes sauvegardes : un décor mural qui avait été posé au sol retourne dans la malle (il se raccroche au mur ensuite).

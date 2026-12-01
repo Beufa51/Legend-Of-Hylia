@@ -13,7 +13,7 @@ const OR := Color(0.98, 0.84, 0.4)
 const VISIBLES := 6        # lignes de la liste visibles à la fois
 const HAUTEUR_LIGNE := 20
 # Les RAYONS (gauche / droite pour changer) : nom affiché, filtre.
-const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Graines de légumes", "legume"], ["Graines de fleurs", "fleur"]]
+const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Graines de légumes", "legume"], ["Graines de fleurs", "fleur"], ["Vendre mes récoltes", "vente"]]
 
 var _ouverte := false
 var _choix := 0
@@ -165,6 +165,10 @@ func _articles() -> Array:
 	if filtre == "" or filtre == "fleur":
 		for graine in Jardin.ORDRE_FLEURS:
 			liste.append("graine:" + graine)
+	if filtre == "vente":
+		for id in Jardin.ORDRE:   # le SAC : un article par légume possédé
+			if int(Etat.recoltes.get(id, 0)) > 0:
+				liste.append("recolte:" + id)
 	if filtre == "" and not Etat.est("armure_doree"):
 		liste.append("tenue:armure")   # l'armure dorée de la garde (aussi offerte à l'adoubement)
 	return liste
@@ -182,6 +186,10 @@ func _graine(id: String) -> bool:
 	return id.begins_with("graine:")
 
 
+func _recolte(id: String) -> bool:
+	return id.begins_with("recolte:")
+
+
 func _tenue(id: String) -> bool:
 	return id.begins_with("tenue:")
 
@@ -192,6 +200,8 @@ const PRIX_ARMURE := 400
 func _nom(id: String) -> String:
 	if _tenue(id):
 		return "Armure dorée de la garde"
+	if _recolte(id):
+		return String(Jardin.CULTURES[id.substr(8)]["nom"])
 	if _graine(id):
 		return "Graines de " + String(Jardin.CULTURES[id.substr(7)]["nom"]).to_lower()
 	return Decors.CATALOGUE[id]["nom"]
@@ -200,10 +210,14 @@ func _nom(id: String) -> String:
 func _prix(id: String) -> int:
 	if _tenue(id):
 		return PRIX_ARMURE
+	if _recolte(id):
+		return int(Jardin.CULTURES[id.substr(8)]["gain"])   # prix de RACHAT
 	return Jardin.CULTURES[id.substr(7)]["prix"] if _graine(id) else Decors.CATALOGUE[id]["prix"]
 
 
 func _complet(id: String) -> bool:
+	if _recolte(id):
+		return false
 	if _tenue(id):
 		return Etat.est("armure_doree")
 	if _graine(id):
@@ -232,10 +246,12 @@ func _afficher() -> void:
 		style.set_border_width_all(1 if i == _choix else 0)
 		style.border_color = OR
 		l[0].add_theme_stylebox_override("panel", style)
-		l[1].texture = _charger("insigne") if _tenue(id) else (_charger("jardin_%s_%d" % [id.substr(7), Jardin.stades(id.substr(7)) - 1]) if _graine(id) else _charger(Decors.CATALOGUE[id]["image"]))
+		l[1].texture = _charger("insigne") if _tenue(id) else (_charger("jardin_%s_%d" % [id.substr(7), Jardin.stades(id.substr(7)) - 1]) if _graine(id) else (_charger("jardin_%s_3" % id.substr(8)) if _recolte(id) else _charger(Decors.CATALOGUE[id]["image"])))
 		var nom := _nom(id)
 		if _tenue(id):
 			pass
+		elif _recolte(id):
+			nom += "   (dans le sac : %d)" % int(Etat.recoltes.get(id.substr(8), 0))
 		elif _graine(id):
 			nom += "   (tu en as %d)" % int(Etat.graines.get(id.substr(7), 0))
 		else:
@@ -243,22 +259,24 @@ func _afficher() -> void:
 		l[2].text = nom
 		var complet := _complet(id)
 		l[2].modulate = Color(1, 1, 1, 0.45) if complet else Color.WHITE
-		l[3].text = "vendu !" if complet else "%d rubis" % _prix(id)
-		l[3].add_theme_color_override("font_color", Color(0.6, 0.62, 0.7) if complet else (OR if Etat.rubis >= _prix(id) else Color(1, 0.45, 0.4)))
+		l[3].text = "vendu !" if complet else (("+%d rubis" % _prix(id)) if _recolte(id) else ("%d rubis" % _prix(id)))
+		l[3].add_theme_color_override("font_color", Color(0.6, 0.62, 0.7) if complet else (OR if (_recolte(id) or Etat.rubis >= _prix(id)) else Color(1, 0.45, 0.4)))
 	_fleche_haut.visible = _haut > 0
 	_fleche_bas.visible = _haut + VISIBLES < articles.size()
 	if articles.is_empty():
-		_texte.text = "Rien dans ce rayon pour l'instant."
+		_texte.text = "Ton sac est vide. Récolte des légumes dans ton jardin, puis reviens me les vendre !" if RAYONS[_rayon][1] == "vente" else "Rien dans ce rayon pour l'instant."
 		return
 	var choisi: String = articles[_choix]
-	if _tenue(choisi):
+	if _recolte(choisi):
+		_texte.text = "Je te rachète tes légumes frais, un par un. Garde-en pour les commandes des villageois : elles rapportent plus !"
+	elif _tenue(choisi):
 		_texte.text = "Un casque à cimier d'or et une armure dorée : la tenue des gardes du roi. Elle te sera aussi offerte à ton adoubement."
 	elif _graine(choisi):
 		var c: Dictionary = Jardin.CULTURES[choisi.substr(7)]
 		if Jardin.est_fleur(choisi.substr(7)):
 			_texte.text = "Une fleur pour embellir ton jardin. Épanouie en %d min %02d s, elle reste fleurie. Cueillie, elle fait un bouquet pour la maison." % [int(c["duree"]) / 60, int(c["duree"]) % 60]
 		else:
-			_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, ça rapporte %d rubis." % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
+			_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, se revend %d rubis. Arrose-le avec ta lance pour qu'il pousse plus vite !" % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
 	else:
 		_texte.text = Decors.CATALOGUE[choisi]["texte"]
 
@@ -276,6 +294,16 @@ func _acheter() -> void:
 	if articles.is_empty():
 		return
 	var id: String = articles[_choix]
+	if _recolte(id):   # VENDRE un légume du sac
+		var legume := id.substr(8)
+		if int(Etat.recoltes.get(legume, 0)) <= 0:
+			return
+		Etat.ajouter_recolte(legume, -1)
+		Etat.gagner_rubis(_prix(id))
+		_jouer(SON_ACHAT)
+		_afficher()
+		_texte.text = "Merci ! +%d rubis. Il t'en reste %d dans le sac." % [_prix(id), int(Etat.recoltes.get(legume, 0))]
+		return
 	if _complet(id):
 		_jouer(SON_NON)
 		_texte.text = "Tu en as déjà assez ! Plante-les d'abord." if _graine(id) else "Tu en as déjà assez ! Ta maison n'est pas une boutique."
