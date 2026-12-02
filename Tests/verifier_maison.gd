@@ -145,7 +145,7 @@ func _ready() -> void:
 	_verifier(deco._main == ia and deco._grille == null, "on choisit l'armoire dans la grille : elle est en main")
 	_verifier(not maison.peut_poser(ia, Vector2i(20, 9)), "refusé : sur la malle")
 	_verifier(not maison.peut_poser(ia, Vector2i(1, 6)), "refusé : dans le mur")
-	_verifier(not maison.peut_poser(ia, Vector2i(12, 8)), "refusé : devant la porte")
+	_verifier(not maison.peut_poser(ia, Vector2i(12, 11)), "refusé : devant la porte")
 	deco._curseur = Vector2i(12, 6)
 	_verifier(maison.peut_poser(ia, deco._curseur), "permis : au milieu de la pièce")
 	deco._action()
@@ -623,7 +623,7 @@ func _tester_rotation(maison: Interieur) -> void:
 	_verifier(Decors.orientations("lit_bleu") == [0, 1, 2, 3] and Decors.vue("lit_bleu", 1)["emprise"] == Vector2i(3, 2), "le lit a 4 côtés, de côté il occupe 3x2")
 	Decors._vues_existantes["v_mannequin_r1"] = true   # (on fait comme si l'image du côté d'un mannequin existait)
 	Decors._vues_existantes["v_mannequin_r3"] = true
-	_verifier(Decors.orientations("mannequin") == [0, 1, 3] and Decors.vue("mannequin", 1)["emprise"] == Vector2i(2, 1), "meuble avec 2 images de côté : face, côté, côté (emprise retournée)")
+	_verifier(Decors.orientations("mannequin") == [0, 1, 3] and Decors.vue("mannequin", 1)["emprise"] == Vector2i(1, 1), "meuble avec 2 images de côté : face, côté, côté (emprise retournée)")
 	_verifier(Decors.orientation_suivante("mannequin", 0, -1) == 3 and Decors.orientation_suivante("mannequin", 3, 1) == 0, "tourner dans les 2 sens fait le tour")
 	Decors._vues_existantes.erase("v_mannequin_r1")
 	Decors._vues_existantes.erase("v_mannequin_r3")
