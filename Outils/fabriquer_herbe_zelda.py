@@ -78,9 +78,20 @@ def touffe(graine, fleur=False):
                 an = TAU_ * a / 5
                 d.ellipse((fx + math.cos(an) * N * 0.035 - N * 0.028, fy + math.sin(an) * N * 0.035 - N * 0.028,
                            fx + math.cos(an) * N * 0.035 + N * 0.028, fy + math.sin(an) * N * 0.035 + N * 0.028),
-                          fill=(255, 250, 235), outline=(150, 110, 90))
+                          fill=(255, 150, 175), outline=(150, 60, 90))
             d.ellipse((fx - N * 0.022, fy - N * 0.022, fx + N * 0.022, fy + N * 0.022), fill=(250, 200, 60))
-    return im.resize((HD, HD), Image.LANCZOS)
+    # on rétrécit un peu et on recentre : la touffe ne touche plus les bords de l'image (plus de feuille coupée sur le côté)
+    petit = im.resize((int(HD * 0.86), int(HD * 0.86)), Image.LANCZOS)
+    out = Image.new("RGBA", (HD, HD), (0, 0, 0, 0))
+    out.paste(petit, ((HD - petit.width) // 2, HD - petit.height - 1), petit)
+    # pixels translucides du bord : couleur du contour (jamais de frange claire)
+    px = out.load()
+    for y in range(HD):
+        for x in range(HD):
+            r, g, b, a = px[x, y]
+            if 0 < a < 255:
+                px[x, y] = (CONTOUR[0], CONTOUR[1], CONTOUR[2], a) if a > 40 else (0, 0, 0, a)
+    return out
 
 
 TAU_ = 2 * math.pi
