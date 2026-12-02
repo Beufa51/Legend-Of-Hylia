@@ -1,10 +1,10 @@
 extends Node2D
 class_name Jardin
 # Le JARDIN de la propriété (façon Stardew Valley, en plus simple) : des parcelles de 16 x 16 px.
-#  - un coup de lance sur une parcelle d'herbe la LABOURE ;
-#  - un coup de lance sur une parcelle labourée PLANTE une graine (achetée chez Rosine) ; plusieurs sortes = petit menu ;
+#  - un coup d'épée sur une parcelle d'herbe la LABOURE ;
+#  - un coup d'épée sur une parcelle labourée PLANTE une graine (achetée chez Rosine) ; plusieurs sortes = petit menu ;
 #  - la plante POUSSE en temps réel (même quand le jeu est fermé : on retient l'heure de la plantation) ;
-#  - un coup de lance sur une plante mûre la RÉCOLTE : des rubis jaillissent (et parfois une graine de plus).
+#  - un coup d'épée sur une plante mûre la RÉCOLTE : des rubis jaillissent (et parfois une graine de plus).
 # État sauvegardé dans Etat.jardin ("x,y" -> { etat, graine, t }) et Etat.graines (graines possédées).
 
 const CULTURES := {
@@ -19,7 +19,7 @@ const CULTURES := {
 	"pivoine":    {"nom": "Pivoine",    "prix": 16, "duree": 210.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.95, 0.4, 0.6)},
 	"bleuet":     {"nom": "Bleuet",     "prix": 8,  "duree": 110.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.3, 0.42, 0.92)},
 }
-# « gain » = le prix auquel Rosine rachète un légume du sac. ARROSAGE : un coup de lance sur une plante qui pousse l'arrose
+# « gain » = le prix auquel Rosine rachète un légume du sac. ARROSAGE : un coup d'épée sur une plante qui pousse l'arrose
 # (elle gagne BONUS_ARROSAGE de sa durée, la terre reste humide DUREE_HUMIDE s, 4 arrosages au plus par plante).
 const BONUS_ARROSAGE := 0.15
 const DUREE_HUMIDE := 45.0
@@ -205,7 +205,7 @@ class Parcelle extends StaticBody2D:
 		_poussiere(Color(0.45, 0.7, 1.0))
 		queue_redraw()
 
-	# Les légumes mûrs de la parcelle ET des 8 voisines sont cueillis d'un seul coup de lance.
+	# Les légumes mûrs de la parcelle ET des 8 voisines sont cueillis d'un seul coup d'épée.
 	func _recolter_zone() -> void:
 		var lot: Array = []
 		for p in get_parent().get_children():

@@ -20,7 +20,7 @@ const VITESSE_CREDITS := 11.0   # pixels par seconde : les crédits défilent do
 
 const COMMANDES := [
 	["Se déplacer", "flèches ou ZQSD", "stick ou croix"],
-	["Lance : frapper, parler", "Espace ou J", "A ou X"],
+	["Épée : frapper, parler", "Espace ou J", "A ou X"],
 	["Courir", "Maj ou K", "B, RB ou gâchette"],
 	["Recommencer la salle", "R", "Y"],
 	["Pause", "Échap ou P", "Start"],

@@ -62,7 +62,7 @@ const CATALOGUE := {
 	"haie": {"nom": "Haie taillée (x5)", "image": "v_haie_m", "emprise": Vector2i(1, 1), "bloque": true, "prix": 15, "max": 80, "lot": 5, "lieu": "jardin", "texte": "5 morceaux de haie bien taillée, pour border le jardin."},
 	"portillon": {"nom": "Portillon", "image": "v_portillon", "emprise": Vector2i(1, 1), "bloque": false, "prix": 12, "max": 4, "lieu": "jardin", "texte": "Une petite porte dans ta clôture : elle s'ouvre toute seule devant toi."},
 	"massif_fleurs": {"nom": "Massif de fleurs", "image": "v_massif_fleurs", "emprise": Vector2i(3, 1), "bloque": true, "prix": 20, "max": 6, "lieu": "jardin", "texte": "Un massif fleuri, déjà planté. Les papillons vont adorer."},
-	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ta lance pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
+	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ton épée pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
 }
 
 # DÉCORS MURAUX : accrochés au mur du haut (jamais posés au sol, on ne marche pas dessus).
@@ -70,7 +70,7 @@ const MURAUX := ["banniere", "tableau_colline", "tableau_coq", "tableau_fruits",
 	"bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "fougere_suspendue"]
 const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "ficus", "bonsai", "fougere_suspendue"]
 const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
-const ACTIFS := ["lit_bleu"]   # réagissent au coup de lance (voir interieur.gd::utiliser_decor)
+const ACTIFS := ["lit_bleu"]   # réagissent au coup d'épée (voir interieur.gd::utiliser_decor)
 const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
 const JARDIN := ["cloture_bois", "haie", "portillon", "massif_fleurs"]   # se posent dehors, dans la propriété
 const RACCORDS := {"cloture_bois": "cloture", "portillon": "cloture", "haie": "haie"}   # morceaux qui se raccordent à leurs voisins de la même famille

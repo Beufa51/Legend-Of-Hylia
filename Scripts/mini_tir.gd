@@ -1,7 +1,7 @@
 extends MiniJeu
 class_name MiniTir
 # STAND DE TIR À LA LANCE : pendant 30 secondes, des pots apparaissent sur l'étagère du fond (cases marquées `&` dans le plan
-# de l'intérieur) ; chacun reste 2 secondes. Casse-les à coups de lance : 1 point par pot.
+# de l'intérieur) ; chacun reste 2 secondes. Casse-les à coups d'épée : 1 point par pot.
 # Rubans : 8 points = bronze, 14 = argent, 20 = or.
 
 const DUREE := 30.0

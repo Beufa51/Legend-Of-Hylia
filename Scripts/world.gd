@@ -224,7 +224,7 @@ func _glisser_vers(salle: Vector2i) -> void:
 
 
 # --- Aide VISUELLE (les énigmes n'ont pas de texte) --------------------------------------------------
-# Si le joueur reste 50 s dans une salle du donjon sans rien déclencher (aucun coup de lance, aucun drapeau, pas de changement de salle),
+# Si le joueur reste 50 s dans une salle du donjon sans rien déclencher (aucun coup d'épée, aucun drapeau, pas de changement de salle),
 # les objets à frapper de la salle émettent un anneau doré (toutes les 25 s tant qu'il ne fait rien). Dans la salle des cloches, seule la statue du coq pulse.
 const DELAI_AIDE := 50.0
 const REPETITION_AIDE := 25.0
@@ -483,7 +483,7 @@ func _creer_messages() -> void:
 	Etat.message.connect(_afficher_message)
 	# Rappel des touches au début
 	await get_tree().create_timer(0.8).timeout
-	Etat.annoncer((Noms.VILLAGE if not donjon else Noms.TITRE_JEU) + " — Flèches/ZQSD ou stick : bouger   Maj/K ou B : courir   Espace/J ou A : lance   Échap/Start : pause")
+	Etat.annoncer((Noms.VILLAGE if not donjon else Noms.TITRE_JEU) + " — Flèches/ZQSD ou stick : bouger   Maj/K ou B : courir   Espace/J ou A : épée   Échap/Start : pause")
 
 
 func _afficher_message(texte: String) -> void:

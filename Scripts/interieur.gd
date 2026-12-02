@@ -164,6 +164,10 @@ func _construire() -> void:
 					for dx in emprise.x:
 						for dy in emprise.y:
 							_solides[Vector2i(x + dx, y + dy)] = true
+				if c == "k":   # le coffre de Maman : un VRAI coffre (coup d'épée pour l'ouvrir), à l'écart des murs
+					sprite.queue_free()
+					_creer_coffre_maman(Vector2i(x, y))
+					continue
 				if c == "Z":   # la malle : un corps à part, qui réagit au coup de lance
 					_malle = MalleDeco.new()
 					_malle.position = Vector2(x, y) * TUILE + Vector2(emprise * TUILE) / 2.0
@@ -651,3 +655,18 @@ func _peindre(sprites: Array, couleur: Dictionary) -> void:
 	for s in sprites:
 		if is_instance_valid(s):
 			s.material = materiel
+
+
+# Le coffre de la maison de Maman : même coffre que dehors (images HD du village), s'ouvre d'un coup d'épée.
+# Récompense : un petit pécule + un clin d'œil (le masque d'enfance offert par son père).
+func _creer_coffre_maman(case: Vector2i) -> void:
+	var images: Array[Texture2D] = []
+	for i in range(1, 6):
+		var hd := Ecran.charger_hd("v_coffre_%d" % i)
+		images.append(hd if hd != null else _image("coffre_%d" % i))
+	var coffre := Coffre.new()
+	coffre.position = Vector2(case * TUILE)
+	add_child(coffre)
+	coffre.recompense = "rubis:50"
+	coffre.initialiser("coffre_maman", "Un vieux masque d'enfant : celui que Papa t'avait offert ! Au fond, 50 rubis.", images, _image("insigne"))
+	_solides[case] = true

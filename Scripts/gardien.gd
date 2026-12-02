@@ -2,12 +2,12 @@ extends CharacterBody2D
 class_name Gardien
 # Le GARDIEN du corps du coq (fin du jeu, scène corps.tscn, salle « Arene »).
 # Quand le héros s'approche, il lui propose un CHOIX :
-#   - « Combattre » : combat de boss. Sa garde est parfaite : un coup de lance de face ne lui fait rien.
+#   - « Combattre » : combat de boss. Sa garde est parfaite : un coup d'épée de face ne lui fait rien.
 #     Il marche vers le héros, se prépare (il brille), puis FONCE en ligne droite. S'il percute un mur ou une statue,
 #     il reste ÉTOURDI quelques secondes : c'est le moment de le frapper. 6 coups. À mi-vie (phase 2) il va plus vite
 #     et chaque choc contre un mur fait tomber des pierres du plafond (une ombre au sol prévient).
 #     Le héros a 5 cœurs (player.gd) ; à 0, le Gardien l'aide à se relever et propose à nouveau le choix.
-#   - « Baisser ma lance » : un garde ne choisit pas toujours la violence. Le Gardien est touché par ce choix.
+#   - « Baisser mon épée » : un garde ne choisit pas toujours la violence. Le Gardien est touché par ce choix.
 # Les DEUX issues réussissent l'épreuve (drapeau `epreuve_reussie`, + `fin_combat` ou `fin_paix`), puis la fin du jeu.
 # Images : pack Ninja Adventure, Actor/Boss/GiantBlueSamurai (cases 96x48 et 96x96).
 
@@ -217,12 +217,12 @@ func _proposer_choix() -> void:
 		lignes = [
 			"Recrue... Tu as rassemblé les deux ailes du coq. Rares sont ceux qui arrivent jusqu'ici.",
 			"Je suis le Gardien de la Forteresse. Depuis des siècles, je mets à l'épreuve ceux qui veulent servir la Garde.",
-			"Ta lance est prête, je le vois. Alors dis-moi : que fais-tu face à moi ?"]
+			"Ton épée est prête, je le vois. Alors dis-moi : que fais-tu face à moi ?"]
 	else:
 		lignes = ["Te revoilà debout. Alors, recrue... que choisis-tu cette fois ?"]
 	_deja_parle = true
 	Etat.choix_fait.connect(_sur_choix, CONNECT_ONE_SHOT)
-	Etat.choix_demande.emit("Le Gardien", lignes, PackedStringArray(["Combattre", "Baisser ma lance"]))
+	Etat.choix_demande.emit("Le Gardien", lignes, PackedStringArray(["Combattre", "Baisser mon épée"]))
 
 
 func _sur_choix(index: int) -> void:
@@ -248,7 +248,7 @@ func _paix() -> void:
 	_son("Magic & Skill/Magic1.wav", -4.0)
 	Etat.dialogue_fini.connect(_fin.bind("paix"), CONNECT_ONE_SHOT)
 	Etat.dialogue_demande.emit("Le Gardien", PackedStringArray([
-		"... Tu baisses ta lance ?",
+		"... Tu baisses ton épée ?",
 		"Beaucoup de recrues ont foncé sur moi sans réfléchir. Toi, tu as choisi de comprendre avant de frapper.",
 		"Un garde ne choisit pas toujours la violence pour tout résoudre. C'est la plus difficile des leçons.",
 		"Tu as réussi l'épreuve, recrue. Retourne au village : le capitaine t'attend."]))
@@ -336,7 +336,7 @@ func _fin(issue: String) -> void:
 	texte.add_theme_font_size_override("font_size", 10)
 	texte.add_theme_color_override("font_color", Color(0.98, 0.86, 0.45))
 	var morale := "Tu as vaincu le Gardien par l'observation et le courage." if issue == "combat" \
-		else "Tu as baissé ta lance : un garde ne choisit pas toujours la violence."
+		else "Tu as baissé ton épée : un garde ne choisit pas toujours la violence."
 	texte.text = "L'ÉPREUVE DE LA GARDE EST RÉUSSIE\n\n" + morale + "\n\nLes deux ailes et le corps du coq sont réunis.\nAu village, on prépare ton adoubement...\n\n(Espace pour continuer)"
 	texte.modulate.a = 0.0
 	noir.add_child(texte)

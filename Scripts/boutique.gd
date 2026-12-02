@@ -143,16 +143,16 @@ func fermer() -> void:
 	_ouverte = false
 	_panneau.visible = false
 	_jouer(SON_CHOIX)
-	await get_tree().create_timer(0.15).timeout   # (la touche qui ferme ne doit pas donner un coup de lance)
+	await get_tree().create_timer(0.15).timeout   # (la touche qui ferme ne doit pas donner un coup d'épée)
 	Etat.en_dialogue = false
 	Etat.en_menu = false
 	var joueur := get_tree().get_first_node_in_group("joueur")
 	if joueur:
 		joueur.set_physics_process(true)
 	if _achats_jardin > 0 and _achats_jardin == _achats:
-		Etat.annoncer("Tes décors de jardin t'attendent dans la brouette de ta propriété. Frappe-la avec ta lance pour les poser !")
+		Etat.annoncer("Tes décors de jardin t'attendent dans la brouette de ta propriété. Frappe-la avec ton épée pour les poser !")
 	elif _achats > 0:
-		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (au sud du village). Frappe-la avec ta lance pour décorer !")
+		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (au sud du village). Frappe-la avec ton épée pour décorer !")
 
 
 # --- Les articles ------------------------------------------------------------------------------------
@@ -280,7 +280,7 @@ func _afficher() -> void:
 		if Jardin.est_fleur(choisi.substr(7)):
 			_texte.text = "Une fleur pour embellir ton jardin. Épanouie en %d min %02d s, elle reste fleurie. Cueillie, elle fait un bouquet pour la maison." % [int(c["duree"]) / 60, int(c["duree"]) % 60]
 		else:
-			_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, se revend %d rubis. Arrose-le avec ta lance pour qu'il pousse plus vite !" % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
+			_texte.text = "À planter dans le jardin de ta propriété. Mûr en %d min %02d s, se revend %d rubis. Arrose-le avec ton épée pour qu'il pousse plus vite !" % [int(c["duree"]) / 60, int(c["duree"]) % 60, c["gain"]]
 	else:
 		_texte.text = Decors.CATALOGUE[choisi]["texte"]
 
