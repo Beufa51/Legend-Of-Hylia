@@ -1,17 +1,19 @@
 extends StaticBody2D
 class_name MalleDeco
-# La MALLE À DÉCORS de la maison du héros (lettre Z de interieur.gd) : l'image est posée par l'intérieur,
+# La MALLE À DÉCORS de la maison achetée (lettre Z de interieur.gd) : l'image est posée par l'intérieur,
+# (sert aussi de BROUETTE du jardin de la propriété : posée par exterieur.gd, elle ouvre la pose des clôtures et haies)
 # ce corps reçoit le coup de lance (méthode `frapper`, comme les pots) et ouvre le menu déco (meubles, peinture).
 # Elle « respire » un peu quand elle contient des décors pas encore placés (pour qu'on pense à l'ouvrir).
 
-var interieur: Interieur
+var hote               # Interieur (la malle) ou Exterieur (la brouette du jardin)
+var taille := Vector2(32, 32)
 var _lueur: Sprite2D
 var _attente := 0.0   # la lance touche à chaque image : on n'ouvre qu'une fois
 
 
 func _ready() -> void:
 	var forme := RectangleShape2D.new()
-	forme.size = Vector2(32, 32)
+	forme.size = taille
 	var collision := CollisionShape2D.new()
 	collision.shape = forme
 	add_child(collision)
@@ -37,8 +39,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_attente = maxf(_attente - delta, 0.0)
 	var en_attente := false
-	for d in Etat.decors:
-		if d["x"] < 0:
+	for i in Etat.decors.size():
+		if Etat.decors[i]["x"] < 0 and hote != null and hote.decor_ici(i):
 			en_attente = true
 			break
 	_lueur.visible = en_attente
@@ -47,7 +49,7 @@ func _process(delta: float) -> void:
 
 
 func frapper() -> void:
-	if _attente > 0.0 or interieur == null:
+	if _attente > 0.0 or hote == null:
 		return
 	_attente = 1.0
-	interieur.ouvrir_menu_deco()
+	hote.ouvrir_menu_deco()

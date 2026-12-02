@@ -13,12 +13,13 @@ const OR := Color(0.98, 0.84, 0.4)
 const VISIBLES := 6        # lignes de la liste visibles à la fois
 const HAUTEUR_LIGNE := 20
 # Les RAYONS (gauche / droite pour changer) : nom affiché, filtre.
-const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Graines de légumes", "legume"], ["Graines de fleurs", "fleur"], ["Vendre mes récoltes", "vente"]]
+const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Jardin", "jardin"], ["Graines de légumes", "legume"], ["Graines de fleurs", "fleur"], ["Vendre mes récoltes", "vente"]]
 
 var _ouverte := false
 var _choix := 0
 var _haut := 0             # première ligne visible (la liste défile)
 var _achats := 0           # achats faits pendant cette visite
+var _achats_jardin := 0   # dont des décors de jardin (livrés dans la brouette)
 var _rayon := 0            # rayon choisi (←/→) : voir RAYONS
 var _etiquette_rayon: Label
 var _panneau: Panel
@@ -122,6 +123,7 @@ func ouvrir() -> void:
 		return
 	_ouverte = true
 	_achats = 0
+	_achats_jardin = 0
 	_rayon = 0
 	_choix = 0
 	_haut = 0
@@ -147,7 +149,9 @@ func fermer() -> void:
 	var joueur := get_tree().get_first_node_in_group("joueur")
 	if joueur:
 		joueur.set_physics_process(true)
-	if _achats > 0:
+	if _achats_jardin > 0 and _achats_jardin == _achats:
+		Etat.annoncer("Tes décors de jardin t'attendent dans la brouette de ta propriété. Frappe-la avec ta lance pour les poser !")
+	elif _achats > 0:
 		Etat.annoncer("Tes meubles t'attendent dans la malle de ta maison (au sud du village). Frappe-la avec ta lance pour décorer !")
 
 
@@ -327,10 +331,16 @@ func _acheter() -> void:
 		_texte.text = "Merci ! Une graine de %s de plus dans ta poche." % String(Jardin.CULTURES[g]["nom"]).to_lower()
 		return
 	_achats += 1
-	Etat.decors.append({"id": id, "x": -1, "y": -1})
+	var n := mini(Decors.lot(id), Decors.CATALOGUE[id]["max"] - Decors.nombre(id))
+	for k in n:
+		Etat.decors.append({"id": id, "x": -1, "y": -1})
 	Etat.sauver()
 	_afficher()
-	_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison." % _nom(id)
+	if Decors.est_jardin(id):
+		_achats_jardin += 1
+		_texte.text = "Merci ! « %s » t'attend dans la brouette de ta propriété." % _nom(id)
+	else:
+		_texte.text = "Merci ! « %s » sera livré dans la malle de ta maison." % _nom(id)
 
 
 # --- Entrées -------------------------------------------------------------------------------------------

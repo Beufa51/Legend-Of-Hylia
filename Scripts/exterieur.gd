@@ -13,6 +13,7 @@ class_name Exterieur
 #   E  = étal du marché (3x2)  o = tonneau   j = bannière rouge (1x2)
 #   Q  = girouette du coq (3x3)   W = puits (2x2)
 #   ~  = eau de la rivière (bloque)   = = pont de bois (on marche dessus, au-dessus de l'eau)
+#   #  = clôture de bois RACCORDÉE (planche Gemini des clôtures) : chaque morceau choisit son image selon ses voisins, comme les clôtures posées par le joueur
 # ANIMAUX : pas dans le plan, mais dans la liste `animaux` : "lettre x y", par ex. "c 9 9"
 #   c  = poule blanche   h = poule rousse   k = chat   d = chien
 # PASSAGES (portes de maison) : liste `passages` (voir ecran.gd). La case de la porte est en bas de la maison, 2e colonne.
@@ -164,6 +165,7 @@ func _ready() -> void:
 	_poser_trouvailles()
 	_poser_herbes_et_pots()
 	_poser_ennemis_et_jardin()
+	_poser_jardin_deco()
 	lisser_hd(self)   # images HD (Assets/HD/) : lissées
 
 
@@ -182,7 +184,8 @@ func _poser_ennemis_et_jardin() -> void:
 	for ligne in jardin:
 		var m := ligne.split(" ", false)
 		if m.size() >= 4:
-			Jardin.creer(self, Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])))
+			_zones_jardin.append(Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])))
+			Jardin.creer(self, _zones_jardin[-1])
 
 
 func _ennemi_vaincu() -> void:
@@ -237,6 +240,7 @@ func _process(delta: float) -> void:
 				derriere = true
 				break
 		acteur.z_index = 0 if derriere else 2
+	_animer_portillons()
 	if not _eaux.is_empty():
 		var image := int(Time.get_ticks_msec() / 700) % 2
 		if image != _image_eau:
@@ -269,6 +273,10 @@ func _creer_decor() -> void:
 				for dx in 3:   # seul le socle (rangée du bas) est solide : on peut passer derrière le mât, sinon il barre tout le chemin venant du nord
 					_solides.erase(Vector2i(x + dx, y))
 					_solides.erase(Vector2i(x + dx, y + 1))
+			elif c == "#":   # clôture raccordée : dessinée par poser_decors (avec les clôtures du joueur, auxquelles elle se raccorde)
+				_fixes[Vector2i(x, y)] = "cloture"
+				_solides[Vector2i(x, y)] = true
+				_couvertes[Vector2i(x, y)] = true
 			elif c == "E":   # étal du marché : paniers sur une table
 				_poser_region(MAISONS, Rect2i(16, 16, 3, 1), Vector2i(x, y + 1))
 				_poser_region(MAISONS, Rect2i(16, 13, 3, 1), Vector2i(x, y))
@@ -376,6 +384,8 @@ func repousser_herbes() -> void:
 			continue
 		if joueur != null and joueur.global_position.distance_to(global_position + Vector2(c * TUILE) + Vector2(8, 8)) < 14.0:
 			continue
+		if _cases_deco.has(c):
+			continue   # une clôture ou une haie du joueur est posée là
 		_planter(c)
 
 
@@ -708,7 +718,8 @@ func _creer_collisions() -> void:
 # Le point `pos` (en pixels monde) est-il dans un obstacle ? (sert à reprendre une sauvegarde sans coincer le héros)
 func position_bloquee(pos: Vector2) -> bool:
 	var rel := pos - position
-	return _solides.has(Vector2i(floori(rel.x / TUILE), floori(rel.y / TUILE)))
+	var c := Vector2i(floori(rel.x / TUILE), floori(rel.y / TUILE))
+	return _solides.has(c) or (_cases_deco.has(c) and Decors.CATALOGUE[Etat.decors[_cases_deco[c]]["id"]]["bloque"])
 
 
 # Une cellule libre pour poser le joueur (mode développeur) : la plus proche du centre de l'écran.
@@ -787,3 +798,308 @@ func faire_apparaitre(lettre: String, cellule: Vector2i, duree := 2.0) -> void:
 	move_child(sprite, premier)
 	sprite.modulate.a = 0.0
 	create_tween().tween_property(sprite, "modulate:a", 1.0, duree)
+
+
+# --- DÉCORS DU JARDIN (propriété) ---------------------------------------------------------------------------------
+# Clôtures, haies, portillons et massifs achetés chez Rosine (Decors.JARDIN) : rangés dans la BROUETTE (lettre h du plan),
+# posés avec le même mode que les meubles de la maison (decoration.gd). Les morceaux de clôture et de haie se RACCORDENT
+# à leurs voisins de la même famille (Decors.RACCORDS), clôtures du plan (#) comprises. Images : Outils/traiter_clotures.py.
+
+@export var decors_jardin := false   # vrai : on peut décorer cet écran (seulement une fois la maison achetée)
+
+const SON_PORTILLON := "res://Assets/Sons/porte.wav"
+
+var _fixes := {}                      # case -> famille : clôtures du plan (lettre #)
+var _zones_jardin: Array[Rect2i] = [] # parcelles cultivables : on n'y pose rien
+var _calque_jardin: Node2D
+var _cases_deco := {}                 # case -> index (Etat.decors) du décor de jardin qui l'occupe
+var _portillons: Array = []           # [sprite, centre (local), ouvert ?]
+var _brouette: MalleDeco
+
+
+func decor_ici(i: int) -> bool:
+	return decors_jardin and Decors.est_jardin(Etat.decors[i]["id"])
+
+
+func rangement() -> String:
+	return "la brouette"
+
+
+func _poser_jardin_deco() -> void:
+	_calque_jardin = Node2D.new()
+	add_child(_calque_jardin)
+	if decors_jardin:
+		for y in layout.size():
+			for x in layout[y].length():
+				if layout[y][x] == "h" and _brouette == null:   # la brouette neuve (terrain remis en état) : un coup de lance = poser ses décors
+					_brouette = MalleDeco.new()
+					_brouette.hote = self
+					_brouette.taille = Vector2(30, 14)
+					_brouette.position = Vector2(x * TUILE + 16, y * TUILE + 8)
+					add_child(_brouette)
+	poser_decors()
+
+
+# Coup de lance sur la brouette.
+func ouvrir_menu_deco() -> void:
+	if not decors_jardin or Etat.en_dialogue:
+		return
+	if not Etat.est(Decors.DRAPEAU_MAISON):
+		Etat.annoncer("Ce terrain n'est pas encore à toi... Le vendeur t'attend sur la place.")
+		return
+	add_child(Decoration.creer(self))
+
+
+func cases_de(id: String, case: Vector2i) -> Array[Vector2i]:
+	var liste: Array[Vector2i] = []
+	var emprise: Vector2i = Decors.CATALOGUE[id]["emprise"]
+	for dx in emprise.x:
+		for dy in emprise.y:
+			liste.append(case + Vector2i(dx, dy))
+	return liste
+
+
+func decor_en(case: Vector2i) -> int:
+	return _cases_deco.get(case, -1)
+
+
+# L'image d'un morceau qui se raccorde, selon ses voisins de gauche / droite (et haut / bas pour une haie).
+func _image_raccord(id: String, c: Vector2i, familles: Dictionary) -> String:
+	if id == "portillon":
+		return "v_portillon"
+	var f: String = familles.get(c, Decors.RACCORDS.get(id, "cloture"))
+	var o: bool = familles.get(c + Vector2i.LEFT, "") == f
+	var e: bool = familles.get(c + Vector2i.RIGHT, "") == f
+	if f == "haie":
+		if o and e:
+			return "v_haie_m"
+		if e:
+			return "v_haie_g"
+		if o:
+			return "v_haie_d"
+		var vertical: bool = familles.get(c + Vector2i.UP, "") == f or familles.get(c + Vector2i.DOWN, "") == f
+		return "v_haie_m" if vertical else "v_haie_seule"
+	if o and e:
+		return "v_cloture_h"
+	if e:
+		return "v_cloture_fin_g"
+	if o:
+		return "v_cloture_fin_d"
+	return "v_cloture_poteau"
+
+
+# (Re)pose les clôtures du plan et tous les décors de jardin placés : images (de haut en bas : celles du bas recouvrent celles du haut), collisions.
+func poser_decors() -> void:
+	if _calque_jardin == null:
+		return
+	for enfant in _calque_jardin.get_children():
+		enfant.queue_free()
+	_cases_deco.clear()
+	_portillons.clear()
+	var familles := _fixes.duplicate()
+	var a_poser := []   # [case, id ("" = clôture du plan), index]
+	for c in _fixes:
+		a_poser.append([c, "", -1])
+	if decors_jardin:
+		for i in Etat.decors.size():
+			var d: Dictionary = Etat.decors[i]
+			if d["x"] < 0 or not decor_ici(i):
+				continue
+			var case := Vector2i(d["x"], d["y"])
+			for c in cases_de(d["id"], case):
+				_cases_deco[c] = i
+			if Decors.RACCORDS.has(d["id"]):
+				familles[case] = Decors.RACCORDS[d["id"]]
+			a_poser.append([case, d["id"], i])
+	a_poser.sort_custom(func(a, b): return a[0].y + _emprise(a[1]).y < b[0].y + _emprise(b[1]).y)
+	var corps := StaticBody2D.new()
+	_calque_jardin.add_child(corps)
+	for p in a_poser:
+		var case: Vector2i = p[0]
+		var id: String = p[1]
+		var emprise := _emprise(id)
+		var nom: String = Decors.CATALOGUE[id]["image"] if id != "" and not Decors.RACCORDS.has(id) else _image_raccord(id, case, familles)
+		var sprite := Sprite2D.new()
+		sprite.texture = _image(nom)
+		sprite.centered = false
+		var taille := Vector2(sprite.texture.get_size())
+		var bas_milieu := Vector2((case.x + emprise.x / 2.0) * TUILE, (case.y + emprise.y) * TUILE)
+		if id == "portillon":   # charnière à gauche : il s'ouvre en se repliant
+			sprite.offset = Vector2(0, -taille.y)
+			sprite.position = (bas_milieu - Vector2(taille.x / 2.0, 0)).round()
+			_portillons.append([sprite, bas_milieu - Vector2(0, 8), false])
+		else:
+			sprite.position = (bas_milieu - Vector2(taille.x / 2.0, taille.y)).round()
+		_calque_jardin.add_child(sprite)
+		if id != "" and Decors.CATALOGUE[id]["bloque"]:
+			for c in cases_de(id, case):
+				var forme := RectangleShape2D.new()
+				forme.size = Vector2(TUILE, TUILE)
+				var collision := CollisionShape2D.new()
+				collision.shape = forme
+				collision.position = Vector2(c * TUILE) + Vector2(TUILE, TUILE) / 2.0
+				corps.add_child(collision)
+	# l'herbe haute qui se trouve sous un décor disparaît (elle repousse si on le retire)
+	for c in _cases_deco:
+		var h = _touffes.get(c)
+		if h != null and is_instance_valid(h):
+			h.queue_free()
+		_touffes.erase(c)
+		var chaume = _chaumes.get(c)
+		if chaume != null and is_instance_valid(chaume):
+			chaume.queue_free()
+		_chaumes.erase(c)
+	lisser_hd(_calque_jardin)
+
+
+func _emprise(id: String) -> Vector2i:
+	return Vector2i.ONE if id == "" else Decors.CATALOGUE[id]["emprise"]
+
+
+# Le portillon s'ouvre (se replie sur sa charnière) quand le héros arrive tout près, et se referme derrière lui.
+func _animer_portillons() -> void:
+	if _portillons.is_empty():
+		return
+	var joueur: Node2D = null
+	for j in get_tree().get_nodes_in_group("joueur"):
+		if j.get_parent() == get_parent():   # le héros de CE monde
+			joueur = j
+	if joueur == null:
+		return
+	var local := joueur.global_position - global_position
+	for p in _portillons:
+		var sprite := p[0] as Sprite2D
+		if not is_instance_valid(sprite):
+			continue
+		var ouvert: bool = local.distance_to(p[1]) < 20.0
+		if ouvert == p[2]:
+			continue
+		p[2] = ouvert
+		sprite.create_tween().tween_property(sprite, "scale:x", 0.18 if ouvert else 1.0, 0.18).set_trans(Tween.TRANS_SINE)
+		if ouvert:
+			var flux = load(SON_PORTILLON)
+			if flux:
+				var lecteur := AudioStreamPlayer.new()
+				lecteur.stream = flux
+				lecteur.volume_db = -16.0
+				lecteur.pitch_scale = 1.35
+				add_child(lecteur)
+				lecteur.play()
+				lecteur.finished.connect(lecteur.queue_free)
+
+
+# Une case où l'on marche (sans compter les décors de jardin) ?
+func _marchable(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= 0 and c.y < layout.size() and c.x < layout[c.y].length() and not _solides.has(c)
+
+
+# Peut-on poser le décor n° `index` en `case` ? Herbe libre seulement (pas le chemin, sauf un portillon ; pas les parcelles, pas le bord de l'écran),
+# rien dessous, personne dessus, et on doit toujours pouvoir aller partout : sorties, porte de la maison, parcelles, brouette.
+func peut_poser(index: int, case: Vector2i) -> bool:
+	var id: String = Etat.decors[index]["id"]
+	var cases := cases_de(id, case)
+	for c in cases:
+		if c.x < 1 or c.y < 1 or c.x > 23 or c.y > 12 or c.y >= layout.size() or c.x >= layout[c.y].length():
+			return false
+		var sol := layout[c.y][c.x]
+		if not (sol == "." or (sol == ":" and id == "portillon")) or _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c):
+			return false
+		if _cases_deco.has(c) and _cases_deco[c] != index:
+			return false
+		for z in _zones_jardin:
+			if z.has_point(c):
+				return false
+	var corps: Array = get_tree().get_nodes_in_group("pnj") + get_tree().get_nodes_in_group("animaux")
+	var joueur := get_tree().get_first_node_in_group("joueur")
+	if joueur:
+		corps.append(joueur)
+	for n in corps:
+		if n != joueur and not is_ancestor_of(n):
+			continue
+		var pied := Vector2i(((n.global_position - global_position) / TUILE).floor())
+		if pied in cases:
+			return false
+	if not Decors.CATALOGUE[id]["bloque"]:
+		return true   # un portillon ne ferme jamais rien
+	var bloque := {}
+	for c in _cases_deco:
+		var j: int = _cases_deco[c]
+		if j != index and Decors.CATALOGUE[Etat.decors[j]["id"]]["bloque"]:
+			bloque[c] = true
+	for c in cases:
+		bloque[c] = true
+	return _tout_atteignable(bloque)
+
+
+# Depuis une sortie de l'écran, peut-on encore atteindre les autres sorties, les portes, chaque parcelle et la brouette ?
+func _tout_atteignable(bloque: Dictionary) -> bool:
+	var vitales := _vitales_jardin()
+	if vitales.is_empty():
+		return true
+	for c in vitales:
+		if bloque.has(c):
+			return false
+	var vus := _atteintes(vitales[0], bloque)
+	for c in vitales:
+		if not vus.has(c):
+			return false
+	if _brouette:   # la brouette : au moins une case voisine accessible (sinon plus moyen de reprendre ses clôtures)
+		var b := Vector2i(((_brouette.position - Vector2(16, 8)) / TUILE).round())
+		var ok := false
+		for v in [Vector2i(-1, 0), Vector2i(2, 0), Vector2i(0, -1), Vector2i(1, -1), Vector2i(0, 1), Vector2i(1, 1)]:
+			if vus.has(b + v):
+				ok = true
+		if not ok:
+			return false
+	return true
+
+
+var _vitales_cache: Array[Vector2i] = []
+
+
+# Les cases à toujours pouvoir atteindre : sorties de l'écran, portes, parcelles. On ne garde que celles qui sont reliées
+# entre elles AVANT toute décoration (un recoin du bord déjà fermé par les arbres ne compte pas).
+func _vitales_jardin() -> Array[Vector2i]:
+	if not _vitales_cache.is_empty():
+		return _vitales_cache
+	var vitales: Array[Vector2i] = []
+	for y in layout.size():
+		for x in layout[y].length():
+			var c := Vector2i(x, y)
+			if (x == 0 or y == 0 or x == layout[y].length() - 1 or y == layout.size() - 1) and _marchable(c):
+				vitales.append(c)   # une sortie
+	vitales.append_array(_cases_portes)
+	for z in _zones_jardin:
+		for y in range(z.position.y, z.end.y):
+			for x in range(z.position.x, z.end.x):
+				vitales.append(Vector2i(x, y))
+	vitales = vitales.filter(func(c): return _marchable(c))   # (un panneau planté dans une parcelle n'est pas une case à atteindre)
+	var meilleur := {}
+	var reste := vitales.duplicate()
+	while not reste.is_empty():   # le plus grand groupe de cases vitales reliées entre elles
+		var vus := _atteintes(reste[0], {})
+		var groupe := {}
+		for c in vitales:
+			if vus.has(c):
+				groupe[c] = true
+		reste = reste.filter(func(c): return not vus.has(c))
+		if groupe.size() > meilleur.size():
+			meilleur = groupe
+	for c in vitales:
+		if meilleur.has(c) and not c in _vitales_cache:
+			_vitales_cache.append(c)
+	return _vitales_cache
+
+
+# Toutes les cases où l'on peut marcher depuis `depart` (sans traverser les cases `bloque`).
+func _atteintes(depart: Vector2i, bloque: Dictionary) -> Dictionary:
+	var vus := {depart: true}
+	var file: Array[Vector2i] = [depart]
+	while not file.is_empty():
+		var c: Vector2i = file.pop_back()
+		for v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + v
+			if not vus.has(n) and _marchable(n) and not bloque.has(n):
+				vus[n] = true
+				file.append(n)
+	return vus

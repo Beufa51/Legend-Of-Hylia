@@ -1,6 +1,9 @@
 extends Node2D
 class_name Decoration
-# MODE DÉCORATION de la maison du héros : ouvert par un coup de lance sur la malle (malle_deco.gd), créé dans l'intérieur.
+# MODE DÉCORATION de la maison achetée : ouvert par un coup de lance sur la malle (malle_deco.gd), créé dans l'intérieur.
+# Le même mode sert DEHORS, dans le jardin de la propriété (clôtures, haies, portillons, massifs) : on l'ouvre en frappant la brouette.
+# Seuls les décors de l'écran comptent (`_hote.decor_ici(i)` : meubles dans la maison, décors de jardin dehors).
+# Clôtures et haies se posent EN SÉRIE : une fois un morceau posé, le suivant est déjà en main.
 # Le héros est figé ; un curseur doré se promène sur les cases de la pièce.
 #   Flèches / stick : déplacer le curseur      Espace / J / A : prendre le meuble sous le curseur, ou poser celui qu'on tient
 #   Maj / K / B : sortir de la malle le décor suivant      R / Y : ranger dans la malle (celui qu'on tient, ou celui sous le curseur)
@@ -15,7 +18,7 @@ const OR := Color(0.98, 0.84, 0.4)
 const DELAI_1 := 0.28   # secondes avant que le curseur se répète quand on garde la flèche enfoncée
 const DELAI_2 := 0.09
 
-var _interieur: Interieur
+var _hote   # l'écran décoré : Interieur (la maison) ou Exterieur (le jardin de la propriété) ; mêmes méthodes (peut_poser, decor_en, decor_ici, poser_decors...)
 var _curseur := Vector2i(12, 7)
 var _main := -1                    # décor tenu (index dans Etat.decors), -1 = main vide
 var _origine := Vector2i(-1, -1)   # d'où vient le meuble tenu (pour l'y remettre si on quitte)
@@ -29,9 +32,9 @@ var _info: Label
 var _fini := false
 
 
-static func creer(interieur: Interieur) -> Decoration:
+static func creer(hote) -> Decoration:
 	var d := Decoration.new()
-	d._interieur = interieur
+	d._hote = hote
 	return d
 
 
@@ -43,7 +46,7 @@ func _ready() -> void:
 	if joueur:
 		joueur.set_physics_process(false)
 		joueur.sprite.play("repos_" + joueur.direction)
-		_curseur = Vector2i(((joueur.global_position - _interieur.position) / Ecran.TUILE).floor()) + Vector2i(0, -1)
+		_curseur = Vector2i(((joueur.global_position - _hote.position) / Ecran.TUILE).floor()) + Vector2i(0, -1)
 	_fantome = Sprite2D.new()
 	_fantome.centered = false
 	_fantome.visible = false
@@ -66,7 +69,7 @@ func _creer_ui() -> void:
 	haut.add_theme_stylebox_override("panel", _style())
 	_ui.add_child(haut)
 	var aide := _label(Vector2(6, 1), Vector2(380, 26), 8, Color.WHITE)
-	aide.text = "Flèches : bouger   Espace : prendre / poser   Maj : décor suivant de la malle\nR : ranger dans la malle   Échap : fini"
+	aide.text = "Flèches : bouger   Espace : prendre / poser   Maj : décor suivant de %s\nR : ranger dans %s   Échap : fini" % [_hote.rangement(), _hote.rangement()]
 	haut.add_child(aide)
 	_barre = Panel.new()
 	_barre.add_theme_stylebox_override("panel", _style())
@@ -95,48 +98,75 @@ func _label(pos: Vector2, taille: Vector2, police: int, couleur: Color) -> Label
 	return l
 
 
-# Une icône par décor possédé : brillante s'il attend dans la malle, pâle s'il est déjà posé, cadre doré pour celui qu'on tient.
+# Une icône par SORTE de décor de cet écran (avec le nombre qui attend dans la malle) : brillante s'il en reste à poser, pâle sinon,
+# cadre doré pour la sorte qu'on tient. Toucher une icône = prendre le suivant de cette sorte dans la malle.
+func _sortes() -> Array:
+	var sortes := []
+	for i in Etat.decors.size():
+		if _hote.decor_ici(i) and not Etat.decors[i]["id"] in sortes:
+			sortes.append(Etat.decors[i]["id"])
+	return sortes
+
+
+func _en_reserve(id: String) -> int:
+	var n := 0
+	for i in Etat.decors.size():
+		if _hote.decor_ici(i) and Etat.decors[i]["id"] == id and Etat.decors[i]["x"] < 0 and i != _main:
+			n += 1
+	return n
+
+
 func _maj_barre() -> void:
 	for i in _icones:
 		i[0].get_parent().queue_free()
 	_icones.clear()
-	var n := Etat.decors.size()
+	var sortes := _sortes()
+	var n := sortes.size()
 	var par_rangee := 18
 	var rangees := maxi(ceili(n / float(par_rangee)), 1)
 	_barre.size = Vector2(392, 18 + rangees * 21)
 	_barre.position = Vector2(4, 224 - 4 - _barre.size.y)
-	for i in n:
-		var d: Dictionary = Etat.decors[i]
+	var tenu: String = Etat.decors[_main]["id"] if _main >= 0 else ""
+	for k in n:
+		var id: String = sortes[k]
+		var reste := _en_reserve(id)
 		var case := Panel.new()
-		case.position = Vector2(6 + (i % par_rangee) * 21, 15 + (i / par_rangee) * 21)
+		case.position = Vector2(6 + (k % par_rangee) * 21, 15 + (k / par_rangee) * 21)
 		case.size = Vector2(19, 19)
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.15, 0.16, 0.28, 0.9)
 		style.set_border_width_all(1)
-		style.border_color = OR if i == _main else Color(0.3, 0.32, 0.45)
+		style.border_color = OR if id == tenu else Color(0.3, 0.32, 0.45)
 		case.add_theme_stylebox_override("panel", style)
-		case.gui_input.connect(_clic_icone.bind(i))
+		case.gui_input.connect(_clic_icone.bind(id))
 		_barre.add_child(case)
 		var icone := TextureRect.new()
-		icone.texture = _interieur._image(Decors.CATALOGUE[d["id"]]["image"])
+		icone.texture = _hote._image(Decors.CATALOGUE[id]["image"])
 		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icone.position = Vector2(2, 2)
 		icone.size = Vector2(15, 15)
 		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icone.modulate = Color(1, 1, 1, 0.4) if d["x"] >= 0 and i != _main else Color.WHITE
+		icone.modulate = Color.WHITE if reste > 0 or id == tenu else Color(1, 1, 1, 0.4)
 		case.add_child(icone)
-		_icones.append([icone, i])
+		if reste > 1:
+			var nombre := _label(Vector2(8, 10), Vector2(11, 9), 6, Color.WHITE)
+			nombre.text = str(reste)
+			nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			nombre.add_theme_color_override("font_outline_color", Color.BLACK)
+			nombre.add_theme_constant_override("outline_size", 2)
+			case.add_child(nombre)
+		_icones.append([icone, id])
 	var dans_malle := 0
-	for d in Etat.decors:
-		if d["x"] < 0:
+	for i in Etat.decors.size():
+		if _hote.decor_ici(i) and Etat.decors[i]["x"] < 0 and i != _main:
 			dans_malle += 1
 	if _main >= 0:
-		_info.text = "En main : %s" % Decors.CATALOGUE[Etat.decors[_main]["id"]]["nom"]
+		_info.text = "En main : %s" % Decors.CATALOGUE[tenu]["nom"].replace(" (x5)", "")
 	elif n == 0:
-		_info.text = "Aucun décor. Rosine en vend au village est !"
+		_info.text = "Aucun décor. Rosine en vend dans sa boutique, sur la place !"
 	else:
-		_info.text = "Dans la malle : %d   (achète d'autres décors chez Rosine)" % dans_malle
+		_info.text = "Dans %s : %d   (achète d'autres décors chez Rosine)" % [_hote.rangement(), dans_malle]
 
 
 # --- Le curseur et le meuble tenu ----------------------------------------------------------------------
@@ -174,11 +204,11 @@ func _maj_fantome() -> void:
 		_fantome.visible = false
 		return
 	var def: Dictionary = Decors.CATALOGUE[Etat.decors[_main]["id"]]
-	_fantome.texture = _interieur._image(def["image"])
+	_fantome.texture = _hote._image(def["image"])
 	var emprise: Vector2i = def["emprise"]
 	var taille := Vector2(_fantome.texture.get_size())
 	_fantome.position = (Vector2((_curseur.x + emprise.x / 2.0) * Ecran.TUILE, (_curseur.y + emprise.y) * Ecran.TUILE) - Vector2(taille.x / 2.0, taille.y)).round()
-	var ok := _interieur.peut_poser(_main, _curseur)
+	var ok: bool = _hote.peut_poser(_main, _curseur)
 	var pulse := 0.65 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
 	_fantome.modulate = Color(0.8, 1.0, 0.8, pulse) if ok else Color(1.0, 0.45, 0.45, pulse)
 	_fantome.visible = true
@@ -188,12 +218,12 @@ func _draw() -> void:
 	var emprise := _emprise_main()
 	var coin := _curseur
 	if _main < 0:   # main vide : on encadre le meuble survolé (s'il y en a un)
-		var i := _interieur.decor_en(_curseur)
+		var i: int = _hote.decor_en(_curseur)
 		if i >= 0:
 			emprise = Decors.CATALOGUE[Etat.decors[i]["id"]]["emprise"]
 			coin = Vector2i(Etat.decors[i]["x"], Etat.decors[i]["y"])
 	var couleur := OR
-	if _main >= 0 and not _interieur.peut_poser(_main, _curseur):
+	if _main >= 0 and not _hote.peut_poser(_main, _curseur):
 		couleur = Color(1, 0.4, 0.4)
 	couleur.a = 0.6 + 0.4 * sin(Time.get_ticks_msec() / 140.0)
 	var r := Rect2(Vector2(coin * Ecran.TUILE), Vector2(emprise * Ecran.TUILE))
@@ -206,18 +236,21 @@ func _draw() -> void:
 # Espace : poser ce qu'on tient, sinon prendre ce qui est sous le curseur.
 func _action() -> void:
 	if _main >= 0:
-		if _interieur.peut_poser(_main, _curseur):
+		if _hote.peut_poser(_main, _curseur):
+			var id: String = Etat.decors[_main]["id"]
 			Etat.decors[_main]["x"] = _curseur.x
 			Etat.decors[_main]["y"] = _curseur.y
 			_main = -1
 			_origine = Vector2i(-1, -1)
+			if id in Decors.SERIES:   # clôture, haie : le morceau suivant est déjà en main
+				_main = _prochain(id)
 			_appliquer()
 			_jouer(SON_POSER)
 			_bouffee(_curseur)
 		else:
 			_jouer(SON_NON)
 		return
-	var i := _interieur.decor_en(_curseur)
+	var i: int = _hote.decor_en(_curseur)
 	if i >= 0:
 		_prendre(i)
 	else:
@@ -246,7 +279,7 @@ func _suivant() -> void:
 	var n := Etat.decors.size()
 	for k in range(1, n + 1):
 		var i := posmod(depart + k, n)
-		if Etat.decors[i]["x"] < 0:
+		if Etat.decors[i]["x"] < 0 and _hote.decor_ici(i):
 			_main = i
 			_origine = Vector2i(-1, -1)
 			_appliquer()
@@ -261,7 +294,7 @@ func _ranger() -> void:
 		_main = -1
 		_origine = Vector2i(-1, -1)
 	else:
-		var i := _interieur.decor_en(_curseur)
+		var i: int = _hote.decor_en(_curseur)
 		if i < 0:
 			_jouer(SON_NON)
 			return
@@ -273,7 +306,7 @@ func _ranger() -> void:
 
 # Le meuble tenu retourne à sa place d'origine si elle est encore libre ; sinon il reste dans la malle.
 func _relacher() -> void:
-	if _main >= 0 and _origine.x >= 0 and _interieur.peut_poser(_main, _origine):
+	if _main >= 0 and _origine.x >= 0 and _hote.peut_poser(_main, _origine):
 		Etat.decors[_main]["x"] = _origine.x
 		Etat.decors[_main]["y"] = _origine.y
 	_main = -1
@@ -281,7 +314,7 @@ func _relacher() -> void:
 
 
 func _appliquer() -> void:
-	_interieur.poser_decors()
+	_hote.poser_decors()
 	_maj_barre()
 
 
@@ -301,13 +334,13 @@ func _bouffee(case: Vector2i) -> void:
 	p.scale_amount_min = 1.0
 	p.scale_amount_max = 2.0
 	p.color = Color(0.85, 0.78, 0.65, 0.7)
-	_interieur.add_child(p)
+	_hote.add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
 
 func _emprise_pose(case: Vector2i) -> Vector2i:
-	var i := _interieur.decor_en(case)
+	var i: int = _hote.decor_en(case)
 	return Decors.CATALOGUE[Etat.decors[i]["id"]]["emprise"] if i >= 0 else Vector2i.ONE
 
 
@@ -316,7 +349,7 @@ func _fermer() -> void:
 		return
 	_fini = true
 	_relacher()
-	_interieur.poser_decors()
+	_hote.poser_decors()
 	Etat.sauver()
 	_jouer(SON_PRENDRE)
 	_ui.visible = false
@@ -359,7 +392,7 @@ func _input(event: InputEvent) -> void:
 		var ecran_pos: Vector2 = event.position
 		if _barre.get_global_rect().has_point(ecran_pos):
 			return   # (la barre gère ses propres clics)
-		var case := Vector2i((get_global_mouse_position() - _interieur.position) / Ecran.TUILE)
+		var case := Vector2i((get_global_mouse_position() - _hote.position) / Ecran.TUILE)
 		var emprise := _emprise_main()
 		_curseur = (case - (emprise - Vector2i.ONE) / 2).clamp(Vector2i(0, 0), Vector2i(24, 13))
 		get_viewport().set_input_as_handled()
@@ -369,12 +402,24 @@ func _input(event: InputEvent) -> void:
 			_ranger()
 
 
-func _clic_icone(event: InputEvent, i: int) -> void:
+func _clic_icone(event: InputEvent, id: String) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not _fini:
-		if i == _main:
+		if _main >= 0 and Etat.decors[_main]["id"] == id:
 			_ranger()
-		else:
+			return
+		var i := _prochain(id)
+		if i >= 0:
 			_prendre(i)
+		else:
+			_jouer(SON_NON)
+
+
+# Le prochain décor de cette sorte qui attend dans la malle (-1 s'il n'y en a plus).
+func _prochain(id: String) -> int:
+	for i in Etat.decors.size():
+		if i != _main and _hote.decor_ici(i) and Etat.decors[i]["id"] == id and Etat.decors[i]["x"] < 0:
+			return i
+	return -1
 
 
 func _jouer(chemin: String) -> void:

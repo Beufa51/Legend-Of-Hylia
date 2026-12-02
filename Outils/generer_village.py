@@ -39,7 +39,7 @@ def chemin(g, x0, x1, y0, y1):
 # --- Emprises des objets (même table que Scripts/exterieur.gd::OBJETS_G) : sert à retirer/fermer proprement ---
 EMPRISES = {'A': (3, 3), 'a': (3, 3), 'P': (3, 3), 'r': (1, 1), 'W': (2, 2), 'e': (2, 1), 'j': (1, 2), 'b': (1, 1), 'B': (1, 1), 'o': (1, 1),
             'x': (1, 1), 'n': (1, 1), 'u': (1, 1), 'z': (1, 1), 'C': (6, 2), 'D': (6, 2), 'V': (3, 1), 'X': (3, 1), 'E': (3, 2), 'Q': (3, 3), '~': (1, 1),
-            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1)}
+            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1)}
 NON_BLOQUANTS = set('fgw=')          # fleurs et pont : on marche dessus
 def emprise(c):
     if c in TAILLES_MAISONS: return TAILLES_MAISONS[c]
@@ -235,9 +235,10 @@ chemin(prop, 10, 24, 7, 8)                      # vers le jardin (ouest) et la m
 chemin(prop, 16, 17, 6, 6)                      # devant la porte de la maison
 bordure(prop)
 maison(prop, 'M', 14, 2)                        # la maison : porte en (16,6)
-for x in range(2, 10, 2): put(prop, 'e', (x, 2), (x, 10))   # clôture en haut et en bas du jardin (x 2 à 9)
-for y in range(3, 10): put(prop, 'z', (2, y))               # côté gauche
-put(prop, 'z', (10, 3), (10, 4), (10, 5), (10, 9))          # côté droit (entrée du jardin : rangées 6 à 8)
+# clôture du jardin : lettre # = clôture de bois RACCORDÉE (planche Gemini, Outils/traiter_clotures.py), comme celles que le joueur pose
+for x in range(2, 11): put(prop, '#', (x, 2), (x, 10))      # en haut et en bas du jardin (x 2 à 10, coins compris)
+for y in range(3, 10): put(prop, '#', (2, y))               # côté gauche
+put(prop, '#', (10, 3), (10, 4), (10, 5), (10, 9))          # côté droit (entrée du jardin : rangées 6 à 8)
 put(prop, 'W', (13, 10)); put(prop, 'o', (19, 9), (21, 9)); put(prop, 'x', (22, 10))
 put(prop, 'n', (9, 6))                                       # panneau du jardin
 put(prop, 'f', (18, 8), (20, 6), (22, 6), (13, 6), (14, 9)); put(prop, 'g', (19, 6), (21, 8), (12, 9)); put(prop, 'w', (18, 9), (23, 8), (15, 6))
@@ -648,7 +649,7 @@ ecrans = [
     ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (-1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop,
+    ('Propriete', (-1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
         'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'pnjs': pnjs_place, 'passages': ferme_place}),

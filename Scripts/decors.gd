@@ -57,6 +57,11 @@ const CATALOGUE := {
 	"rosette": {"nom": "Rosette de ruban", "image": "v_rosette", "emprise": Vector2i(1, 2), "bloque": false, "prix": 20, "max": 3, "texte": "Pour les grands jours de victoire."},
 	"rubans_mur": {"nom": "Panneau des rubans", "image": "v_rubans_mur", "emprise": Vector2i(3, 2), "bloque": false, "prix": 45, "max": 1, "texte": "Bronze, argent, or : tes rubans de mini-jeux."},
 	"vitrine": {"nom": "Vitrine en verre", "image": "v_vitrine", "emprise": Vector2i(2, 3), "bloque": true, "prix": 80, "max": 1, "texte": "Pour exposer tes plus belles médailles."},
+	# DÉCORS DU JARDIN (posés dans la PROPRIÉTÉ, rangés dans la BROUETTE ; images : Outils/traiter_clotures.py). « lot » = pièces livrées par achat.
+	"cloture_bois": {"nom": "Clôture de bois (x5)", "image": "v_cloture_h", "emprise": Vector2i(1, 1), "bloque": true, "prix": 10, "max": 80, "lot": 5, "lieu": "jardin", "texte": "5 morceaux de clôture. Pose-les côte à côte : ils se raccordent tout seuls."},
+	"haie": {"nom": "Haie taillée (x5)", "image": "v_haie_m", "emprise": Vector2i(1, 1), "bloque": true, "prix": 15, "max": 80, "lot": 5, "lieu": "jardin", "texte": "5 morceaux de haie bien taillée, pour border le jardin."},
+	"portillon": {"nom": "Portillon", "image": "v_portillon", "emprise": Vector2i(1, 1), "bloque": false, "prix": 12, "max": 4, "lieu": "jardin", "texte": "Une petite porte dans ta clôture : elle s'ouvre toute seule devant toi."},
+	"massif_fleurs": {"nom": "Massif de fleurs", "image": "v_massif_fleurs", "emprise": Vector2i(3, 1), "bloque": true, "prix": 20, "max": 6, "lieu": "jardin", "texte": "Un massif fleuri, déjà planté. Les papillons vont adorer."},
 	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ta lance pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
 }
 
@@ -67,15 +72,29 @@ const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_
 const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
 const ACTIFS := ["lit_bleu"]   # réagissent au coup de lance (voir interieur.gd::utiliser_decor)
 const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
+const JARDIN := ["cloture_bois", "haie", "portillon", "massif_fleurs"]   # se posent dehors, dans la propriété
+const RACCORDS := {"cloture_bois": "cloture", "portillon": "cloture", "haie": "haie"}   # morceaux qui se raccordent à leurs voisins de la même famille
+const SERIES := ["cloture_bois", "haie"]   # en les posant, on reprend aussitôt le morceau suivant (on « trace » une clôture)
 const MAX_BOUQUETS := 6   # bouquets cueillis au jardin (décor « vase_fleurs ») qu'on peut avoir en tout
+
+
+static func est_jardin(id: String) -> bool:
+	return id in JARDIN
+
+
+# Pièces livrées par achat (5 morceaux de clôture...).
+static func lot(id: String) -> int:
+	return int(CATALOGUE[id].get("lot", 1))
 
 
 static func est_mural(id: String) -> bool:
 	return id in MURAUX
 
 
-# Rayon de la boutique : "plante", "mural", "tapis" ou "meuble".
+# Rayon de la boutique : "plante", "mural", "tapis", "jardin" ou "meuble".
 static func categorie(id: String) -> String:
+	if id in JARDIN:
+		return "jardin"
 	if id in PLANTES:
 		return "plante"
 	if id in MURAUX:
@@ -100,7 +119,7 @@ const ORDRE := ["pot", "cactus", "seau", "sac_grains", "foin", "chaise", "panier
 	"vase_fleurs", "tournesol_seau", "tonneau", "tonneau_pommes", "banc", "herbes", "rosette", "lanterne_murale", "fougere_suspendue", "enseigne", "tableau_colline",
 	"tapis_rouge", "ficus", "tapis_bleu", "tableau_fruits", "etagere_murale", "table_ronde", "balance_marchand", "tapis_rond", "banniere", "tableau_coq", "bouclier_coq",
 	"carte", "coffre", "epees_croisees", "bonsai", "etagere", "presentoir", "peau_ours", "horloge", "etagere_graines", "mannequin", "rubans_mur", "etagere_bocaux",
-	"table", "etal_fruits", "armoire", "comptoir", "ratelier", "lit_bleu", "vitrine"]
+	"table", "etal_fruits", "armoire", "comptoir", "ratelier", "lit_bleu", "vitrine", "cloture_bois", "portillon", "haie", "massif_fleurs"]
 
 # PEINTURE de la maison (menu de la malle) : couleur (teinte appliquée par shader en gardant les détails du bois) et force du mélange.
 const COULEURS_MURS := [

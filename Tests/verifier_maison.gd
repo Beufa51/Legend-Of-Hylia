@@ -386,5 +386,90 @@ func _ready() -> void:
 	_verifier(Etat.graines == {"navet": 2}, "graines relues de la sauvegarde (inconnues ignorées)")
 	_verifier(Etat.jardin.has("3,4") and Etat.jardin["3,4"]["graine"] == "carotte" and Etat.peinture["murs"] == 4 and Etat.peinture["sol"] == 1, "jardin et peinture relus de la sauvegarde")
 
+	await _tester_jardin_deco()
+
 	print("=== TOUT EST BON ===" if _erreurs == 0 else "=== %d ÉCHEC(S) ===" % _erreurs)
 	get_tree().quit(1 if _erreurs > 0 else 0)
+
+
+# --- CLÔTURES ET HAIES DU JARDIN (propriété) : achat par lot, brouette, pose en série, raccords, portillon, chemins gardés ---
+func _tester_jardin_deco() -> void:
+	print("--- décors du jardin ---")
+	Etat.decors = []
+	Etat.poser("terrain_nettoye")
+	Etat.poser(Decors.DRAPEAU_MAISON)
+	Etat.rubis = 500
+	var monde: Node = load("res://Scenes/village.tscn").instantiate()
+	add_child(monde)
+	await get_tree().create_timer(0.5).timeout
+	var boutique: Boutique = null
+	for n in monde.get_children():
+		if n is Boutique:
+			boutique = n
+	boutique.ouvrir()
+	boutique._rayon = Boutique.RAYONS.find(["Jardin", "jardin"])
+	boutique._choix = boutique._articles().find("cloture_bois")
+	boutique._acheter()
+	_verifier(Decors.nombre("cloture_bois") == 5 and Etat.rubis == 490, "un lot de clôture = 5 morceaux pour 10 rubis")
+	boutique._choix = boutique._articles().find("portillon")
+	boutique._acheter()
+	boutique.fermer()
+	await get_tree().create_timer(0.3).timeout
+	var prop: Exterieur = _ecran(monde, "Propriete")
+	_verifier(prop.decors_jardin and prop._brouette != null, "la propriété a sa brouette à décors")
+	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
+	_verifier(maison._malle != null and not maison.decor_ici(_index("cloture_bois")), "la maison ignore les décors du jardin")
+	_verifier(prop._fixes.size() > 20 and prop._calque_jardin.get_child_count() > 20, "la clôture du jardin (lettre #) est dessinée (%d morceaux)" % prop._fixes.size())
+	_verifier(prop._image_raccord("", Vector2i(4, 2), prop._fixes) == "v_cloture_h" and prop._image_raccord("", Vector2i(2, 5), prop._fixes) == "v_cloture_poteau", "les morceaux de la clôture du plan se raccordent")
+	monde.joueur.global_position = prop.global_position + Vector2(20 * 16 + 8, 11 * 16 + 8)
+	prop._brouette.frapper()
+	await get_tree().process_frame
+	var deco: Decoration = null
+	for n in prop.get_children():
+		if n is Decoration:
+			deco = n
+	_verifier(deco != null and deco._main >= 0, "un coup de lance sur la brouette ouvre la pose, un décor en main")
+	if deco == null:
+		return
+	deco._main = deco._prochain("cloture_bois")
+	_verifier(not prop.peut_poser(deco._main, Vector2i(14, 7)), "pas de clôture sur le chemin")
+	_verifier(not prop.peut_poser(deco._main, Vector2i(5, 5)), "pas de clôture sur les parcelles")
+	for x in range(3, 8):
+		deco._curseur = Vector2i(x, 1)
+		deco._action()
+	var posees := 0
+	for d in Etat.decors:
+		if d["id"] == "cloture_bois" and d["x"] >= 0:
+			posees += 1
+	_verifier(posees == 5, "5 morceaux posés d'affilée (pose en série) : %d" % posees)
+	_verifier(prop._image_raccord("cloture_bois", Vector2i(3, 1), _familles(prop)) == "v_cloture_fin_g" and prop._image_raccord("cloture_bois", Vector2i(5, 1), _familles(prop)) == "v_cloture_h" and prop._image_raccord("cloture_bois", Vector2i(7, 1), _familles(prop)) == "v_cloture_fin_d", "les clôtures posées se raccordent (bouts, milieu)")
+	_verifier(prop.position_bloquee(prop.position + Vector2(5 * 16 + 8, 1 * 16 + 8)), "une clôture posée bloque le passage")
+	# boucher l'entrée du jardin (colonne 10, rangées 6 à 8) rendrait les parcelles inaccessibles : refusé
+	_verifier(prop._tout_atteignable({}) and not prop._tout_atteignable({Vector2i(10, 6): true, Vector2i(10, 7): true, Vector2i(10, 8): true}), "on ne peut jamais fermer l'accès aux parcelles")
+	var ig := _index("portillon")
+	_verifier(prop.peut_poser(ig, Vector2i(10, 7)), "un portillon peut se poser sur le chemin, à l'entrée du jardin")
+	Etat.decors[ig]["x"] = 10
+	Etat.decors[ig]["y"] = 7
+	prop.poser_decors()
+	_verifier(prop._portillons.size() == 1, "le portillon est posé")
+	deco._fermer()
+	await get_tree().create_timer(0.3).timeout
+	monde._teleporter(prop)
+	monde.joueur.global_position = prop.global_position + Vector2(11 * 16 + 4, 7 * 16 + 8)
+	await get_tree().create_timer(0.4).timeout
+	_verifier(prop._portillons[0][2] and prop._portillons[0][0].scale.x < 0.5, "le portillon s'ouvre devant le héros")
+	monde.joueur.global_position = prop.global_position + Vector2(16 * 16, 7 * 16 + 8)
+	await get_tree().create_timer(0.4).timeout
+	_verifier(not prop._portillons[0][2] and prop._portillons[0][0].scale.x > 0.9, "il se referme derrière lui")
+	_verifier(not Etat.en_dialogue, "le mode décoration du jardin se referme")
+	monde.queue_free()
+	await get_tree().process_frame
+
+
+func _familles(prop: Exterieur) -> Dictionary:
+	var f: Dictionary = prop._fixes.duplicate()
+	for i in Etat.decors.size():
+		var d: Dictionary = Etat.decors[i]
+		if d["x"] >= 0 and Decors.RACCORDS.has(d["id"]):
+			f[Vector2i(d["x"], d["y"])] = Decors.RACCORDS[d["id"]]
+	return f

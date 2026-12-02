@@ -167,7 +167,7 @@ func _construire() -> void:
 				if c == "Z":   # la malle : un corps à part, qui réagit au coup de lance
 					_malle = MalleDeco.new()
 					_malle.position = Vector2(x, y) * TUILE + Vector2(emprise * TUILE) / 2.0
-					_malle.interieur = self
+					_malle.hote = self
 					add_child(_malle)
 	_calque_decors = Node2D.new()
 	add_child(_calque_decors)
@@ -216,15 +216,24 @@ func _def(id: String) -> Dictionary:
 	return Decors.CATALOGUE[id]
 
 
+# Le décor n° i se pose-t-il ici ? (les décors du JARDIN se posent dehors, dans la propriété : la maison les ignore)
+func decor_ici(i: int) -> bool:
+	return not Decors.est_jardin(Etat.decors[i]["id"])
+
+
+func rangement() -> String:
+	return "la malle"
+
+
 # (Re)pose tous les décors du joueur : images alignées comme les meubles (centrées sur l'emprise, posées en bas), + collisions.
 func poser_decors() -> void:
 	for calque in [_calque_tapis, _calque_murs, _calque_decors]:
 		for enfant in calque.get_children():
 			enfant.queue_free()
 	var places := []
-	for d in Etat.decors:
-		if d["x"] >= 0:
-			places.append(d)
+	for i in Etat.decors.size():
+		if Etat.decors[i]["x"] >= 0 and decor_ici(i):
+			places.append(Etat.decors[i])
 	places.sort_custom(func(a, b): return a["y"] + _def(a["id"])["emprise"].y < b["y"] + _def(b["id"])["emprise"].y)
 	for d in places:
 		var def := _def(d["id"])
@@ -359,7 +368,7 @@ func decor_en(case: Vector2i) -> int:
 	var tapis := -1
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
-		if d["x"] >= 0 and case in cases_de(d["id"], Vector2i(d["x"], d["y"])):
+		if d["x"] >= 0 and decor_ici(i) and case in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 			if _def(d["id"])["bloque"]:
 				return i
 			tapis = i
@@ -439,7 +448,7 @@ func _ranger_murs_mal_places() -> void:
 	var change := false
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
-		if d["x"] >= 0 and Decors.est_mural(d["id"]) and not _mur_libre(i, cases_de(d["id"], Vector2i(d["x"], d["y"]))):
+		if d["x"] >= 0 and decor_ici(i) and Decors.est_mural(d["id"]) and not _mur_libre(i, cases_de(d["id"], Vector2i(d["x"], d["y"]))):
 			d["x"] = -1
 			d["y"] = -1
 			change = true
@@ -482,7 +491,7 @@ func _mur_libre(index: int, cases: Array[Vector2i]) -> bool:
 			return false
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
-		if i != index and d["x"] >= 0 and Decors.est_mural(d["id"]):
+		if i != index and d["x"] >= 0 and decor_ici(i) and Decors.est_mural(d["id"]):
 			for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 				if c in cases:
 					return false
@@ -494,7 +503,7 @@ func _cases_decors(sauf: int) -> Dictionary:
 	var occupe := {}
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
-		if i != sauf and d["x"] >= 0 and _def(d["id"])["bloque"]:
+		if i != sauf and d["x"] >= 0 and decor_ici(i) and _def(d["id"])["bloque"]:
 			for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 				occupe[c] = true
 	return occupe
@@ -514,7 +523,7 @@ func peut_poser(index: int, case: Vector2i) -> bool:
 	if not def["bloque"]:   # un tapis : seulement pas sur un autre tapis
 		for i in Etat.decors.size():
 			var d: Dictionary = Etat.decors[i]
-			if i != index and d["x"] >= 0 and not _def(d["id"])["bloque"] and not Decors.est_mural(d["id"]):
+			if i != index and d["x"] >= 0 and decor_ici(i) and not _def(d["id"])["bloque"] and not Decors.est_mural(d["id"]):
 				for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 					if c in cases:
 						return false
