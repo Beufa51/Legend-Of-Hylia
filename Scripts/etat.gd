@@ -58,7 +58,36 @@ const ANCIENNE_GRILLE_VILLAGE := {
 const VILLAGE := "res://Scenes/village.tscn"
 
 
+# Godot ne relie pas toujours la manette aux actions des menus (ui_accept, ui_up...) : on les ajoute nous-mêmes (A = valider, B = retour, croix / stick = naviguer).
+# Sans ça, l'écran titre et tous les boutons du jeu restaient muets à la manette.
+func _completer_manette() -> void:
+	var boutons := {"ui_accept": [JOY_BUTTON_A], "ui_cancel": [JOY_BUTTON_B], "ui_up": [JOY_BUTTON_DPAD_UP], "ui_down": [JOY_BUTTON_DPAD_DOWN],
+		"ui_left": [JOY_BUTTON_DPAD_LEFT], "ui_right": [JOY_BUTTON_DPAD_RIGHT]}
+	for action in boutons:
+		for b in boutons[action]:
+			var present := false
+			for e in InputMap.action_get_events(action):
+				if e is InputEventJoypadButton and e.button_index == b:
+					present = true
+			if not present:
+				var ev := InputEventJoypadButton.new()
+				ev.button_index = b
+				InputMap.action_add_event(action, ev)
+	var axes := {"ui_up": [JOY_AXIS_LEFT_Y, -1.0], "ui_down": [JOY_AXIS_LEFT_Y, 1.0], "ui_left": [JOY_AXIS_LEFT_X, -1.0], "ui_right": [JOY_AXIS_LEFT_X, 1.0]}
+	for action in axes:
+		var present := false
+		for e in InputMap.action_get_events(action):
+			if e is InputEventJoypadMotion and e.axis == axes[action][0] and signf(e.axis_value) == signf(axes[action][1]):
+				present = true
+		if not present:
+			var ev := InputEventJoypadMotion.new()
+			ev.axis = axes[action][0]
+			ev.axis_value = axes[action][1]
+			InputMap.action_add_event(action, ev)
+
+
 func _ready() -> void:
+	_completer_manette()
 	Reglages.demarrer()   # volumes du joueur (bus « Musique »)
 	charger()
 	drapeau_change.connect(_equipement_obtenu)
@@ -282,8 +311,9 @@ func charger(chemin := FICHIER) -> void:
 	for d in donnees.get("decors", []):   # (le JSON rend des nombres à virgule : on les remet en entiers)
 		if d is Dictionary and Decors.CATALOGUE.has(str(d.get("id", ""))):
 			var ligne := {"id": str(d["id"]), "x": int(d.get("x", -1)), "y": int(d.get("y", -1))}
-			if d.get("m", false):   # (meuble tourné)
-				ligne["m"] = true
+			var r := Decors.rot(d)   # (orientation du meuble : 0 = de face, 1 à 3 = tourné ; l'ancien « m » = 1)
+			if r != 0:
+				ligne["r"] = r
 			decors.append(ligne)
 	graines = {}
 	for id in donnees.get("graines", {}):

@@ -178,9 +178,9 @@ func _ready() -> void:
 	_verifier(maison.hauteur_sur_table(iv) > 0 and maison.decor_en(Vector2i(14, 8)) == iv, "le vase est sur la table et se choisit avant elle")
 	_verifier(not maison._cases_decors(-1).has(Vector2i(14, 7)), "un objet sur la table n'occupe pas le sol")
 	_verifier(maison.objets_sur(it) == [iv], "la table sait ce qu'elle porte")
-	Etat.decors[iv]["m"] = true
+	Etat.decors[iv]["r"] = 1
 	maison.poser_decors()
-	_verifier(Etat.decors[iv]["m"] == true, "le meuble peut être tourné (retourné)")
+	_verifier(Decors.rot(Etat.decors[iv]) == 1 and Decors.vue(Etat.decors[iv]["id"], 1)["flip"], "le meuble peut être tourné (retourné)")
 	Etat.decors.remove_at(ich)
 	Etat.decors.remove_at(iv)
 	Etat.decors.remove_at(it)
@@ -425,7 +425,7 @@ func _ready() -> void:
 	_verifier(Etat.graines == {"navet": 2}, "graines relues de la sauvegarde (inconnues ignorées)")
 	_verifier(Etat.jardin.has("3,4") and Etat.jardin["3,4"]["graine"] == "carotte" and Etat.peinture["murs"] == 4 and Etat.peinture["sol"] == 1, "jardin et peinture relus de la sauvegarde")
 
-	_verifier(Etat.decors[0].get("m", false) == true, "un meuble tourné reste tourné après rechargement")
+	_verifier(Decors.rot(Etat.decors[0]) == 1, "un meuble tourné (ancienne clé m) reste tourné après rechargement")
 	_verifier(Etat.papiers == [0, 3], "papiers peints possédés relus (le crème d'office, inconnus et doublons ignorés)")
 
 	await _tester_jardin_deco()
@@ -603,9 +603,36 @@ func _tester_cosy() -> void:
 	await get_tree().create_timer(0.4).timeout
 	Etat.en_dialogue = false
 	Etat.en_menu = false
+	await _tester_rotation(maison)
 	await _tester_manette(maison)
 	monde.queue_free()
 	await get_tree().process_frame
+
+
+# --- ROTATION dans tous les sens : tapis qui pivotent, meubles à plusieurs vues, repli en miroir ---
+func _tester_rotation(maison: Interieur) -> void:
+	print("--- rotation ---")
+	_verifier(Decors.orientations("tapis_grand") == [0, 1, 2, 3], "un tapis a 4 orientations")
+	_verifier(Decors.vue("tapis_grand", 1)["emprise"] == Vector2i(3, 6) and Decors.vue("tapis_grand", 1)["rot"] == 90.0, "un tapis tourné d'un quart de tour : emprise 3x6, image pivotée")
+	_verifier(Decors.vue("tapis_grand", 2)["emprise"] == Vector2i(6, 3) and Decors.vue("tapis_grand", 3)["rot"] == 270.0, "de dos = même emprise, côté gauche = 270°")
+	_verifier(Decors.orientations("canape") == [0, 1], "un meuble sans autres vues : de face ou en miroir")
+	Decors._vues_existantes["v_canape_r1"] = true   # (on fait comme si l'image du côté droit existait)
+	Decors._vues_existantes["v_canape_r3"] = true
+	_verifier(Decors.orientations("canape") == [0, 1, 3], "avec 2 images de côté : face, côté droit, côté gauche")
+	_verifier(Decors.vue("canape", 1)["image"] == "v_canape_r1" and Decors.vue("canape", 1)["emprise"] == Vector2i(2, 4), "de côté : l'image du côté et l'emprise retournée (2x4)")
+	_verifier(Decors.orientation_suivante("canape", 0, -1) == 3 and Decors.orientation_suivante("canape", 3, 1) == 0, "tourner dans les 2 sens fait le tour")
+	Decors._vues_existantes.erase("v_canape_r1")
+	Decors._vues_existantes.erase("v_canape_r3")
+	# un tapis posé : tourné, il occupe d'autres cases
+	Etat.decors = [{"id": "tapis_moyen", "x": 8, "y": 6, "r": 1}]
+	maison.poser_decors()
+	var cases := maison.cases_de("tapis_moyen", Vector2i(8, 6), 1)
+	_verifier(cases.size() == 10 and Vector2i(9, 10) in cases and not Vector2i(12, 6) in cases, "un tapis tourné couvre 2 x 5 cases")
+	_verifier(maison.decor_en(Vector2i(9, 10)) == 0 and maison.decor_en(Vector2i(12, 6)) == -1, "le curseur retrouve le tapis tourné")
+	_verifier(maison._calque_tapis.get_child_count() == 1 and absf(maison._calque_tapis.get_child(0).rotation_degrees - 90.0) < 0.1, "l'image du tapis est pivotée")
+	maison.appliquer_peinture()
+	Etat.decors = []
+	maison.poser_decors()
 
 
 # --- MANETTE dans le mode décoration : A prendre / poser, B ranger (ou quitter), Y / RB malle, X / LB tourner, LB / RB rayons de la grille ---
@@ -618,6 +645,7 @@ func _bouton(index: int) -> InputEventJoypadButton:
 
 func _tester_manette(maison: Interieur) -> void:
 	print("--- manette ---")
+	_verifier(InputMap.event_is_action(_bouton(JOY_BUTTON_A), "ui_accept") and InputMap.event_is_action(_bouton(JOY_BUTTON_B), "ui_cancel") and InputMap.event_is_action(_bouton(JOY_BUTTON_DPAD_DOWN), "ui_down"), "la manette pilote les boutons des menus (A valider, B retour, croix) : l'écran titre répond")
 	Etat.decors = [{"id": "canape", "x": -1, "y": -1}, {"id": "fauteuil_osier", "x": 10, "y": 8}]
 	maison.poser_decors()
 	maison.ouvrir_decoration()
@@ -640,9 +668,9 @@ func _tester_manette(maison: Interieur) -> void:
 	deco._curseur = Vector2i(10, 8)
 	var i_fauteuil := 1
 	deco._input(_bouton(JOY_BUTTON_X))
-	_verifier(bool(Etat.decors[i_fauteuil].get("m", false)), "X : tourne le meuble sous le curseur")
+	_verifier(Decors.rot(Etat.decors[i_fauteuil]) == 1, "X : tourne le meuble sous le curseur")
 	deco._input(_bouton(JOY_BUTTON_LEFT_SHOULDER))
-	_verifier(not bool(Etat.decors[i_fauteuil].get("m", false)), "LB : tourne aussi")
+	_verifier(Decors.rot(Etat.decors[i_fauteuil]) == 0, "LB : tourne dans l autre sens")
 	_verifier(deco._pad and deco._aide.text.contains("A : prendre"), "l'aide du haut passe aux touches de la manette")
 	deco._input(_bouton(JOY_BUTTON_B))
 	_verifier(Etat.decors[i_fauteuil]["x"] == -1, "B : range le meuble sous le curseur dans la malle")
