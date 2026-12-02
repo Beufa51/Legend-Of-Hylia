@@ -292,10 +292,15 @@ func _creer_decor() -> void:
 		if layout[c.y][c.x] == "C" or layout[c.y][c.x] == "D":
 			move_child(_objets[c], premier)
 	# Touffes d'herbe, une fois les objets posés (jamais sous un objet)
+	var interdites := _cases_des_champs()
 	for y in layout.size():
 		for x in layout[y].length():
 			if _touffe_ici(x, y):
 				_poser_sprite(TOUFFES_G[(x * 7 + y * 3) % TOUFFES_G.size()], Vector2i(x, y), Vector2i.ONE, 0.2)
+			else:
+				var deco := _deco_ici(x, y, interdites)
+				if deco != "":
+					_poser_sprite(deco, Vector2i(x, y), Vector2i.ONE)
 
 
 # Le sol : herbe (couleurs joyeuses, images Gemini/code) avec quelques touffes, et chemin de terre là où il y a « : ».
@@ -670,6 +675,41 @@ func _poser_region(fichier: String, region: Rect2i, cellule: Vector2i, balance :
 		sprite.position += Vector2(taille.x / 2.0, taille.y)
 		_plantes.append([sprite, balance, sprite.position.x * 0.025, sprite.position.x])
 	add_child(sprite)
+
+
+# Petits décors d'herbe (fleurs, clochettes, brindilles, pierres plates : planche GRASS+, Outils/traiter_decor_grass_plus.py) :
+# ~1 case d'herbe libre sur 7, pas sur un chemin, un objet, une touffe ni un champ d'herbe / un jardin. Calcul fixe (pas de hasard).
+const DECORS_GP := ["v_gp_fleur_1", "v_gp_fleur_2", "v_gp_fleur_3", "v_gp_fleur_4", "v_gp_cloche_1", "v_gp_cloche_2", "v_gp_cloche_3",
+		"v_gp_brindille_1", "v_gp_brindille_2", "v_gp_brindille_3", "v_gp_pierre_1", "v_gp_pierre_2", "v_gp_fleur_1", "v_gp_fleur_3", "v_gp_buisson_fleuri"]
+
+
+@warning_ignore("integer_division")
+func _deco_ici(x: int, y: int, interdites: Dictionary) -> String:
+	var h := absi(x * 53 + y * 29 + grille.x * 7 + grille.y * 11)
+	if h % 7 != 4 or layout[y][x] != "." or _couvertes.has(Vector2i(x, y)) or interdites.has(Vector2i(x, y)):
+		return ""
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if _est_chemin(x + d.x, y + d.y):
+			return ""
+	return DECORS_GP[(h / 7) % DECORS_GP.size()]
+
+
+# Cases des champs d'herbe (export `herbes`) et des jardins (export `jardin`) : pas de décor dessous.
+func _cases_des_champs() -> Dictionary:
+	var cases := {}
+	for ligne in herbes:
+		var t := ligne.strip_edges().split(" ", false)
+		if t.size() == 4:
+			for yy in range(int(t[1]), int(t[1]) + int(t[3])):
+				for xx in range(int(t[0]), int(t[0]) + int(t[2])):
+					cases[Vector2i(xx, yy)] = true
+	for ligne in jardin:
+		var t2 := ligne.strip_edges().split(" ", false)
+		if t2.size() == 4:
+			for yy in range(int(t2[1]), int(t2[1]) + int(t2[3])):
+				for xx in range(int(t2[0]), int(t2[0]) + int(t2[2])):
+					cases[Vector2i(xx, yy)] = true
+	return cases
 
 
 # Une touffe d'herbe ici ? Sur ~1 case d'herbe sur 6, pas sous un objet ni au bord d'un chemin (calcul fixe, pas de hasard).
