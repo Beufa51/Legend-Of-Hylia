@@ -7,8 +7,10 @@ class_name Decoration
 # Clôtures et haies se posent EN SÉRIE : une fois un morceau posé, le suivant est déjà en main.
 # Le héros est figé ; un curseur doré se promène sur les cases de la pièce.
 #   Flèches / stick : déplacer le curseur      Espace / J / A : prendre le meuble sous le curseur, ou poser celui qu'on tient
-#   Maj / K / B : ouvrir la malle (le meuble tenu y retourne)      R / Y : TOURNER (retourner) le meuble tenu ou survolé
-#   Suppr / X : ranger dans la malle (celui qu'on tient, ou celui sous le curseur)      Échap / Start : fini
+#   Maj / K : ouvrir la malle (le meuble tenu y retourne)      R : TOURNER (retourner) le meuble tenu ou survolé
+#   Suppr / X : ranger dans la malle (celui qu'on tient, ou celui sous le curseur)      Échap : fini
+# MANETTE : stick / croix = curseur ; A = prendre / poser ; Y ou RB = malle ; X ou LB = tourner ;
+#   B = ranger (le meuble tenu ou survolé ; main vide et rien sous le curseur : on quitte) ; Start = fini.
 # Les PETITS OBJETS (vase, lanterne, pot de fleurs...) se posent aussi SUR une table : amène le curseur sur le plateau.
 # Souris / doigt : toucher une case = y aller + prendre/poser ; boutons « Malle », « Tourner », « Fini » en bas ; clic droit = tourner.
 # Un meuble se pose sur le sol libre, jamais sur la porte, le joueur, un habitant ni une « case vitale » (voir interieur.gd::peut_poser).
@@ -31,6 +33,8 @@ var _direction_tenue := Vector2i.ZERO
 var _ui: CanvasLayer
 var _barre: Panel
 var _info: Label
+var _aide: Label                   # le bandeau d'aide du haut (change selon qu'on joue au clavier ou à la manette)
+var _pad := false                  # la dernière touche venait d'une manette
 var _icone_main: TextureRect
 var _grille: GrilleDecors
 var _note := ""                    # petit message temporaire (« les objets posés dessus sont rangés »)
@@ -65,6 +69,17 @@ func _ready() -> void:
 
 # --- Interface (bandeau d'aide en haut, barre « main + boutons » en bas) ---------------------------------
 
+# Le texte d'aide du haut : les touches du clavier, ou celles de la manette si c'est elle qu'on vient d'utiliser.
+func _maj_aide() -> void:
+	if _aide == null:
+		return
+	var peut_tourner: bool = _hote is Interieur
+	if _pad:
+		_aide.text = "Stick : bouger   A : prendre / poser   Y : %s%s\nB : ranger (ou quitter)   Start : fini" % [_hote.rangement(), ("   X : tourner" if peut_tourner else "")]
+	else:
+		_aide.text = "Flèches : bouger   Espace : prendre / poser   Maj : %s%s\nSuppr : ranger   Échap : fini" % [_hote.rangement(), ("   R : tourner" if peut_tourner else "")]
+
+
 func _creer_ui() -> void:
 	_ui = CanvasLayer.new()
 	_ui.layer = 5
@@ -74,10 +89,10 @@ func _creer_ui() -> void:
 	haut.size = Vector2(392, 29)
 	haut.add_theme_stylebox_override("panel", _style())
 	_ui.add_child(haut)
-	var aide := _label(Vector2(6, 1), Vector2(380, 26), 8, Color.WHITE)
 	var peut_tourner: bool = _hote is Interieur
-	aide.text = "Flèches : bouger   Espace : prendre / poser   Maj : %s%s\nSuppr : ranger   Échap : fini" % [_hote.rangement(), ("   R : tourner" if peut_tourner else "")]
-	haut.add_child(aide)
+	_aide = _label(Vector2(6, 1), Vector2(380, 26), 8, Color.WHITE)
+	haut.add_child(_aide)
+	_maj_aide()
 	_barre = Panel.new()
 	_barre.add_theme_stylebox_override("panel", _style())
 	_barre.size = Vector2(392, 28)
@@ -192,7 +207,8 @@ func _ouvrir_malle() -> void:
 	_note = ""
 	_grille = GrilleDecors.ouvrir(self, "Ma malle", RAYONS_MALLE, _entrees_malle(), {
 		"vide": "La malle est vide. Rosine vend des meubles et des plantes dans sa boutique, sur la place !",
-		"aide": "Flèches : choisir    Espace : prendre en main    Maj / R : rayon    Échap : retour"})
+		"aide": "Flèches : choisir    Espace : prendre en main    Maj / R : rayon    Échap : retour",
+		"aide_pad": "Croix : choisir    A : prendre en main    LB / RB : rayon    B : retour"})
 	_grille.confirme.connect(_prendre_sorte)
 	_grille.ferme.connect(_fermer_malle)
 	_jouer(SON_PRENDRE)
@@ -438,7 +454,31 @@ func _exit_tree() -> void:
 func _input(event: InputEvent) -> void:
 	if _fini or (_grille != null and is_instance_valid(_grille)):
 		return   # (la grille de la malle gère ses propres touches)
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	if (event is InputEventJoypadButton and event.pressed) != _pad and (event is InputEventJoypadButton or (event is InputEventKey and event.pressed) or event is InputEventMouseButton):
+		_pad = event is InputEventJoypadButton
+		_maj_aide()
+	if event is InputEventJoypadButton and event.pressed:   # MANETTE : A prendre / poser, B ranger, X / LB tourner, Y / RB malle
+		var gere := true
+		match event.button_index:
+			JOY_BUTTON_A:
+				_action()
+			JOY_BUTTON_B:
+				if _main >= 0 or _hote.decor_en(_curseur) >= 0:
+					_ranger()
+				else:
+					_fermer()
+			JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER:
+				_tourner()
+			JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER:
+				_ouvrir_malle()
+			JOY_BUTTON_START:
+				_fermer()
+			_:
+				gere = false
+		if gere:
+			get_viewport().set_input_as_handled()
+			return
+	if Etat.annule(event):
 		get_viewport().set_input_as_handled()
 		_fermer()
 	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept"):

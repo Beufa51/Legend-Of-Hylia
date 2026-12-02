@@ -603,5 +603,62 @@ func _tester_cosy() -> void:
 	await get_tree().create_timer(0.4).timeout
 	Etat.en_dialogue = false
 	Etat.en_menu = false
+	await _tester_manette(maison)
 	monde.queue_free()
 	await get_tree().process_frame
+
+
+# --- MANETTE dans le mode décoration : A prendre / poser, B ranger (ou quitter), Y / RB malle, X / LB tourner, LB / RB rayons de la grille ---
+func _bouton(index: int) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.button_index = index
+	e.pressed = true
+	return e
+
+
+func _tester_manette(maison: Interieur) -> void:
+	print("--- manette ---")
+	Etat.decors = [{"id": "canape", "x": -1, "y": -1}, {"id": "fauteuil_osier", "x": 10, "y": 8}]
+	maison.poser_decors()
+	maison.ouvrir_decoration()
+	await get_tree().process_frame
+	var deco: Decoration = null
+	for n in maison.get_children():
+		if n is Decoration:
+			deco = n
+	_verifier(deco != null and deco._grille != null, "la malle s'ouvre toute seule (un canapé y attend)")
+	deco._grille.choisir("canape")
+	var rayon_avant: int = deco._grille._rayon
+	deco._grille._input(_bouton(JOY_BUTTON_RIGHT_SHOULDER))
+	_verifier(deco._grille._rayon == rayon_avant + 1, "RB : rayon suivant dans la grille")
+	deco._grille._input(_bouton(JOY_BUTTON_LEFT_SHOULDER))
+	_verifier(deco._grille._rayon == rayon_avant, "LB : rayon précédent dans la grille")
+	deco._grille._input(_bouton(JOY_BUTTON_B))
+	await get_tree().process_frame
+	_verifier(deco._grille == null or not is_instance_valid(deco._grille), "B : ferme la grille (le mode décoration reste ouvert)")
+	_verifier(not deco._fini, "le mode décoration est toujours là")
+	deco._curseur = Vector2i(10, 8)
+	var i_fauteuil := 1
+	deco._input(_bouton(JOY_BUTTON_X))
+	_verifier(bool(Etat.decors[i_fauteuil].get("m", false)), "X : tourne le meuble sous le curseur")
+	deco._input(_bouton(JOY_BUTTON_LEFT_SHOULDER))
+	_verifier(not bool(Etat.decors[i_fauteuil].get("m", false)), "LB : tourne aussi")
+	_verifier(deco._pad and deco._aide.text.contains("A : prendre"), "l'aide du haut passe aux touches de la manette")
+	deco._input(_bouton(JOY_BUTTON_B))
+	_verifier(Etat.decors[i_fauteuil]["x"] == -1, "B : range le meuble sous le curseur dans la malle")
+	deco._input(_bouton(JOY_BUTTON_Y))
+	await get_tree().process_frame
+	_verifier(deco._grille != null and is_instance_valid(deco._grille), "Y : ouvre la malle")
+	deco._grille.choisir("canape")
+	deco._grille.confirme.emit("canape")
+	await get_tree().process_frame
+	_verifier(deco._main == 0, "le canapé est en main")
+	deco._curseur = Vector2i(12, 6)
+	deco._input(_bouton(JOY_BUTTON_A))
+	_verifier(Etat.decors[0]["x"] == 12 and deco._main == -1, "A : pose le canapé")
+	deco._curseur = Vector2i(20, 6)   # rien sous le curseur, main vide
+	deco._input(_bouton(JOY_BUTTON_B))
+	await get_tree().create_timer(0.4).timeout
+	_verifier(not is_instance_valid(deco) or deco._fini, "B, main vide et rien sous le curseur : on quitte le mode décoration")
+	Etat.en_dialogue = false
+	Etat.en_menu = false

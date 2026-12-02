@@ -3,7 +3,7 @@ class_name GrilleDecors
 # Une GRILLE D'IMAGES façon catalogue d'Animal Crossing : des cases avec l'image de chaque article (et son prix ou son nombre),
 # des ONGLETS (rayons) en haut, le nom et la description de l'article choisi en bas.
 # Elle sert à la boutique de Rosine (acheter) et à la malle de la maison (choisir le meuble à poser).
-#   Flèches / stick : choisir une case     Espace / J / A : valider      Maj (ou B / RB) : rayon suivant     R (ou Y) : rayon précédent
+#   Flèches / stick : choisir une case (en gardant enfoncé, ça défile)     Espace / J / A : valider      Maj / RB : rayon suivant     R / LB : rayon précédent     Échap / B : fermer
 #   Échap / Start : fermer       Souris / doigt : toucher un onglet ou une case (toucher la case déjà choisie = valider), molette = défiler
 # La grille ne décide de rien : elle émet `confirme(cle)` (c'est l'hôte qui achète / prend le meuble) et `ferme`.
 #
@@ -31,6 +31,11 @@ var avec_rubis := false                 # affiche le porte-monnaie en haut à dr
 var texte_vide := "Rien ici pour l'instant."
 var textes_vides := {}                  # texte « rien ici » propre à un rayon (filtre -> texte)
 var aide := "Flèches : choisir    Espace : valider    Maj / R : rayon    Échap : fermer"
+var aide_pad := "Croix : choisir    A : valider    LB / RB : rayon    B : fermer"   # (affiché quand on joue à la manette)
+var _pied: Label
+var _pad := false
+var _dir_tenue := Vector2i.ZERO   # direction gardée enfoncée (la grille défile toute seule)
+var _delai_dir := 0.0
 
 var compact := false                    # une seule rangée en bas de l'écran : le décor reste visible au-dessus (essayer un papier peint)
 var _rangees := RANGEES
@@ -64,6 +69,7 @@ static func ouvrir(parent: Node, titre_: String, rayons_: Array, entrees_: Array
 	g.texte_vide = options.get("vide", g.texte_vide)
 	g.textes_vides = options.get("vides", {})
 	g.aide = options.get("aide", g.aide)
+	g.aide_pad = options.get("aide_pad", g.aide_pad)
 	g.compact = options.get("compact", false)
 	parent.add_child(g)
 	return g
@@ -114,6 +120,7 @@ func _ready() -> void:
 		_desc.add_theme_font_size_override("font_size", 7)
 		pied.position = Vector2(10, 82)
 	pied.text = aide
+	_pied = pied
 	_rafraichir()
 
 
@@ -327,27 +334,54 @@ func _valider() -> void:
 	confirme.emit(_filtrees[_sel]["cle"])
 
 
+# Garder une direction enfoncée (croix, stick, flèche) fait défiler la grille : les boutons de manette ne se répètent pas tout seuls.
+func _process(delta: float) -> void:
+	if not _ouverte:
+		return
+	var d := Vector2i(int(Input.is_action_pressed("move_right")) - int(Input.is_action_pressed("move_left")), int(Input.is_action_pressed("move_down")) - int(Input.is_action_pressed("move_up")))
+	if d == Vector2i.ZERO or (d.x != 0 and d.y != 0):
+		_dir_tenue = Vector2i.ZERO
+		return
+	if d != _dir_tenue:   # (la 1re pression est déjà traitée par _input)
+		_dir_tenue = d
+		_delai_dir = 0.35
+		return
+	_delai_dir -= delta
+	if _delai_dir <= 0.0:
+		_delai_dir = 0.09
+		_bouger(d.x, d.y)
+
+
 func _input(event: InputEvent) -> void:
 	if not _ouverte:
 		return
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	if event is InputEventJoypadButton or (event is InputEventKey and event.pressed):   # le pied de page suit la dernière entrée utilisée
+		var manette := event is InputEventJoypadButton
+		if manette != _pad:
+			_pad = manette
+			if _pied:
+				_pied.text = aide_pad if _pad else aide
+	if Etat.annule(event):
 		get_viewport().set_input_as_handled()
 		ferme.emit()
-	elif event.is_action_pressed("move_left", true):
+	elif event.is_action_pressed("move_left"):
 		get_viewport().set_input_as_handled()
 		_bouger(-1, 0)
-	elif event.is_action_pressed("move_right", true):
+	elif event.is_action_pressed("move_right"):
 		get_viewport().set_input_as_handled()
 		_bouger(1, 0)
-	elif event.is_action_pressed("move_up", true):
+	elif event.is_action_pressed("move_up"):
 		get_viewport().set_input_as_handled()
 		_bouger(0, -1)
-	elif event.is_action_pressed("move_down", true):
+	elif event.is_action_pressed("move_down"):
 		get_viewport().set_input_as_handled()
 		_bouger(0, 1)
-	elif event.is_action_pressed("run"):
+	elif event.is_action_pressed("run") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_RIGHT_SHOULDER):
 		get_viewport().set_input_as_handled()
 		_changer_rayon(1)
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+		get_viewport().set_input_as_handled()
+		_changer_rayon(-1)
 	elif event.is_action_pressed("reset"):
 		get_viewport().set_input_as_handled()
 		_changer_rayon(-1)

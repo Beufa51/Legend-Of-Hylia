@@ -48,6 +48,7 @@ func ouvrir() -> void:
 	_grille = GrilleDecors.ouvrir(self, "La boutique de Rosine", RAYONS, _entrees(), {
 		"rubis": true,
 		"aide": "Flèches : choisir    Espace : acheter    Maj / R : rayon    Échap : partir",
+		"aide_pad": "Croix : choisir    A : acheter    LB / RB : rayon    B : partir",
 		"vides": {"vente": "Ton sac est vide. Récolte des légumes dans ton jardin, puis reviens me les vendre !"}})
 	_grille.confirme.connect(_acheter)
 	_grille.ferme.connect(fermer)

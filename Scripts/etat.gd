@@ -195,6 +195,11 @@ func ajouter_recolte(id: String, n := 1) -> void:
 	sauver()
 
 
+# « Annuler / retour » dans un menu : Échap, la touche Pause, ou le bouton B de la manette (Godot ne le relie pas toujours à ui_cancel).
+static func annule(event: InputEvent) -> bool:
+	return event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
+
+
 func annoncer(texte: String) -> void:
 	message.emit(texte)
 

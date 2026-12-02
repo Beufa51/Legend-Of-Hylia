@@ -24,6 +24,8 @@ const COMMANDES := [
 	["Courir", "Maj ou K", "B, RB ou gâchette"],
 	["Recommencer la salle", "R", "Y"],
 	["Pause", "Échap ou P", "Start"],
+	["Déco : malle, tourner", "Maj, R", "Y ou RB, X ou LB"],
+	["Déco : ranger", "Suppr", "B (main vide : fin)"],
 ]
 # Les lignes de la page Options : [identifiant, texte]. « general » et « musique » sont des curseurs de volume.
 const LIGNES_OPTIONS := [["general", "Volume général"], ["musique", "Musique"], ["commandes", "Commandes"], ["credits", "Crédits"]]
@@ -186,7 +188,7 @@ func _creer_options() -> void:
 func _creer_commandes() -> void:
 	_commandes = Panel.new()
 	_commandes.position = Vector2(14, 26)
-	_commandes.size = Vector2(372, 172)
+	_commandes.size = Vector2(372, 180)
 	_commandes.add_theme_stylebox_override("panel", _style())
 	_commandes.visible = false
 	add_child(_commandes)
@@ -195,11 +197,11 @@ func _creer_commandes() -> void:
 	_etiquette(_commandes, Vector2(130, 30), Vector2(110, 14), "Clavier", OR, 9)
 	_etiquette(_commandes, Vector2(262, 30), Vector2(100, 14), "Manette", OR, 9)
 	for i in COMMANDES.size():
-		var y := 50 + i * 20
+		var y := 46 + i * 16
 		_etiquette(_commandes, Vector2(14, y), Vector2(116, 16), COMMANDES[i][0], Color.WHITE, 10)
 		_etiquette(_commandes, Vector2(130, y), Vector2(130, 16), COMMANDES[i][1], Color(0.85, 0.88, 1.0), 10)
 		_etiquette(_commandes, Vector2(262, y), Vector2(104, 16), COMMANDES[i][2], Color(0.85, 0.88, 1.0), 10)
-	var tactile := _etiquette(_commandes, Vector2(0, 152), Vector2(372, 14), "Sur écran tactile : joystick à gauche, boutons A, B, R et II à droite.", Color(0.6, 0.62, 0.75), 8)
+	var tactile := _etiquette(_commandes, Vector2(0, 162), Vector2(372, 14), "Sur écran tactile : joystick à gauche, boutons A, B, R et II à droite.", Color(0.6, 0.62, 0.75), 8)
 	tactile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
@@ -469,7 +471,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# page ouverte : on garde toutes les touches pour le menu
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction:
 		get_viewport().set_input_as_handled()
-	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
+	if Etat.annule(event):
 		_retour()
 		return
 	var bas := event.is_action_pressed("move_down") or event.is_action_pressed("ui_down")
