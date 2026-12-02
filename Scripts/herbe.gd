@@ -4,7 +4,7 @@ class_name Herbe
 # Elle repousse quand on revient dans l'écran (elle est recréée avec lui), sauf si `repousse` est faux.
 
 const SON_COUPE := "res://Assets/Ninja_adventure/Audio/Sounds/Whoosh & Slash/Slash.wav"
-const VARIANTES := ["v_herbe_haute_1", "v_herbe_haute_2", "v_herbe_haute_3"]
+const VARIANTES := ["v_herbe_haute_1", "v_herbe_haute_2", "v_herbe_haute_3", "v_herbe_haute_4"]
 
 var _coupee := false
 var _sprite: Sprite2D
