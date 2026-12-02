@@ -23,7 +23,7 @@ const COMMANDES := [
 	["Épée : frapper, parler", "Espace ou J", "A ou X"],
 	["Courir", "Maj ou K", "B, RB ou gâchette"],
 	["Recommencer la salle", "R", "Y"],
-	["Pause", "Échap ou P", "Start"],
+	["Pause / carte", "Échap, P / M", "Start / Select"],
 	["Déco : malle, tourner", "Maj, R", "Y ; LB / RB"],
 	["Déco : ranger", "Suppr", "B (main vide : fin)"],
 ]
@@ -462,11 +462,27 @@ func _clic_confirmation(event: InputEvent, i: int) -> void:
 
 # --- Entrées -------------------------------------------------------------------------------------------
 
+# Select (manette) ou M (clavier) : la carte, directement.
+func _est_touche_carte(event: InputEvent) -> bool:
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_BACK:
+		return true
+	return event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _page == Page.FERMEE:
 		if event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
 			ouvrir()
+		elif _est_touche_carte(event):
+			get_viewport().set_input_as_handled()
+			ouvrir()
+			if _page == Page.MENU:
+				_aller(Page.CARTE)
+		return
+	if _page == Page.CARTE and _est_touche_carte(event):   # la même touche referme la carte (et le jeu reprend)
+		get_viewport().set_input_as_handled()
+		fermer()
 		return
 	# page ouverte : on garde toutes les touches pour le menu
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion or event is InputEventAction:

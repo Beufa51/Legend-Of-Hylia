@@ -6,7 +6,7 @@ class_name Decoration
 # La MALLE s'ouvre en GRILLE D'IMAGES (GrilleDecors) : on y choisit le meuble, il est alors dans la main, prêt à poser.
 # Clôtures et haies se posent EN SÉRIE : une fois un morceau posé, le suivant est déjà en main.
 # Le héros est figé ; un curseur doré se promène sur les cases de la pièce.
-#   Flèches / stick : déplacer le curseur      Espace / J / A : prendre le meuble sous le curseur, ou poser celui qu'on tient
+#   Flèches / stick : déplacer le curseur      Espace / J / A : prendre le meuble sous le curseur, ou poser celui qu'on tient ; rappuyer aussitôt sur le meuble posé = le VALIDER (on termine)
 #   Maj / K : ouvrir la malle (le meuble tenu y retourne)      R : TOURNER le meuble tenu ou survolé (dans tous les sens)
 #   Suppr / X : ranger dans la malle (celui qu'on tient, ou celui sous le curseur)      Échap : fini
 # MANETTE : stick / croix = curseur ; A = prendre / poser ; Y = malle ; RB ou X = tourner à droite ; LB = tourner à gauche ;
@@ -39,6 +39,8 @@ var _icone_main: TextureRect
 var _grille: GrilleDecors
 var _note := ""                    # petit message temporaire (« les objets posés dessus sont rangés »)
 var _fini := false
+var _derniere_pose := -1           # le dernier meuble posé (rappuyer dessus aussitôt = VALIDER et terminer)
+var _t_pose := 0
 
 
 static func creer(hote) -> Decoration:
@@ -177,7 +179,7 @@ func _maj_barre() -> void:
 	elif _main >= 0:
 		_info.text = "En main : %s" % Decors.CATALOGUE[tenu]["nom"].replace(" (x5)", "")
 	elif _en_malle() > 0:
-		_info.text = "Main vide. Prends un meuble posé, ou ouvre la malle (%d dedans)." % _en_malle()
+		_info.text = "Main vide. Sur un meuble : A le déplace, B le range. Malle : Y (%d dedans)." % _en_malle() if _pad else "Main vide. Sur un meuble : Espace le déplace, Suppr le range. Malle : Maj (%d dedans)." % _en_malle()
 	else:
 		_info.text = "Rien dans la malle. Rosine vend des meubles sur la place !"
 
@@ -312,6 +314,7 @@ func _action() -> void:
 			var id: String = Etat.decors[_main]["id"]
 			Etat.decors[_main]["x"] = _curseur.x
 			Etat.decors[_main]["y"] = _curseur.y
+			var pose := _main
 			_main = -1
 			_origine = Vector2i(-1, -1)
 			if id in Decors.SERIES:   # clôture, haie : le morceau suivant est déjà en main
@@ -319,17 +322,27 @@ func _action() -> void:
 			_appliquer()
 			_jouer(SON_POSER)
 			_bouffee(_curseur)
+			if _main < 0:   # posé : on rappelle comment le valider, le ranger ou le tourner
+				_derniere_pose = pose
+				_t_pose = Time.get_ticks_msec()
+				var peut_tourner: bool = _hote is Interieur
+				_note = ("Posé ! A : valider   B : ranger" + ("   LB / RB : tourner" if peut_tourner else "")) if _pad else ("Posé ! Espace : valider   Suppr : ranger" + ("   R : tourner" if peut_tourner else ""))
+				_maj_barre()
 		else:
 			_jouer(SON_NON)
 		return
 	var i: int = _hote.decor_en(_curseur)
-	if i >= 0:
+	if i >= 0 and i == _derniere_pose and Time.get_ticks_msec() - _t_pose < 2500:   # rappuyer sur le meuble qu'on vient de poser = le VALIDER (on termine)
+		_derniere_pose = -1
+		_fermer()
+	elif i >= 0:
 		_prendre(i)
 	else:
 		_ouvrir_malle()
 
 
 func _prendre(i: int) -> void:
+	_derniere_pose = -1
 	if _main >= 0:   # on tenait déjà quelque chose : il retourne d'où il vient (ou dans la malle)
 		_relacher()
 	var d: Dictionary = Etat.decors[i]
