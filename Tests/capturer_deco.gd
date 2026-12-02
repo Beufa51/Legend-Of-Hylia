@@ -31,7 +31,7 @@ func _lancer() -> void:
 		Etat.noter("fenetres_init")
 		Etat.decors = [
 			{"id": "fenetre_rideaux_creme", "x": 5, "y": 2}, {"id": "fenetre_rideaux_rouges", "x": 17, "y": 2}, {"id": "fenetre_baie", "x": 11, "y": 2},
-			{"id": "tapis_grand", "x": 8, "y": 7}, {"id": "canape", "x": 8, "y": 5}, {"id": "table_basse", "x": 9, "y": 8}, {"id": "vase_fleurs", "x": 10, "y": 9},
+			{"id": "tapis_grand", "x": 8, "y": 6, "r": 1}, {"id": "canape", "x": 8, "y": 5}, {"id": "table_basse", "x": 9, "y": 8}, {"id": "vase_fleurs", "x": 10, "y": 9},
 			{"id": "fauteuil_osier", "x": 14, "y": 7, "m": true}, {"id": "fauteuil_osier_g", "x": 4, "y": 8}, {"id": "lampadaire", "x": 13, "y": 5},
 			{"id": "poele", "x": 19, "y": 5}, {"id": "bibliotheque", "x": 2, "y": 5}, {"id": "applique", "x": 7, "y": 3}, {"id": "tableau_fleurs", "x": 15, "y": 2},
 			{"id": "horloge_comtoise", "x": 21, "y": 8}, {"id": "lampe_gueridon", "x": 3, "y": 10}, {"id": "ficus", "x": 18, "y": 9}, {"id": "portemanteau", "x": 22, "y": 5}]

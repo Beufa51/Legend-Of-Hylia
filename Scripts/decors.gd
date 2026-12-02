@@ -122,6 +122,67 @@ const SERIES := ["cloture_bois", "haie"]   # en les posant, on reprend aussitôt
 const MAX_BOUQUETS := 6   # bouquets cueillis au jardin (décor « vase_fleurs ») qu'on peut avoir en tout
 
 
+# --- ORIENTATIONS : un meuble se tourne dans tous les sens ---------------------------------------------------------------------------
+# Orientation r (0 à 3, sauvegardée dans la clé « r » de Etat.decors ; l'ancienne clé « m » = 1) : 0 = de face, 1 = côté droit, 2 = de dos, 3 = côté gauche.
+#  - un TAPIS tourne vraiment (l'image pivote de 90°, son emprise se retourne) ;
+#  - un meuble qui a des images de ses autres côtés (Assets/HD/v_<image>_r1.png, _r2, _r3) les utilise (de côté, son emprise se retourne aussi) ;
+#  - sinon (pas encore d'autres vues) il ne fait que se retourner comme dans un miroir (2 orientations).
+static var _vues_existantes := {}
+
+
+static func _a_une_vue(image: String, r: int) -> bool:
+	var cle := "%s_r%d" % [image, r]
+	if not _vues_existantes.has(cle):
+		_vues_existantes[cle] = Ecran.existe("res://Assets/HD/%s.png" % cle)
+	return _vues_existantes[cle]
+
+
+# L'orientation d'un décor (dictionnaire de Etat.decors), anciennes sauvegardes comprises.
+static func rot(d: Dictionary) -> int:
+	if d.has("r"):
+		return posmod(int(d["r"]), 4)
+	return 1 if d.get("m", false) else 0
+
+
+# Comment s'affiche le décor `id` dans l'orientation `r` : image, retourné (miroir) ?, rotation (degrés), emprise.
+static func vue(id: String, r: int) -> Dictionary:
+	var def: Dictionary = CATALOGUE[id]
+	var e: Vector2i = def["emprise"]
+	r = posmod(r, 4)
+	var tourne := Vector2i(e.y, e.x)
+	if id in TAPIS:
+		return {"image": def["image"], "flip": false, "rot": 90.0 * r, "emprise": tourne if r % 2 == 1 else e}
+	if r > 0 and _a_une_vue(def["image"], r):
+		return {"image": "%s_r%d" % [def["image"], r], "flip": false, "rot": 0.0, "emprise": tourne if r % 2 == 1 else e}
+	return {"image": def["image"], "flip": r % 2 == 1, "rot": 0.0, "emprise": e}
+
+
+static func emprise_de(d: Dictionary) -> Vector2i:
+	return vue(d["id"], rot(d))["emprise"]
+
+
+# Les orientations possibles du décor `id` (0 toujours ; pour un meuble sans autre vue : 0 et 1 = miroir).
+static func orientations(id: String) -> Array:
+	if id in TAPIS:
+		return [0, 1, 2, 3]
+	var liste := [0]
+	for r in range(1, 4):
+		if _a_une_vue(CATALOGUE[id]["image"], r):
+			liste.append(r)
+	if liste.size() == 1:
+		liste.append(1)
+	return liste
+
+
+# L'orientation d'après (sens = 1) ou d'avant (sens = -1).
+static func orientation_suivante(id: String, r: int, sens: int) -> int:
+	var liste := orientations(id)
+	var i := liste.find(r)
+	if i < 0:
+		i = 0
+	return liste[posmod(i + sens, liste.size())]
+
+
 static func est_petit(id: String) -> bool:
 	return id in PETITS
 

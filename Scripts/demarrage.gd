@@ -62,6 +62,8 @@ func _sur_passer(evenement: InputEvent) -> void:
 		pressé = true
 	elif evenement is InputEventKey and evenement.pressed and not evenement.echo:
 		pressé = true
+	elif evenement is InputEventJoypadButton and evenement.pressed:
+		pressé = true
 	if pressé:
 		_aller_au_village()
 

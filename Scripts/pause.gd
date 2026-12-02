@@ -24,7 +24,7 @@ const COMMANDES := [
 	["Courir", "Maj ou K", "B, RB ou gâchette"],
 	["Recommencer la salle", "R", "Y"],
 	["Pause", "Échap ou P", "Start"],
-	["Déco : malle, tourner", "Maj, R", "Y ou RB, X ou LB"],
+	["Déco : malle, tourner", "Maj, R", "Y ; LB / RB"],
 	["Déco : ranger", "Suppr", "B (main vide : fin)"],
 ]
 # Les lignes de la page Options : [identifiant, texte]. « general » et « musique » sont des curseurs de volume.

@@ -7,9 +7,9 @@ class_name Decoration
 # Clôtures et haies se posent EN SÉRIE : une fois un morceau posé, le suivant est déjà en main.
 # Le héros est figé ; un curseur doré se promène sur les cases de la pièce.
 #   Flèches / stick : déplacer le curseur      Espace / J / A : prendre le meuble sous le curseur, ou poser celui qu'on tient
-#   Maj / K : ouvrir la malle (le meuble tenu y retourne)      R : TOURNER (retourner) le meuble tenu ou survolé
+#   Maj / K : ouvrir la malle (le meuble tenu y retourne)      R : TOURNER le meuble tenu ou survolé (dans tous les sens)
 #   Suppr / X : ranger dans la malle (celui qu'on tient, ou celui sous le curseur)      Échap : fini
-# MANETTE : stick / croix = curseur ; A = prendre / poser ; Y ou RB = malle ; X ou LB = tourner ;
+# MANETTE : stick / croix = curseur ; A = prendre / poser ; Y = malle ; RB ou X = tourner à droite ; LB = tourner à gauche ;
 #   B = ranger (le meuble tenu ou survolé ; main vide et rien sous le curseur : on quitte) ; Start = fini.
 # Les PETITS OBJETS (vase, lanterne, pot de fleurs...) se posent aussi SUR une table : amène le curseur sur le plateau.
 # Souris / doigt : toucher une case = y aller + prendre/poser ; boutons « Malle », « Tourner », « Fini » en bas ; clic droit = tourner.
@@ -75,7 +75,7 @@ func _maj_aide() -> void:
 		return
 	var peut_tourner: bool = _hote is Interieur
 	if _pad:
-		_aide.text = "Stick : bouger   A : prendre / poser   Y : %s%s\nB : ranger (ou quitter)   Start : fini" % [_hote.rangement(), ("   X : tourner" if peut_tourner else "")]
+		_aide.text = "Stick : bouger   A : prendre / poser   Y : %s%s\nB : ranger (ou quitter)   Start : fini" % [_hote.rangement(), ("   LB / RB : tourner" if peut_tourner else "")]
 	else:
 		_aide.text = "Flèches : bouger   Espace : prendre / poser   Maj : %s%s\nSuppr : ranger   Échap : fini" % [_hote.rangement(), ("   R : tourner" if peut_tourner else "")]
 
@@ -259,20 +259,27 @@ func _bouger(dir: Vector2i) -> void:
 
 
 func _emprise_main() -> Vector2i:
-	return Decors.CATALOGUE[Etat.decors[_main]["id"]]["emprise"] if _main >= 0 else Vector2i.ONE
+	return Decors.emprise_de(Etat.decors[_main]) if _main >= 0 else Vector2i.ONE
 
 
 func _maj_fantome() -> void:
 	if _main < 0:
 		_fantome.visible = false
 		return
-	var def: Dictionary = Decors.CATALOGUE[Etat.decors[_main]["id"]]
-	_fantome.texture = _hote._image(def["image"])
-	var emprise: Vector2i = def["emprise"]
+	var vue := Decors.vue(Etat.decors[_main]["id"], Decors.rot(Etat.decors[_main]))
+	_fantome.texture = _hote._image(vue["image"])
+	var emprise: Vector2i = vue["emprise"]
 	var taille := Vector2(_fantome.texture.get_size())
 	var lift: int = _hote.soulevement_pour(Etat.decors[_main]["id"], _curseur) if _hote.has_method("soulevement_pour") else 0
-	_fantome.flip_h = Etat.decors[_main].get("m", false)
-	_fantome.position = (Vector2((_curseur.x + emprise.x / 2.0) * Ecran.TUILE, (_curseur.y + emprise.y) * Ecran.TUILE - lift) - Vector2(taille.x / 2.0, taille.y)).round()
+	_fantome.flip_h = vue["flip"]
+	if vue["rot"] != 0.0:   # tapis pivoté : centré sur ses cases
+		_fantome.centered = true
+		_fantome.rotation_degrees = vue["rot"]
+		_fantome.position = Vector2((_curseur.x + emprise.x / 2.0) * Ecran.TUILE, (_curseur.y + emprise.y / 2.0) * Ecran.TUILE).round()
+	else:
+		_fantome.centered = false
+		_fantome.rotation_degrees = 0.0
+		_fantome.position = (Vector2((_curseur.x + emprise.x / 2.0) * Ecran.TUILE, (_curseur.y + emprise.y) * Ecran.TUILE - lift) - Vector2(taille.x / 2.0, taille.y)).round()
 	var ok: bool = _hote.peut_poser(_main, _curseur)
 	var pulse := 0.65 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
 	_fantome.modulate = Color(0.8, 1.0, 0.8, pulse) if ok else Color(1.0, 0.45, 0.45, pulse)
@@ -285,7 +292,7 @@ func _draw() -> void:
 	if _main < 0:   # main vide : on encadre le meuble survolé (s'il y en a un)
 		var i: int = _hote.decor_en(_curseur)
 		if i >= 0:
-			emprise = Decors.CATALOGUE[Etat.decors[i]["id"]]["emprise"]
+			emprise = Decors.emprise_de(Etat.decors[i])
 			coin = Vector2i(Etat.decors[i]["x"], Etat.decors[i]["y"])
 	var couleur := OR
 	if _main >= 0 and not _hote.peut_poser(_main, _curseur):
@@ -348,8 +355,10 @@ func _ranger_dessus(i: int) -> void:
 	_note = "Les objets posés dessus sont rangés dans la malle." if not dessus.is_empty() else ""
 
 
-# R : TOURNER (retourner comme dans un miroir) le meuble tenu, ou celui sous le curseur.
-func _tourner() -> void:
+# TOURNER le meuble tenu, ou celui sous le curseur : à l'orientation suivante (sens = 1) ou précédente (sens = -1).
+# Un tapis pivote ; un meuble qui a des images de ses autres côtés les montre ; sinon il se retourne comme dans un miroir.
+# Un meuble déjà posé qui n'aurait plus la place une fois tourné reste comme il était.
+func _tourner(sens := 1) -> void:
 	if not (_hote is Interieur):
 		return
 	var i := _main
@@ -358,7 +367,17 @@ func _tourner() -> void:
 	if i < 0:
 		_jouer(SON_NON)
 		return
-	Etat.decors[i]["m"] = not bool(Etat.decors[i].get("m", false))
+	var d: Dictionary = Etat.decors[i]
+	var avant := Decors.rot(d)
+	var apres := Decors.orientation_suivante(d["id"], avant, sens)
+	d["r"] = apres
+	d.erase("m")
+	if i != _main and d["x"] >= 0 and not _hote.peut_poser(i, Vector2i(d["x"], d["y"])):   # (pas la place : on annule)
+		d["r"] = avant
+		_note = "Pas la place pour le tourner ici."
+		_jouer(SON_NON)
+		_maj_barre()
+		return
 	_appliquer()
 	_jouer(SON_PRENDRE)
 
@@ -418,7 +437,7 @@ func _bouffee(case: Vector2i) -> void:
 
 func _emprise_pose(case: Vector2i) -> Vector2i:
 	var i: int = _hote.decor_en(case)
-	return Decors.CATALOGUE[Etat.decors[i]["id"]]["emprise"] if i >= 0 else Vector2i.ONE
+	return Decors.emprise_de(Etat.decors[i]) if i >= 0 else Vector2i.ONE
 
 
 func _fermer() -> void:
@@ -467,9 +486,11 @@ func _input(event: InputEvent) -> void:
 					_ranger()
 				else:
 					_fermer()
-			JOY_BUTTON_X, JOY_BUTTON_LEFT_SHOULDER:
-				_tourner()
-			JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER:
+			JOY_BUTTON_LEFT_SHOULDER:
+				_tourner(-1)
+			JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_X:
+				_tourner(1)
+			JOY_BUTTON_Y:
 				_ouvrir_malle()
 			JOY_BUTTON_START:
 				_fermer()
