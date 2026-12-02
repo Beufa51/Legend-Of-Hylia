@@ -139,7 +139,10 @@ func _ready() -> void:
 			deco = n
 	_verifier(deco != null and Etat.en_menu, "un coup de lance sur la malle ouvre le mode décoration")
 	var ia := _index("armoire")
-	_verifier(deco._main == ia, "on a en main l'armoire qui attendait dans la malle")
+	_verifier(deco._grille != null and is_instance_valid(deco._grille), "la malle s'ouvre en grille d'images dès l'entrée dans le mode")
+	deco._prendre_sorte("armoire")
+	await get_tree().process_frame
+	_verifier(deco._main == ia and deco._grille == null, "on choisit l'armoire dans la grille : elle est en main")
 	_verifier(not maison.peut_poser(ia, Vector2i(20, 9)), "refusé : sur la malle")
 	_verifier(not maison.peut_poser(ia, Vector2i(3, 6)), "refusé : dans le mur")
 	_verifier(not maison.peut_poser(ia, Vector2i(12, 8)), "refusé : devant la porte")
@@ -158,6 +161,30 @@ func _ready() -> void:
 	await get_tree().create_timer(0.3).timeout
 	_verifier(Etat.decors[ic]["x"] == 9 and Etat.decors[ic]["y"] == 9, "en quittant, la chaise tenue retourne à sa place")
 	_verifier(not Etat.en_dialogue and not Etat.en_menu, "le joueur reprend la main")
+
+	# --- tourner un meuble, et poser un petit objet SUR une table ---
+	Etat.decors.append({"id": "table_ronde", "x": 14, "y": 8})
+	Etat.decors.append({"id": "vase_fleurs", "x": -1, "y": -1})
+	Etat.decors.append({"id": "chaise", "x": -1, "y": -1})
+	var it := Etat.decors.size() - 3
+	var iv := Etat.decors.size() - 2
+	var ich := Etat.decors.size() - 1
+	maison.poser_decors()
+	_verifier(maison.peut_poser(iv, Vector2i(14, 8)) and maison.soulevement_pour("vase_fleurs", Vector2i(14, 8)) > 0, "un vase peut se poser sur la table ronde (il est soulevé)")
+	_verifier(maison.peut_poser(ich, Vector2i(14, 8)) == false, "une chaise ne se pose pas sur une table")
+	Etat.decors[iv]["x"] = 14
+	Etat.decors[iv]["y"] = 8
+	maison.poser_decors()
+	_verifier(maison.hauteur_sur_table(iv) > 0 and maison.decor_en(Vector2i(14, 8)) == iv, "le vase est sur la table et se choisit avant elle")
+	_verifier(not maison._cases_decors(-1).has(Vector2i(14, 7)), "un objet sur la table n'occupe pas le sol")
+	_verifier(maison.objets_sur(it) == [iv], "la table sait ce qu'elle porte")
+	Etat.decors[iv]["m"] = true
+	maison.poser_decors()
+	_verifier(Etat.decors[iv]["m"] == true, "le meuble peut être tourné (retourné)")
+	Etat.decors.remove_at(ich)
+	Etat.decors.remove_at(iv)
+	Etat.decors.remove_at(it)
+	maison.poser_decors()
 
 	# --- on ne s'enferme jamais : un mur de meubles entre la porte et le reste est refusé ---
 	var mur := {Vector2i(11, 10): true, Vector2i(12, 10): true, Vector2i(13, 10): true, Vector2i(11, 11): true, Vector2i(13, 11): true}
@@ -428,10 +455,11 @@ func _tester_jardin_deco() -> void:
 	for n in prop.get_children():
 		if n is Decoration:
 			deco = n
-	_verifier(deco != null and deco._main >= 0, "un coup de lance sur la brouette ouvre la pose, un décor en main")
+	_verifier(deco != null and deco._grille != null, "un coup de lance sur la brouette ouvre la pose, avec la malle en grille")
 	if deco == null:
 		return
-	deco._main = deco._prochain("cloture_bois")
+	deco._prendre_sorte("cloture_bois")
+	await get_tree().process_frame
 	_verifier(not prop.peut_poser(deco._main, Vector2i(14, 7)), "pas de clôture sur le chemin")
 	_verifier(not prop.peut_poser(deco._main, Vector2i(5, 5)), "pas de clôture sur les parcelles")
 	for x in range(3, 8):
