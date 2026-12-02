@@ -615,14 +615,17 @@ func _tester_rotation(maison: Interieur) -> void:
 	_verifier(Decors.orientations("tapis_grand") == [0, 1, 2, 3], "un tapis a 4 orientations")
 	_verifier(Decors.vue("tapis_grand", 1)["emprise"] == Vector2i(3, 6) and Decors.vue("tapis_grand", 1)["rot"] == 90.0, "un tapis tourné d'un quart de tour : emprise 3x6, image pivotée")
 	_verifier(Decors.vue("tapis_grand", 2)["emprise"] == Vector2i(6, 3) and Decors.vue("tapis_grand", 3)["rot"] == 270.0, "de dos = même emprise, côté gauche = 270°")
-	_verifier(Decors.orientations("canape") == [0, 1], "un meuble sans autres vues : de face ou en miroir")
-	Decors._vues_existantes["v_canape_r1"] = true   # (on fait comme si l'image du côté droit existait)
-	Decors._vues_existantes["v_canape_r3"] = true
-	_verifier(Decors.orientations("canape") == [0, 1, 3], "avec 2 images de côté : face, côté droit, côté gauche")
-	_verifier(Decors.vue("canape", 1)["image"] == "v_canape_r1" and Decors.vue("canape", 1)["emprise"] == Vector2i(2, 4), "de côté : l'image du côté et l'emprise retournée (2x4)")
-	_verifier(Decors.orientation_suivante("canape", 0, -1) == 3 and Decors.orientation_suivante("canape", 3, 1) == 0, "tourner dans les 2 sens fait le tour")
-	Decors._vues_existantes.erase("v_canape_r1")
-	Decors._vues_existantes.erase("v_canape_r3")
+	_verifier(Decors.orientations("canape") == [0, 1, 2, 3], "le canapé a ses 4 côtés (images de la planche)")
+	_verifier(Decors.vue("canape", 1)["image"] == "v_canape_r1" and Decors.vue("canape", 1)["emprise"] == Vector2i(2, 4), "canapé de côté : l'image du côté et l'emprise retournée (2x4)")
+	_verifier(Decors.vue("canape", 2)["emprise"] == Vector2i(4, 2), "canapé de dos : même emprise")
+	_verifier(Decors.orientations("fauteuil_osier") == [0, 1, 3], "le fauteuil n'a pas de dos : face, côté, côté retourné")
+	_verifier(Decors.orientations("chaise") == [0, 1], "un meuble sans autres vues : de face ou en miroir")
+	Decors._vues_existantes["v_lit_bleu_r1"] = true   # (on fait comme si l'image du côté d'un lit existait)
+	Decors._vues_existantes["v_lit_bleu_r3"] = true
+	_verifier(Decors.orientations("lit_bleu") == [0, 1, 3] and Decors.vue("lit_bleu", 1)["emprise"] == Vector2i(3, 2), "lit avec 2 images de côté : face, côté, côté (emprise 3x2)")
+	_verifier(Decors.orientation_suivante("lit_bleu", 0, -1) == 3 and Decors.orientation_suivante("lit_bleu", 3, 1) == 0, "tourner dans les 2 sens fait le tour")
+	Decors._vues_existantes.erase("v_lit_bleu_r1")
+	Decors._vues_existantes.erase("v_lit_bleu_r3")
 	# un tapis posé : tourné, il occupe d'autres cases
 	Etat.decors = [{"id": "tapis_moyen", "x": 8, "y": 6, "r": 1}]
 	maison.poser_decors()
