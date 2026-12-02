@@ -153,6 +153,31 @@ func _ready() -> void:
 		await get_tree().process_frame
 		_verifier(not jeu.en_cours, "« Pas maintenant » ne relance pas le jeu")
 
+	# --- CONCOURS D'ŒUFS (ferme) : les poules pondent, on ramasse en marchant dessus, fin de partie avec ruban ---
+	var ferme := _ecran(monde, "Ferme")
+	_verifier(ferme != null, "l'écran de la ferme existe")
+	joueur.global_position = ferme.global_position + Vector2(18 * 16, 9 * 16)
+	await get_tree().create_timer(0.3).timeout
+	var oeufs: MiniOeufs = null
+	for n in ferme.get_children():
+		if n is MiniOeufs:
+			oeufs = n
+	_verifier(oeufs != null, "le mini-jeu des œufs est posé à la ferme")
+	Etat.minijeu_demande.emit("oeufs")
+	await get_tree().create_timer(2.2).timeout
+	_verifier(oeufs.en_cours and oeufs._poules.size() == 5, "la partie commence avec 5 poules (%s, %d)" % [oeufs.en_cours, oeufs._poules.size()])
+	_verifier(oeufs._oeufs.size() >= 1, "une poule a pondu un œuf (%d)" % oeufs._oeufs.size())
+	var oeuf: Array = oeufs._oeufs[0]
+	joueur.global_position = ferme.to_global(oeuf[0].position)
+	await get_tree().create_timer(0.2).timeout
+	_verifier(oeufs._score >= 1, "marcher sur un œuf le ramasse (score %d)" % oeufs._score)
+	oeufs._score = 25   # on triche pour tester la fin : 25 points = ruban d'argent
+	oeufs._temps = MiniOeufs.DUREE - 0.05
+	await get_tree().create_timer(0.4).timeout
+	_verifier(not oeufs.en_cours and Etat.records.has("oeufs"), "fin de partie : score noté au tableau d'honneur")
+	_verifier(Etat.est("ruban_oeufs_argent"), "25 points = ruban d'argent")
+	_verifier(get_tree().get_nodes_in_group("poules_oeufs").is_empty(), "les poules du jeu disparaissent à la fin")
+
 	# QUÊTES : récompenses de conversation et objet perdu
 	var rubis0 := Etat.rubis
 	var graines0 := int(Etat.graines.get("navet", 0))

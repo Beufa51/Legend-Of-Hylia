@@ -185,10 +185,10 @@ layout = PackedStringArray("bbbbbbbbbbbbbbbbbbbbbba..", "b......................
 [node name="Ferme" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 3)
 trouvailles = PackedStringArray("4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !")
-pnjs = PackedStringArray("Villager5 12 5 bas | Fermière Jeanne | Oh, par tous les coqs ! Mes poules se sont échappées de l'enclos ! // Tu peux me les ramener ? Approche-toi d'une poule et appuie sur Espace pour la prendre dans tes bras. // Puis appuie encore sur Espace pour la lancer : par-dessus la clôture, ou par l'entrée au sud ! // 5 poules, 60 secondes. Prête ? C'est parti ! | poules")
+pnjs = PackedStringArray("Villager5 12 5 bas | Fermière Jeanne | Mes poules pondent comme jamais ! // Mais les œufs se cassent vite sur l'herbe... // Ramasse-les en marchant dessus avant qu'ils éclatent : un œuf doré vaut trois points ! // 40 secondes. Prêt ? C'est parti ! | oeufs")
 animaux = PackedStringArray("c 7 9", "h 12 9")
 passages = PackedStringArray("5 6 ! La grange est fermée à clé.")
-minijeu = "poules"
+minijeu = "oeufs"
 layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "a..........:::..........b", "..w.....g..:::.e.e.e.e..b", "...L.......:::.z++++++z.b", "b..........:::.z++++++z.b", "::::::::::::::.z++++++z.b", "::::::::::::::.z++++++z.b", "::::::::::::::.e...e.zz.b", "b.......*.w..f..n::.....b", "a..*..*.f.*...g..::wf.w.b", "a..P..A.aa..a....:A..a..b", "........................b", "...............bbb......b")
 
 [node name="Sentier1" parent="." instance=ExtResource("2")]
