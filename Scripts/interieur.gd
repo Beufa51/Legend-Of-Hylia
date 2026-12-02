@@ -246,6 +246,7 @@ func poser_decors() -> void:
 		sprite.texture = _image(def["image"])
 		if est_hd(sprite.texture):
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			pixeliser(sprite)
 		sprite.centered = false
 		var emprise: Vector2i = def["emprise"]
 		var taille := Vector2(sprite.texture.get_size())

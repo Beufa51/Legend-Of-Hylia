@@ -22,6 +22,9 @@ func initialiser(texture: Texture2D) -> void:
 	collision_mask = 0
 	_sprite = Sprite2D.new()
 	_sprite.texture = texture
+	if Ecran.est_hd(texture):   # une touffe qui repousse est recréée après le passage de lisser_hd : même rendu que le reste du décor
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		Ecran.pixeliser(_sprite)
 	_sprite.centered = false
 	_sprite.offset = Vector2(0, -16)    # pivot au pied : le haut ploie, le pied ne bouge pas
 	_sprite.position = Vector2(0, 15)

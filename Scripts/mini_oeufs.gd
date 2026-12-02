@@ -41,6 +41,17 @@ func _depart() -> void:
 				depart.append(Vector2(x * 16 + 8, y * 16 + 10))
 			elif ecran.layout[y][x] == "+":
 				secours.append(Vector2(x * 16 + 8, y * 16 + 10))
+	# un départ sous le feuillage d'un arbre ou le toit de la grange est refusé (la poule y serait cachée) : on le remplace par une case de l'enclos
+	var departs_ok: Array[Vector2] = []
+	for d in depart:
+		if not ecran.sous_un_grand_objet(d, 3.0) and not ecran.position_bloquee(ecran.position + d):
+			departs_ok.append(d)
+	depart = departs_ok
+	var secours_ok: Array[Vector2] = []
+	for d in secours:
+		if not ecran.sous_un_grand_objet(d, 3.0):
+			secours_ok.append(d)
+	secours = secours_ok
 	secours.shuffle()
 	while depart.size() < NB_POULES and not secours.is_empty():
 		depart.append(secours.pop_back())
@@ -49,6 +60,7 @@ func _depart() -> void:
 		poule.position = depart[i]
 		ecran.add_child(poule)
 		poule.initialiser(PLANCHES[i % 2], 22.0, false, "poule", _zone_ecran)
+		poule.interdit = func(p: Vector2) -> bool: return ecran.sous_un_grand_objet(p, 2.0)   # jamais sous un arbre ni le toit de la grange
 		poule.add_to_group("poules_oeufs")
 		_poules.append(poule)
 	Etat.annoncer("Ramasse les œufs en marchant dessus avant qu'ils se cassent !")
@@ -84,9 +96,16 @@ func _texte_hud() -> String:
 
 func _pondre() -> void:
 	var libres := _poules.filter(func(p): return is_instance_valid(p))
-	if libres.is_empty():
+	libres.shuffle()
+	# un œuf n'est jamais pondu sous le feuillage d'un arbre, contre un mur ni sur une clôture : il serait dessiné par-dessus le décor
+	var poule: Node2D = null
+	for p in libres:
+		var pos: Vector2 = p.position + Vector2(0, 3)
+		if not ecran.sous_un_grand_objet(pos, 6.0) and not ecran.position_bloquee(ecran.position + pos):
+			poule = p
+			break
+	if poule == null:
 		return
-	var poule: Node2D = libres[randi() % libres.size()]
 	var dore := randf() < CHANCE_DORE
 	var oeuf := Node2D.new()
 	oeuf.position = poule.position + Vector2(0, 3)

@@ -722,6 +722,20 @@ func _touffe_ici(x: int, y: int) -> bool:
 	return true
 
 
+# Vrai si ce point (coordonnées locales de l'écran) est SOUS le feuillage d'un arbre, le toit d'une maison... (image d'un grand objet) :
+# un animal y serait caché derrière l'image, un œuf y serait dessiné par-dessus. `marge` agrandit un peu la zone.
+func sous_un_grand_objet(local: Vector2, marge := 0.0) -> bool:
+	for h in _hauts:
+		var image := h[0] as Sprite2D
+		if image == null or not is_instance_valid(image):
+			continue
+		var rect := image.get_rect()
+		rect.position += image.position
+		if rect.grow(marge).has_point(local):
+			return true
+	return false
+
+
 func _poser_animaux() -> void:
 	for ligne in animaux:
 		var morceaux := ligne.split(" ")
@@ -733,6 +747,7 @@ func _poser_animaux() -> void:
 		animal.position = Vector2(int(morceaux[1]) * TUILE + 8, int(morceaux[2]) * TUILE + 10)
 		add_child(animal)
 		animal.initialiser(def[0], def[1], def[2], def[3], Rect2(Vector2(TUILE, TUILE), Vector2(TAILLE_SALLE) - Vector2(TUILE, TUILE) * 2))
+		animal.interdit = func(p: Vector2) -> bool: return sous_un_grand_objet(p, 2.0)   # jamais sous le feuillage d'un arbre
 
 
 func _creer_collisions() -> void:

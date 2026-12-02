@@ -39,6 +39,7 @@ var _renfort := false         # poule venue en renfort : disparaît après la co
 var _image_chrono := 0.0
 var _dernier_coup := -10.0
 var _plumes: CPUParticles2D
+var interdit: Callable        # position locale -> vrai : endroit interdit (sous un arbre, un toit...) ; l'animal n'y entre jamais (il peut en sortir)
 
 # Planche pixel (Ninja Adventure) -> sa version HD (Outils/traiter_hd.py::animaux), utilisée si le fichier existe.
 # Les poules (Outils/preparer_poules.py) ont 6 images : marche x4, repos, picore ; la couleur est tirée au sort parmi la liste.
@@ -212,7 +213,12 @@ func _physics_process(delta: float) -> void:
 			_chrono = randf_range(1.0, 3.5)
 	var vitesse := _vitesse * (3.2 if _fuite > 0.0 else 1.0)
 	velocity = _direction * vitesse
+	var avant := position
 	move_and_slide()
+	if _est_interdit(position) and not _est_interdit(avant):   # il allait se glisser sous le feuillage : on le remet où il était
+		position = avant
+		_direction = Vector2.ZERO
+		_chrono = 0.0
 	# Bloqué au repos : on choisit tout de suite autre chose à faire
 	if _fuite <= 0.0 and get_slide_collision_count() > 0:
 		_chrono = 0.0
@@ -226,9 +232,13 @@ func _direction_libre(voulue: Vector2) -> Vector2:
 		voulue = Vector2.RIGHT
 	for angle in [0.0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, PI]:
 		var d := voulue.rotated(angle)
-		if _zone.has_point(position + d * 8.0) and not test_move(global_transform, d * 6.0):
+		if _zone.has_point(position + d * 8.0) and not _est_interdit(position + d * 10.0) and not test_move(global_transform, d * 6.0):
 			return d
 	return Vector2.ZERO
+
+
+func _est_interdit(p: Vector2) -> bool:
+	return interdit.is_valid() and interdit.call(p)
 
 
 # Marche : les 2 images alternent ; à l'arrêt : il picore de temps en temps (image 2 un instant).

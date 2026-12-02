@@ -130,11 +130,61 @@ static func est_hd(tex: Texture2D) -> bool:
 	return tex != null and _textures_hd.has(tex)
 
 
+# --- PIXELS NETS (harmonie du rendu) -------------------------------------------------------------------------------------------------
+# Les images HD (décor, héros) sont plus fines que les habitants, aux gros pixels nets. Ce petit shader recompose une image en BLOCS
+# de `bloc` pixels (chaque bloc prend la couleur de son centre) : les contours deviennent nets, les dégradés se simplifient, et tout
+# le jeu parle la même langue. 2 = très léger (décor), 3 = un peu plus marqué (héros, ~ la taille des pixels des habitants).
+# Pour tout remettre lisse : PIXEL_DECOR = false (décor) ou PIXEL_HEROS = 0.0 (player.gd).
+const PIXEL_DECOR := true
+const BLOC_DECOR := 2.0
+const SHADER_PIXEL := """
+shader_type canvas_item;
+uniform float bloc = 2.0;
+varying vec4 teinte;
+void vertex() {
+	teinte = COLOR;   // la couleur de modulation (transparence, teinte...) est conservée
+}
+void fragment() {
+	vec2 taille = vec2(textureSize(TEXTURE, 0));   // taille réelle de l'image (HD), pas sa taille « jeu »
+	vec2 origine = floor(UV * taille / bloc) * bloc;   // coin du bloc qui contient ce point
+	vec3 somme = vec3(0.0);
+	float alpha = 0.0;
+	for (int i = 0; i < 3; i++) {
+		for (int j = 0; j < 3; j++) {
+			vec4 c = textureLod(TEXTURE, (origine + (vec2(float(i), float(j)) + 0.5) / 3.0 * bloc) / taille, 0.0);
+			somme += c.rgb * c.a;   // moyenne pondérée par la transparence : un contour fin reste un contour, les bords ne bavent pas
+			alpha += c.a;
+		}
+	}
+	COLOR = teinte * vec4(somme / max(alpha, 0.0001), alpha / 9.0);
+}
+"""
+static var _materiels_pixel := {}
+
+
+static func materiel_pixel(bloc: float) -> ShaderMaterial:
+	if not _materiels_pixel.has(bloc):
+		var shader := Shader.new()
+		shader.code = SHADER_PIXEL
+		var m := ShaderMaterial.new()
+		m.shader = shader
+		m.set_shader_parameter("bloc", bloc)
+		_materiels_pixel[bloc] = m
+	return _materiels_pixel[bloc]
+
+
+# Recompose une image HD en gros pixels nets (voir plus haut). Sans effet si l'image a déjà un matériau à elle.
+static func pixeliser(n: CanvasItem, bloc := BLOC_DECOR) -> void:
+	if PIXEL_DECOR and bloc > 0.0 and n.material == null:
+		n.material = materiel_pixel(bloc)
+
+
 # Lisse (filtre linéaire + mipmaps) toutes les images HD posées sous `racine` (le reste du jeu garde ses pixels nets).
 static func lisser_hd(racine: Node) -> void:
 	for n in racine.get_children():
 		if n is Sprite2D and est_hd(n.texture):
 			n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			pixeliser(n)
 		if n.get_child_count() > 0:
 			lisser_hd(n)
 
@@ -164,6 +214,7 @@ func _poser(nom: String, pos: Vector2) -> Sprite2D:
 	sprite.texture = _image(nom)
 	if est_hd(sprite.texture):
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		pixeliser(sprite)
 	sprite.centered = false
 	sprite.position = pos
 	add_child(sprite)

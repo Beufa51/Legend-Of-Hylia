@@ -117,6 +117,7 @@ class Parcelle extends StaticBody2D:
 		sp.position = pos
 		sp.scale = Vector2.ONE / Ecran.FACTEUR_HD
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		Ecran.pixeliser(sp)
 		add_child(sp)
 		return sp
 
@@ -362,6 +363,7 @@ class Parcelle extends StaticBody2D:
 		sp.scale = Vector2.ONE / Ecran.FACTEUR_HD
 		sp.position = Vector2(-16.0 / Ecran.FACTEUR_HD, -16.0)
 		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		Ecran.pixeliser(sp)
 		sp.z_index = 3
 		add_child(sp)
 		var t := sp.create_tween().set_parallel(true)
