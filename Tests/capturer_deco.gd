@@ -24,6 +24,17 @@ func _lancer() -> void:
 		{"id": "lit_bleu", "x": 4, "y": 7, "m": true}, {"id": "tapis_rouge", "x": 9, "y": 10},
 		{"id": "ficus", "x": 20, "y": 7}, {"id": "etagere", "x": 14, "y": 6},
 		{"id": "pot_fleurs", "x": -1, "y": -1}, {"id": "cactus", "x": -1, "y": -1}, {"id": "tableau_coq", "x": -1, "y": -1}, {"id": "banc", "x": -1, "y": -1}]
+	if OS.get_environment("SALON") != "":   # un salon cosy complet (capture « salon »)
+		Etat.papiers = [0, 1, 2, 3, 4, 5, 6, 7]
+		Etat.peinture["murs"] = int(OS.get_environment("PAPIER")) if OS.get_environment("PAPIER") != "" else 0
+		Etat.noter("decors_init")
+		Etat.noter("fenetres_init")
+		Etat.decors = [
+			{"id": "fenetre_rideaux_creme", "x": 5, "y": 2}, {"id": "fenetre_rideaux_rouges", "x": 17, "y": 2}, {"id": "fenetre_baie", "x": 11, "y": 2},
+			{"id": "tapis_grand", "x": 8, "y": 7}, {"id": "canape", "x": 8, "y": 5}, {"id": "table_basse", "x": 9, "y": 8}, {"id": "vase_fleurs", "x": 10, "y": 9},
+			{"id": "fauteuil_osier", "x": 14, "y": 7, "m": true}, {"id": "fauteuil_osier_g", "x": 4, "y": 8}, {"id": "lampadaire", "x": 13, "y": 5},
+			{"id": "poele", "x": 19, "y": 5}, {"id": "bibliotheque", "x": 2, "y": 5}, {"id": "applique", "x": 7, "y": 3}, {"id": "tableau_fleurs", "x": 15, "y": 2},
+			{"id": "horloge_comtoise", "x": 21, "y": 8}, {"id": "lampe_gueridon", "x": 3, "y": 10}, {"id": "ficus", "x": 18, "y": 9}, {"id": "portemanteau", "x": 22, "y": 5}]
 	var monde = load("res://Scenes/village.tscn").instantiate()
 	add_child(monde)
 	for i in 4:
@@ -32,6 +43,17 @@ func _lancer() -> void:
 	monde._teleporter(maison)
 	await get_tree().create_timer(0.5).timeout
 	await _photo("maison")
+	if OS.get_environment("SALON") != "":
+		Etat.papiers = [0, 1, 2, 3, 4, 5, 6, 7]
+		maison._menu_papier()
+		await get_tree().create_timer(0.4).timeout
+		for n in maison.get_children():
+			if n is GrilleDecors:
+				n.choisir(5)   # (les petites roses, essayées en direct)
+		await get_tree().create_timer(0.3).timeout
+		await _photo("papier")
+		get_tree().quit(0)
+		return
 	maison.ouvrir_decoration()
 	await get_tree().create_timer(0.3).timeout
 	await _photo("malle")

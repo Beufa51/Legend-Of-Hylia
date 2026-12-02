@@ -14,6 +14,7 @@ class_name GrilleDecors
 
 signal confirme(cle)
 signal ferme
+signal survole(cle)   # la case choisie change (le papier peint s'essaie en direct sur le mur)
 
 const OR := Color(0.98, 0.84, 0.4)
 const COLONNES := 9
@@ -31,12 +32,16 @@ var texte_vide := "Rien ici pour l'instant."
 var textes_vides := {}                  # texte « rien ici » propre à un rayon (filtre -> texte)
 var aide := "Flèches : choisir    Espace : valider    Maj / R : rayon    Échap : fermer"
 
+var compact := false                    # une seule rangée en bas de l'écran : le décor reste visible au-dessus (essayer un papier peint)
+var _rangees := RANGEES
+var _origine := ORIGINE
 var _rayon := 0
 var _sel := 0            # position de la case choisie dans la liste filtrée
 var _haut := 0           # première rangée visible
 var _filtrees: Array = []
 var _message := ""       # texte de remplacement du pied de page (« Merci ! », « Il te manque 5 rubis »...), effacé quand on change de case
 var _ouverte := true
+var _derniere = null     # dernière case annoncée par `survole`
 var _panneau: Panel
 var _titre: Label
 var _rubis: Label
@@ -59,6 +64,7 @@ static func ouvrir(parent: Node, titre_: String, rayons_: Array, entrees_: Array
 	g.texte_vide = options.get("vide", g.texte_vide)
 	g.textes_vides = options.get("vides", {})
 	g.aide = options.get("aide", g.aide)
+	g.compact = options.get("compact", false)
 	parent.add_child(g)
 	return g
 
@@ -69,6 +75,11 @@ func _ready() -> void:
 	_panneau = Panel.new()
 	_panneau.position = Vector2(4, 4)
 	_panneau.size = Vector2(392, 216)
+	if compact:
+		_rangees = 1
+		_origine = Vector2(24, 22)
+		_panneau.position = Vector2(4, 128)
+		_panneau.size = Vector2(392, 92)
 	_panneau.add_theme_stylebox_override("panel", _style(Color(0.06, 0.07, 0.16, 1.0), 2, OR, 4))
 	add_child(_panneau)
 	_titre = _label(Vector2(10, 4), Vector2(220, 14), 10, OR)
@@ -81,7 +92,7 @@ func _ready() -> void:
 		_panneau.add_child(gemme)
 		_rubis = _label(Vector2(350, 4), Vector2(38, 14), 10, Color.WHITE)
 	_creer_onglets()
-	for k in COLONNES * RANGEES:
+	for k in COLONNES * _rangees:
 		_creer_case(k)
 	_vide = _label(Vector2(30, 80), Vector2(332, 30), 10, Color(0.7, 0.72, 0.85))
 	_vide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -94,6 +105,14 @@ func _ready() -> void:
 	_desc = _label(Vector2(10, 179), Vector2(372, 26), 8, Color(0.85, 0.87, 0.95))
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pied := _label(Vector2(10, 204), Vector2(372, 10), 7, Color(0.55, 0.58, 0.7))
+	if compact:   # (le titre prend la place des onglets, le nom et la description se serrent sous la rangée)
+		_titre.position = Vector2(10, 2)
+		_nom.position = Vector2(10, 68)
+		_nom.size = Vector2(150, 12)
+		_desc.position = Vector2(100, 69)
+		_desc.size = Vector2(285, 12)
+		_desc.add_theme_font_size_override("font_size", 7)
+		pied.position = Vector2(10, 82)
 	pied.text = aide
 	_rafraichir()
 
@@ -121,6 +140,8 @@ func _label(pos: Vector2, taille: Vector2, police: int, couleur: Color) -> Label
 
 
 func _creer_onglets() -> void:
+	if compact:
+		return
 	var x := 10.0
 	for k in rayons.size():
 		var largeur := float(String(rayons[k][0]).length()) * 4.6 + 12.0
@@ -145,7 +166,7 @@ func _creer_onglets() -> void:
 
 func _creer_case(k: int) -> void:
 	var p := Panel.new()
-	p.position = ORIGINE + Vector2((k % COLONNES) * CASE.x, (k / COLONNES) * CASE.y)
+	p.position = _origine + Vector2((k % COLONNES) * CASE.x, (k / COLONNES) * CASE.y)
 	p.size = CASE - Vector2(3, 3)
 	p.gui_input.connect(_clic_case.bind(k))
 	_panneau.add_child(p)
@@ -235,16 +256,16 @@ func _rafraichir() -> void:
 	var rangee_sel := _sel / COLONNES
 	if rangee_sel < _haut:
 		_haut = rangee_sel
-	elif rangee_sel >= _haut + RANGEES:
-		_haut = rangee_sel - RANGEES + 1
-	_haut = clampi(_haut, 0, maxi(ceili(_filtrees.size() / float(COLONNES)) - RANGEES, 0))
+	elif rangee_sel >= _haut + _rangees:
+		_haut = rangee_sel - _rangees + 1
+	_haut = clampi(_haut, 0, maxi(ceili(_filtrees.size() / float(COLONNES)) - _rangees, 0))
 	if _rubis:
 		_rubis.text = str(Etat.rubis)
 	for k in _onglets.size():
 		var actif := k == _rayon
 		_onglets[k][0].add_theme_stylebox_override("panel", _style(Color(0.3, 0.27, 0.12, 0.98) if actif else Color(0.12, 0.13, 0.24, 0.9), 1, OR if actif else Color(0.3, 0.32, 0.45), 3))
 		_onglets[k][1].add_theme_color_override("font_color", OR if actif else Color(0.7, 0.72, 0.85))
-	for k in COLONNES * RANGEES:
+	for k in COLONNES * _rangees:
 		var c: Array = _cases[k]
 		var i := _haut * COLONNES + k
 		c[0].visible = i < _filtrees.size()
@@ -262,12 +283,15 @@ func _rafraichir() -> void:
 	_vide.visible = _filtrees.is_empty()
 	_vide.text = textes_vides.get(rayons[_rayon][1], texte_vide)
 	_fleche_haut.visible = _haut > 0
-	_fleche_bas.visible = (_haut + RANGEES) * COLONNES < _filtrees.size()
+	_fleche_bas.visible = (_haut + _rangees) * COLONNES < _filtrees.size()
 	if _filtrees.is_empty():
 		_nom.text = ""
 		_desc.text = _message
 		return
 	var choisi: Dictionary = _filtrees[_sel]
+	if choisi["cle"] != _derniere:
+		_derniere = choisi["cle"]
+		survole.emit(_derniere)
 	_nom.text = String(choisi.get("nom", ""))
 	_desc.text = _message if _message != "" else String(choisi.get("texte", ""))
 

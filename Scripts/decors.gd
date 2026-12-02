@@ -62,29 +62,60 @@ const CATALOGUE := {
 	"haie": {"nom": "Haie taillée (x5)", "image": "v_haie_m", "emprise": Vector2i(1, 1), "bloque": true, "prix": 15, "max": 80, "lot": 5, "lieu": "jardin", "texte": "5 morceaux de haie bien taillée, pour border le jardin."},
 	"portillon": {"nom": "Portillon", "image": "v_portillon", "emprise": Vector2i(1, 1), "bloque": false, "prix": 12, "max": 4, "lieu": "jardin", "texte": "Une petite porte dans ta clôture : elle s'ouvre toute seule devant toi."},
 	"massif_fleurs": {"nom": "Massif de fleurs", "image": "v_massif_fleurs", "emprise": Vector2i(3, 1), "bloque": true, "prix": 20, "max": 6, "lieu": "jardin", "texte": "Un massif fleuri, déjà planté. Les papillons vont adorer."},
+	# SALON COSY (images : Outils/traiter_salon_cosy.py) et FENÊTRES (Outils/traiter_papiers_fenetres.py)
+	"canape": {"nom": "Canapé crème", "image": "v_canape", "emprise": Vector2i(4, 2), "bloque": true, "prix": 85, "max": 2, "texte": "Moelleux comme un nuage. On s'y assoit... en pensée."},
+	"fauteuil_osier": {"nom": "Fauteuil en osier", "image": "v_fauteuil_osier", "emprise": Vector2i(2, 2), "bloque": true, "prix": 40, "max": 4, "texte": "Un coussin crème dans un panier d'osier. Le coin lecture rêvé."},
+	"fauteuil_osier_g": {"nom": "Fauteuil en osier (de biais)", "image": "v_fauteuil_osier_g", "emprise": Vector2i(2, 2), "bloque": true, "prix": 40, "max": 4, "texte": "Le même, tourné vers le salon. Retourne-le (R) pour qu'il regarde de l'autre côté."},
+	"table_basse": {"nom": "Table basse", "image": "v_table_basse", "emprise": Vector2i(3, 2), "bloque": true, "prix": 45, "max": 2, "texte": "Un livre ouvert, un thé, une bougie : pose-y ce que tu veux."},
+	"bibliotheque": {"nom": "Bibliothèque", "image": "v_bibliotheque", "emprise": Vector2i(3, 2), "bloque": true, "prix": 75, "max": 2, "texte": "Des livres jusqu'au plafond. Personne ne les a tous lus."},
+	"poele": {"nom": "Poêle à bois", "image": "v_poele", "emprise": Vector2i(2, 2), "bloque": true, "prix": 120, "max": 1, "texte": "Une flamme qui danse derrière la vitre. La pièce la plus chaleureuse du royaume."},
+	"lampadaire": {"nom": "Lampadaire", "image": "v_lampadaire", "emprise": Vector2i(1, 1), "bloque": true, "prix": 35, "max": 3, "texte": "Un abat-jour doré : le soir, il baigne tout le coin d'une lumière douce."},
+	"lampe_gueridon": {"nom": "Lampe sur guéridon", "image": "v_lampe_gueridon", "emprise": Vector2i(1, 1), "bloque": true, "prix": 28, "max": 3, "texte": "Une petite lampe sur un pied de bois, à côté du fauteuil."},
+	"horloge_comtoise": {"nom": "Horloge comtoise", "image": "v_horloge_comtoise", "emprise": Vector2i(1, 1), "bloque": true, "prix": 70, "max": 1, "texte": "Elle est plus grande que toi. Son balancier berce la maison."},
+	"portemanteau": {"nom": "Portemanteau", "image": "v_portemanteau", "emprise": Vector2i(1, 1), "bloque": true, "prix": 30, "max": 2, "texte": "Un chapeau de paille y attend déjà. Le tien aussi, peut-être."},
+	"commode_telephone": {"nom": "Commode et téléphone", "image": "v_commode_telephone", "emprise": Vector2i(2, 2), "bloque": true, "prix": 55, "max": 2, "texte": "Un vieux téléphone à cadran. Il ne sonne jamais, mais il est joli."},
+	"globe": {"nom": "Globe terrestre", "image": "v_globe", "emprise": Vector2i(1, 1), "bloque": true, "prix": 40, "max": 1, "texte": "Tout le royaume tient dedans. Cocorico y est à peine un point."},
+	"tableau_fleurs": {"nom": "Tableau : le bouquet", "image": "v_tableau_fleurs", "emprise": Vector2i(2, 2), "bloque": false, "prix": 30, "max": 3, "texte": "Un bouquet peint dans un cadre doré. Il ne fane jamais."},
+	"applique": {"nom": "Applique murale", "image": "v_applique", "emprise": Vector2i(1, 1), "bloque": false, "prix": 20, "max": 6, "texte": "Une petite lampe au mur : parfaite pour éclairer un coin sombre."},
+	"tapis_grand": {"nom": "Grand tapis d'Orient", "image": "v_tapis_grand", "emprise": Vector2i(6, 3), "bloque": false, "prix": 90, "max": 1, "texte": "Un tapis rouge aux motifs fins. Il rend n'importe quelle pièce accueillante."},
+	"tapis_moyen": {"nom": "Tapis d'Orient", "image": "v_tapis_moyen", "emprise": Vector2i(5, 2), "bloque": false, "prix": 55, "max": 2, "texte": "Un tapis allongé, idéal devant le canapé."},
+	"tapis_petit": {"nom": "Petit tapis d'entrée", "image": "v_tapis_petit", "emprise": Vector2i(3, 1), "bloque": false, "prix": 22, "max": 3, "texte": "Pour s'essuyer les bottes en rentrant."},
+	"fenetre_nue": {"nom": "Fenêtre simple", "image": "v_fenetre_nue", "emprise": Vector2i(2, 2), "bloque": false, "prix": 25, "max": 4, "texte": "Un peu de ciel dans la pièce. Elle ne se pose qu'en haut du mur."},
+	"fenetre_rideaux_rouges": {"nom": "Fenêtre à rideaux rouges", "image": "v_fenetre_rideaux_rouges", "emprise": Vector2i(2, 2), "bloque": false, "prix": 40, "max": 4, "texte": "De beaux rideaux de velours rouge. Très chic, très chaud."},
+	"fenetre_rideaux_creme": {"nom": "Fenêtre à rideaux crème", "image": "v_fenetre_rideaux_creme", "emprise": Vector2i(2, 2), "bloque": false, "prix": 35, "max": 4, "texte": "Des rideaux de lin crème qui filtrent le soleil."},
+	"fenetre_volets": {"nom": "Fenêtre à volets verts", "image": "v_fenetre_volets", "emprise": Vector2i(2, 2), "bloque": false, "prix": 35, "max": 4, "texte": "Des volets de bois vert, comme à la campagne."},
+	"fenetre_ronde": {"nom": "Petite fenêtre ronde", "image": "v_fenetre_ronde", "emprise": Vector2i(2, 2), "bloque": false, "prix": 30, "max": 4, "texte": "Un hublot de bois blanc. Original !"},
+	"fenetre_baie": {"nom": "Grande baie vitrée", "image": "v_fenetre_baie", "emprise": Vector2i(2, 2), "bloque": false, "prix": 60, "max": 3, "texte": "Plein de petits carreaux : la lumière entre à flots."},
 	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ton épée pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
 }
 
 # DÉCORS MURAUX : accrochés au mur du haut (jamais posés au sol, on ne marche pas dessus).
-const MURAUX := ["banniere", "tableau_colline", "tableau_coq", "tableau_fruits", "etagere_murale", "lanterne_murale", "enseigne", "horloge", "carte",
+const FENETRES := ["fenetre_nue", "fenetre_rideaux_rouges", "fenetre_rideaux_creme", "fenetre_volets", "fenetre_ronde", "fenetre_baie"]   # se posent seulement en haut du mur
+const MURAUX := ["fenetre_nue", "fenetre_rideaux_rouges", "fenetre_rideaux_creme", "fenetre_volets", "fenetre_ronde", "fenetre_baie", "tableau_fleurs", "applique", "banniere", "tableau_colline", "tableau_coq", "tableau_fruits", "etagere_murale", "lanterne_murale", "enseigne", "horloge", "carte",
 	"bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "fougere_suspendue"]
 const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "ficus", "bonsai", "fougere_suspendue"]
-const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
+const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours", "tapis_grand", "tapis_moyen", "tapis_petit"]
 # PETITS OBJETS : on peut les poser SUR une table (un vase de fleurs sur la table ronde, une lanterne sur le comptoir...) ou par terre.
 const PETITS := ["pot", "pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "bonsai", "lanterne_table", "panier_oeufs", "seau"]
 # SURFACES : les meubles qui portent des petits objets : hauteur (en pixels du jeu) dont l'objet est « soulevé » sur le plateau, et rangées utilisables.
 const SURFACES := {
 	"table_ronde": {"lift": 11, "rangees": "toutes"}, "table": {"lift": 13, "rangees": "avant"}, "comptoir": {"lift": 11, "rangees": "toutes"},
-	"etal_fruits": {"lift": 16, "rangees": "avant"}, "coffre": {"lift": 12, "rangees": "avant"}}   # « avant » : seule la rangée du devant porte des objets
+	"etal_fruits": {"lift": 16, "rangees": "avant"}, "coffre": {"lift": 12, "rangees": "avant"}, "table_basse": {"lift": 9, "rangees": "avant"},
+	"commode_telephone": {"lift": 12, "rangees": "avant"}}   # « avant » : seule la rangée du devant porte des objets
 # THÈMES (séries de meubles assortis) : une pièce cohérente est mieux notée (voir la note de la maison).
 const THEMES := {
 	"rustique": {"nom": "Rustique", "ids": ["pot", "seau", "chaise", "tonneau", "caisse", "banc", "table_ronde", "table", "coffre", "etagere", "armoire", "tonneau_pommes", "caisse_legumes", "panier_oeufs", "herbes", "tournesol_seau", "enseigne", "etagere_murale", "etagere_bocaux"]},
-	"cosy": {"nom": "Cosy", "ids": ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours", "lanterne_table", "lanterne_murale", "pot_fleurs", "vase_fleurs", "jacinthe", "ficus", "bonsai", "fougere_suspendue", "cactus", "tableau_colline", "tableau_fruits", "horloge", "lit_bleu"]},
+	"cosy": {"nom": "Cosy", "ids": ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours", "lanterne_table", "lanterne_murale", "pot_fleurs", "vase_fleurs", "jacinthe", "ficus", "bonsai", "fougere_suspendue", "cactus", "tableau_colline", "tableau_fruits", "horloge", "lit_bleu",
+		"canape", "fauteuil_osier", "fauteuil_osier_g", "table_basse", "bibliotheque", "poele", "lampadaire", "lampe_gueridon", "horloge_comtoise", "portemanteau", "commode_telephone", "globe", "tableau_fleurs", "applique", "tapis_grand", "tapis_moyen", "tapis_petit",
+		"fenetre_rideaux_rouges", "fenetre_rideaux_creme", "fenetre_baie"]},
 	"garde": {"nom": "Garde royale", "ids": ["banniere", "tableau_coq", "bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "ratelier", "mannequin", "carte", "vitrine"]},
 	"commerce": {"nom": "Petit commerce", "ids": ["balance_marchand", "presentoir", "etagere_graines", "etal_fruits", "comptoir", "sac_grains", "foin"]},
 }
 const ACTIFS := ["lit_bleu"]   # réagissent au coup d'épée (voir interieur.gd::utiliser_decor)
-const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
+const LUMINEUX := ["lanterne_murale", "lanterne_table", "lampadaire", "lampe_gueridon", "applique", "poele"]   # une lueur chaude qui vacille
+# Réglage de la lueur : [où est la source dans l'image (0 = haut, 1 = bas), rayon en px du jeu, intensité, vacille fort ?]
+const LUEURS := {"lanterne_murale": [0.4, 20, 0.6, false], "lanterne_table": [0.4, 20, 0.6, false], "lampadaire": [0.18, 40, 0.5, false],
+	"lampe_gueridon": [0.25, 28, 0.5, false], "applique": [0.3, 26, 0.45, false], "poele": [0.72, 42, 0.7, true]}
 const JARDIN := ["cloture_bois", "haie", "portillon", "massif_fleurs"]   # se posent dehors, dans la propriété
 const RACCORDS := {"cloture_bois": "cloture", "portillon": "cloture", "haie": "haie"}   # morceaux qui se raccordent à leurs voisins de la même famille
 const SERIES := ["cloture_bois", "haie"]   # en les posant, on reprend aussitôt le morceau suivant (on « trace » une clôture)
@@ -144,7 +175,19 @@ const ORDRE := ["pot", "cactus", "seau", "chaise", "panier_oeufs", "jacinthe", "
 	"vase_fleurs", "tournesol_seau", "tonneau", "tonneau_pommes", "banc", "herbes", "rosette", "lanterne_murale", "fougere_suspendue", "enseigne", "tableau_colline",
 	"tapis_rouge", "ficus", "tapis_bleu", "tableau_fruits", "etagere_murale", "table_ronde", "balance_marchand", "tapis_rond", "banniere", "tableau_coq", "bouclier_coq",
 	"carte", "coffre", "epees_croisees", "bonsai", "etagere", "presentoir", "peau_ours", "horloge", "etagere_graines", "mannequin", "rubans_mur", "etagere_bocaux",
-	"table", "etal_fruits", "armoire", "comptoir", "ratelier", "lit_bleu", "vitrine", "cloture_bois", "portillon", "haie", "massif_fleurs"]
+	"table", "etal_fruits", "armoire", "comptoir", "ratelier", "lit_bleu", "vitrine", "cloture_bois", "portillon", "haie", "massif_fleurs", "applique", "fenetre_nue", "tapis_petit", "lampe_gueridon", "portemanteau", "lampadaire", "fenetre_ronde", "fenetre_rideaux_creme", "tableau_fleurs", "fenetre_volets", "fauteuil_osier", "fauteuil_osier_g", "globe", "fenetre_rideaux_rouges", "table_basse", "tapis_moyen", "commode_telephone", "fenetre_baie", "horloge_comtoise", "bibliotheque", "canape", "tapis_grand", "poele"]
+
+# PAPIERS PEINTS (maison achetée) : nom, prix (le crème est offert). Images : Assets/HD/v_papier_<n>.png (mur du haut), v_papier_cote_<n>.png (murs de côté), v_papier_icone_<n>.png (catalogue).
+const PAPIERS := [
+	{"nom": "Crème", "prix": 0, "texte": "Un fond clair et chaleureux : il met tous les meubles en valeur."},
+	{"nom": "Bleu ciel", "prix": 25, "texte": "Un bleu doux, comme un matin d'été."},
+	{"nom": "Vert sauge", "prix": 25, "texte": "Un vert tendre et reposant, comme un coin de jardin."},
+	{"nom": "Rose poudré", "prix": 25, "texte": "Un rose délicat pour une pièce toute douce."},
+	{"nom": "Rayures", "prix": 35, "texte": "De fines rayures sombres sur fond crème. Très élégant."},
+	{"nom": "Petites roses", "prix": 45, "texte": "Un semis de petites roses : le charme d'une maison de campagne."},
+	{"nom": "Losanges", "prix": 40, "texte": "Un motif de losanges gris, sobre et moderne."},
+	{"nom": "Étoiles", "prix": 40, "texte": "De petites étoiles sur le mur. Idéal pour une chambre de futur garde."},
+]
 
 # PEINTURE de la maison (menu de la malle) : couleur (teinte appliquée par shader en gardant les détails du bois) et force du mélange.
 const COULEURS_MURS := [
@@ -171,6 +214,7 @@ const COULEURS_SOL := [
 
 # La maison achetée est vide : plus de meubles de départ (ceux de Maman sont fixes dans la maison du héros).
 const DEPART := []
+const CADEAU_MAISON := ["tapis_petit", "lampe_gueridon", "fauteuil_osier"]   # offerts dans la malle à la première visite
 
 
 # Combien d'exemplaires de ce décor le joueur possède (placés ou dans la malle).
@@ -184,8 +228,15 @@ static func nombre(id: String) -> int:
 
 # Les meubles de Maman, la première fois qu'on entre dans la maison.
 static func preparer() -> void:
-	if Etat.est("decors_init"):
-		return
-	for d in DEPART:
-		Etat.decors.append({"id": d[0], "x": d[1], "y": d[2]})
-	Etat.noter("decors_init")   # (sauvegarde aussi les décors)
+	if not Etat.est("decors_init"):
+		for d in DEPART:
+			Etat.decors.append({"id": d[0], "x": d[1], "y": d[2]})
+		Etat.noter("decors_init")   # (sauvegarde aussi les décors)
+	if not Etat.est("fenetres_init"):   # la maison a deux fenêtres à rideaux crème au départ : on ne décore jamais un mur aveugle
+		for x in [6, 16]:
+			Etat.decors.append({"id": "fenetre_rideaux_creme", "x": x, "y": 2})
+		Etat.noter("fenetres_init")
+	if not Etat.est("cadeau_maison"):   # un petit cadeau de bienvenue dans la malle : de quoi commencer à meubler tout de suite
+		for id in CADEAU_MAISON:
+			Etat.decors.append({"id": id, "x": -1, "y": -1})
+		Etat.noter("cadeau_maison")

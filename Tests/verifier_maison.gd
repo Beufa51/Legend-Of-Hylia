@@ -144,7 +144,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_verifier(deco._main == ia and deco._grille == null, "on choisit l'armoire dans la grille : elle est en main")
 	_verifier(not maison.peut_poser(ia, Vector2i(20, 9)), "refusé : sur la malle")
-	_verifier(not maison.peut_poser(ia, Vector2i(3, 6)), "refusé : dans le mur")
+	_verifier(not maison.peut_poser(ia, Vector2i(1, 6)), "refusé : dans le mur")
 	_verifier(not maison.peut_poser(ia, Vector2i(12, 8)), "refusé : devant la porte")
 	deco._curseur = Vector2i(12, 6)
 	_verifier(maison.peut_poser(ia, deco._curseur), "permis : au milieu de la pièce")
@@ -363,34 +363,46 @@ func _ready() -> void:
 		_verifier(Jardin.est_fleur(id) and Ecran.existe("res://Assets/HD/jardin_%s_%d.png" % [id, Jardin.stades(id) - 1]), "image de la fleur %s" % id)
 
 	# --- les décors MURAUX (accrochés au mur, jamais au sol) ---
+	Etat.decors.append({"id": "fenetre_nue", "x": -1, "y": -1})
+	var ifen := Etat.decors.size() - 1
+	_verifier(maison.peut_poser(ifen, Vector2i(6, 2)), "une fenêtre se pose en haut du mur")
+	_verifier(not maison.peut_poser(ifen, Vector2i(6, 3)), "une fenêtre ne se pose pas plus bas (sa base repose sur le lambris)")
+	_verifier(not maison.peut_poser(ifen, Vector2i(6, 6)), "une fenêtre ne se pose pas au sol")
+	Etat.decors[ifen]["x"] = 6
+	Etat.decors[ifen]["y"] = 2
 	Etat.decors.append({"id": "horloge", "x": -1, "y": -1})
 	var ih := Etat.decors.size() - 1
 	_verifier(maison.peut_poser(ih, Vector2i(8, 3)), "l'horloge s'accroche au mur du haut")
 	_verifier(not maison.peut_poser(ih, Vector2i(8, 6)), "l'horloge ne se pose pas au milieu de la pièce")
 	_verifier(not maison.peut_poser(ih, Vector2i(6, 3)), "pas sur une fenêtre")
-	_verifier(not maison.peut_poser(ih, Vector2i(3, 3)), "pas dans l'angle du mur de côté")
+	_verifier(not maison.peut_poser(ih, Vector2i(1, 3)), "pas dans l'angle du mur de côté")
 	Etat.decors[ih]["x"] = 8
 	Etat.decors[ih]["y"] = 3
 	Etat.decors.append({"id": "carte", "x": -1, "y": -1})
 	var ic2 := Etat.decors.size() - 1
 	_verifier(not maison.peut_poser(ic2, Vector2i(7, 3)), "pas sur un autre décor mural")
 	maison.poser_decors()
-	_verifier(maison._calque_murs.get_child_count() == 1, "le décor mural est dessiné sur le mur")
+	_verifier(maison._calque_murs.get_child_count() >= 1, "le décor mural est dessiné sur le mur")
 	# une vieille sauvegarde : tableau posé au sol -> rangé dans la malle
 	Etat.decors.append({"id": "tableau_coq", "x": 10, "y": 8})
 	maison._ranger_murs_mal_places()
 	_verifier(Etat.decors[Etat.decors.size() - 1]["x"] == -1, "un décor mural posé au sol (ancienne sauvegarde) retourne dans la malle")
-	Etat.decors.resize(Etat.decors.size() - 3)
+	Etat.decors.resize(Etat.decors.size() - 4)
 	maison.poser_decors()
 
 	# --- peinture et menu déco ---
-	Etat.peinture = {"murs": 3, "sol": 2}
+	Etat.papiers = [0, 2]
+	Etat.peinture = {"murs": 2, "sol": 2}
 	maison.appliquer_peinture()
-	_verifier(maison._sprites_murs.size() > 0 and maison._sprites_murs[0].material != null, "les murs sont repeints (shader)")
+	_verifier(maison.style == "cosy" and maison._papier_haut != null and maison._papier_haut.texture == maison._image("v_papier_2"), "le papier peint change (mur du haut)")
+	_verifier(maison._papiers_cotes.size() == 2 and maison._papiers_cotes[0].texture == maison._image("v_papier_cote_2"), "les murs de côté suivent le papier peint")
 	_verifier(maison._sprites_sol.size() > 0 and maison._sprites_sol[0].material != null, "le sol est repeint")
+	Etat.peinture = {"murs": 5, "sol": 0}   # (un papier qu'on ne possède pas : retour au crème)
+	maison.appliquer_peinture()
+	_verifier(maison._papier_haut.texture == maison._image("v_papier_0"), "un papier non possédé n'est pas posé")
+	_verifier(maison._sprites_sol[0].material == null, "sol « parquet naturel » : plus de shader")
 	Etat.peinture = {"murs": 0, "sol": 0}
 	maison.appliquer_peinture()
-	_verifier(maison._sprites_murs[0].material == null, "peinture « bois naturel » : plus de shader")
 	maison.ouvrir_menu_deco()
 	await get_tree().process_frame
 	var menu: MenuListe = null
@@ -405,7 +417,7 @@ func _ready() -> void:
 
 	# --- sauvegarde : les décors reviennent en entiers ---
 	var f := FileAccess.open("user://test_decors.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"drapeaux": [], "decors": [{"id": "chaise", "x": 9.0, "y": 9.0}, {"id": "inconnu", "x": 1, "y": 1}], "graines": {"navet": 2.0, "inconnue": 3}, "jardin": {"3,4": {"etat": "plantee", "graine": "carotte", "t": 1000.5}}, "peinture": {"murs": 4.0, "sol": 1.0}, "version": 2}))
+	f.store_string(JSON.stringify({"drapeaux": [], "decors": [{"id": "chaise", "x": 9.0, "y": 9.0, "m": true}, {"id": "inconnu", "x": 1, "y": 1}], "graines": {"navet": 2.0, "inconnue": 3}, "jardin": {"3,4": {"etat": "plantee", "graine": "carotte", "t": 1000.5}}, "peinture": {"murs": 4.0, "sol": 1.0}, "papiers": [3.0, 99.0, 3.0], "version": 2}))
 	f.close()
 	Etat.charger("user://test_decors.json")
 	DirAccess.remove_absolute("user://test_decors.json")
@@ -413,7 +425,11 @@ func _ready() -> void:
 	_verifier(Etat.graines == {"navet": 2}, "graines relues de la sauvegarde (inconnues ignorées)")
 	_verifier(Etat.jardin.has("3,4") and Etat.jardin["3,4"]["graine"] == "carotte" and Etat.peinture["murs"] == 4 and Etat.peinture["sol"] == 1, "jardin et peinture relus de la sauvegarde")
 
+	_verifier(Etat.decors[0].get("m", false) == true, "un meuble tourné reste tourné après rechargement")
+	_verifier(Etat.papiers == [0, 3], "papiers peints possédés relus (le crème d'office, inconnus et doublons ignorés)")
+
 	await _tester_jardin_deco()
+	await _tester_cosy()
 
 	print("=== TOUT EST BON ===" if _erreurs == 0 else "=== %d ÉCHEC(S) ===" % _erreurs)
 	get_tree().quit(1 if _erreurs > 0 else 0)
@@ -501,3 +517,91 @@ func _familles(prop: Exterieur) -> Dictionary:
 		if d["x"] >= 0 and Decors.RACCORDS.has(d["id"]):
 			f[Vector2i(d["x"], d["y"])] = Decors.RACCORDS[d["id"]]
 	return f
+
+
+# --- LA MAISON COSY : fenêtres de départ, papiers peints à acheter et à poser, murs de côté, ambiance ---
+func _tester_cosy() -> void:
+	print("--- maison cosy ---")
+	Etat.decors = []
+	Etat.drapeaux.erase("fenetres_init")
+	Etat.drapeaux.erase("cadeau_maison")
+	Etat.papiers = [0]
+	Etat.peinture = {"murs": 0, "sol": 0}
+	Decors.preparer()
+	var fen := 0
+	for d in Etat.decors:
+		if d["id"] in Decors.FENETRES:
+			fen += 1
+	_verifier(fen == 2, "la maison a deux fenêtres au départ")
+	Decors.preparer()
+	_verifier(Etat.decors.size() == 2 + Decors.CADEAU_MAISON.size(), "les fenêtres et le cadeau de départ ne sont donnés qu'une fois")
+	_verifier(Decors.nombre("fauteuil_osier") == 1 and Decors.nombre("tapis_petit") == 1, "le cadeau de bienvenue est dans la malle")
+	Etat.poser("terrain_nettoye")
+	Etat.poser(Decors.DRAPEAU_MAISON)
+	Etat.rubis = 500
+	var monde: Node = load("res://Scenes/village.tscn").instantiate()
+	add_child(monde)
+	await get_tree().create_timer(0.5).timeout
+	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
+	_verifier(maison.style == "cosy", "la maison achetée est en style cosy")
+	var g := maison._geometrie()
+	_verifier(g["y_haut"] == 2 and g["y_sol"] == 5 and g["x_g"] == 1 and g["x_d"] == 23 and g["y_bas"] == 12, "géométrie lue dans le plan (murs 3 rangées, sol 21 x 7)")
+	_verifier(maison._papier_haut != null and maison._papiers_cotes.size() == 2, "le mur du haut et les deux murs de côté sont dessinés")
+	var pieces := 0
+	for n in maison.get_children():
+		if n is CPUParticles2D:
+			pieces += 1
+	_verifier(pieces >= 1, "la poussière dorée flotte dans la pièce")
+	_verifier(maison._calque_murs.get_child_count() == 2, "les 2 fenêtres sont accrochées au mur")
+	var rayons := 0
+	for fenetre in maison._calque_murs.get_children():
+		for e in fenetre.get_children():
+			if e is Polygon2D:
+				rayons += 1
+	_verifier(rayons == 2, "chaque fenêtre laisse entrer un rayon de soleil")
+	# le papier peint s'achète chez Rosine
+	var boutique: Boutique = null
+	for n in monde.get_children():
+		if n is Boutique:
+			boutique = n
+	boutique.ouvrir()
+	_verifier("papier:3" in boutique._tous() and not "papier:0" in boutique._tous(), "les papiers peints sont en vente (sauf le crème, offert)")
+	var avant := Etat.rubis
+	boutique._acheter("papier:3")
+	_verifier(3 in Etat.papiers and Etat.rubis == avant - int(Decors.PAPIERS[3]["prix"]), "acheter un papier peint : payé et possédé")
+	boutique._acheter("papier:3")
+	_verifier(Etat.rubis == avant - int(Decors.PAPIERS[3]["prix"]), "un papier déjà possédé ne se rachète pas")
+	boutique.fermer()
+	await get_tree().create_timer(0.3).timeout
+	# la grille du papier peint : essayer en direct, garder
+	maison._menu_papier()
+	await get_tree().process_frame
+	var grille: GrilleDecors = null
+	for n in maison.get_children():
+		if n is GrilleDecors:
+			grille = n
+	_verifier(grille != null and grille.entrees.size() == 2, "la grille ne montre que les papiers possédés")
+	if grille != null:
+		grille.choisir(3)
+		await get_tree().process_frame
+		_verifier(Etat.peinture["murs"] == 3 and maison._papier_haut.texture == maison._image("v_papier_3"), "survoler un papier l'essaie en direct sur le mur")
+		grille.ferme.emit()
+		await get_tree().create_timer(0.6).timeout
+		_verifier(Etat.peinture["murs"] == 0 and maison._papier_haut.texture == maison._image("v_papier_0"), "annuler remet l'ancien papier")
+	maison._menu_papier()
+	await get_tree().process_frame
+	for n in maison.get_children():
+		if n is GrilleDecors:
+			grille = n
+	grille.choisir(3)
+	grille.confirme.emit(3)
+	await get_tree().create_timer(0.6).timeout
+	_verifier(Etat.peinture["murs"] == 3, "garder un papier : il reste posé")
+	for n in maison.get_children():   # (ferme le menu déco rouvert)
+		if n is MenuListe:
+			n.fermer()
+	await get_tree().create_timer(0.4).timeout
+	Etat.en_dialogue = false
+	Etat.en_menu = false
+	monde.queue_free()
+	await get_tree().process_frame

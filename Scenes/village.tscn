@@ -230,9 +230,11 @@ layout = PackedStringArray("                         ", "                       
 grille = Vector2i(2, 5)
 passages = PackedStringArray("12 12 Propriete 16 7")
 decorable = true
-cases_vitales = PackedStringArray("12 11", "19 9", "19 10")
-indice = "Ta maison ! Elle est vide : Rosine vend des meubles. Frappe la malle avec ton épée pour décorer et peindre."
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#z#x#v#x#y#w##  ", "   ####################  ", "   #..................#  ", "   #..................#  ", "   #..................#  ", "   #..................#  ", "   #................Z.#  ", "   #..................#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+style = "cosy"
+teinte = Color(1.0, 0.97, 0.92, 1.0)
+cases_vitales = PackedStringArray("12 11", "20 9", "20 10")
+indice = "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Rosine vend de quoi la rendre douillette !"
+layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #.....................# ", " #.....................# ", " #.....................# ", " #.....................# ", " #...................Z.# ", " #.....................# ", " #.....................# ", " ###########m########### ", "                         ")
 
 [node name="InterieurBoutique" parent="." instance=ExtResource("4")]
 grille = Vector2i(0, 5)

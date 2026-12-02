@@ -83,6 +83,8 @@ func _tous() -> Array:
 		liste.append("graine:" + graine)
 	for graine in Jardin.ORDRE_FLEURS:
 		liste.append("graine:" + graine)
+	for n in range(1, Decors.PAPIERS.size()):   # les PAPIERS PEINTS (le crème est offert)
+		liste.append("papier:%d" % n)
 	for id in Jardin.ORDRE:   # le SAC : un article par légume possédé
 		if int(Etat.recoltes.get(id, 0)) > 0:
 			liste.append("recolte:" + id)
@@ -92,6 +94,8 @@ func _tous() -> Array:
 
 
 func _rayon_de(id: String) -> String:
+	if _papier(id):
+		return "mural"
 	if _tenue(id):
 		return "meuble"
 	if _recolte(id):
@@ -124,7 +128,13 @@ func _tenue(id: String) -> bool:
 	return id.begins_with("tenue:")
 
 
+func _papier(id: String) -> bool:
+	return id.begins_with("papier:")
+
+
 func _nom(id: String) -> String:
+	if _papier(id):
+		return "Papier peint : " + String(Decors.PAPIERS[int(id.substr(7))]["nom"])
 	if _tenue(id):
 		return "Armure dorée de la garde"
 	if _recolte(id):
@@ -135,6 +145,8 @@ func _nom(id: String) -> String:
 
 
 func _prix(id: String) -> int:
+	if _papier(id):
+		return int(Decors.PAPIERS[int(id.substr(7))]["prix"])
 	if _tenue(id):
 		return PRIX_ARMURE
 	if _recolte(id):
@@ -145,6 +157,8 @@ func _prix(id: String) -> int:
 func _complet(id: String) -> bool:
 	if _recolte(id):
 		return false
+	if _papier(id):
+		return int(id.substr(7)) in Etat.papiers
 	if _tenue(id):
 		return Etat.est("armure_doree")
 	if _graine(id):
@@ -153,6 +167,8 @@ func _complet(id: String) -> bool:
 
 
 func _texte(id: String) -> String:
+	if _papier(id):
+		return String(Decors.PAPIERS[int(id.substr(7))]["texte"]) + " Pour l'essayer : frappe la malle de ta maison, « Papier peint »."
 	if _recolte(id):
 		return "Je te rachète tes légumes frais, un par un (dans le sac : %d). Garde-en pour les commandes des villageois : elles rapportent plus !" % int(Etat.recoltes.get(id.substr(8), 0))
 	if _tenue(id):
@@ -175,6 +191,8 @@ func _charger(image: String) -> Texture2D:
 
 
 func _image(id: String) -> Texture2D:
+	if _papier(id):
+		return _charger("v_papier_icone_%s" % id.substr(7))
 	if _tenue(id):
 		return _charger("insigne")
 	if _graine(id):
@@ -194,14 +212,14 @@ func _entrees() -> Array:
 			e["etiquette"] = "+%d" % _prix(id)
 			e["badge"] = "x%d" % int(Etat.recoltes.get(id.substr(8), 0))
 		elif complet:
-			e["etiquette"] = "complet"
+			e["etiquette"] = "à toi" if _papier(id) else "complet"
 			e["etiquette_couleur"] = Color(0.6, 0.62, 0.7)
 		else:
 			e["etiquette"] = str(_prix(id))
 			e["etiquette_couleur"] = OR if Etat.rubis >= _prix(id) else ROUGE
 			if _graine(id):
 				e["badge"] = str(int(Etat.graines.get(id.substr(7), 0)))
-			elif not _tenue(id):
+			elif not _tenue(id) and not _papier(id):
 				e["badge"] = "%d/%d" % [Decors.nombre(id), Decors.CATALOGUE[id]["max"]]
 		liste.append(e)
 	return liste
@@ -230,13 +248,18 @@ func _acheter(cle = null) -> void:
 		return
 	if _complet(id):
 		_jouer(SON_NON)
-		_maj("Tu en as déjà assez ! Plante-les d'abord." if _graine(id) else "Tu en as déjà assez ! Ta maison n'est pas une boutique.")
+		_maj("Tu l'as déjà : choisis-le dans le menu de ta malle !" if _papier(id) else ("Tu en as déjà assez ! Plante-les d'abord." if _graine(id) else "Tu en as déjà assez ! Ta maison n'est pas une boutique."))
 		return
 	if not Etat.depenser_rubis(_prix(id)):
 		_jouer(SON_NON)
 		_maj("Il te manque %d rubis. Coupe des herbes, casse des pots... et reviens !" % (_prix(id) - Etat.rubis))
 		return
 	_jouer(SON_ACHAT)
+	if _papier(id):
+		Etat.papiers.append(int(id.substr(7)))
+		Etat.sauver()
+		_maj("Merci ! Le papier peint « %s » est à toi. Choisis-le en frappant la malle de ta maison." % String(Decors.PAPIERS[int(id.substr(7))]["nom"]))
+		return
 	if _tenue(id):
 		Etat.poser("armure_doree")
 		_maj("Elle te va comme un gant ! Regarde-toi !")

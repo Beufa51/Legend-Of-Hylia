@@ -2,7 +2,8 @@ extends Ecran
 class_name Interieur
 # L'INTÉRIEUR d'une maison (un seul écran, 25 x 14 cases, même taille que les autres).
 # On y entre par une porte de l'extérieur (voir `passages` dans ecran.gd) et on en sort de même.
-# `style` : "maison" (bois, murs crème) ou "caserne" (pierre).
+# `style` : "maison" (bois, murs crème), "caserne" (pierre) ou "cosy" (la MAISON ACHETÉE : papier peint + lambris, murs de côté en perspective,
+#   lumière chaude : voir `_poser_murs_cosy` et `_poser_ambiance`).
 # Lettres du plan :
 #   ' ' = vide (noir)   # = mur plein (côtés et bas)   . = sol   m = porte (paillasson)
 #   MUR DU HAUT (2x2, lettre sur la case haut-gauche) : w x = pans de mur, y = fenêtre, v = tableau, z = cheminée
@@ -27,6 +28,11 @@ const STYLES := {
 		"sol": ["v_sol_bois", "v_sol_bois", "v_sol_bois", "v_sol_bois_b", "v_sol_bois_c"],
 		"mur": "v_mur_bois",
 		"haut": {"w": "v_mur_a", "x": "v_mur_b", "y": "v_mur_fenetre", "v": "v_mur_tableau", "z": "v_cheminee"},
+	},
+	"cosy": {
+		"sol": ["v_sol_bois", "v_sol_bois", "v_sol_bois", "v_sol_bois_b", "v_sol_bois_c"],
+		"mur": "v_mur_bois",
+		"haut": {},
 	},
 	"caserne": {
 		"sol": ["v_sol_pierre"],
@@ -83,6 +89,8 @@ var _calque_murs: Node2D     # décors accrochés au mur du haut (tableaux, horl
 var _malle: MalleDeco
 var _sprites_murs: Array = []   # pans de mur et murs de côté (repeints par appliquer_peinture)
 var _sprites_sol: Array = []
+var _papier_haut: Sprite2D      # (style « cosy ») le mur du haut : papier peint + lambris
+var _papiers_cotes: Array = []  # (style « cosy ») les deux murs de côté
 
 
 func _init() -> void:
@@ -91,7 +99,7 @@ func _init() -> void:
 
 # Bruit des pas : planches dans une maison, dalles à la caserne.
 func surface_pas(_pos: Vector2) -> String:
-	return "bois" if style == "maison" else "dalle"
+	return "dalle" if style == "caserne" else "bois"
 
 
 func _ready() -> void:
@@ -109,6 +117,7 @@ func _reconstruire() -> void:
 	_solides.clear()
 	_sprites_murs.clear()
 	_sprites_sol.clear()
+	_papiers_cotes.clear()
 	_construire()
 
 
@@ -118,11 +127,12 @@ func _construire() -> void:
 	modulate = teinte
 	var def: Dictionary = STYLES.get(style, STYLES["maison"])
 	var noir := ColorRect.new()   # tout l'écran en noir, la maison se dessine par-dessus
-	noir.color = Color.BLACK
+	noir.color = Color(0.13, 0.08, 0.06) if style == "cosy" else Color.BLACK   # (dehors de la maison : le bois sombre des poutres, pas le vide)
 	noir.size = Vector2(TAILLE_SALLE)
 	add_child(noir)
 	# 1) le sol et les murs pleins
 	var sols: Array = def["sol"]
+	var bas_cosy := int(_geometrie()["y_bas"]) if style == "cosy" else -1
 	for y in layout.size():
 		for x in layout[y].length():
 			var c := layout[y][x]
@@ -130,7 +140,8 @@ func _construire() -> void:
 			if c == " ":
 				_solides[cellule] = true
 			elif c == "#":
-				_sprites_murs.append(_poser(def["mur"], Vector2(cellule * TUILE)))
+				if style != "cosy" or y == bas_cosy:   # (style cosy : le mur du haut et les murs de côté sont dessinés d'un bloc plus bas)
+					_sprites_murs.append(_poser(def["mur"], Vector2(cellule * TUILE)))
 				_solides[cellule] = true
 			elif def["haut"].has(c):
 				_solides[cellule] = true   # (le dessin du pan de mur vient après)
@@ -138,6 +149,8 @@ func _construire() -> void:
 				_sprites_sol.append(_poser(sols[(x * 7 + y * 13) % sols.size()], Vector2(cellule * TUILE)))
 	_calque_tapis = Node2D.new()   # (les tapis du joueur : au-dessus du sol, sous les meubles)
 	add_child(_calque_tapis)
+	if style == "cosy":
+		_poser_murs_cosy()
 	# 2) les pans de mur du haut (2x2), puis 3) les meubles, de haut en bas
 	for y in layout.size():
 		for x in layout[y].length():
@@ -180,6 +193,8 @@ func _construire() -> void:
 		_ranger_murs_mal_places()
 		poser_decors()
 		appliquer_peinture()
+	if style == "cosy":
+		_poser_ambiance()
 	_poser_pnjs()
 	_poser_passages()
 	_poser_minijeu()
@@ -212,6 +227,137 @@ func point_arrivee() -> Vector2:
 					meilleure = c
 					distance = d
 	return position + Vector2(meilleure * TUILE) + Vector2(8, 3)
+
+
+# --- STYLE « COSY » : la maison achetée ------------------------------------------------------------------
+
+# Où sont les murs ? (lu dans le plan : la 1re rangée de mur du haut, la 1re rangée de sol, la dernière rangée, les colonnes de côté)
+func _geometrie() -> Dictionary:
+	var y_sol := _haut_du_sol()
+	var y_haut := y_sol
+	while y_haut > 0 and layout[y_haut - 1][12] == "#":
+		y_haut -= 1
+	var x_g := 0
+	var x_d := 0
+	var ligne: String = layout[y_sol]
+	for x in ligne.length():
+		if ligne[x] == "#":
+			if x_g == 0:
+				x_g = x
+			x_d = x
+	var y_bas := y_sol
+	for y in layout.size():
+		if layout[y].contains("#"):
+			y_bas = y
+	return {"y_haut": y_haut, "y_sol": y_sol, "y_bas": y_bas, "x_g": x_g, "x_d": x_d}
+
+
+# Le papier peint du mur du haut (+ lambris) et les murs de côté en perspective.
+func _poser_murs_cosy() -> void:
+	var g := _geometrie()
+	var n := _papier_choisi()
+	_papier_haut = Sprite2D.new()
+	_papier_haut.centered = false
+	_papier_haut.position = Vector2(g["x_g"], g["y_haut"]) * TUILE
+	_papier_haut.texture = _image("v_papier_%d" % n)
+	add_child(_papier_haut)
+	for cote in 2:
+		var c := Sprite2D.new()
+		c.centered = false
+		c.texture = _image("v_papier_cote_%d" % n)
+		c.flip_h = cote == 1   # (le mur de droite est le miroir de celui de gauche)
+		c.position = Vector2(g["x_g"] if cote == 0 else g["x_d"], g["y_sol"]) * TUILE
+		add_child(c)
+		_papiers_cotes.append(c)
+	# la poutre du bas (le mur devant nous) : un liseré clair sur le dessus pour la détacher du noir
+	var liseré := ColorRect.new()
+	liseré.color = Color(0.62, 0.45, 0.3, 0.9)
+	liseré.position = Vector2(g["x_g"], g["y_bas"]) * TUILE
+	liseré.size = Vector2((g["x_d"] - g["x_g"] + 1) * TUILE, 1)
+	add_child(liseré)
+	# l'ombre que les murs jettent sur le sol (profondeur)
+	_poser_ombres_murs(g)
+
+
+func _papier_choisi() -> int:
+	var n := int(Etat.peinture["murs"])
+	if n < 0 or n >= Decors.PAPIERS.size() or not n in Etat.papiers:
+		return 0
+	return n
+
+
+# Un dégradé sombre le long du mur du haut et des murs de côté (la pièce paraît creusée, les meubles « posent » mieux).
+func _poser_ombres_murs(g: Dictionary) -> void:
+	var haut := TextureRect.new()
+	var degrade := Gradient.new()
+	degrade.colors = PackedColorArray([Color(0.1, 0.05, 0.02, 0.38), Color(0.1, 0.05, 0.02, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = degrade
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	tex.width = 4
+	tex.height = 12
+	haut.texture = tex
+	haut.stretch_mode = TextureRect.STRETCH_SCALE
+	haut.position = Vector2((g["x_g"] + 1) * TUILE, g["y_sol"] * TUILE)
+	haut.size = Vector2((g["x_d"] - g["x_g"] - 1) * TUILE, 12)
+	add_child(haut)
+	for cote in 2:
+		var d := TextureRect.new()
+		var dg := Gradient.new()
+		dg.colors = PackedColorArray([Color(0.1, 0.05, 0.02, 0.3), Color(0.1, 0.05, 0.02, 0.0)])
+		var t := GradientTexture2D.new()
+		t.gradient = dg
+		t.fill_from = Vector2(0 if cote == 0 else 1, 0)
+		t.fill_to = Vector2(1 if cote == 0 else 0, 0)
+		t.width = 8
+		t.height = 4
+		d.texture = t
+		d.stretch_mode = TextureRect.STRETCH_SCALE
+		d.size = Vector2(8, (g["y_bas"] - g["y_sol"]) * TUILE)
+		d.position = Vector2((g["x_g"] + 1) * TUILE if cote == 0 else g["x_d"] * TUILE - 8, g["y_sol"] * TUILE)
+		add_child(d)
+
+
+# L'AMBIANCE : bords de la pièce un peu plus sombres (la lumière se concentre au milieu), poussière dorée qui flotte dans l'air.
+func _poser_ambiance() -> void:
+	var g := _geometrie()
+	var vignette := Sprite2D.new()
+	var degrade := Gradient.new()
+	degrade.offsets = PackedFloat32Array([0.0, 0.62, 1.0])
+	degrade.colors = PackedColorArray([Color(0.1, 0.04, 0.0, 0.0), Color(0.1, 0.04, 0.0, 0.0), Color(0.08, 0.03, 0.0, 0.5)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = degrade
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 100
+	tex.height = 56
+	vignette.texture = tex
+	vignette.centered = false
+	vignette.scale = Vector2(TAILLE_SALLE) / Vector2(100, 56)
+	vignette.z_index = 40
+	add_child(vignette)
+	var poussiere := CPUParticles2D.new()
+	poussiere.position = Vector2((g["x_g"] + g["x_d"] + 1) / 2.0 * TUILE, (g["y_sol"] + g["y_bas"]) / 2.0 * TUILE)
+	poussiere.amount = 22
+	poussiere.lifetime = 9.0
+	poussiere.preprocess = 9.0
+	poussiere.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	poussiere.emission_rect_extents = Vector2((g["x_d"] - g["x_g"] - 2) * TUILE / 2.0, (g["y_bas"] - g["y_sol"] - 1) * TUILE / 2.0)
+	poussiere.direction = Vector2(0.4, -1)
+	poussiere.spread = 40.0
+	poussiere.gravity = Vector2.ZERO
+	poussiere.initial_velocity_min = 1.5
+	poussiere.initial_velocity_max = 4.0
+	poussiere.scale_amount_min = 0.6
+	poussiere.scale_amount_max = 1.2
+	poussiere.color = Color(1.0, 0.9, 0.6, 0.35)
+	var rampe := Gradient.new()
+	rampe.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	poussiere.color_ramp = rampe
+	poussiere.z_index = 41
+	add_child(poussiere)
 
 
 # --- MAISON À DÉCORER --------------------------------------------------------------------------------
@@ -350,7 +496,9 @@ const ETAGERES_VITRINE := [[31.0, 4], [58.0, 3], [84.0, 3]]            # (dessus
 
 func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
 	if id in Decors.LUMINEUX:
-		_poser_lueur(sprite)
+		_poser_lueur(sprite, id)
+	if id in Decors.FENETRES:
+		_poser_rayon_fenetre(sprite)
 	if id == "rubans_mur":
 		for colonne in COLONNES_RUBANS.size():
 			for niveau in 3:
@@ -405,10 +553,13 @@ func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
 				numero += 1
 
 
-# Petite lueur chaude qui vacille autour d'une lanterne (halo additif, sans lumière réelle : la pièce n'est pas dans le noir).
-func _poser_lueur(sprite: Sprite2D) -> void:
+# Lueur chaude qui vacille autour d'une source de lumière (lanterne, lampadaire, applique, poêle) : halo additif, sans lumière réelle (la pièce n'est pas dans le noir).
+# Réglages : Decors.LUEURS (position de la source dans l'image, rayon, intensité, vacillement fort pour le feu).
+func _poser_lueur(sprite: Sprite2D, id := "") -> void:
+	var reglage: Array = Decors.LUEURS.get(id, [0.4, 20, 0.6, false])
+	var rayon: float = reglage[1]
 	var grad := Gradient.new()
-	grad.colors = PackedColorArray([Color(1.0, 0.82, 0.45, 0.6), Color(1.0, 0.7, 0.3, 0.0)])
+	grad.colors = PackedColorArray([Color(1.0, 0.82, 0.45, reglage[2]), Color(1.0, 0.7, 0.3, 0.0)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = grad
 	tex.fill = GradientTexture2D.FILL_RADIAL
@@ -418,16 +569,77 @@ func _poser_lueur(sprite: Sprite2D) -> void:
 	tex.height = 64
 	var halo := Sprite2D.new()
 	halo.texture = tex
+	halo.scale = Vector2(rayon * 2.0 / 64.0, rayon * 2.0 / 64.0)
 	var taille := Vector2(sprite.texture.get_size())
-	halo.position = Vector2(taille.x / 2.0, taille.y * 0.4)
+	halo.position = Vector2(taille.x / 2.0, taille.y * reglage[0])
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	halo.material = mat
 	halo.z_index = 1
 	sprite.add_child(halo)
+	var fort: bool = reglage[3]
 	var tween := halo.create_tween().set_loops()
-	tween.tween_property(halo, "modulate:a", randf_range(0.55, 0.75), randf_range(0.5, 0.9))
-	tween.tween_property(halo, "modulate:a", 1.0, randf_range(0.5, 0.9))
+	for k in 4:   # (le feu d'un poêle ne fait jamais la même flamme deux fois de suite)
+		tween.tween_property(halo, "modulate:a", randf_range(0.45, 0.7) if fort else randf_range(0.55, 0.75), randf_range(0.12, 0.3) if fort else randf_range(0.5, 0.9))
+		tween.tween_property(halo, "modulate:a", randf_range(0.85, 1.0), randf_range(0.12, 0.3) if fort else randf_range(0.5, 0.9))
+	if fort:   # quelques braises qui montent du poêle
+		var braises := CPUParticles2D.new()
+		braises.position = Vector2(taille.x / 2.0, taille.y * 0.3)
+		braises.amount = 4
+		braises.lifetime = 1.6
+		braises.direction = Vector2(0, -1)
+		braises.spread = 25.0
+		braises.gravity = Vector2.ZERO
+		braises.initial_velocity_min = 6.0
+		braises.initial_velocity_max = 12.0
+		braises.color = Color(1.0, 0.6, 0.2, 0.9)
+		braises.scale_amount_min = 0.7
+		braises.scale_amount_max = 1.1
+		var degrade := Gradient.new()
+		degrade.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+		braises.color_ramp = degrade
+		braises.z_index = 2
+		sprite.add_child(braises)
+
+
+# Une fenêtre laisse entrer un RAYON DE SOLEIL : un faisceau doré sur le sol (qui respire doucement), avec de la poussière dedans.
+func _poser_rayon_fenetre(sprite: Sprite2D) -> void:
+	var t := Vector2(sprite.texture.get_size())
+	var faisceau := Polygon2D.new()
+	var haut := t.y + 16.0   # (le sol commence 1 case sous le bas de la fenêtre : le lambris)
+	faisceau.polygon = PackedVector2Array([Vector2(t.x * 0.1, haut), Vector2(t.x * 0.9, haut), Vector2(t.x * 0.9 + 26.0, haut + 50.0), Vector2(t.x * 0.1 + 26.0, haut + 50.0)])
+	faisceau.vertex_colors = PackedColorArray([Color(1.0, 0.92, 0.6, 0.26), Color(1.0, 0.92, 0.6, 0.26), Color(1.0, 0.92, 0.6, 0.0), Color(1.0, 0.92, 0.6, 0.0)])
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	faisceau.material = mat
+	if sprite.flip_h:
+		faisceau.scale.x = -1
+		faisceau.position.x = t.x
+	faisceau.z_index = 1
+	sprite.add_child(faisceau)
+	var tween := faisceau.create_tween().set_loops()
+	tween.tween_property(faisceau, "modulate:a", 0.65, randf_range(2.5, 4.0))
+	tween.tween_property(faisceau, "modulate:a", 1.0, randf_range(2.5, 4.0))
+	var grains := CPUParticles2D.new()
+	grains.position = Vector2(t.x * 0.5 + 13.0, haut + 25.0)
+	grains.amount = 7
+	grains.lifetime = 5.0
+	grains.preprocess = 5.0
+	grains.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	grains.emission_rect_extents = Vector2(t.x * 0.4, 20.0)
+	grains.direction = Vector2(0.3, -1)
+	grains.spread = 30.0
+	grains.gravity = Vector2.ZERO
+	grains.initial_velocity_min = 1.0
+	grains.initial_velocity_max = 3.0
+	grains.color = Color(1.0, 0.95, 0.7, 0.6)
+	grains.scale_amount_min = 0.7
+	grains.scale_amount_max = 1.2
+	var rampe := Gradient.new()
+	rampe.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	grains.color_ramp = rampe
+	grains.z_index = 2
+	sprite.add_child(grains)
 
 
 # Les cases (de l'écran) couvertes par un décor posé en `case`.
@@ -557,12 +769,24 @@ func _pans_pris() -> Dictionary:
 	return pris
 
 
+# La 1re rangée du mur du haut (la rangée 3 dans les vieilles maisons à pans de 2x2 ; la rangée 2 dans la maison cosy).
+func _mur_y0() -> int:
+	return int(_geometrie()["y_haut"]) if style == "cosy" else 3
+
+
 # Un décor mural peut-il être accroché sur ces cases ? (mur du haut, au-dessus du sol, pas sur un pan spécial ni un autre décor mural)
+# Une FENÊTRE ne se pose qu'en haut du mur (sa base repose sur le lambris).
 func _mur_libre(index: int, cases: Array[Vector2i]) -> bool:
 	var sol_y := _haut_du_sol()
 	var pris := _pans_pris()
+	if Decors.FENETRES.has(Etat.decors[index]["id"]):
+		for c in cases:
+			if c.y != _mur_y0() and c.y != _mur_y0() + 1:
+				return false
+		if cases[0].y != _mur_y0():
+			return false
 	for c in cases:
-		if c.y < 3 or c.y >= sol_y or c.x < 0 or c.y >= layout.size() or c.x >= layout[c.y].length():
+		if c.y < _mur_y0() or c.y >= sol_y or c.x < 0 or c.y >= layout.size() or c.x >= layout[c.y].length():
 			return false
 		var lettre := layout[c.y][c.x]
 		if lettre == " " or lettre == "." or lettre == "m" or pris.has(c):
@@ -661,15 +885,19 @@ func _vitales_atteignables(occupe: Dictionary) -> bool:
 	return true
 
 
-# Coup de lance sur la malle : le MENU DÉCO s'ouvre (placer les meubles, peindre les murs, changer le sol).
+# Coup de lance sur la malle : le MENU DÉCO s'ouvre (placer les meubles, changer le papier peint / peindre les murs, changer le sol).
 func ouvrir_menu_deco() -> void:
 	if not decorable or Etat.en_dialogue:
 		return
-	var menu := MenuListe.ouvrir(self, "Ma maison", [
-		{"texte": "Placer les meubles"},
-		{"texte": "Peindre les murs", "couleur": Decors.COULEURS_MURS[Etat.peinture["murs"]]["couleur"]},
-		{"texte": "Changer le sol", "couleur": Decors.COULEURS_SOL[Etat.peinture["sol"]]["couleur"]},
-		{"texte": "Fermer"}])
+	var cosy := style == "cosy"
+	var entrees: Array = [{"texte": "Placer les meubles"}]
+	if cosy:
+		entrees.append({"texte": "Papier peint : " + String(Decors.PAPIERS[_papier_choisi()]["nom"])})
+	else:
+		entrees.append({"texte": "Peindre les murs", "couleur": Decors.COULEURS_MURS[Etat.peinture["murs"]]["couleur"]})
+	entrees.append({"texte": "Changer le sol", "couleur": Decors.COULEURS_SOL[Etat.peinture["sol"]]["couleur"]})
+	entrees.append({"texte": "Fermer"})
+	var menu := MenuListe.ouvrir(self, "Ma maison", entrees)
 	menu.choisi.connect(_suite_menu_deco)
 
 
@@ -678,9 +906,53 @@ func _suite_menu_deco(i: int) -> void:
 	if i == 0:
 		ouvrir_decoration()
 	elif i == 1:
-		_menu_peinture("murs")
+		if style == "cosy":
+			_menu_papier()
+		else:
+			_menu_peinture("murs")
 	elif i == 2:
 		_menu_peinture("sol")
+
+
+# Choisir son PAPIER PEINT dans une grille d'images (ceux qu'on possède) : le mur change en direct quand on survole, Espace garde, Échap annule.
+# Les autres papiers s'achètent chez Rosine (rayon « Murs »).
+func _menu_papier() -> void:
+	var entrees: Array = []
+	for n in Decors.PAPIERS.size():
+		if n in Etat.papiers:
+			entrees.append({"cle": n, "nom": String(Decors.PAPIERS[n]["nom"]), "texture": _image("v_papier_icone_%d" % n), "rayon": "*", "texte": String(Decors.PAPIERS[n]["texte"]),
+				"badge": "posé" if n == _papier_choisi() else "", "badge_couleur": Color(0.5, 1.0, 0.6)})
+	var gardee := {"n": _papier_choisi()}
+	Etat.en_dialogue = true
+	Etat.en_menu = true
+	var joueur := get_tree().get_first_node_in_group("joueur")
+	if joueur:
+		joueur.set_physics_process(false)
+		joueur.sprite.play("repos_" + joueur.direction)
+	var grille := GrilleDecors.ouvrir(self, "Papier peint", [["Papiers", "*"]], entrees, {"aide": "Flèches : essayer    Espace : garder    Échap : annuler    (d'autres papiers chez Rosine)", "compact": true})
+	var ferme := func(garder: bool):
+		if not is_instance_valid(grille):
+			return
+		if not garder:
+			Etat.peinture["murs"] = gardee["n"]
+			appliquer_peinture()
+		grille.fermer_grille()
+		await get_tree().create_timer(0.3).timeout
+		Etat.en_dialogue = false
+		Etat.en_menu = false
+		if joueur:
+			joueur.set_physics_process(true)
+		ouvrir_menu_deco()
+	grille.survole.connect(func(cle):
+		Etat.peinture["murs"] = int(cle)
+		appliquer_peinture())
+	grille.confirme.connect(func(cle):
+		Etat.peinture["murs"] = int(cle)
+		appliquer_peinture()
+		Etat.sauver()
+		Etat.annoncer("Papier peint « %s » : c'est posé !" % String(Decors.PAPIERS[int(cle)]["nom"]))
+		ferme.call(true))
+	grille.ferme.connect(func(): ferme.call(false))
 
 
 # Le mode décoration (placer les meubles à la souris / au curseur).
@@ -728,6 +1000,14 @@ void fragment() {
 # Applique les couleurs choisies (Etat.peinture) aux murs et au sol : la teinte suit la lumière du bois, les détails restent.
 func appliquer_peinture() -> void:
 	if not decorable:
+		return
+	if style == "cosy":   # papier peint : on change l'image du mur du haut et des murs de côté
+		var n := _papier_choisi()
+		if _papier_haut:
+			_papier_haut.texture = _image("v_papier_%d" % n)
+		for c in _papiers_cotes:
+			c.texture = _image("v_papier_cote_%d" % n)
+		_peindre(_sprites_sol, Decors.COULEURS_SOL[clampi(Etat.peinture["sol"], 0, Decors.COULEURS_SOL.size() - 1)])
 		return
 	_peindre(_sprites_murs, Decors.COULEURS_MURS[clampi(Etat.peinture["murs"], 0, Decors.COULEURS_MURS.size() - 1)])
 	_peindre(_sprites_sol, Decors.COULEURS_SOL[clampi(Etat.peinture["sol"], 0, Decors.COULEURS_SOL.size() - 1)])

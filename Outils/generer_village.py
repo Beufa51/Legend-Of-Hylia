@@ -459,9 +459,21 @@ int_heros = interieur(12, MEUBLES_HEROS, ['w', 'y', 'x', 'x', 'z', 'v', 'x', 'y'
 
 # MAISON ACHETÉE (la propriété, au sud de chez Maman, 200 rubis une fois les monstres chassés) : GRANDE (18 x 7 cases), VIDE au départ, avec la MALLE (Z) :
 # un coup d'épée sur la malle ouvre le menu déco (meubles, peinture des murs, sol).
-MEUBLES_MAISON = [('Z', 20, 9)]
-int_maison = interieur(12, MEUBLES_MAISON, ['w', 'y', 'x', 'z', 'x', 'v', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)
-VITALES_MAISON = ["12 11", "19 9", "19 10"]   # porte (en 1er), accès à la malle
+# Pièce « COSY » (style cosy, voir interieur.gd) : mur du haut sur 3 rangées (papier peint + lambris : rangées 2 à 4), murs de côté colonnes 1 et 23,
+# sol colonnes 2 à 22 et rangées 5 à 11 (21 x 7 cases), mur du bas rangée 12 (la porte en (12, 12)). Tout est dessiné par interieur.gd : le plan ne sert qu'aux cases.
+def interieur_cosy(porte, meubles):
+    g = [[' '] * W for _ in range(H)]
+    for y in range(2, 13):
+        for x in range(1, 24):
+            mur = y < 5 or y == 12 or x in (1, 23)
+            g[y][x] = '#' if mur else '.'
+    g[12][porte] = 'm'
+    for (c, x, y) in meubles: g[y][x] = c
+    return g
+
+MEUBLES_MAISON = [('Z', 21, 9)]
+int_maison = interieur_cosy(12, MEUBLES_MAISON)
+VITALES_MAISON = ["12 11", "20 9", "20 10"]   # porte (en 1er), accès à la malle
 
 # LA BOUTIQUE DE ROSINE (intérieur visitable, dans la maison de gauche de la place) : étagères, tables, tonneaux ; Rosine au centre.
 MEUBLES_BOUTIQUE = [('a', 5, 5), ('b', 9, 5), ('b', 14, 5), ('a', 17, 5), ('s', 4, 6), ('s', 21, 6), ('d', 5, 8), ('f', 4, 10), ('i', 8, 9), ('j', 8, 10), ('c', 15, 8), ('h', 16, 10), ('g', 19, 10), ('e', 6, 10), ('r', 10, 9), ('n', 19, 7)]
@@ -702,8 +714,8 @@ for _n, _gr, _g, _p in ecrans:
 interieurs = [
     ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"],
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
-    ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'cases_vitales': VITALES_MAISON,
-        'indice': "Ta maison ! Elle est vide : Rosine vend des meubles. Frappe la malle avec ton épée pour décorer et peindre."}),
+    ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'style': 'cosy', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
+        'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Rosine vend de quoi la rendre douillette !"}),
     ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"]}),
     ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir'}),
     ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 18 7"], 'style': 'caserne'}),

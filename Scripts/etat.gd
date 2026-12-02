@@ -28,7 +28,8 @@ var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) :
 var recoltes := {}                  # légumes récoltés au jardin (le SAC) : { "navet": 4, ... } ; on les vend chez Rosine ou on les livre (commandes)
 var graines := {}                    # graines possédées : { "navet": 3, ... } (jardin de la propriété, voir jardin.gd)
 var jardin := {}                     # parcelles du jardin : { "x,y": { "etat": "labouree" | "plantee", "graine": "navet", "t": temps unix } }
-var peinture := {"murs": 0, "sol": 0}   # couleurs choisies pour la maison achetée (indices dans Decors.COULEURS_MURS / COULEURS_SOL)
+var peinture := {"murs": 0, "sol": 0}   # papier peint (indice dans Decors.PAPIERS) et sol (indice dans Decors.COULEURS_SOL) choisis pour la maison achetée
+var papiers: Array = [0]            # papiers peints possédés (indices dans Decors.PAPIERS) : le 0 (crème) est offert avec la maison
 var decors: Array = []                # meubles achetés pour la maison : [{ "id", "x", "y" }] (x = -1 : dans la malle), voir decors.gd
 var en_menu := false                  # vrai dans la boutique ou le mode décoration : un appui tactile ne vaut pas « attack »
 var records := {}                     # meilleurs scores des mini-jeux : { "tir": 14, "poules": 38.5 }
@@ -250,6 +251,7 @@ func _ecrire(chemin: String) -> bool:
 		"recoltes": recoltes,
 		"jardin": jardin,
 		"peinture": peinture,
+		"papiers": papiers,
 		"version": 2,
 		"scene": scene_sauvee,
 		"ecran": ecran_sauve,
@@ -274,7 +276,10 @@ func charger(chemin := FICHIER) -> void:
 	decors = []
 	for d in donnees.get("decors", []):   # (le JSON rend des nombres à virgule : on les remet en entiers)
 		if d is Dictionary and Decors.CATALOGUE.has(str(d.get("id", ""))):
-			decors.append({"id": str(d["id"]), "x": int(d.get("x", -1)), "y": int(d.get("y", -1))})
+			var ligne := {"id": str(d["id"]), "x": int(d.get("x", -1)), "y": int(d.get("y", -1))}
+			if d.get("m", false):   # (meuble tourné)
+				ligne["m"] = true
+			decors.append(ligne)
 	graines = {}
 	for id in donnees.get("graines", {}):
 		if Jardin.CULTURES.has(str(id)):
@@ -290,6 +295,10 @@ func charger(chemin := FICHIER) -> void:
 			jardin[str(cle)] = {"etat": str(p.get("etat", "labouree")), "graine": str(p.get("graine", "")), "t": float(p.get("t", 0.0)), "eau": float(p.get("eau", 0.0)), "arr": int(p.get("arr", 0))}
 	var pe = donnees.get("peinture", {})
 	peinture = {"murs": int(pe.get("murs", 0)) if pe is Dictionary else 0, "sol": int(pe.get("sol", 0)) if pe is Dictionary else 0}
+	papiers = [0]
+	for n in donnees.get("papiers", []):
+		if int(n) >= 0 and int(n) < Decors.PAPIERS.size() and not int(n) in papiers:
+			papiers.append(int(n))
 	for cle in donnees.get("visites", []):
 		visites[cle] = true
 	position_sauvee = Vector2(donnees.get("x", 0.0), donnees.get("y", 0.0))
@@ -320,6 +329,7 @@ func charger_manuel() -> bool:
 	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
+	papiers = [0]
 	visites.clear()
 	position_sauvee = Vector2.ZERO
 	scene_sauvee = ""
@@ -344,6 +354,7 @@ func effacer() -> void:
 	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
+	papiers = [0]
 	visites.clear()
 	position_sauvee = Vector2.ZERO
 	scene_sauvee = ""
