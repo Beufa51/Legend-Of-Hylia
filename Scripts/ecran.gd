@@ -272,7 +272,7 @@ func _poser_minijeu() -> void:
 	var jeu: MiniJeu = null
 	match minijeu:
 		"tir": jeu = MiniTir.new()
-		"oeufs": jeu = MiniOeufs.new()
+		"oeufs": jeu = load("res://Scripts/mini_oeufs.gd").new()   # load() : marche même si Godot n'a pas encore enregistré la classe MiniOeufs
 		"champ": jeu = MiniChamp.new()
 	if jeu != null:
 		jeu.initialiser(self)
