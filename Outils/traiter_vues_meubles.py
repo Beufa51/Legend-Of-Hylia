@@ -59,6 +59,33 @@ def decouper(src, boite):
     return im.crop(im.getbbox())
 
 
+# NOUVEAUX MEUBLES (lit, armoire, table, banc) : la face ET les vues viennent de la planche (autre dessin que les anciens meubles, qui restent
+# dans les pièces à meubles fixes). Rangée de la planche -> (image du catalogue, largeur de la face en px du jeu, vues à écrire).
+NOUVEAUX = {6: ("v_lit_cosy", 32, ("r1", "r2", "r3")), 7: ("v_armoire_cosy", 32, ("r1", "r2", "r3")), 8: ("v_table_cosy", 48, ()), 9: ("v_banc_cosy", 32, ())}
+
+
+def nouveaux(src, rangees, apercu):
+    x_ap, y_ap = 10, 440
+    for r, (image, largeur, vues) in NOUVEAUX.items():
+        ligne = rangees[r]
+        face = decouper(src, ligne[0])
+        k = largeur * 3 / face.size[0]
+        sortie = {"": face}
+        if vues:
+            sortie["_r2"] = decouper(src, ligne[1])
+            sortie["_r1"] = decouper(src, ligne[2])
+            sortie["_r3"] = sortie["_r1"].transpose(Image.FLIP_LEFT_RIGHT)
+        for suffixe, im in sortie.items():
+            if suffixe.lstrip("_") not in vues and suffixe != "":
+                continue
+            im = im.resize((max(1, round(im.size[0] * k)), max(1, round(im.size[1] * k))), Image.LANCZOS)
+            im.save(os.path.join(HD, image + suffixe + ".png"))
+            print(image + suffixe, "jeu", round(im.size[0] / 3, 1), "x", round(im.size[1] / 3, 1))
+            if x_ap + im.size[0] < 1490:
+                apercu.paste(im, (x_ap, y_ap), im)
+                x_ap += im.size[0] + 14
+
+
 def main():
     src = np.array(Image.open(SOURCE).convert("RGB"))
     h, w, _ = src.shape
@@ -79,7 +106,7 @@ def main():
     if courante:
         rangees.append(sorted(courante))
     print(len(rangees), "rangées détectées :", [len(r) for r in rangees])
-    apercu = Image.new("RGB", (1500, 760), (60, 50, 70))
+    apercu = Image.new("RGB", (1500, 760), (60, 50, 70))   # (les 6 premières rangées en haut, les nouveaux meubles en bas)
     y_ap = 10
     for ident, ligne in zip(RANGEES, rangees):
         if len(ligne) != 3:
@@ -104,6 +131,7 @@ def main():
                 apercu.paste(im, (x_ap, y_ap), im)
                 x_ap += im.size[0] + 14
         y_ap += max(existante.size[1], 40) + 10
+    nouveaux(src, rangees, apercu)
     apercu.save(os.path.join(RACINE, "Outils/apercus/vues_meubles.png"))
 
 

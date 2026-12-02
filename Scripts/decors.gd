@@ -15,13 +15,13 @@ const CATALOGUE := {
 	"tapis_rouge":  {"nom": "Tapis rouge",      "image": "v_tapis_rouge",     "emprise": Vector2i(3, 2), "bloque": false, "prix": 20, "max": 2, "texte": "Un tapis doux. On peut poser des meubles dessus."},
 	"tapis_rond":   {"nom": "Grand tapis rond", "image": "v_tapis_rond",      "emprise": Vector2i(3, 3), "bloque": false, "prix": 30, "max": 1, "texte": "Le tapis des grandes maisons du royaume."},
 	"banniere":     {"nom": "Bannière du coq",  "image": "v_banniere",        "emprise": Vector2i(1, 2), "bloque": false, "prix": 30, "max": 2, "texte": "Le coq doré du village, fier sur son drap rouge."},
-	"banc":         {"nom": "Petit banc",       "image": "v_banc",            "emprise": Vector2i(2, 1), "bloque": true,  "prix": 15, "max": 2, "texte": "Un banc de bois pour deux."},
+	"banc":         {"nom": "Petit banc",       "image": "v_banc_cosy",            "emprise": Vector2i(2, 1), "bloque": true,  "prix": 15, "max": 2, "texte": "Un banc de bois pour deux."},
 	"table_ronde":  {"nom": "Table ronde",      "image": "v_table_ronde",     "emprise": Vector2i(2, 2), "bloque": true,  "prix": 25, "max": 2, "texte": "La table des repas de famille."},
 	"coffre":       {"nom": "Coffre",           "image": "v_coffre",          "emprise": Vector2i(2, 2), "bloque": true,  "prix": 35, "max": 1, "texte": "Un beau coffre ferré, solide et bien fermé."},
 	"mannequin":    {"nom": "Mannequin d'armure", "image": "v_mannequin",     "emprise": Vector2i(1, 2), "bloque": true,  "prix": 45, "max": 1, "texte": "Comme à la caserne. Tu t'y crois déjà !"},
 	"etagere":      {"nom": "Étagère",          "image": "v_etagere",         "emprise": Vector2i(3, 2), "bloque": true,  "prix": 40, "max": 1, "texte": "Des livres, des pots, des souvenirs."},
-	"table":        {"nom": "Grande table",     "image": "v_table",           "emprise": Vector2i(4, 2), "bloque": true,  "prix": 50, "max": 1, "texte": "Assez grande pour inviter tout le village."},
-	"armoire":      {"nom": "Armoire",          "image": "v_armoire",         "emprise": Vector2i(2, 3), "bloque": true,  "prix": 60, "max": 1, "texte": "Une grande armoire de chêne."},
+	"table":        {"nom": "Table en bois",     "image": "v_table_cosy",           "emprise": Vector2i(3, 2), "bloque": true,  "prix": 50, "max": 1, "texte": "Assez grande pour inviter tout le village."},
+	"armoire":      {"nom": "Armoire",          "image": "v_armoire_cosy",         "emprise": Vector2i(2, 2), "bloque": true,  "prix": 60, "max": 1, "texte": "Une grande armoire de chêne."},
 	"ratelier":     {"nom": "Râtelier de lances", "image": "v_ratelier_lances", "emprise": Vector2i(4, 2), "bloque": true, "prix": 70, "max": 1, "texte": "Le rêve de toute recrue de la Garde."},
 	"cactus": {"nom": "Petit cactus", "image": "v_cactus", "emprise": Vector2i(1, 1), "bloque": true, "prix": 8, "max": 4, "texte": "Il pique, mais il fleurit !"},
 	"jacinthe": {"nom": "Jacinthes", "image": "v_jacinthe", "emprise": Vector2i(1, 2), "bloque": true, "prix": 12, "max": 4, "texte": "Elles sentent merveilleusement bon."},
@@ -86,7 +86,7 @@ const CATALOGUE := {
 	"fenetre_volets": {"nom": "Fenêtre à volets verts", "image": "v_fenetre_volets", "emprise": Vector2i(2, 2), "bloque": false, "prix": 35, "max": 4, "texte": "Des volets de bois vert, comme à la campagne."},
 	"fenetre_ronde": {"nom": "Petite fenêtre ronde", "image": "v_fenetre_ronde", "emprise": Vector2i(2, 2), "bloque": false, "prix": 30, "max": 4, "texte": "Un hublot de bois blanc. Original !"},
 	"fenetre_baie": {"nom": "Grande baie vitrée", "image": "v_fenetre_baie", "emprise": Vector2i(2, 2), "bloque": false, "prix": 60, "max": 3, "texte": "Plein de petits carreaux : la lumière entre à flots."},
-	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_bleu",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ton épée pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
+	"lit_bleu":     {"nom": "Lit d'ami",        "image": "v_lit_cosy",        "emprise": Vector2i(2, 3), "bloque": true,  "prix": 80, "max": 1, "texte": "Un lit bien fait. Frappe-le de ton épée pour dormir : tes cœurs reviennent, la partie est sauvée et le jardin boit pendant la nuit."},
 }
 
 # DÉCORS MURAUX : accrochés au mur du haut (jamais posés au sol, on ne marche pas dessus).
