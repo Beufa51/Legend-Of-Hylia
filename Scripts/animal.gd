@@ -267,7 +267,7 @@ func frapper() -> void:
 			_coups_poules = 0   # on a laissé les poules tranquilles : elles pardonnent
 		_dernier_coup_poule = maintenant
 		_coups_poules += 1
-		if _coups_poules >= COUPS_AVANT_COLERE and not is_in_group("poules_ferme"):
+		if _coups_poules >= COUPS_AVANT_COLERE and not is_in_group("poules_ferme") and not is_in_group("poules_oeufs"):
 			_coups_poules = 0
 			_declencher_colere()
 	elif _espece == "chat":
@@ -299,7 +299,7 @@ func _joueur() -> Node2D:
 func _declencher_colere() -> void:
 	Etat.annoncer("Oh non... les poules sont furieuses ! Fuis de l'écran !")
 	for p in get_parent().get_children():
-		if p is Animal and p.is_in_group("poules") and not p.is_in_group("poules_ferme"):
+		if p is Animal and p.is_in_group("poules") and not p.is_in_group("poules_ferme") and not p.is_in_group("poules_oeufs"):
 			p._se_facher()
 	for i in 4:
 		var renfort := Animal.new()

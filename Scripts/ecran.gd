@@ -25,7 +25,7 @@ const DOSSIER := "res://Assets/Gemini/tuiles/"
 # Passages (portes de maison...) : "x y Ecran dx dy" = en marchant sur la case (x,y), le joueur
 # arrive dans l'écran nommé `Ecran`, sur sa case (dx,dy). "x y ! texte" = simple message (porte fermée).
 @export var passages: PackedStringArray
-# Mini-jeu de cet écran : "tir" (stand de tir) ou "poules" (chasse aux poules). Un habitant le lance (4e partie de sa ligne dans `pnjs`).
+# Mini-jeu de cet écran : "tir" (stand de tir) ou "oeufs" (concours d'œufs). Un habitant le lance (4e partie de sa ligne dans `pnjs`).
 @export var minijeu := ""
 var interieur := false             # vrai dans une maison (pas de vent ni de feuilles)
 # RÉVÉLATION : quand ce drapeau est levé, l'écran utilise `layout_revele` et `passages_revele` à la place
@@ -272,7 +272,7 @@ func _poser_minijeu() -> void:
 	var jeu: MiniJeu = null
 	match minijeu:
 		"tir": jeu = MiniTir.new()
-		"poules": jeu = MiniPoules.new()
+		"oeufs": jeu = MiniOeufs.new()
 		"champ": jeu = MiniChamp.new()
 	if jeu != null:
 		jeu.initialiser(self)

@@ -77,7 +77,7 @@ func _abandonner() -> void:
 # `seuils` : [bronze, argent, or] (pour un temps : du plus lent au plus rapide) ; `unite` : texte après le score.
 # La fin s'annonce par un PANNEAU de résultat (score, ruban, rubis gagnés, record) : on voit qu'on a gagné.
 const PRIMES := [10, 25, 50]   # rubis offerts la 1re fois qu'on gagne le ruban de bronze / d'argent / d'or
-const UNITES := {"tir": "pots", "poules": "s", "champ": "rubis"}
+const UNITES := {"tir": "pots", "oeufs": "points", "champ": "rubis"}
 
 
 # Phrase du record d'un mini-jeu déjà joué (« Ton record : 14 pots. »), vide s'il n'a jamais été joué.

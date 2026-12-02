@@ -39,28 +39,40 @@ def feuille(d, base, angle, long, large, couleur, nervure, contour=True):
 
 
 def touffe(graine, fleur=False):
+    """Un buisson d'herbe BOMBÉ : dôme vert à bord festonné (lobes arrondis), plis sombres, quelques brins qui dépassent."""
     rnd = random.Random(graine)
     N = HD * S
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cx, pied = N * 0.5, N * 0.90
-    # ombre au sol
-    d.ellipse((cx - N * 0.36, pied - N * 0.07, cx + N * 0.36, pied + N * 0.08), fill=(0, 0, 0, 70))
-    # rangée du fond (sombre), puis milieu, puis devant (clair) : un éventail de feuilles larges
-    rangs = [
-        (FONCES, 8, 0.50, 0.10, 0.85),
-        (MOYENS, 7, 0.42, 0.108, 0.68),
-        (CLAIRS, 5, 0.32, 0.10, 0.46),
-    ]
-    for couleurs, nb, long, large, ouverture in rangs:
-        for i in range(nb):
-            t = (i + 0.5) / nb
-            ang = -math.pi / 2 + (t - 0.5) * ouverture * math.pi * 1.35 + rnd.uniform(-0.09, 0.09)
-            base = (cx + rnd.uniform(-N * 0.03, N * 0.03), pied - N * 0.01)
-            feuille(d, base, ang, N * long * rnd.uniform(0.9, 1.08), N * large,
-                    rnd.choice(couleurs), tuple(min(255, c + 36) for c in couleurs[0]))
+    cx, pied = N * 0.5, N * 0.88
+    d.ellipse((cx - N * 0.40, pied - N * 0.07, cx + N * 0.40, pied + N * 0.08), fill=(0, 0, 0, 70))
+    lobes = []
+    n = 5
+    for i in range(n):
+        t = i / (n - 1)
+        x = cx + (t - 0.5) * N * 0.62
+        haut = N * (0.40 + 0.16 * math.sin(math.pi * t)) + rnd.uniform(-N * 0.02, N * 0.02)
+        r = N * (0.15 + 0.03 * math.sin(math.pi * t))
+        lobes.append((x, pied - haut + r, r))
+    # contour d'abord (lobes + socle un peu plus grands), puis remplissage en deux tons
+    socle = (cx - N * 0.36, pied - N * 0.34, cx + N * 0.36, pied + N * 0.02)
+    d.ellipse(tuple(c + (-S * 2 if k < 2 else S * 2) for k, c in enumerate(socle)), fill=CONTOUR)
+    for x, y, r in lobes:
+        d.ellipse((x - r - S * 2, y - r - S * 2, x + r + S * 2, y + r + S * 2), fill=CONTOUR)
+    d.ellipse(socle, fill=FONCES[0])
+    for x, y, r in lobes:
+        d.ellipse((x - r, y - r, x + r, y + r), fill=MOYENS[0])
+    # reflet clair en haut à gauche de chaque lobe + pli sombre entre les lobes
+    for x, y, r in lobes:
+        d.ellipse((x - r * 0.62, y - r * 0.72, x + r * 0.15, y - r * 0.02), fill=CLAIRS[0])
+    # quelques brins pointus qui dépassent du dôme
+    for k in range(4):
+        x = cx + rnd.uniform(-N * 0.22, N * 0.22)
+        y0 = pied - N * rnd.uniform(0.48, 0.56)
+        h = N * rnd.uniform(0.10, 0.16)
+        d.polygon([(x - S * 3, y0 + S * 2), (x + rnd.uniform(-S * 3, S * 3), y0 - h), (x + S * 3, y0 + S * 2)], fill=CLAIRS[1], outline=CONTOUR)
     if fleur:
-        for k, (dx, dy) in enumerate([(-0.10, -0.30), (0.12, -0.24)]):
+        for dx, dy in ((-0.10, -0.52), (0.13, -0.46)):
             fx, fy = cx + N * dx, pied + N * dy
             for a in range(5):
                 an = TAU_ * a / 5

@@ -313,7 +313,7 @@ for x in (15, 17, 19, 21): put(ferme, 'e', (x, 3))             # clôture du hau
 put(ferme, 'e', (15, 8), (19, 8)); put(ferme, 'z', (21, 8), (22, 8))   # bas : entrée aux cases 17 et 18
 for y in range(4, 8): put(ferme, 'z', (15, y), (22, y))         # côtés
 for y in range(4, 8):
-    for x in range(16, 22): put(ferme, '+', (x, y))       # '+' = intérieur de l'enclos (mini_poules.gd)
+    for x in range(16, 22): put(ferme, '+', (x, y))       # '+' = intérieur de l'enclos (ancienne chasse aux poules)
 put(ferme, 'n', (16, 9))                                       # panneau de l'enclos
 maison(ferme, 'L', 3, 2)                                       # grange : porte en (5,6)
 put(ferme, '*', (12, 3), (8, 9), (10, 10), (6, 10), (3, 10), (1, 7))   # '*' = départs des poules
@@ -321,7 +321,7 @@ for (x, y) in [(0, 2), (0, 10), (8, 11), (23, 10), (12, 11)]:
     put(ferme, 'A' if (x + y) % 4 == 0 else 'a', (x, y))
 put(ferme, 'x', (11, 5)); put(ferme, 'o', (11, 4))              # caisse et tonneau CONTRE le mur de la grange
 put(ferme, 'f', (8, 4), (13, 9), (20, 10), (8, 10)); put(ferme, 'g', (8, 3), (14, 10), (2, 7)); put(ferme, 'w', (10, 9), (2, 3), (19, 10), (22, 10))
-pnjs_ferme = ["Villager5 12 5 bas | Fermière Jeanne | Oh, par tous les coqs ! Mes poules se sont échappées de l'enclos ! // Tu peux me les ramener ? Approche-toi d'une poule et appuie sur Espace pour la prendre dans tes bras. // Puis appuie encore sur Espace pour la lancer : par-dessus la clôture, ou par l'entrée au sud ! // 5 poules, 60 secondes. Prête ? C'est parti ! | poules"]
+pnjs_ferme = ["Villager5 12 5 bas | Fermière Jeanne | Mes poules pondent comme jamais ! // Mais les œufs se cassent vite sur l'herbe... // Ramasse-les en marchant dessus avant qu'ils éclatent : un œuf doré vaut trois points ! // 40 secondes. Prêt ? C'est parti ! | oeufs"]
 passages_ferme = ["5 6 ! La grange est fermée à clé."]
 animaux_ferme = ['c 7 9', 'h 12 9']
 
@@ -658,7 +658,7 @@ ecrans = [
     ('MaisonHeros', (1, 3), heros, {'animaux': animaux_heros, 'passages': passages_heros}),
     ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere, 'trouvailles': ["9 10 v_seau q_seau_pris q_seau_trouve | Tu as retrouvé le seau d'Anselme !"]}),
     ('Champ', (0, 3), champ, {'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
-    ('Ferme', (3, 3), ferme, {'trouvailles': ["4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !"], 'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'poules'}),
+    ('Ferme', (3, 3), ferme, {'trouvailles': ["4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !"], 'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'oeufs'}),
     # --- le sentier du sous-bois vers la propriété (y=4)
     ('Sentier1', (1, 4), sentier1, {'passages': passages_sentier1, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'pnjs': pnjs_sentier2, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
