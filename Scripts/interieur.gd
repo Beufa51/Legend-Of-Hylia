@@ -239,33 +239,105 @@ func poser_decors() -> void:
 		if Etat.decors[i]["x"] >= 0 and decor_ici(i):
 			places.append(Etat.decors[i])
 	places.sort_custom(func(a, b): return a["y"] + _def(a["id"])["emprise"].y < b["y"] + _def(b["id"])["emprise"].y)
-	for d in places:
-		var def := _def(d["id"])
-		var calque := _calque_murs if Decors.est_mural(d["id"]) else (_calque_decors if def["bloque"] else _calque_tapis)
-		var sprite := Sprite2D.new()
-		sprite.texture = _image(def["image"])
-		if est_hd(sprite.texture):
-			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			pixeliser(sprite)
-		sprite.centered = false
-		var emprise: Vector2i = def["emprise"]
-		var taille := Vector2(sprite.texture.get_size())
-		sprite.position = (Vector2((d["x"] + emprise.x / 2.0) * TUILE, (d["y"] + emprise.y) * TUILE) - Vector2(taille.x / 2.0, taille.y)).round()
-		calque.add_child(sprite)
-		_vivifier_decor(sprite, d["id"])
-		if def["bloque"]:
-			var corps: StaticBody2D = StaticBody2D.new()
-			if d["id"] in Decors.ACTIFS:
-				corps = DecorActif.new()
-				corps.interieur = self
-				corps.id = d["id"]
-			var forme := RectangleShape2D.new()
-			forme.size = Vector2(emprise * TUILE)
-			var collision := CollisionShape2D.new()
-			collision.shape = forme
-			collision.position = Vector2(d["x"], d["y"]) * TUILE + Vector2(emprise * TUILE) / 2.0
-			corps.add_child(collision)
-			_calque_decors.add_child(corps)
+	var hauteurs := {}   # index dans Etat.decors -> soulèvement (px) des petits objets posés sur une table
+	for i in Etat.decors.size():
+		var h := hauteur_sur_table(i)
+		if h > 0:
+			hauteurs[Etat.decors[i]] = h
+	for passe in 2:   # 1re passe : meubles, tapis, tableaux ; 2e passe : les petits objets posés SUR les tables (dessinés par-dessus)
+		for d in places:
+			var h: int = hauteurs.get(d, 0)
+			if (h > 0) != (passe == 1):
+				continue
+			var def := _def(d["id"])
+			var calque := _calque_murs if Decors.est_mural(d["id"]) else (_calque_decors if def["bloque"] else _calque_tapis)
+			var sprite := Sprite2D.new()
+			sprite.texture = _image(def["image"])
+			if est_hd(sprite.texture):
+				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+				pixeliser(sprite)
+			sprite.centered = false
+			sprite.flip_h = d.get("m", false)   # « tourné » : l'image est retournée comme dans un miroir
+			var emprise: Vector2i = def["emprise"]
+			var taille := Vector2(sprite.texture.get_size())
+			sprite.position = (Vector2((d["x"] + emprise.x / 2.0) * TUILE, (d["y"] + emprise.y) * TUILE - h) - Vector2(taille.x / 2.0, taille.y)).round()
+			calque.add_child(sprite)
+			_vivifier_decor(sprite, d["id"])
+			if def["bloque"] and h == 0:
+				var corps: StaticBody2D = StaticBody2D.new()
+				if d["id"] in Decors.ACTIFS:
+					corps = DecorActif.new()
+					corps.interieur = self
+					corps.id = d["id"]
+				var forme := RectangleShape2D.new()
+				forme.size = Vector2(emprise * TUILE)
+				var collision := CollisionShape2D.new()
+				collision.shape = forme
+				collision.position = Vector2(d["x"], d["y"]) * TUILE + Vector2(emprise * TUILE) / 2.0
+				corps.add_child(collision)
+				_calque_decors.add_child(corps)
+
+
+# --- Petits objets SUR les tables (vase de fleurs sur la table ronde, lanterne sur le comptoir...) ---------------------------------------
+
+# Les cases couvertes par un meuble-surface posé (table, comptoir, coffre...), avec le soulèvement (px) d'un objet posé dessus.
+func _cases_surface() -> Dictionary:
+	var surf := {}
+	for i in Etat.decors.size():
+		var d: Dictionary = Etat.decors[i]
+		if d["x"] >= 0 and decor_ici(i) and Decors.SURFACES.has(d["id"]):
+			var def: Dictionary = Decors.SURFACES[d["id"]]
+			var e: Vector2i = _def(d["id"])["emprise"]
+			for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
+				if def["rangees"] == "toutes" or c.y == d["y"] + e.y - 1:
+					surf[c] = int(def["lift"])
+	return surf
+
+
+# Le « pied » d'un objet = la rangée du bas de son emprise (un vase de 2 cases de haut ne pose qu'une case sur la table, sa tête dépasse).
+func _pieds(id: String, case: Vector2i) -> Array[Vector2i]:
+	var e: Vector2i = _def(id)["emprise"]
+	var liste: Array[Vector2i] = []
+	for dx in e.x:
+		liste.append(Vector2i(case.x + dx, case.y + e.y - 1))
+	return liste
+
+
+# De combien (px) le décor n° i est-il soulevé parce qu'il est posé sur une table ? 0 = par terre (ou pas un petit objet).
+func hauteur_sur_table(i: int) -> int:
+	var d: Dictionary = Etat.decors[i]
+	if d["x"] < 0:
+		return 0
+	return soulevement_pour(d["id"], Vector2i(d["x"], d["y"]))
+
+
+# Si on posait un décor de type `id` en `case` : de combien serait-il soulevé (0 = il serait par terre) ?
+func soulevement_pour(id: String, case: Vector2i) -> int:
+	if not Decors.est_petit(id):
+		return 0
+	var surf := _cases_surface()
+	var h := 0
+	for c in _pieds(id, case):
+		if not surf.has(c):
+			return 0
+		h = maxi(h, int(surf[c]))
+	return h
+
+
+# Les petits objets posés sur le meuble n° `index` (pour les ranger quand on déplace la table).
+func objets_sur(index: int) -> Array:
+	var d: Dictionary = Etat.decors[index]
+	var liste := []
+	if d["x"] < 0 or not Decors.SURFACES.has(d["id"]):
+		return liste
+	var cases := cases_de(d["id"], Vector2i(d["x"], d["y"]))
+	for i in Etat.decors.size():
+		if i != index and hauteur_sur_table(i) > 0:
+			for c in _pieds(Etat.decors[i]["id"], Vector2i(Etat.decors[i]["x"], Etat.decors[i]["y"])):
+				if c in cases:
+					liste.append(i)
+					break
+	return liste
 
 
 # Décors « vivants » : le panneau des rubans s'allume selon les rubans gagnés, la vitrine expose les insignes trouvés.
@@ -370,6 +442,9 @@ func cases_de(id: String, case: Vector2i) -> Array[Vector2i]:
 
 # Le décor posé sur cette case (index dans Etat.decors), les meubles avant les tapis ; -1 s'il n'y en a pas.
 func decor_en(case: Vector2i) -> int:
+	for i in Etat.decors.size():   # un petit objet posé sur une table se choisit avant la table
+		if hauteur_sur_table(i) > 0 and case in cases_de(Etat.decors[i]["id"], Vector2i(Etat.decors[i]["x"], Etat.decors[i]["y"])):
+			return i
 	var tapis := -1
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
@@ -508,7 +583,7 @@ func _cases_decors(sauf: int) -> Dictionary:
 	var occupe := {}
 	for i in Etat.decors.size():
 		var d: Dictionary = Etat.decors[i]
-		if i != sauf and d["x"] >= 0 and decor_ici(i) and _def(d["id"])["bloque"]:
+		if i != sauf and d["x"] >= 0 and decor_ici(i) and _def(d["id"])["bloque"] and hauteur_sur_table(i) == 0:
 			for c in cases_de(d["id"], Vector2i(d["x"], d["y"])):
 				occupe[c] = true
 	return occupe
@@ -520,6 +595,20 @@ func peut_poser(index: int, case: Vector2i) -> bool:
 	var id: String = Etat.decors[index]["id"]
 	var def := _def(id)
 	var cases := cases_de(id, case)
+	if Decors.est_petit(id) and not Decors.est_mural(id):   # sur une table ? (les pieds de l'objet doivent tous être sur le plateau, sans autre objet dessus)
+		var surf := _cases_surface()
+		var pieds := _pieds(id, case)
+		var dessus := true
+		for c in pieds:
+			if not surf.has(c):
+				dessus = false
+		if dessus:
+			for j in Etat.decors.size():
+				if j != index and hauteur_sur_table(j) > 0:
+					for c in _pieds(Etat.decors[j]["id"], Vector2i(Etat.decors[j]["x"], Etat.decors[j]["y"])):
+						if c in pieds:
+							return false
+			return true
 	if Decors.est_mural(id):   # un décor mural : seulement sur le mur du haut, jamais sur une fenêtre, un tableau fixe ou la cheminée, ni sur un autre décor mural
 		return _mur_libre(index, cases)
 	for c in cases:

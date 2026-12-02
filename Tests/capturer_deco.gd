@@ -1,0 +1,55 @@
+extends Node
+## Outil : captures réelles de la boutique (grille), de la malle (grille) et de la maison décorée (objets sur une table, meuble tourné).
+##   xvfb-run -a godot --path . --rendering-driver opengl3 --audio-driver Dummy res://Tests/capturer_deco.tscn
+## Les images vont dans user://captures/deco_*.png
+
+func _ready() -> void:
+	_lancer.call_deferred()
+
+
+func _photo(nom: String) -> void:
+	await get_tree().create_timer(0.4).timeout
+	DirAccess.make_dir_recursive_absolute("user://captures")
+	get_tree().root.get_texture().get_image().save_png("user://captures/deco_%s.png" % nom)
+	print("capture ", nom)
+
+
+func _lancer() -> void:
+	Etat.sauvegarde_active = false
+	Etat.noter(Decors.DRAPEAU_MAISON)
+	Etat.rubis = 120
+	Etat.decors = [
+		{"id": "table_ronde", "x": 10, "y": 8}, {"id": "vase_fleurs", "x": 10, "y": 8}, {"id": "lanterne_table", "x": 11, "y": 9},
+		{"id": "chaise", "x": 9, "y": 9}, {"id": "chaise", "x": 12, "y": 9, "m": true},
+		{"id": "lit_bleu", "x": 4, "y": 7, "m": true}, {"id": "tapis_rouge", "x": 9, "y": 10},
+		{"id": "ficus", "x": 20, "y": 7}, {"id": "etagere", "x": 14, "y": 6},
+		{"id": "pot_fleurs", "x": -1, "y": -1}, {"id": "cactus", "x": -1, "y": -1}, {"id": "tableau_coq", "x": -1, "y": -1}, {"id": "banc", "x": -1, "y": -1}]
+	var monde = load("res://Scenes/village.tscn").instantiate()
+	add_child(monde)
+	for i in 4:
+		await get_tree().process_frame
+	var maison = monde.get_node("InterieurMaisonOuest")
+	monde._teleporter(maison)
+	await get_tree().create_timer(0.5).timeout
+	await _photo("maison")
+	maison.ouvrir_decoration()
+	await get_tree().create_timer(0.3).timeout
+	await _photo("malle")
+	var deco: Decoration = null
+	for n in maison.get_children():
+		if n is Decoration:
+			deco = n
+	deco._prendre_sorte("pot_fleurs")
+	deco._curseur = Vector2i(11, 8)   # sur le plateau de la table ronde
+	await get_tree().create_timer(0.3).timeout
+	await _photo("sur_table")
+	deco._fermer()
+	await get_tree().create_timer(0.4).timeout
+	var boutique: Boutique = null
+	for n in monde.get_children():
+		if n is Boutique:
+			boutique = n
+	boutique.ouvrir()
+	await get_tree().create_timer(0.3).timeout
+	await _photo("boutique")
+	get_tree().quit(0)

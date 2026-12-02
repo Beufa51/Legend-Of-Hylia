@@ -70,12 +70,37 @@ const MURAUX := ["banniere", "tableau_colline", "tableau_coq", "tableau_fruits",
 	"bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "fougere_suspendue"]
 const PLANTES := ["pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "ficus", "bonsai", "fougere_suspendue"]
 const TAPIS := ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours"]
+# PETITS OBJETS : on peut les poser SUR une table (un vase de fleurs sur la table ronde, une lanterne sur le comptoir...) ou par terre.
+const PETITS := ["pot", "pot_fleurs", "cactus", "jacinthe", "vase_fleurs", "tournesol_seau", "herbes", "bonsai", "lanterne_table", "panier_oeufs", "seau"]
+# SURFACES : les meubles qui portent des petits objets : hauteur (en pixels du jeu) dont l'objet est « soulevé » sur le plateau, et rangées utilisables.
+const SURFACES := {
+	"table_ronde": {"lift": 11, "rangees": "toutes"}, "table": {"lift": 13, "rangees": "avant"}, "comptoir": {"lift": 11, "rangees": "toutes"},
+	"etal_fruits": {"lift": 16, "rangees": "avant"}, "coffre": {"lift": 12, "rangees": "avant"}}   # « avant » : seule la rangée du devant porte des objets
+# THÈMES (séries de meubles assortis) : une pièce cohérente est mieux notée (voir la note de la maison).
+const THEMES := {
+	"rustique": {"nom": "Rustique", "ids": ["pot", "seau", "chaise", "tonneau", "caisse", "banc", "table_ronde", "table", "coffre", "etagere", "armoire", "tonneau_pommes", "caisse_legumes", "panier_oeufs", "herbes", "tournesol_seau", "enseigne", "etagere_murale", "etagere_bocaux"]},
+	"cosy": {"nom": "Cosy", "ids": ["tapis_rouge", "tapis_rond", "tapis_bleu", "peau_ours", "lanterne_table", "lanterne_murale", "pot_fleurs", "vase_fleurs", "jacinthe", "ficus", "bonsai", "fougere_suspendue", "cactus", "tableau_colline", "tableau_fruits", "horloge", "lit_bleu"]},
+	"garde": {"nom": "Garde royale", "ids": ["banniere", "tableau_coq", "bouclier_coq", "epees_croisees", "rosette", "rubans_mur", "ratelier", "mannequin", "carte", "vitrine"]},
+	"commerce": {"nom": "Petit commerce", "ids": ["balance_marchand", "presentoir", "etagere_graines", "etal_fruits", "comptoir", "sac_grains", "foin"]},
+}
 const ACTIFS := ["lit_bleu"]   # réagissent au coup d'épée (voir interieur.gd::utiliser_decor)
 const LUMINEUX := ["lanterne_murale", "lanterne_table"]   # une petite lueur chaude qui vacille
 const JARDIN := ["cloture_bois", "haie", "portillon", "massif_fleurs"]   # se posent dehors, dans la propriété
 const RACCORDS := {"cloture_bois": "cloture", "portillon": "cloture", "haie": "haie"}   # morceaux qui se raccordent à leurs voisins de la même famille
 const SERIES := ["cloture_bois", "haie"]   # en les posant, on reprend aussitôt le morceau suivant (on « trace » une clôture)
 const MAX_BOUQUETS := 6   # bouquets cueillis au jardin (décor « vase_fleurs ») qu'on peut avoir en tout
+
+
+static func est_petit(id: String) -> bool:
+	return id in PETITS
+
+
+# Le thème (série) d'un décor : « rustique », « cosy », « garde », « commerce » ou "" s'il n'en a pas.
+static func theme(id: String) -> String:
+	for t in THEMES:
+		if id in THEMES[t]["ids"]:
+			return t
+	return ""
 
 
 static func est_jardin(id: String) -> bool:
@@ -115,7 +140,7 @@ const DRAPEAU_AGRANDIE := "maison_agrandie"
 
 # L'ordre des articles dans la boutique (du moins cher au plus cher). Les GRAINES du jardin sont ajoutées par boutique.gd (« graine:navet »...).
 # (« Agrandir la maison » n'est plus en vente : la maison achetée est déjà grande.)
-const ORDRE := ["pot", "cactus", "seau", "sac_grains", "foin", "chaise", "panier_oeufs", "jacinthe", "caisse", "caisse_legumes", "pot_fleurs", "lanterne_table",
+const ORDRE := ["pot", "cactus", "seau", "chaise", "panier_oeufs", "jacinthe", "caisse", "caisse_legumes", "pot_fleurs", "lanterne_table",
 	"vase_fleurs", "tournesol_seau", "tonneau", "tonneau_pommes", "banc", "herbes", "rosette", "lanterne_murale", "fougere_suspendue", "enseigne", "tableau_colline",
 	"tapis_rouge", "ficus", "tapis_bleu", "tableau_fruits", "etagere_murale", "table_ronde", "balance_marchand", "tapis_rond", "banniere", "tableau_coq", "bouclier_coq",
 	"carte", "coffre", "epees_croisees", "bonsai", "etagere", "presentoir", "peau_ours", "horloge", "etagere_graines", "mannequin", "rubans_mur", "etagere_bocaux",
