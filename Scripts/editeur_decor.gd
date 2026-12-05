@@ -660,7 +660,8 @@ func _coupe_un_passage(coin: Vector2i) -> bool:
 # Vrai si le passage de `avant` à `apres` (cases solides) ferme une sortie entière ou sépare des points à garder atteignables.
 func _passages_bouches(avant: Dictionary, apres: Dictionary) -> bool:
 	# Une sortie (suite de cases libres au bord de l'écran) ne doit pas être entièrement bouchée.
-	for sortie in _sorties(avant):
+	var vraies: Array = _sorties(avant).filter(func(so): return so.has(Vector2i(_plan[0].length() / 2, so[0].y)) or so.has(Vector2i(so[0].x, _plan.size() / 2)))   # seules les sorties standard (colonne 12 en haut/bas, rangée 7 à gauche/droite) comptent : une trouée dans la forêt n'est pas une sortie
+	for sortie in vraies:
 		var libre := false
 		for c in sortie:
 			if not apres.has(c):
@@ -669,10 +670,18 @@ func _passages_bouches(avant: Dictionary, apres: Dictionary) -> bool:
 			return true
 	# Les points à garder atteignables (restés libres) ne doivent pas être séparés en plus de zones qu'avant.
 	var points: Array = []
+	var bord_utile := {}
+	for so in vraies:
+		for c in so:
+			bord_utile[c] = true
 	for p in _points_cles():
-		if _dans_plan(p) and not apres.has(p):
+		if _dans_plan(p) and not apres.has(p) and (bord_utile.has(p) or not _sur_le_bord(p)):
 			points.append(p)
 	return _zones(apres, points) > _zones(avant, points)
+
+
+func _sur_le_bord(c: Vector2i) -> bool:
+	return c.x == 0 or c.y == 0 or c.x == _plan[0].length() - 1 or c.y == _plan.size() - 1
 
 
 # Les sorties de l'écran : suites de cases libres le long de chaque bord.
