@@ -30,6 +30,8 @@ HABITANTS = {
     "Villager4": ("D", 6, 150, 1.6, 1.0),    # pêcheur : blond clair, bleu canard
     "Villager5": ("G", 7, 330, 1.5, 0.98),   # fermière : queue de cheval orange, vêtements rose
     "Vendeur":   ("D", 4, 355, 1.8, 0.92),   # marchand : cheveux dorés en pointes, vêtements rouges
+    "Romane":    ("G", 4, 300, 1.5, 1.0),    # soeur de la boutique : cheveux noirs en deux chignons, robe rose (coiffure à elle seule)
+    "Valentine": ("G", 5, 245, 1.5, 1.0),    # soeur de la boutique : couettes noires, robe violette (coiffure à elle seule)
 }
 
 

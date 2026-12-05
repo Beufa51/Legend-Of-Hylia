@@ -184,8 +184,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_basculer_herbes()
 			get_viewport().set_input_as_handled()
 			return
-		if actif and event.keycode == KEY_DELETE and _main == "" and not _mode_herbes:
-			_supprimer_selection()
+		if actif and event.keycode == KEY_DELETE and not _mode_herbes:
+			if _main != "":
+				_supprimer_main()
+			else:
+				_supprimer_selection()
 			return
 		if actif and event.keycode == KEY_R and not _mode_herbes:
 			_tourner()
@@ -228,10 +231,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.pressed:
 		_appui_sur_ui = false
-		for zone in [_haut, _palette]:
-			if zone and zone.visible and zone.get_global_rect().has_point(event.position):
-				_appui_sur_ui = true
-				return
+		if _sur_ui(event.position):
+			_appui_sur_ui = true
+			return
 	elif _appui_sur_ui:   # le relâchement d'un clic fait sur un bouton lui revient (sinon « pressed » n'est jamais émis)
 		_appui_sur_ui = false
 		return
@@ -894,6 +896,22 @@ func _selectionner_rectangle() -> void:
 				_sel[c] = "herbe"
 
 
+# Suppr pendant qu'on tient un objet : il est supprimé pour de bon (sa case d'origine est déjà vide dans le plan).
+func _supprimer_main() -> void:
+	var venait_du_plan := _origine.x >= 0
+	if venait_du_plan:
+		_sol_sous.erase(_origine)
+	_sol_prise = ""
+	_main = ""
+	_anciennes = []
+	_apercu.visible = false
+	_montrer_original(false)
+	if venait_du_plan:
+		_enregistrer_et_recharger()
+	else:
+		_rafraichir()
+
+
 # Suppr : la sélection, sinon ce qui est sous la souris.
 func _supprimer_selection() -> void:
 	if _main != "" or _mode_herbes:
@@ -1124,12 +1142,22 @@ func _basculer_herbes() -> void:
 	_texte_info()
 
 
+# Vrai si `pos` est sur un bouton de la barre du haut (seulement eux : le reste de la barre laisse passer les clics) ou sur la liste d'objets visible.
+func _sur_ui(pos: Vector2) -> bool:
+	if _palette and _palette.visible and _palette.get_global_rect().has_point(pos):
+		return true
+	if _haut:
+		for b in _haut.find_children("*", "Button", true, false):
+			if b.is_visible_in_tree() and b.get_global_rect().has_point(pos):
+				return true
+	return false
+
+
 func _input_herbes(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			for zone in [_haut, _palette]:
-				if zone and zone.visible and zone.get_global_rect().has_point(event.position):
-					return
+			if _sur_ui(event.position):
+				return
 			var c := _case_souris()
 			if not _dans_plan(c):
 				return
