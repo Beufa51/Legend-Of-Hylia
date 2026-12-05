@@ -175,6 +175,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_vider_selection()
 			get_viewport().set_input_as_handled()
 			return
+		if actif and event.keycode == KEY_O:
+			_basculer_palette()
+			get_viewport().set_input_as_handled()
+			return
 		if actif and event.keycode == KEY_H and _est_village() and _bouton_herbes != null:
 			_bouton_herbes.button_pressed = not _bouton_herbes.button_pressed
 			_basculer_herbes()
@@ -225,7 +229,7 @@ func _input(event: InputEvent) -> void:
 	if event.pressed:
 		_appui_sur_ui = false
 		for zone in [_haut, _palette]:
-			if zone and zone.get_global_rect().has_point(event.position):
+			if zone and zone.visible and zone.get_global_rect().has_point(event.position):
 				_appui_sur_ui = true
 				return
 	elif _appui_sur_ui:   # le relâchement d'un clic fait sur un bouton lui revient (sinon « pressed » n'est jamais émis)
@@ -367,7 +371,7 @@ func _creer_interface() -> void:
 	_ui.add_child(haut)
 	var ligne := HBoxContainer.new()
 	haut.add_child(ligne)
-	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Suppr", _supprimer_selection], ["Tourner (R)", _tourner], ["Quitter", _desactiver]]
+	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Suppr", _supprimer_selection], ["Tourner (R)", _tourner], ["Objets (O)", _basculer_palette], ["Quitter", _desactiver]]
 	for b in boutons:
 		var bouton := Button.new()
 		bouton.text = b[0]
@@ -410,6 +414,12 @@ func _creer_interface() -> void:
 		bouton.pressed.connect(_prendre_du_panneau.bind(lettre))
 		liste.add_child(bouton)
 	_palette = defil
+	defil.visible = false   # cachée par défaut : elle masquait le bord droit de l'écran (bouton « Objets » ou touche O)
+
+
+func _basculer_palette() -> void:
+	if _palette:
+		_palette.visible = not _palette.visible
 
 
 # Redessine les étiquettes d'après le plan courant.
@@ -804,6 +814,8 @@ func _prendre_du_panneau(lettre: String) -> void:
 		_mode_herbes = false
 		_bouton_herbes.button_pressed = false
 	_annuler_prise()
+	if _palette:
+		_palette.visible = false   # l'objet choisi est en main : on libère le bord droit de l'écran
 	_main = lettre
 	_origine = Vector2i(-1, -1)
 	_prise = Vector2i.ZERO
@@ -1116,7 +1128,7 @@ func _input_herbes(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			for zone in [_haut, _palette]:
-				if zone and zone.get_global_rect().has_point(event.position):
+				if zone and zone.visible and zone.get_global_rect().has_point(event.position):
 					return
 			var c := _case_souris()
 			if not _dans_plan(c):
