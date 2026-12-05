@@ -677,12 +677,23 @@ const TEXTE_BOUTIQUE_2 := "Décorations pour la maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	var largeur := 104.0
-	var hauteur := 25.0
+	var largeur := 60.0
+	var hauteur := 15.0
 	var plaque := Node2D.new()
 	plaque.z_index = 2
-	plaque.position = Vector2((cellule.x + 1) * TUILE - largeur / 2.0, (cellule.y + 1) * TUILE - hauteur - 2)
+	plaque.position = Vector2(cellule.x * TUILE + 8 - largeur / 2.0, (cellule.y + 1) * TUILE - hauteur - 3)
 	add_child(plaque)
+	var ombre := ColorRect.new()   # ombre portée sur le mur, pour qu'elle semble accrochée
+	ombre.color = Color(0, 0, 0, 0.28)
+	ombre.position = Vector2(2, 2)
+	ombre.size = Vector2(largeur, hauteur)
+	plaque.add_child(ombre)
+	for x in [8.0, largeur - 10.0]:   # deux petites chaînes de fer qui la retiennent
+		var chaine := ColorRect.new()
+		chaine.color = Color(0.25, 0.25, 0.28)
+		chaine.position = Vector2(x, -3)
+		chaine.size = Vector2(1, 3)
+		plaque.add_child(chaine)
 	var cadre := ColorRect.new()   # bois sombre (contour) puis planche claire
 	cadre.color = Color(0.20, 0.11, 0.06)
 	cadre.size = Vector2(largeur, hauteur)
@@ -702,29 +713,21 @@ func _plaque_boutique(cellule: Vector2i) -> void:
 	bas.position = Vector2(2, hauteur - 3)
 	bas.size = Vector2(largeur - 4, 1)
 	plaque.add_child(bas)
-	for x in [4.0, largeur - 6.0]:   # clous
+	for x in [2.0, largeur - 4.0]:   # clous
 		var clou := ColorRect.new()
 		clou.color = Color(0.95, 0.80, 0.35)
 		clou.position = Vector2(x, hauteur / 2.0 - 1)
 		clou.size = Vector2(2, 2)
 		plaque.add_child(clou)
-	var gemme := Ecran.charger_hd("rubis_vert")
-	if gemme != null:
-		var g := Sprite2D.new()
-		g.texture = gemme
-		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		g.position = Vector2(largeur - 11, hauteur / 2.0)
-		g.scale = Vector2(0.7, 0.7)
-		plaque.add_child(g)
 	for i in 2:
 		var l := Label.new()
 		l.text = TEXTE_BOUTIQUE_1 if i == 0 else TEXTE_BOUTIQUE_2
-		l.add_theme_font_size_override("font_size", 6 if i == 0 else 5)
+		l.add_theme_font_size_override("font_size", 4)
 		l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
 		l.add_theme_color_override("font_outline_color", Color(0.22, 0.11, 0.04))
-		l.add_theme_constant_override("outline_size", 2)
-		l.position = Vector2(6, 2 if i == 0 else 12)
-		l.size = Vector2(largeur - 20, 10)
+		l.add_theme_constant_override("outline_size", 1)
+		l.position = Vector2(4, -1 if i == 0 else 6)
+		l.size = Vector2(largeur - 8, 9)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plaque.add_child(l)
 
