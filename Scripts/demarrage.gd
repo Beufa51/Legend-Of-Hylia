@@ -1,7 +1,6 @@
 extends Node
 # Scène de démarrage (scène principale du projet).
-# Pas de partie sauvegardée (1er lancement) : intro vidéo (passable), puis écran titre.
-# Partie sauvegardée : écran titre directement (l'intro n'est pas rejouée à chaque lancement).
+# À CHAQUE lancement : intro vidéo (passable avec une touche, un clic ou un appui), puis écran titre.
 # L'écran titre (Scripts/ecran_titre.gd) enchaîne flash blanc -> village en boucle -> logo -> menu.
 # « Continuer » -> la scène où il était ; « Nouvelle partie » -> efface la sauvegarde, puis village.
 
@@ -14,7 +13,7 @@ var _calque_intro: CanvasLayer
 
 
 func _ready() -> void:
-	if Etat.scene_sauvee == "" and ResourceLoader.exists(INTRO):
+	if ResourceLoader.exists(INTRO):
 		_jouer_intro()
 	else:
 		_montrer_titre()
