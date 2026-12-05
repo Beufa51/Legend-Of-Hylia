@@ -91,7 +91,7 @@ const OBJETS_G := {
 	"R": ["v_maison_rouge", Vector2i(5, 3), true, 0.0],
 	"S": ["v_maison_pierre", Vector2i(8, 3), true, 0.0],
 	"K": ["v_maison_caserne", Vector2i(8, 3), true, 0.0],   # la caserne
-	"L": ["v_maison_bois", Vector2i(8, 3), true, 0.0],      # la grange
+	"L": ["v_maison_bois", Vector2i(6, 3), true, 0.0],      # la grange
 	"U": ["v_temple_entree", Vector2i(7, 3), true, 0.0],    # ENTRÉE DE DONJON : façade de pierre à créneaux, pilastres, bannières, torches et grande arche sombre (porte en colonne 3)
 	# FAÇADES des trois entrées du donjon du coq (400x96 = 25x6 cases, collées en haut de l'écran : le bâtiment CONTINUE sur l'écran du dessus, sans arbres derrière).
 	# Elles sont solides ; les cases de la porte (rangée 5, colonnes 11-13) sont des `passages` (donc libres). Voir Outils/fabriquer_facade.py.
