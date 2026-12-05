@@ -23,7 +23,8 @@ class_name Interieur
 @export var papier_fixe := -1          # (style cosy, pièce non décorable) papier peint imposé : 0-7 = ceux de la boutique, 8 = pierre, 9 = planches
 @export var sol_fixe := ""             # (style cosy) "planches" = sol de planches brunes (comme les maisons de Zelda 3)
 @export var sol_pierre := false        # (style cosy) sol de dalles de pierre au lieu du parquet (caserne)
-@export var decors_fixes: PackedStringArray   # (style cosy) décors du catalogue posés d'office : "id x y" (fenêtres, tableaux, meubles, plantes...)
+@export var meubles_miroir: PackedStringArray   # meubles du plan (lettres) retournés en miroir par l'éditeur de pièces : "x y" (case haut-gauche)
+@export var decors_fixes: PackedStringArray  # (style cosy) décors du catalogue posés d'office : "id x y" (fenêtres, tableaux, meubles, plantes...)
 @export var cases_vitales: PackedStringArray
 
 # Par style : sol, murs. Meubles : lettre -> [image, emprise (largeur, hauteur) en cases, bloque ?]
@@ -179,6 +180,7 @@ func _construire() -> void:
 				var m: Array = MEUBLES[c]
 				var emprise: Vector2i = m[1]
 				var sprite := _poser(m[0], Vector2.ZERO)
+				sprite.flip_h = ("%d %d" % [x, y]) in meubles_miroir
 				var taille := Vector2(sprite.texture.get_size())
 				sprite.position = (Vector2((x + emprise.x / 2.0) * TUILE, (y + emprise.y) * TUILE) - Vector2(taille.x / 2.0, taille.y)).round()
 				if m[2]:

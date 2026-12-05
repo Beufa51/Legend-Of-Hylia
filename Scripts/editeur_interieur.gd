@@ -3,7 +3,7 @@ extends Node
 # ÉDITEUR DE DÉCOR DES INTÉRIEURS (mode développeur, touche F2 dans une maison du village).
 # Comme l'éditeur du village : on déplace les objets à la souris, on en ajoute, on en supprime, on les tourne.
 #   - clic sur un objet = le prendre ; clic sur une case libre = le poser (vert = permis, rouge = refusé, avec la raison en bas) ;
-#   - clic droit / Échap = annuler la prise ; Suppr = supprimer (l'objet tenu, sinon celui sous la souris) ; R = tourner ;
+#   - clic droit / Échap = annuler la prise ; Suppr = supprimer (l'objet tenu, sinon celui sous la souris) ; R / Maj+R / molette = tourner ;
 #   - bouton « Objets (O) » = liste des décors du catalogue à ajouter ; « Annuler » = dernier changement ; « Origine » = tout remettre comme le générateur l'a écrit.
 # Les objets qui bougent : les décors du catalogue (`decors_fixes`) ET les meubles de la pièce (lettres du plan, voir Interieur.MEUBLES).
 # Les règles : on ne pose rien dans un mur, une fenêtre / un tableau reste sur le mur du haut, deux meubles ne se chevauchent pas,
@@ -75,7 +75,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_DELETE:
 			_supprimer()
 		KEY_R:
-			_tourner()
+			_tourner(-1 if event.shift_pressed else 1)
+		KEY_E:
+			_tourner(1)
+		KEY_Q:
+			_tourner(-1)
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -84,8 +88,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _input(event: InputEvent) -> void:
 	if not actif:
 		return
+	if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		_tourner(-1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if _sur_ui(event.position):
+			return
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_tourner(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+			get_viewport().set_input_as_handled()
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_clic(_case_souris())
@@ -150,7 +162,7 @@ func _charger_objets() -> void:
 		for x in _salle.layout[y].length():
 			var c := _salle.layout[y][x]
 			if Interieur.MEUBLES.has(c):
-				_objets.append({"genre": "lettre", "id": c, "x": x, "y": y, "r": 0})
+				_objets.append({"genre": "lettre", "id": c, "x": x, "y": y, "r": 1 if ("%d %d" % [x, y]) in _salle.meubles_miroir else 0})
 	for ligne in _salle.decors_fixes:
 		var m := ligne.split(" ", false)
 		if m.size() >= 3 and Decors.CATALOGUE.has(m[0]):
@@ -350,7 +362,7 @@ func _supprimer() -> void:
 		_enregistrer()
 
 
-func _tourner() -> void:
+func _tourner(sens := 1) -> void:
 	var o: Dictionary = _main
 	var i := -1
 	if o.is_empty():
@@ -358,10 +370,11 @@ func _tourner() -> void:
 		if i < 0:
 			return
 		o = _objets[i]
+	var suivante: int
 	if o["genre"] != "decor":
-		Etat.annoncer("Ce meuble de la pièce ne se tourne pas.")
-		return
-	var suivante := Decors.orientation_suivante(o["id"], o["r"], 1)
+		suivante = 1 - int(o["r"])   # meuble du plan : retourné en miroir seulement
+	else:
+		suivante = Decors.orientation_suivante(o["id"], o["r"], sens)
 	if suivante == o["r"]:
 		Etat.annoncer("Cet objet n'a qu'une orientation.")
 		return
@@ -411,6 +424,14 @@ func _cle_scene() -> String:
 	return _salle.owner.scene_file_path.get_file() if _salle.owner != null else "village.tscn"
 
 
+func _lignes_miroirs() -> Array:
+	var lignes := []
+	for o in _objets:
+		if o["genre"] == "lettre" and o["r"] == 1:
+			lignes.append("%d %d" % [o["x"], o["y"]])
+	return lignes
+
+
 func _lignes_decors() -> Array:
 	var lignes := []
 	for o in _objets:
@@ -439,6 +460,9 @@ func _ecrire_json() -> void:
 	var decors: Dictionary = donnees.get(_cle_scene() + "#decors", {})
 	decors[nom] = _lignes_decors()
 	donnees[_cle_scene() + "#decors"] = decors
+	var miroirs: Dictionary = donnees.get(_cle_scene() + "#miroirs", {})
+	miroirs[nom] = _lignes_miroirs()
+	donnees[_cle_scene() + "#miroirs"] = miroirs
 	EditeurDecor._ecrire(donnees)
 
 
@@ -446,6 +470,7 @@ func _enregistrer() -> void:
 	_ecrire_json()
 	_salle.layout = PackedStringArray(_plan())
 	_salle.decors_fixes = PackedStringArray(_lignes_decors())
+	_salle.meubles_miroir = PackedStringArray(_lignes_miroirs())
 	_reconstruire()
 
 
@@ -473,7 +498,7 @@ func _annuler_dernier() -> void:
 func _origine() -> void:
 	var donnees := EditeurDecor._lire().duplicate(true)
 	var nom := String(_salle.name)
-	for cle in [_cle_scene(), _cle_scene() + "#decors"]:
+	for cle in [_cle_scene(), _cle_scene() + "#decors", _cle_scene() + "#miroirs"]:
 		var d: Dictionary = donnees.get(cle, {})
 		d.erase(nom)
 		donnees[cle] = d
@@ -580,7 +605,7 @@ func _texte_info() -> void:
 	if _info == null:
 		return
 	if not _main.is_empty():
-		_info.text = "Tu tiens : %s — clic = poser · R = tourner · Suppr = jeter · clic droit / Échap = annuler" % _nom(_main)
+		_info.text = "Tu tiens : %s — clic = poser · R / Maj+R / molette = tourner · Suppr = jeter · clic droit / Échap = annuler" % _nom(_main)
 	else:
 		_info.text = "ÉDITEUR DE PIÈCE : clic sur un objet = le prendre · « Objets (O) » = en ajouter · Suppr = supprimer · F2 = quitter"
 
@@ -610,6 +635,7 @@ func _poser_apercu() -> void:
 	var e := _emprise(_main)
 	if _main["genre"] == "lettre":
 		texture = _salle._image(Interieur.MEUBLES[_main["id"]][0])
+		flip = _main["r"] == 1
 	else:
 		var vue := Decors.vue(_main["id"], _main["r"])
 		texture = _salle._image(vue["image"])

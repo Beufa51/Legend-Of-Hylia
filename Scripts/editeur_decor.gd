@@ -152,6 +152,9 @@ static func surcharger(ecran: Ecran, revele := false) -> void:
 		var decors = donnees.get(fichier + "#decors", {}).get(nom, null)
 		if decors is Array:
 			ecran.decors_fixes = PackedStringArray(decors)
+		var miroirs = donnees.get(fichier + "#miroirs", {}).get(nom, null)
+		if miroirs is Array:
+			ecran.meubles_miroir = PackedStringArray(miroirs)
 	ecran.deco_moins = {}
 	for c in herbes.get("deco", []):
 		ecran.deco_moins[Vector2i(int(c[0]), int(c[1]))] = true
