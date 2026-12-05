@@ -678,18 +678,23 @@ const TEXTE_BOUTIQUE_2 := "décoration de maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	# image Gemini (2 panneaux de bois + chaînes, 52x20 px de jeu : panneau 1 = 0-9, panneau 2 = 11-20) ; le texte est écrit par le code
+	# PANNEAU SUR POTEAU planté dans l'herbe devant la boutique (image Gemini 52x43 px de jeu : poutre + 2 panneaux + poteau) ;
+	# le texte est écrit par le code. Le pied est sur la case (cellule + (-3, 1)), solide.
+	var pied := cellule + Vector2i(-3, 1)
 	var tex: Texture2D = _image("v_enseigne_deux")
 	var enseigne := Sprite2D.new()
 	enseigne.texture = tex
 	enseigne.centered = false
-	enseigne.z_index = 2
 	lisser_hd(enseigne)
 	var taille := Vector2(tex.get_size())
-	enseigne.position = Vector2(cellule.x * TUILE + 8.0 - taille.x / 2.0, (cellule.y + 1) * TUILE + 3.0 - taille.y).round()
+	enseigne.position = Vector2(pied.x * TUILE + 8.0 - taille.x / 2.0, (pied.y + 1) * TUILE - taille.y).round()
 	add_child(enseigne)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 0.0, 9.0)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 11.0, 9.0)
+	enseigne.z_index = 1   # le héros passe derrière le panneau quand il est plus haut
+	_hauts.append([enseigne, (pied.y + 1) * TUILE, Vector2(pied.x * TUILE - 14, (pied.x + 1) * TUILE + 14)])
+	_solides[pied] = true
+	_couvertes[pied] = true
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 8.0, 9.0)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 19.0, 9.0)
 
 
 func _texte_enseigne(parent: Node, texte: String, largeur: float, haut: float, hauteur: float) -> void:
