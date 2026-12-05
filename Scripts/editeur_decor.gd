@@ -52,6 +52,12 @@ var _reservees: Dictionary = {}       # cases occupées par un habitant, un anim
 var _apercu: Sprite2D                 # image de l'objet tenu (village)
 var _derniere_case := Vector2i(-99, -99)
 var _derniere_raison := ""
+var _sol_sous := {}                   # copie de `sol_dessous` de l'écran (chemins cachés sous des objets)
+var _sol_prise := ""                  # sol qui était sous l'objet tenu (rendu s'il repart d'où il vient)
+var _mode_herbes := false             # vrai = on ajoute / retire des touffes d'herbe à couper
+var _herbe_ajout := true              # pendant un glissé : on ajoute (vrai) ou on retire (faux)
+var _herbe_glisse := false
+var _bouton_herbes: Button
 
 var _plan: Array = []                 # plan modifiable de la salle (liste de textes)
 var _salle: Ecran
@@ -99,13 +105,32 @@ static func _ecrire(donnees: Dictionary) -> void:
 static func surcharger(ecran: Ecran, revele := false) -> void:
 	if ecran.owner == null or ecran.owner.scene_file_path == "":
 		return
-	var scene: Dictionary = _lire().get(ecran.owner.scene_file_path.get_file(), {})
-	var plan = scene.get(String(ecran.name) + ("#revele" if revele else ""), null)
+	var fichier := ecran.owner.scene_file_path.get_file()
+	var nom := String(ecran.name) + ("#revele" if revele else "")
+	var donnees := _lire()
+	var scene: Dictionary = donnees.get(fichier, {})
+	var plan = scene.get(nom, null)
 	if plan is Array and plan.size() == 14:
+		var bon := true
 		for ligne in plan:
 			if not (ligne is String) or ligne.length() != 25:
-				return
-		ecran.layout = PackedStringArray(plan)
+				bon = false
+		if bon:
+			ecran.layout = PackedStringArray(plan)
+	# Chemins / pavés cachés sous un objet, touffes d'herbe ajoutées ou retirées à la main.
+	ecran.sol_dessous = {}
+	var sols: Dictionary = donnees.get(fichier + "#sol", {}).get(nom, {})
+	for k in sols:
+		var m: PackedStringArray = String(k).split(",")
+		if m.size() == 2:
+			ecran.sol_dessous[Vector2i(int(m[0]), int(m[1]))] = String(sols[k])
+	var herbes: Dictionary = donnees.get(fichier + "#herbes", {}).get(nom, {})
+	ecran.herbes_plus = {}
+	ecran.herbes_moins = {}
+	for c in herbes.get("plus", []):
+		ecran.herbes_plus[Vector2i(int(c[0]), int(c[1]))] = true
+	for c in herbes.get("moins", []):
+		ecran.herbes_moins[Vector2i(int(c[0]), int(c[1]))] = true
 
 
 # --- Activation ---------------------------------------------------------------------------------
@@ -129,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_annuler_prise()
 			get_viewport().set_input_as_handled()
 			return
-		if actif and event.keycode == KEY_DELETE and _main == "":
+		if actif and event.keycode == KEY_DELETE and _main == "" and not _mode_herbes:
 			_supprimer(_case_souris())
 			return
 
@@ -137,6 +162,9 @@ func _unhandled_input(event: InputEvent) -> void:
 # Les clics sont lus ici (avant l'interface) : un autre élément plein écran du jeu pouvait avaler le clic
 # avant `_unhandled_input`. On ignore seulement les clics sur la barre du haut et la liste de droite.
 func _input(event: InputEvent) -> void:
+	if actif and _mode_herbes:
+		_input_herbes(event)
+		return
 	if not actif or not (event is InputEventMouseButton and event.pressed):
 		return
 	for zone in [_haut, _palette]:
@@ -164,6 +192,8 @@ func _activer() -> void:
 	monde.joueur.velocity = Vector2.ZERO
 	_plan = Array(_salle.layout)
 	_reservees = _cases_reservees() if _est_village() else {}
+	_sol_sous = _salle.sol_dessous.duplicate()
+	_mode_herbes = false
 	_creer_interface()
 	_rafraichir()
 
@@ -215,13 +245,19 @@ func _creer_interface() -> void:
 	_info.add_theme_font_size_override("font_size", 7)
 	_info.custom_minimum_size = Vector2(150, 0)
 	ligne.add_child(_info)
-	for b in [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Quitter", _desactiver]]:
+	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Quitter", _desactiver]]
+	if _est_village():
+		boutons.push_front(["Herbes", _basculer_herbes])
+	for b in boutons:
 		var bouton := Button.new()
 		bouton.text = b[0]
 		bouton.add_theme_font_size_override("font_size", 7)
 		bouton.focus_mode = Control.FOCUS_NONE
 		bouton.pressed.connect(b[1])
 		ligne.add_child(bouton)
+		if b[0] == "Herbes":
+			_bouton_herbes = bouton
+			bouton.toggle_mode = true
 	var defil := ScrollContainer.new()
 	defil.position = Vector2(300, 22)
 	defil.custom_minimum_size = Vector2(96, 196)
@@ -274,7 +310,9 @@ func _rafraichir() -> void:
 
 
 func _texte_info() -> void:
-	if _main == "":
+	if _mode_herbes:
+		_info.text = "HERBES : clic = ajouter / retirer (glisse pour en faire plusieurs)"
+	elif _main == "":
 		_info.text = "%s : clic = prendre, Suppr = supprimer" % _nom_plan()
 	else:
 		_info.text = "« %s » : clic = poser, clic droit = annuler" % _liste_objets().get(_main, _main)
@@ -285,6 +323,19 @@ func _process(_delta: float) -> void:
 		return
 	var survol := _case_souris()
 	_cadre.visible = _dans_plan(survol)
+	if _mode_herbes:
+		_apercu.visible = false
+		_fantome.visible = false
+		_cadre.position = Vector2(survol.x * TUILE, survol.y * TUILE)
+		_cadre.size = Vector2(TUILE, TUILE)
+		var ext := _salle as Exterieur
+		if ext.a_herbe(survol):
+			_cadre.color = Color(1, 0.5, 0.1, 0.4)    # orange : une touffe (un clic la retire)
+		elif ext.peut_herbe(survol) and not _reservees.has(survol):
+			_cadre.color = Color(0.2, 1, 0.3, 0.35)   # vert : on peut en ajouter une
+		else:
+			_cadre.color = Color(0.6, 0.6, 0.6, 0.3)
+		return
 	if _main == "":
 		_apercu.visible = false
 		var coin := _coin_en(survol)
@@ -389,7 +440,9 @@ func _clic(c: Vector2i) -> void:
 			_anciennes = _cases_de(coin, _main)
 			_ancien_solide = _est_village() and Exterieur.OBJETS_G[_main][2]
 			_derniere_case = Vector2i(-99, -99)
-			_poser_lettre(coin, ".")
+			_sol_prise = _sol_sous.get(coin, "")   # le chemin caché sous l'objet réapparaît
+			_sol_sous.erase(coin)
+			_poser_lettre(coin, _sol_prise if _sol_prise != "" else ".")
 			_montrer_original(false)
 			_rafraichir()
 		elif coin.x >= 0:
@@ -400,7 +453,11 @@ func _clic(c: Vector2i) -> void:
 		var coin := c - _prise
 		var raison := _refus(coin)
 		if raison == "":
+			var dessous := _lettre(coin)
+			if dessous == ":" or dessous == ";":
+				_sol_sous[coin] = dessous   # l'objet se pose SUR le chemin sans l'effacer
 			_poser_lettre(coin, _main)
+			_sol_prise = ""
 			_main = ""
 			_enregistrer_et_recharger()
 		else:
@@ -415,7 +472,8 @@ func _refus(coin: Vector2i) -> String:
 	for c in _cases_de(coin, _main):
 		if not _dans_plan(c):
 			return "Ça dépasse de l'écran."
-		if _lettre(c) != ".":
+		var l := _lettre(c)
+		if l != "." and l != ":" and l != ";":   # herbe, chemin et pavé sont libres : tout le reste est un objet, de l'eau...
 			return "Case occupée : choisis une case vide."
 		if not _anciennes.has(c) and (e._solides.has(c) or e._couvertes.has(c)):
 			return "Il y a déjà un objet ici (arbre, clôture, relief...)."
@@ -423,27 +481,69 @@ func _refus(coin: Vector2i) -> String:
 			return "Un habitant, un animal ou un coffre se trouve ici."
 		if e._cases_portes.has(c):
 			return "Ne bouche pas une porte."
-	if _coupe_un_passage(coin):
+	if coin != _origine and _coupe_un_passage(coin):
 		return "Ça boucherait un passage (sortie, porte, habitant ou coffre)."
 	return ""
 
 
-# Au village : poser un objet solide ne doit ni fermer une sortie ni couper l'écran en deux (sorties, portes, habitants, coffres).
+# Au village : poser un objet solide ne doit ni fermer une sortie ni couper l'écran en deux (portes, habitants, coffres).
+# On compare à l'écran SANS l'objet tenu : on refuse seulement si la pose empire les choses.
 func _coupe_un_passage(coin: Vector2i) -> bool:
 	if not Exterieur.OBJETS_G[_main][2]:
 		return false
 	var e := _salle as Exterieur
-	var avant: Dictionary = e._solides
-	var apres: Dictionary = e._solides.duplicate()
+	var avant: Dictionary = e._solides.duplicate()
 	if _ancien_solide:
 		for c in _anciennes:
-			apres.erase(c)
+			avant.erase(c)
+	var apres: Dictionary = avant.duplicate()
 	for c in _cases_de(coin, _main):
 		apres[c] = true
-	var points := _points_cles()
-	var a := _composantes(avant, points)
-	var b := _composantes(apres, points)
-	return b[0] > a[0] or b[1] < a[1]
+	# Une sortie (suite de cases libres au bord de l'écran) ne doit pas être entièrement bouchée.
+	for sortie in _sorties(avant):
+		var libre := false
+		for c in sortie:
+			if not apres.has(c):
+				libre = true
+		if not libre:
+			return true
+	# Les points à garder atteignables (restés libres) ne doivent pas être séparés en plus de zones qu'avant.
+	var points: Array = []
+	for p in _points_cles():
+		if _dans_plan(p) and not apres.has(p):
+			points.append(p)
+	return _zones(apres, points) > _zones(avant, points)
+
+
+# Les sorties de l'écran : suites de cases libres le long de chaque bord.
+func _sorties(solides: Dictionary) -> Array:
+	var l: int = _plan[0].length()
+	var h := _plan.size()
+	var cotes: Array = []
+	var haut: Array = []
+	var bas: Array = []
+	for x in l:
+		haut.append(Vector2i(x, 0))
+		bas.append(Vector2i(x, h - 1))
+	var gauche: Array = []
+	var droite: Array = []
+	for y in h:
+		gauche.append(Vector2i(0, y))
+		droite.append(Vector2i(l - 1, y))
+	cotes = [haut, bas, gauche, droite]
+	var sorties: Array = []
+	for cote in cotes:
+		var courante: Array = []
+		for c in cote:
+			if solides.has(c):
+				if not courante.is_empty():
+					sorties.append(courante)
+				courante = []
+			else:
+				courante.append(c)
+		if not courante.is_empty():
+			sorties.append(courante)
+	return sorties
 
 
 # Les cases qui doivent rester atteignables : bord de l'écran (sorties), portes, habitants, coffres, rochers-passages.
@@ -462,16 +562,12 @@ func _points_cles() -> Array:
 	return points
 
 
-# [nombre de zones séparées, nombre de points clés libres] : la marche est possible sur toute case qui n'est pas solide.
-func _composantes(solides: Dictionary, points: Array) -> Array:
+# Nombre de zones séparées parmi ces points (la marche est possible sur toute case qui n'est pas solide).
+func _zones(solides: Dictionary, points: Array) -> int:
 	var vus := {}
 	var zones := 0
-	var libres := 0
 	for p in points:
-		if solides.has(p) or not _dans_plan(p):
-			continue
-		libres += 1
-		if vus.has(p):
+		if solides.has(p) or vus.has(p):
 			continue
 		zones += 1
 		var pile: Array = [p]
@@ -483,7 +579,7 @@ func _composantes(solides: Dictionary, points: Array) -> Array:
 				if _dans_plan(n) and not vus.has(n) and not solides.has(n):
 					vus[n] = true
 					pile.append(n)
-	return [zones, libres]
+	return zones
 
 
 # Cases occupées par ce qui n'est pas dans le plan : habitants, animaux, pots, coffres, trouvailles, monstres...
@@ -535,6 +631,9 @@ func _montrer_apercu(coin: Vector2i) -> void:
 
 
 func _prendre_du_panneau(lettre: String) -> void:
+	if _mode_herbes:
+		_mode_herbes = false
+		_bouton_herbes.button_pressed = false
 	_annuler_prise()
 	_main = lettre
 	_origine = Vector2i(-1, -1)
@@ -548,6 +647,9 @@ func _prendre_du_panneau(lettre: String) -> void:
 func _annuler_prise() -> void:
 	if _main != "" and _origine.x >= 0:
 		_poser_lettre(_origine, _main)   # l'objet repart d'où il venait
+		if _sol_prise != "":
+			_sol_sous[_origine] = _sol_prise
+		_sol_prise = ""
 	_montrer_original(true)
 	_main = ""
 	_anciennes = []
@@ -559,7 +661,9 @@ func _annuler_prise() -> void:
 func _supprimer(c: Vector2i) -> void:
 	var coin := _coin_en(c)
 	if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
-		_poser_lettre(coin, ".")
+		var sol: String = _sol_sous.get(coin, "")
+		_sol_sous.erase(coin)
+		_poser_lettre(coin, sol if sol != "" else ".")
 		_enregistrer_et_recharger()
 
 
@@ -569,12 +673,26 @@ func _cle_scene() -> String:
 	return monde.scene_file_path.get_file()
 
 
+func _sols_en_texte() -> Dictionary:
+	var d := {}
+	for c in _sol_sous:
+		d["%d,%d" % [c.x, c.y]] = _sol_sous[c]
+	return d
+
+
 func _enregistrer_et_recharger() -> void:
 	var donnees := _lire().duplicate(true)
 	var scene: Dictionary = donnees.get(_cle_scene(), {})
-	_histo.append({"scene": _cle_scene(), "nom": _nom_plan(), "avant": scene.get(_nom_plan(), null)})
+	var sols: Dictionary = donnees.get(_cle_scene() + "#sol", {})
+	_histo.append({"scene": _cle_scene(), "nom": _nom_plan(), "avant": scene.get(_nom_plan(), null), "sol_avant": sols.get(_nom_plan(), null)})
 	scene[_nom_plan()] = _plan.duplicate()
 	donnees[_cle_scene()] = scene
+	var texte := _sols_en_texte()
+	if texte.is_empty():
+		sols.erase(_nom_plan())
+	else:
+		sols[_nom_plan()] = texte
+	donnees[_cle_scene() + "#sol"] = sols
 	_ecrire(donnees)
 	_recharger()
 
@@ -584,14 +702,15 @@ func _annuler_dernier() -> void:
 		Etat.annoncer("Rien à annuler.")
 		return
 	var h: Dictionary = _histo.pop_back()
-	_restaurer(h["scene"], h["nom"], h["avant"])
+	_restaurer(h["scene"], h["nom"], h["avant"], h["sol_avant"])
 
 
+# « Origine » : retire TOUS les ajustements de l'écran (objets, chemins cachés, herbes ajoutées ou retirées).
 func _plan_origine() -> void:
-	_restaurer(_cle_scene(), _nom_plan(), null)   # null = on enlève l'ajustement : la salle reprend le plan de la scène
+	_restaurer(_cle_scene(), _nom_plan(), null, null, true)
 
 
-func _restaurer(cle_scene: String, nom: String, plan) -> void:
+func _restaurer(cle_scene: String, nom: String, plan, sol, herbes_aussi := false) -> void:
 	var donnees := _lire().duplicate(true)
 	var scene: Dictionary = donnees.get(cle_scene, {})
 	if plan == null:
@@ -599,8 +718,75 @@ func _restaurer(cle_scene: String, nom: String, plan) -> void:
 	else:
 		scene[nom] = plan
 	donnees[cle_scene] = scene
+	var sols: Dictionary = donnees.get(cle_scene + "#sol", {})
+	if sol == null:
+		sols.erase(nom)
+	else:
+		sols[nom] = sol
+	donnees[cle_scene + "#sol"] = sols
+	if herbes_aussi:
+		var h: Dictionary = donnees.get(cle_scene + "#herbes", {})
+		h.erase(nom)
+		donnees[cle_scene + "#herbes"] = h
 	_ecrire(donnees)
 	_recharger()
+
+
+# --- Herbes à couper --------------------------------------------------------------------------
+
+func _basculer_herbes() -> void:
+	_mode_herbes = _bouton_herbes.button_pressed
+	_annuler_prise()
+	_herbe_glisse = false
+	_texte_info()
+
+
+func _input_herbes(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			for zone in [_haut, _palette]:
+				if zone and zone.get_global_rect().has_point(event.position):
+					return
+			var c := _case_souris()
+			if not _dans_plan(c):
+				return
+			get_viewport().set_input_as_handled()
+			_herbe_glisse = true
+			_herbe_ajout = not (_salle as Exterieur).a_herbe(c)   # clic sur une touffe = on retire (et on peut glisser pour en retirer d'autres)
+			if not _toucher_herbe(c):
+				Etat.annoncer("Pas d'herbe possible ici (chemin, objet, clôture, habitant...).")
+		elif event.button_index == MOUSE_BUTTON_LEFT and _herbe_glisse:
+			_herbe_glisse = false
+			_ecrire_herbes()
+	elif event is InputEventMouseMotion and _herbe_glisse:
+		_toucher_herbe(_case_souris())
+
+
+func _toucher_herbe(c: Vector2i) -> bool:
+	if not _dans_plan(c):
+		return false
+	var e := _salle as Exterieur
+	if _herbe_ajout:
+		return not _reservees.has(c) and e.ajouter_herbe(c)
+	return e.retirer_herbe(c)
+
+
+func _ecrire_herbes() -> void:
+	var donnees := _lire().duplicate(true)
+	var cle := _cle_scene() + "#herbes"
+	var tous: Dictionary = donnees.get(cle, {})
+	var plus: Array = []
+	var moins: Array = []
+	for c in _salle.herbes_plus:
+		plus.append([c.x, c.y])
+	for c in _salle.herbes_moins:
+		moins.append([c.x, c.y])
+	if plus.is_empty() and moins.is_empty():
+		tous.erase(_nom_plan())
+	else:
+		tous[_nom_plan()] = {"plus": plus, "moins": moins}
+	donnees[cle] = tous
+	_ecrire(donnees)
 
 
 # Recharge la scène (le héros reste où il est, la partie est gardée) et rouvre l'éditeur.

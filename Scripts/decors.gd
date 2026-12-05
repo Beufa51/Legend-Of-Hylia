@@ -1,5 +1,5 @@
 class_name Decors
-# CATALOGUE des décors qu'on achète chez Rosine (boutique.gd) et qu'on place dans la MAISON ACHETÉE du village ouest (decoration.gd).
+# CATALOGUE des décors qu'on achète chez Romane et Valentine (boutique.gd) et qu'on place dans la MAISON ACHETÉE du village ouest (decoration.gd).
 # Les décors possédés sont dans Etat.decors : [{ "id": "chaise", "x": 9, "y": 9 }, ...] ; x = -1 : rangé dans la malle.
 # Les cases (x, y) sont celles de l'écran InterieurMaisonOuest (25 x 14 cases).
 

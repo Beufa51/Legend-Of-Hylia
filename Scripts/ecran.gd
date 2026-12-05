@@ -41,6 +41,11 @@ var revele_actif := false                  # vrai une fois l'écran passé à so
 static var _cache := {}
 
 
+# Réglages posés par l'éditeur de décor (F2), lus dans ajustements_decor.json :
+var sol_dessous := {}    # case -> ":" ou ";" : chemin / pavé qui reste sous un objet posé là (l'objet ne l'efface plus)
+var herbes_plus := {}    # cases où l'on a AJOUTÉ une touffe d'herbe à couper
+var herbes_moins := {}   # cases où l'on a RETIRÉ une touffe
+
 # Éditeur de décor (F2) : si le développeur a déplacé des objets dans cet écran, on prend son plan (ajustements_decor.json).
 func _enter_tree() -> void:
 	EditeurDecor.surcharger(self)

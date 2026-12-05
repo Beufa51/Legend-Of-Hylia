@@ -1,6 +1,6 @@
 extends CanvasLayer
 class_name Boutique
-# La BOUTIQUE de Rosine. Créée par world.gd hors donjon ; s'ouvre quand Rosine finit de parler
+# La BOUTIQUE de Romane et Valentine (deux soeurs). Créée par world.gd hors donjon ; s'ouvre quand l'une des soeurs finit de parler
 # (sa ligne dans `pnjs` se termine par « | boutique » : Etat.minijeu_demande("boutique")).
 # C'est un CATALOGUE D'IMAGES (GrilleDecors) : une case par article avec son prix, des onglets (rayons), la description en bas.
 #   Flèches : choisir   Espace / J / A : acheter   Maj / R : changer de rayon   Échap : partir      Souris / doigt : toucher une case, la retoucher = acheter.
@@ -32,7 +32,7 @@ func ouvrir() -> void:
 	if _ouverte:
 		return
 	if not Etat.est(Decors.DRAPEAU_MAISON):   # pas de maison, pas de meubles : la maison orange du village ouest est à vendre
-		Etat.annoncer("Rosine : « Il te faut une maison d'abord ! Le terrain à vendre, au sud de chez Maman. »")
+		Etat.annoncer("Romane et Valentine : « Il te faut une maison d'abord ! Le terrain à vendre, au sud de chez Maman. »")
 		return
 	_ouverte = true
 	_achats = 0
@@ -45,7 +45,7 @@ func ouvrir() -> void:
 	if joueur:
 		joueur.set_physics_process(false)
 		joueur.sprite.play("repos_" + joueur.direction)
-	_grille = GrilleDecors.ouvrir(self, "La boutique de Rosine", RAYONS, _entrees(), {
+	_grille = GrilleDecors.ouvrir(self, "Chez Romane et Valentine : Décorations pour la maison", RAYONS, _entrees(), {
 		"rubis": true,
 		"aide": "Flèches : choisir    Espace : acheter    Maj / R : rayon    Échap : partir",
 		"aide_pad": "Croix : choisir    A : acheter    LB / RB : rayon    B : partir",

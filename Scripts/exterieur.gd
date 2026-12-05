@@ -319,7 +319,7 @@ func _poser_sol() -> void:
 				else:
 					_solides[Vector2i(x, y)] = true
 					_couvertes[Vector2i(x, y)] = true
-			elif layout[y][x] == ";":
+			elif _sol(x, y) == ";":
 				_poser("v_pave_%d" % (1 + (x * 7 + y * 3) % 3), pos)   # PLACE PAVÉE : dalles de pierre (voir Outils/fabriquer_pave.py)
 			elif _est_chemin(x, y):
 				_poser(_nom_chemin(x, y), pos)
@@ -394,6 +394,48 @@ func repousser_herbes() -> void:
 		_planter(c)
 
 
+# --- Édition des herbes (éditeur F2) ---
+func _image_herbe(c: Vector2i) -> Texture2D:
+	return _image(Herbe.VARIANTES[(c.x * 3 + c.y * 5) % Herbe.VARIANTES.size()])
+
+
+# Une touffe peut-elle pousser ici ? (herbe nue : ni objet, ni chemin, ni pavé, ni eau, ni porte, ni clôture du joueur)
+func peut_herbe(c: Vector2i) -> bool:
+	if c.y < 0 or c.y >= layout.size() or c.x < 0 or c.x >= layout[c.y].length():
+		return false
+	if _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c) or _cases_deco.has(c) or _est_eau(c.x, c.y):
+		return false
+	return layout[c.y][c.x] == "." and not sol_dessous.has(c)
+
+
+func a_herbe(c: Vector2i) -> bool:
+	var h = _touffes.get(c)
+	return _places_herbes.has(c) and h != null and is_instance_valid(h) and not h.is_queued_for_deletion()
+
+
+func ajouter_herbe(c: Vector2i) -> bool:
+	if not peut_herbe(c) or _places_herbes.has(c):
+		return false
+	herbes_moins.erase(c)
+	herbes_plus[c] = true
+	_places_herbes[c] = _image_herbe(c)
+	_planter(c)
+	return true
+
+
+func retirer_herbe(c: Vector2i) -> bool:
+	if not _places_herbes.has(c):
+		return false
+	var h = _touffes.get(c)
+	if h != null and is_instance_valid(h):
+		h.queue_free()
+	_touffes.erase(c)
+	_places_herbes.erase(c)
+	herbes_plus.erase(c)
+	herbes_moins[c] = true
+	return true
+
+
 # Les touffes debout dont la case est dans `zone` (en cases).
 func touffes_dans(zone: Rect2i) -> Array:
 	var liste := []
@@ -417,16 +459,20 @@ func _poser_herbes_et_pots() -> void:
 		for y in range(int(t[1]), int(t[1]) + int(t[3])):
 			for x in range(int(t[0]), int(t[0]) + int(t[2])):
 				var c := Vector2i(x, y)
-				if _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c) or layout[y][x] == ":":   # jamais sur un chemin ni une porte
+				if _solides.has(c) or _couvertes.has(c) or _cases_portes.has(c) or _sol(x, y) == ":" or herbes_moins.has(c):   # jamais sur un chemin ni une porte (ni là où on a retiré la touffe)
 					continue
 				_places_herbes[c] = images[(x * 3 + y * 5) % images.size()]
 				_planter(c)
+	for c in herbes_plus:   # touffes ajoutées à la main avec l'éditeur (F2)
+		if peut_herbe(c) and not _places_herbes.has(c):
+			_places_herbes[c] = _image_herbe(c)
+			_planter(c)
 	for ligne in pots_village:
 		var t := ligne.strip_edges().split(" ", false)
 		if t.size() != 2:
 			continue
 		var c := Vector2i(int(t[0]), int(t[1]))
-		if _solides.has(c) or _couvertes.has(c) or layout[c.y][c.x] == ":":
+		if _solides.has(c) or _couvertes.has(c) or _sol(c.x, c.y) == ":":
 			continue
 		var pot := Pot.new()
 		pot.position = Vector2(c * TUILE)
@@ -563,11 +609,17 @@ func _nom_eau(x: int, y: int) -> String:
 	return "v_eau_f%d" % coins
 
 
+# Le sol d'une case : la lettre du plan, sauf si un objet posé par l'éditeur (F2) cache un chemin / un pavé.
+func _sol(x: int, y: int) -> String:
+	return sol_dessous.get(Vector2i(x, y), layout[y][x])
+
+
 # Hors de l'écran, on prolonge la cellule du bord (un chemin qui sort de l'écran n'a pas de bordure).
 func _est_chemin(x: int, y: int) -> bool:
 	y = clampi(y, 0, layout.size() - 1)
 	x = clampi(x, 0, layout[y].length() - 1)
-	return layout[y][x] == ":" or layout[y][x] == ";"   # le pavé compte comme du chemin pour les bords de terre voisins
+	var s := _sol(x, y)
+	return s == ":" or s == ";"   # le pavé compte comme du chemin pour les bords de terre voisins
 
 
 # Bruit des pas : terre sur le chemin, herbe ailleurs.
@@ -575,7 +627,7 @@ func surface_pas(pos: Vector2) -> String:
 	var l := to_local(pos)
 	var cx := int(l.x / TUILE)
 	var cy := int(l.y / TUILE)
-	if cy >= 0 and cy < layout.size() and cx >= 0 and cx < layout[cy].length() and layout[cy][cx] == ";":
+	if cy >= 0 and cy < layout.size() and cx >= 0 and cx < layout[cy].length() and _sol(cx, cy) == ";":
 		return "dalle"
 	return "terre" if _est_chemin(cx, cy) else "herbe"
 
@@ -607,6 +659,8 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 		image.texture = _image(STELES[lettre_objet][1])   # le symbole est déjà déposé
 	if lettre_objet == "1":
 		image.z_index = 2   # l'enseigne de la boutique est accrochée SUR la façade (devant l'image de la maison)
+		image.visible = false   # remplacée par la grande plaque écrite (voir _plaque_boutique)
+		_plaque_boutique(cellule)
 	if def[2] and image.texture.get_height() >= 24:   # grand objet : le héros doit pouvoir passer derrière
 		image.z_index = 1   # arbres/maisons : devant le sol ; chaque acteur choisit de passer devant (2) ou derrière (0)
 		_hauts.append([image, (cellule.y + emprise.y) * TUILE, Vector2(cellule.x * TUILE - 8, (cellule.x + emprise.x) * TUILE + 8)])
@@ -615,6 +669,64 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 			_couvertes[cellule + Vector2i(dx, dy)] = true
 			if def[2]:
 				_solides[cellule + Vector2i(dx, dy)] = true
+
+
+# L'ENSEIGNE de la boutique de décoration : une plaque de bois accrochée sur la façade, avec le nom des deux soeurs.
+const TEXTE_BOUTIQUE_1 := "Chez Romane et Valentine :"
+const TEXTE_BOUTIQUE_2 := "Décorations pour la maison"
+
+
+func _plaque_boutique(cellule: Vector2i) -> void:
+	var largeur := 104.0
+	var hauteur := 25.0
+	var plaque := Node2D.new()
+	plaque.z_index = 2
+	plaque.position = Vector2((cellule.x + 1) * TUILE - largeur / 2.0, (cellule.y + 1) * TUILE - hauteur - 2)
+	add_child(plaque)
+	var cadre := ColorRect.new()   # bois sombre (contour) puis planche claire
+	cadre.color = Color(0.20, 0.11, 0.06)
+	cadre.size = Vector2(largeur, hauteur)
+	plaque.add_child(cadre)
+	var planche := ColorRect.new()
+	planche.color = Color(0.62, 0.40, 0.20)
+	planche.position = Vector2(2, 2)
+	planche.size = Vector2(largeur - 4, hauteur - 4)
+	plaque.add_child(planche)
+	var haut := ColorRect.new()   # lumière sur le bord haut, ombre sur le bord bas
+	haut.color = Color(0.80, 0.58, 0.32)
+	haut.position = Vector2(2, 2)
+	haut.size = Vector2(largeur - 4, 1)
+	plaque.add_child(haut)
+	var bas := ColorRect.new()
+	bas.color = Color(0.42, 0.26, 0.12)
+	bas.position = Vector2(2, hauteur - 3)
+	bas.size = Vector2(largeur - 4, 1)
+	plaque.add_child(bas)
+	for x in [4.0, largeur - 6.0]:   # clous
+		var clou := ColorRect.new()
+		clou.color = Color(0.95, 0.80, 0.35)
+		clou.position = Vector2(x, hauteur / 2.0 - 1)
+		clou.size = Vector2(2, 2)
+		plaque.add_child(clou)
+	var gemme := Ecran.charger_hd("rubis_vert")
+	if gemme != null:
+		var g := Sprite2D.new()
+		g.texture = gemme
+		g.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		g.position = Vector2(largeur - 11, hauteur / 2.0)
+		g.scale = Vector2(0.7, 0.7)
+		plaque.add_child(g)
+	for i in 2:
+		var l := Label.new()
+		l.text = TEXTE_BOUTIQUE_1 if i == 0 else TEXTE_BOUTIQUE_2
+		l.add_theme_font_size_override("font_size", 6 if i == 0 else 5)
+		l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
+		l.add_theme_color_override("font_outline_color", Color(0.22, 0.11, 0.04))
+		l.add_theme_constant_override("outline_size", 2)
+		l.position = Vector2(6, 2 if i == 0 else 12)
+		l.size = Vector2(largeur - 20, 10)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plaque.add_child(l)
 
 
 # Une image centrée sur son emprise, alignée en bas. `balance` > 0 : elle se balance au vent (base fixe).
@@ -784,7 +896,7 @@ func point_arrivee() -> Vector2:
 	for y in layout.size():
 		for x in layout[y].length():
 			var c := Vector2i(x, y)
-			if not _solides.has(c) and (layout[y][x] == "." or layout[y][x] == ":") and not _touffe_ici(x, y):
+			if not _solides.has(c) and (layout[y][x] == "." or _sol(x, y) == ":") and not _touffe_ici(x, y):
 				var d := (c - Vector2i(12, 10)).length_squared()
 				if d < distance:
 					meilleure = c

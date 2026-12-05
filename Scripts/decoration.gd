@@ -181,7 +181,7 @@ func _maj_barre() -> void:
 	elif _en_malle() > 0:
 		_info.text = "Main vide. Sur un meuble : A le déplace, B le range. Malle : Y (%d dedans)." % _en_malle() if _pad else "Main vide. Sur un meuble : Espace le déplace, Suppr le range. Malle : Maj (%d dedans)." % _en_malle()
 	else:
-		_info.text = "Rien dans la malle. Rosine vend des meubles sur la place !"
+		_info.text = "Rien dans la malle. Romane et Valentine vendent des meubles sur la place !"
 
 
 # --- La malle : une grille d'images --------------------------------------------------------------------
@@ -208,7 +208,7 @@ func _ouvrir_malle() -> void:
 		return
 	_note = ""
 	_grille = GrilleDecors.ouvrir(self, "Ma malle", RAYONS_MALLE, _entrees_malle(), {
-		"vide": "La malle est vide. Rosine vend des meubles et des plantes dans sa boutique, sur la place !",
+		"vide": "La malle est vide. Romane et Valentine vendent des meubles et des plantes dans leur boutique, sur la place !",
 		"aide": "Flèches : choisir    Espace : prendre en main    Maj / R : rayon    Échap : retour",
 		"aide_pad": "Croix : choisir    A : prendre en main    LB / RB : rayon    B : retour"})
 	_grille.confirme.connect(_prendre_sorte)

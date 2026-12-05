@@ -14,7 +14,7 @@ class_name Interieur
 #               D coffre d'armes  N bannière  B banc long  o tonneau
 #   Z = MALLE À DÉCORS (maison du héros) : un coup de lance ouvre le mode décoration (decoration.gd)
 # Les habitants (`pnjs`) fonctionnent comme dehors.
-# MAISON À DÉCORER (`decorable`) : les meubles achetés chez Rosine (Etat.decors, catalogue decors.gd) sont posés par-dessus le plan.
+# MAISON À DÉCORER (`decorable`) : les meubles achetés chez Romane et Valentine (Etat.decors, catalogue decors.gd) sont posés par-dessus le plan.
 # `cases_vitales` ("x y") : des cases qui doivent toujours rester libres et atteignables depuis la porte (réveil au lit, tableau d'honneur...).
 # AGRANDIR : la maison utilise `layout_revele` quand `drapeau_revele` est levé (voir ecran.gd), même en direct (on reconstruit l'écran).
 
@@ -66,7 +66,7 @@ const MEUBLES := {
 	"N": ["v_banniere", Vector2i(1, 2), false],
 	"m": ["v_paillasson", Vector2i(1, 1), false],
 	"Z": ["v_coffre", Vector2i(2, 2), true],
-	# La BOUTIQUE de Rosine (images HD : Outils/traiter_hd2.py)
+	# La BOUTIQUE de Romane et Valentine (images HD : Outils/traiter_hd2.py)
 	"a": ["v_etagere_bocaux", Vector2i(3, 2), true],
 	"b": ["v_etagere_graines", Vector2i(2, 2), true],
 	"c": ["v_comptoir", Vector2i(4, 2), true],
@@ -921,7 +921,7 @@ func _suite_menu_deco(i: int) -> void:
 
 
 # Choisir son PAPIER PEINT dans une grille d'images (ceux qu'on possède) : le mur change en direct quand on survole, Espace garde, Échap annule.
-# Les autres papiers s'achètent chez Rosine (rayon « Murs »).
+# Les autres papiers s'achètent chez Romane et Valentine (rayon « Murs »).
 func _menu_papier() -> void:
 	var entrees: Array = []
 	for n in Decors.PAPIERS.size():
@@ -935,7 +935,7 @@ func _menu_papier() -> void:
 	if joueur:
 		joueur.set_physics_process(false)
 		joueur.sprite.play("repos_" + joueur.direction)
-	var grille := GrilleDecors.ouvrir(self, "Papier peint", [["Papiers", "*"]], entrees, {"aide": "Flèches : essayer    Espace : garder    Échap : annuler    (d'autres papiers chez Rosine)", "compact": true})
+	var grille := GrilleDecors.ouvrir(self, "Papier peint", [["Papiers", "*"]], entrees, {"aide": "Flèches : essayer    Espace : garder    Échap : annuler    (d'autres papiers chez Romane et Valentine)", "compact": true})
 	var ferme := func(garder: bool):
 		if not is_instance_valid(grille):
 			return
