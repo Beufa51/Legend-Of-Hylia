@@ -23,7 +23,11 @@ y0, y1 = p1a, p2b + 1                                   # la poutre du haut est 
 rogne = img.crop((x0, y0, x1, y1))
 L = 156                                                 # 52 px de jeu
 echelle = L / rogne.width
-h = round(rogne.height * echelle)
-rogne = rogne.resize((L, h), Image.LANCZOS)
-rogne.save("Assets/HD/v_enseigne_deux.png")
-print("hauteur de jeu :", h / 3, "panneau 1 : 0-%.1f, panneau 2 : %.1f-%.1f" % ((p1b + 1 - y0) * echelle / 3, (p2a - y0) * echelle / 3, h / 3))
+h1 = round((p1b + 1 - p1a) * echelle)                   # panneaux ramenés à 27 px HD (9 px de jeu) pour tenir sous la fenêtre du pignon
+p1 = img.crop((x0, p1a, x1, p1b + 1)).resize((L, 27), Image.LANCZOS)
+ch = img.crop((x0, p1b + 1, x1, p2a)).resize((L, 6), Image.LANCZOS)
+p2 = img.crop((x0, p2a, x1, p2b + 1)).resize((L, 27), Image.LANCZOS)
+out = Image.new("RGBA", (L, 60), (0, 0, 0, 0))
+out.alpha_composite(p1, (0, 0)); out.alpha_composite(ch, (0, 27)); out.alpha_composite(p2, (0, 33))
+out.save("Assets/HD/v_enseigne_deux.png")
+print("enseigne 52x20 px de jeu : panneau 1 = 0-9, panneau 2 = 11-20")
