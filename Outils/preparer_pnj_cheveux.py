@@ -23,15 +23,15 @@ OMBRE = 4                       # hauteur de l'ombre sous les bottes (px source)
 # nom -> (groupe 'G' ou 'D', rangée 0-7, décalage de teinte des vêtements en degrés, saturation des vêtements, échelle)
 HABITANTS = {
     "OldMan":    ("G", 0, 20,  0.8, 0.97),   # vieil homme : cheveux blancs, vêtements sable
-    "Woman":     ("G", 6, 300, 1.5, 1.0),    # femme : longs cheveux rouges, vêtements prune
+    "Woman":     ("G", 4, 300, 1.5, 1.0),    # femme : cheveux noirs en deux chignons, vêtements prune
     "Boy":       ("D", 1, 110, 1.5, 0.8),    # garçon : cheveux bruns, vert, plus petit
     "Villager":  ("D", 2, 340, 1.4, 1.02),   # villageois : cheveux auburn, vêtements brique
     "Villager2": ("D", 5, 40,  1.6, 1.03),   # paysan : cheveux blonds, vêtements paille
     "Villager4": ("D", 6, 150, 1.6, 1.0),    # pêcheur : blond clair, bleu canard
-    "Villager5": ("G", 7, 330, 1.5, 0.98),   # fermière : queue de cheval orange, vêtements rose
+    "Villager5": ("G", 5, 330, 1.5, 0.98),   # fermière : couettes noires, vêtements rose
+    "SoeurA":    ("G", 6, 300, 1.5, 1.0),    # base de Romane (longs cheveux rouges) : voir preparer_soeurs.py, pas utilisée seule
+    "SoeurB":    ("G", 7, 330, 1.5, 0.98),   # base de Valentine (queue de cheval orange)
     "Vendeur":   ("D", 4, 355, 1.8, 0.92),   # marchand : cheveux dorés en pointes, vêtements rouges
-    "Romane":    ("G", 4, 300, 1.5, 1.0),    # soeur de la boutique : cheveux noirs en deux chignons, robe rose (coiffure à elle seule)
-    "Valentine": ("G", 5, 245, 1.5, 1.0),    # soeur de la boutique : couettes noires, robe violette (coiffure à elle seule)
 }
 
 
