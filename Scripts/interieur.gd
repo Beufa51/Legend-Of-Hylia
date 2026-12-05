@@ -21,6 +21,7 @@ class_name Interieur
 @export var style := "maison"
 @export var decorable := false
 @export var papier_fixe := -1          # (style cosy, pièce non décorable) papier peint imposé : 0-7 = ceux de la boutique, 8 = pierre, 9 = planches
+@export var sol_fixe := ""             # (style cosy) "planches" = sol de planches brunes (comme les maisons de Zelda 3)
 @export var sol_pierre := false        # (style cosy) sol de dalles de pierre au lieu du parquet (caserne)
 @export var decors_fixes: PackedStringArray   # (style cosy) décors du catalogue posés d'office : "id x y" (fenêtres, tableaux, meubles, plantes...)
 @export var cases_vitales: PackedStringArray
@@ -137,6 +138,8 @@ func _construire() -> void:
 	var sols: Array = def["sol"]
 	if sol_pierre:
 		sols = STYLES["caserne"]["sol"]
+	elif sol_fixe == "planches":
+		sols = ["v_sol_planches_1", "v_sol_planches_2", "v_sol_planches_1"]
 	var bas_cosy := int(_geometrie()["y_bas"]) if style == "cosy" else -1
 	for y in layout.size():
 		for x in layout[y].length():
@@ -146,7 +149,7 @@ func _construire() -> void:
 				_solides[cellule] = true
 			elif c == "#":
 				if style != "cosy" or y == bas_cosy:   # (style cosy : le mur du haut et les murs de côté sont dessinés d'un bloc plus bas)
-					_sprites_murs.append(_poser(STYLES["caserne"]["mur"] if sol_pierre else def["mur"], Vector2(cellule * TUILE)))
+					_sprites_murs.append(_poser(("v_mur_cadre" if papier_fixe == 10 else (STYLES["caserne"]["mur"] if sol_pierre else def["mur"])), Vector2(cellule * TUILE)))
 				_solides[cellule] = true
 			elif def["haut"].has(c):
 				_solides[cellule] = true   # (le dessin du pan de mur vient après)

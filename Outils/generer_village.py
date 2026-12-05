@@ -454,10 +454,11 @@ def interieur(porte, meubles, haut, gauche=6, droite=17, bas=10):
 
 # MAISON DU HÉROS : la maison de Maman, simple (tous les meubles sont fixes). La décoration se fait dans la MAISON ACHETÉE du village ouest
 # (InterieurMaisonOuest, 200 rubis, voir Scripts/achat_maison.gd et decors.gd).
-MEUBLES_HEROS = [('L', 5, 5), ('S', 16, 5), ('q', 12, 5), ('p', 14, 5), ('t', 11, 7), ('T', 17, 8), ('C', 16, 9), ('o', 21, 10), ('k', 8, 9)]
+MEUBLES_HEROS = [('k', 8, 9)]   # le coffre de Maman (les autres meubles sont des décors du pack : voir DECORS_HEROS)
 # TOUS les intérieurs du village (sauf la maison à acheter, qui est décorable) utilisent la pièce « cosy » (voir interieur_cosy plus bas) : papier peint,
 # lambris, murs de côté en perspective, lumière chaude, + des décors du catalogue posés d'office (`decors_fixes` : "id x y").
-DECORS_HEROS = ["fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "lanterne_murale 3 2", "ficus 3 5", "tapis_petit 11 11"]
+DECORS_HEROS = ["fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "pk_lit 3 5", "pk_chevet 5 5", "pk_horloge 8 5", "pk_cuisiniere 10 5", "pk_frigo 12 5",
+    "pk_bibliotheque_pleine 16 5", "pk_plante 21 5", "pk_tapis_grand 11 7", "pk_table_longue 17 8", "pk_chaise_bois 16 9", "pk_chaise_bois 20 9", "pk_commode 3 10", "pk_plante 21 10", "pk_tapis_runner 11 11"]
 
 # MAISON ACHETÉE (la propriété, au sud de chez Maman, 200 rubis une fois les monstres chassés) : GRANDE (18 x 7 cases), VIDE au départ, avec la MALLE (Z) :
 # un coup d'épée sur la malle ouvre le menu déco (meubles, peinture des murs, sol).
@@ -487,7 +488,7 @@ pnjs_int_boutique = [
     "Valentine 14 7 bas | Valentine | [!maison_achetee] Coucou ! Ici, c'est la boutique de ma soeur Romane et moi. // Reviens quand tu auras une maison à décorer : on a de quoi la rendre douillette ! ## Oh, un client ! Regarde les papiers peints, ils viennent d'arriver ! // Et si tu cultives un potager, nous rachetons tes légumes. | boutique"]
 pnjs_int_heros = ["Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Mon fils, garde du royaume ! // Ton père va être si fier de toi. Je lui écris tout de suite ! Viens, le repas de fête est prêt ! ## [fragment_gauche] Mon fils, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // Ton père a commencé comme ça, lui aussi. // Et regarde dans le coffre : ton vieux masque, celui qu'il t'avait offert quand c'était la mode ! Tu ne le quittais plus... Tu l'as porté des mois. Je l'ai gardé pour toi."]
 int_caserne = interieur_cosy(12, [('G', 5, 5), ('G', 8, 5), ('G', 11, 5), ('H', 15, 5), ('J', 16, 7), ('F', 5, 9), ('M', 8, 9), ('D', 20, 8), ('K', 19, 10)])
-DECORS_CASERNE = ["fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2"]
+DECORS_CASERNE = ["fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2", "pk_armoire_brune 3 5", "pk_colonne 21 5", "pk_banc_pouf 13 10", "pk_chaise_bois 11 10"]
 pnjs_int_caserne = ["Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces."]
 
 FERMEE = "La porte est fermée à clé."
@@ -495,8 +496,9 @@ ferme_place = ["5 6 InterieurBoutique 12 11", "20 6 ! " + FERMEE]   # la maison 
 ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 11"]   # la maison rouge est le STAND DE TIR
 
 # STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `&` (rangée du fond)
-int_stand = interieur_cosy(12, [('t', 11, 8), ('o', 4, 5), ('o', 21, 5), ('q', 19, 5), ('p', 5, 9), ('U', 6, 10)])
-DECORS_STAND = ["fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "banc 15 10", "ficus 21 9", "lampadaire 3 10"]
+int_stand = interieur_cosy(12, [])
+DECORS_STAND = ["fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "pk_table_longue 5 9", "pk_chaise_bois 8 10", "pk_banc_pouf 15 10",
+    "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5"]
 for x in (7, 9, 11, 13, 15, 17): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
 pnjs_int_stand = ["Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir"]
 
@@ -719,13 +721,13 @@ for _n, _gr, _g, _p in ecrans:
 
 # Intérieurs : en bas de la carte (rangée 5), dans une scène à part (Scenes/interieur.tscn)
 interieurs = [
-    ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"], 'style': 'cosy', 'papier_fixe': 5, 'decors_fixes': DECORS_HEROS, 'teinte': (1.0, 0.97, 0.92, 1.0),
+    ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_HEROS, 'teinte': (1.0, 0.97, 0.92, 1.0),
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
     ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'style': 'cosy', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
         'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Romane et Valentine vendent de quoi la rendre douillette !"}),
-    ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"], 'style': 'cosy', 'papier_fixe': 2, 'decors_fixes': DECORS_BOUTIQUE, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
-    ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir', 'style': 'cosy', 'papier_fixe': 9, 'decors_fixes': DECORS_STAND, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
-    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 19 7"], 'style': 'cosy', 'papier_fixe': 8, 'sol_pierre': True, 'decors_fixes': DECORS_CASERNE, 'teinte': (0.95, 0.98, 1.0, 1.0)}),
+    ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_BOUTIQUE, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
+    ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir', 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_STAND, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
+    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 19 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_pierre': True, 'decors_fixes': DECORS_CASERNE, 'teinte': (0.95, 0.98, 1.0, 1.0)}),
 ]
 depart = (4 * 400 + 7 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans la maison du héros, à côté du lit
 

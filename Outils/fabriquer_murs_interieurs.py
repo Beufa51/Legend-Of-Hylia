@@ -82,7 +82,103 @@ def planches():
     return im
 
 
+def cadre():
+    """Mur façon « maison de Zelda 3 » : cadre plat de plâtre beige, poutre brune en haut, liserés sombres (indice 10)."""
+    rng = random.Random(9)
+    im = Image.new("RGB", (W, H))
+    px = im.load()
+    for yy in range(H):
+        for xx in range(W):
+            if yy < 3:
+                c = (92, 62, 40)                                   # poutre du haut : contour
+            elif yy < 7:
+                c = (150, 104, 66) if yy != 3 else (176, 128, 84)   # poutre brune éclairée
+            elif yy < 9:
+                c = (110, 76, 48)                                  # ombre sous la poutre
+            elif yy < 32:
+                c = (226, 194, 144)                                # plâtre
+                if xx % 16 == 0:
+                    c = (206, 172, 122)                            # joint de planche verticale
+                elif rng.random() < 0.025:
+                    c = (214, 180, 130)
+            elif yy == 32:
+                c = (244, 220, 172)                                # moulure claire
+            elif yy < 45:
+                c = (196, 154, 104) if (yy // 4) % 2 == 0 else (188, 146, 98)   # soubassement de planches
+                if xx % 16 == 0:
+                    c = (150, 110, 70)
+            elif yy == 45:
+                c = (130, 92, 60)
+            else:
+                c = (84, 54, 34)                                   # liseré sombre qui borde le sol
+            px[xx, yy] = c
+    return im
+
+
+def cote_cadre():
+    """Mur de côté PLAT (pas de perspective) : bande beige entre deux liserés sombres, comme sur Zelda 3. 16 px de large, 7 cases de haut."""
+    im = Image.new("RGB", (16, 112))
+    px = im.load()
+    for yy in range(112):
+        for xx in range(16):
+            if xx < 2:
+                c = (92, 62, 40)
+            elif xx < 4:
+                c = (150, 104, 66)
+            elif xx < 13:
+                c = (226, 194, 144)
+                if xx == 7 or (xx == 8 and yy % 16 < 2):
+                    c = (206, 172, 122)
+            elif xx == 13:
+                c = (176, 134, 92)
+            else:
+                c = (84, 54, 34)
+            px[xx, yy] = c
+    return im
+
+
+def mur_bas():
+    """Le mur du bas (devant nous) : même bande beige, liseré sombre en bas."""
+    im = Image.new("RGB", (16, 16), (226, 194, 144))
+    px = im.load()
+    for xx in range(16):
+        px[xx, 0] = (84, 54, 34)
+        px[xx, 1] = (176, 134, 92)
+        px[xx, 14] = (150, 104, 66)
+        px[xx, 15] = (92, 62, 40)
+    for yy in range(16):
+        px[0, yy] = (206, 172, 122)
+    return im
+
+
+def sol_planches(v):
+    """Sol de planches brunes (indices 1 et 2 : joints décalés)."""
+    rng = random.Random(40 + v)
+    im = Image.new("RGB", (16, 16))
+    px = im.load()
+    for yy in range(16):
+        rangee = yy // 8
+        for xx in range(16):
+            c = (150, 100, 62) if yy % 8 < 7 else (104, 66, 40)    # planche + joint horizontal sombre
+            if yy % 8 == 0:
+                c = (166, 116, 74)                                # arête éclairée
+            joint = (xx + (8 if (rangee + v) % 2 else 0)) % 16 == 0
+            if joint and yy % 8 != 7:
+                c = (112, 72, 44)
+            elif rng.random() < 0.06:
+                c = (138, 90, 56)
+            px[xx, yy] = c
+    return im
+
+
 def main():
+    m = cadre().resize((W * 3, H * 3), Image.NEAREST)
+    m.save(os.path.join(tp.SORTIE, "v_papier_10.png"))
+    cote_cadre().resize((48, 336), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_papier_cote_10.png"))
+    mur_bas().resize((48, 48), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_mur_cadre.png"))
+    for v in (1, 2):
+        sol_planches(v).resize((48, 48), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_sol_planches_%d.png" % v))
+    print("mur cadre 10 + sol de planches")
     for n, im in ((8, pierre()), (9, planches())):
         m = im.resize((W * 3, H * 3), Image.NEAREST)
         arr = np.array(m).astype(float)
