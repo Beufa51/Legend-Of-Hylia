@@ -156,7 +156,7 @@ for _y in range(H):
 # Animaux : 3 poules (c blanche, h rousse) qui picorent sur la place, un chat qui dort devant la maison, un chien
 animaux_place = ['c 9 9', 'c 15 10', 'h 14 4', 'k 6 7', 'd 17 8']
 
-TAILLES_MAISONS = {'M': (8, 3), 'N': (5, 3), 'T': (5, 3), 'R': (5, 3), 'S': (8, 3), 'L': (8, 3), 'K': (8, 3), 'U': (7, 3), 'F': (25, 12), 'G': (25, 12), 'J': (25, 12), 'H': (25, 12)}   # F G J H = façades des entrées du donjon (25x12 cases, images Gemini, collées en haut de l'écran)
+TAILLES_MAISONS = {'M': (8, 3), 'N': (5, 3), 'T': (5, 3), 'R': (5, 3), 'S': (8, 3), 'L': (6, 3), 'K': (8, 3), 'U': (7, 3), 'F': (25, 12), 'G': (25, 12), 'J': (25, 12), 'H': (25, 12)}   # F G J H = façades des entrées du donjon (25x12 cases, images Gemini, collées en haut de l'écran)
 
 def parcelle(g, x0, y0, x1, y1, porte=(), cote='S'):
     """Une PARCELLE clôturée par une haie de buissons (comme les jardins de Kakariko) : rectangle x0..x1 / y0..y1, avec une OUVERTURE (`porte` = colonnes ou rangées laissées vides)."""
