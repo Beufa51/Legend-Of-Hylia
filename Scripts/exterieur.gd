@@ -56,6 +56,7 @@ const OBJETS_G := {
 	"W": ["v_puits", Vector2i(2, 2), true, 0.0],
 	"E": ["v_etal", Vector2i(3, 2), true, 0.0],   # étal de marché Gemini (table ronde + auvent rayé)
 	"e": ["v_cloture", Vector2i(2, 1), true, 0.0],   # clôture (2 cases de large)
+	"!": ["v_cloture_v", Vector2i(1, 2), true, 0.0], # clôture VERTICALE (la même, pivotée : touche R de l'éditeur F2)
 	"z": ["v_poteau", Vector2i(1, 1), true, 0.0],    # poteau de clôture
 	# DEVANTURE DE LA BOUTIQUE (place du village) : enseigne, tonneau de pommes, caisse de légumes, panier d'oeufs (images : Outils/traiter_hd2.py)
 	"1": ["v_enseigne_boutique", Vector2i(2, 1), false, 0.04],
@@ -671,65 +672,72 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 				_solides[cellule + Vector2i(dx, dy)] = true
 
 
-# L'ENSEIGNE de la boutique de décoration : une plaque de bois accrochée sur la façade, avec le nom des deux soeurs.
-const TEXTE_BOUTIQUE_1 := "Chez Romane et Valentine :"
-const TEXTE_BOUTIQUE_2 := "Décorations pour la maison"
+# L'ENSEIGNE de la boutique de décoration : DEUX panneaux de bois accrochés sur la façade (le nom, puis dessous la spécialité).
+const TEXTE_BOUTIQUE_1 := "Chez Romane et Valentine."
+const TEXTE_BOUTIQUE_2 := "décoration de maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	var largeur := 60.0
-	var hauteur := 15.0
+	var centre_x := cellule.x * TUILE + 8.0
+	var bas := (cellule.y + 1) * TUILE - 3.0
+	# panneau du bas (plus petit), suspendu par deux chaînettes au panneau du haut
+	_panneau_enseigne(TEXTE_BOUTIQUE_2, Vector2(centre_x, bas), 50.0, 9.0, true)
+	_panneau_enseigne(TEXTE_BOUTIQUE_1, Vector2(centre_x, bas - 12.0), 58.0, 10.0, false)
+
+
+func _panneau_enseigne(texte: String, bas_milieu: Vector2, largeur: float, hauteur: float, chainettes: bool) -> void:
 	var plaque := Node2D.new()
 	plaque.z_index = 2
-	plaque.position = Vector2(cellule.x * TUILE + 8 - largeur / 2.0, (cellule.y + 1) * TUILE - hauteur - 3)
+	plaque.position = Vector2(bas_milieu.x - largeur / 2.0, bas_milieu.y - hauteur)
 	add_child(plaque)
-	var ombre := ColorRect.new()   # ombre portée sur le mur, pour qu'elle semble accrochée
+	var ombre := ColorRect.new()   # ombre portée sur le mur
 	ombre.color = Color(0, 0, 0, 0.28)
 	ombre.position = Vector2(2, 2)
 	ombre.size = Vector2(largeur, hauteur)
 	plaque.add_child(ombre)
-	for x in [8.0, largeur - 10.0]:   # deux petites chaînes de fer qui la retiennent
-		var chaine := ColorRect.new()
-		chaine.color = Color(0.25, 0.25, 0.28)
-		chaine.position = Vector2(x, -3)
-		chaine.size = Vector2(1, 3)
-		plaque.add_child(chaine)
+	if chainettes:
+		for x in [6.0, largeur - 7.0]:
+			var chaine := ColorRect.new()
+			chaine.color = Color(0.25, 0.25, 0.28)
+			chaine.position = Vector2(x, -3)
+			chaine.size = Vector2(1, 3)
+			plaque.add_child(chaine)
 	var cadre := ColorRect.new()   # bois sombre (contour) puis planche claire
 	cadre.color = Color(0.20, 0.11, 0.06)
 	cadre.size = Vector2(largeur, hauteur)
 	plaque.add_child(cadre)
 	var planche := ColorRect.new()
 	planche.color = Color(0.62, 0.40, 0.20)
-	planche.position = Vector2(2, 2)
-	planche.size = Vector2(largeur - 4, hauteur - 4)
+	planche.position = Vector2(1, 1)
+	planche.size = Vector2(largeur - 2, hauteur - 2)
 	plaque.add_child(planche)
-	var haut := ColorRect.new()   # lumière sur le bord haut, ombre sur le bord bas
+	var haut := ColorRect.new()
 	haut.color = Color(0.80, 0.58, 0.32)
-	haut.position = Vector2(2, 2)
-	haut.size = Vector2(largeur - 4, 1)
+	haut.position = Vector2(1, 1)
+	haut.size = Vector2(largeur - 2, 1)
 	plaque.add_child(haut)
-	var bas := ColorRect.new()
-	bas.color = Color(0.42, 0.26, 0.12)
-	bas.position = Vector2(2, hauteur - 3)
-	bas.size = Vector2(largeur - 4, 1)
-	plaque.add_child(bas)
-	for x in [2.0, largeur - 4.0]:   # clous
+	var ombre_bas := ColorRect.new()
+	ombre_bas.color = Color(0.42, 0.26, 0.12)
+	ombre_bas.position = Vector2(1, hauteur - 2)
+	ombre_bas.size = Vector2(largeur - 2, 1)
+	plaque.add_child(ombre_bas)
+	for x in [1.0, largeur - 3.0]:   # clous
 		var clou := ColorRect.new()
 		clou.color = Color(0.95, 0.80, 0.35)
 		clou.position = Vector2(x, hauteur / 2.0 - 1)
 		clou.size = Vector2(2, 2)
 		plaque.add_child(clou)
-	for i in 2:
-		var l := Label.new()
-		l.text = TEXTE_BOUTIQUE_1 if i == 0 else TEXTE_BOUTIQUE_2
-		l.add_theme_font_size_override("font_size", 4)
-		l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
-		l.add_theme_color_override("font_outline_color", Color(0.22, 0.11, 0.04))
-		l.add_theme_constant_override("outline_size", 1)
-		l.position = Vector2(4, -1 if i == 0 else 6)
-		l.size = Vector2(largeur - 8, 9)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		plaque.add_child(l)
+	var l := Label.new()
+	l.text = texte
+	l.add_theme_font_size_override("font_size", 4)
+	l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
+	l.add_theme_color_override("font_outline_color", Color(0.22, 0.11, 0.04))
+	l.add_theme_constant_override("outline_size", 1)
+	var largeur_texte := l.get_theme_default_font().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 4).x
+	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), -1)
+	l.size = Vector2(largeur, hauteur)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plaque.add_child(l)
 
 
 # Une image centrée sur son emprise, alignée en bas. `balance` > 0 : elle se balance au vent (base fixe).
@@ -801,7 +809,7 @@ const DECORS_GP := ["v_gp_fleur_1", "v_gp_fleur_2", "v_gp_fleur_3", "v_gp_fleur_
 @warning_ignore("integer_division")
 func _deco_ici(x: int, y: int, interdites: Dictionary) -> String:
 	var h := absi(x * 53 + y * 29 + grille.x * 7 + grille.y * 11)
-	if h % 7 != 4 or layout[y][x] != "." or _couvertes.has(Vector2i(x, y)) or interdites.has(Vector2i(x, y)):
+	if h % 7 != 4 or layout[y][x] != "." or deco_moins.has(Vector2i(x, y)) or _couvertes.has(Vector2i(x, y)) or interdites.has(Vector2i(x, y)):
 		return ""
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		if _est_chemin(x + d.x, y + d.y):

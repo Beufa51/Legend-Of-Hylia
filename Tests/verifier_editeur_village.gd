@@ -170,6 +170,72 @@ func _ready() -> void:
 	monde.queue_free()
 	await get_tree().process_frame
 	Etat.noter("corps_revele")
+	monde = load("res://Scenes/village.tscn").instantiate()
+	add_child(monde)
+	await get_tree().create_timer(0.5).timeout
+	editeur = monde.get_children().filter(func(n): return n is EditeurDecor)[0]
+	# --- sélection par zone, suppression des pavés / petits décors, déplacement de groupe, pivot des clôtures ---
+	EditeurDecor.sans_rechargement = true
+	var placeg := _ecran(monde, "PlaceDuCoq")
+	monde._teleporter(placeg)
+	editeur._activer()
+	editeur._rect_a = Vector2(0, 0)
+	editeur._rect_b = Vector2(25 * 16, 14 * 16)
+	editeur._selectionner_rectangle()
+	_verifier(editeur._sel_objets() > 3, "un rectangle qui couvre l'écran sélectionne les objets (%d)" % editeur._sel_objets())
+	var genres := {}
+	for case in editeur._sel:
+		genres[editeur._sel[case]] = true
+	_verifier(genres.has("sol"), "le rectangle prend aussi les pavés")
+	_verifier(editeur._refus_groupe(Vector2i(40, 0)) != "", "déplacer toute la sélection hors de l'écran est refusé")
+	editeur._vider_selection()
+	var pave := Vector2i(-1, -1)
+	for y in editeur._plan.size():
+		for x in editeur._plan[y].length():
+			if pave.x < 0 and editeur._plan[y][x] == ";":
+				pave = Vector2i(x, y)
+	_verifier(pave.x >= 0, "la place a des pavés (%s)" % str(pave))
+	editeur._selectionner_case(pave)
+	_verifier(editeur._sel.get(pave, "") == "sol", "un clic sur un pavé le sélectionne")
+	editeur._supprimer_selection()
+	_verifier(editeur._lettre(pave) == ".", "Suppr efface le pavé")
+	var deco := Vector2i(-1, -1)
+	for c in editeur._deco_cases:
+		deco = c
+	_verifier(deco.x >= 0, "la place sème des petits décors au sol (%s)" % str(deco))
+	editeur._selectionner_case(deco)
+	_verifier(editeur._sel.get(deco, "") == "deco", "un clic sur un petit décor le sélectionne")
+	editeur._supprimer_selection()
+	_verifier(placeg.deco_moins.has(deco), "le petit décor est marqué supprimé")
+	_verifier(EditeurDecor._lire().get("village.tscn#herbes", {}).get("PlaceDuCoq", {}).get("deco", []).size() == 1, "la suppression du décor est écrite dans le fichier")
+	# une clôture pivote (2x1 <-> 1x2)
+	editeur._prendre_du_panneau("e")
+	editeur._tourner()
+	_verifier(editeur._main == "!" and editeur._emprise_de("!") == Vector2i(1, 2), "R : la clôture devient verticale (1x2)")
+	editeur._tourner()
+	_verifier(editeur._main == "e", "R encore : elle redevient horizontale")
+	editeur._annuler_prise()
+	# déplacer un groupe d'objets d'une case (on cherche une case libre de chaque côté)
+	var bancs: Array = []
+	for y in editeur._plan.size():
+		for x in editeur._plan[y].length():
+			if editeur._plan[y][x] == "%":
+				bancs.append(Vector2i(x, y))
+	if bancs.size() >= 1:
+		editeur._sel = {}
+		editeur._sel[bancs[0]] = "obj"
+		var bon := Vector2i.ZERO
+		for d in [Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 0), Vector2i(-1, 0)]:
+			if bon == Vector2i.ZERO and editeur._refus_groupe(d) == "":
+				bon = d
+		if bon != Vector2i.ZERO:
+			editeur._deplacer_selection(bon)
+			_verifier(editeur._lettre(bancs[0] + bon) == "%" and editeur._lettre(bancs[0]) != "%", "la sélection se décale d'une case")
+	editeur._desactiver()
+	EditeurDecor.sans_rechargement = false
+	monde.queue_free()
+	await get_tree().process_frame
+
 	var monde2: Node = load("res://Scenes/village.tscn").instantiate()
 	add_child(monde2)
 	await get_tree().create_timer(0.5).timeout
@@ -179,6 +245,11 @@ func _ready() -> void:
 		_verifier(verger2.a_herbe(herbe_cas), "une touffe ajoutée à la main est reprise au chargement")
 	if touffe.x >= 0:
 		_verifier(not verger2.a_herbe(touffe), "une touffe retirée à la main n'est pas replantée")
+	var place2 := _ecran(monde2, "PlaceDuCoq")
+	if deco.x >= 0:
+		_verifier(place2.deco_moins.has(deco) and place2._deco_ici(deco.x, deco.y, place2._cases_des_champs()) == "", "le petit décor supprimé n'est pas resemé au chargement")
+	if pave.x >= 0:
+		_verifier(place2.layout[pave.y][pave.x] == ".", "le pavé supprimé reste supprimé au chargement")
 	var parvis2 := _ecran(monde2, "Parvis")
 	_verifier(parvis2.revele_actif, "le Parvis est révélé (drapeau levé)")
 	if cle_rev.x >= 0:

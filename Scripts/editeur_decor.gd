@@ -37,8 +37,12 @@ const OBJETS_VILLAGE := {
 	"s": "épouvantail", "m": "boîte aux lettres", "l": "banc de jardin", "i": "tas de bois", "k": "arrosoir", "d": "foin rond",
 }
 
+# Objets qui ont une version pivotée (la touche R / le bouton « Tourner » les fait passer de l'une à l'autre).
+const PIVOTS := {"e": "!", "!": "e"}
+
 static var _cache = null              # contenu du json (vidé à chaque écriture)
 static var _histo: Array = []         # changements précédents (pour « Annuler ») : {scene, nom, avant}
+static var sans_rechargement := false  # test : écrire le fichier sans recharger la scène
 static var reouvrir := false          # vrai = l'éditeur se rouvre après le rechargement de la salle
 
 var monde: Node2D
@@ -58,6 +62,18 @@ var _mode_herbes := false             # vrai = on ajoute / retire des touffes d'
 var _herbe_ajout := true              # pendant un glissé : on ajoute (vrai) ou on retire (faux)
 var _herbe_glisse := false
 var _bouton_herbes: Button
+var _sel := {}                        # sélection : case -> "obj" (coin d'un objet) | "sol" (pavé / chemin) | "deco" (petit décor du sol)
+var _deco_cases := {}                 # cases où le jeu sème un petit décor (brindille, pierre, fleur...) : on peut les supprimer
+var _rect_actif := false              # vrai pendant qu'on trace un rectangle de sélection à la souris
+var _rect_a := Vector2.ZERO           # coins du rectangle (coordonnées de l'écran du jeu, en pixels)
+var _rect_b := Vector2.ZERO
+var _appui_case := Vector2i(-99, -99) # case où le bouton gauche a été enfoncé
+var _appui_pos := Vector2.ZERO
+var _pris_a_l_appui := false          # l'objet tenu vient d'être pris par cet appui : le lâcher ailleurs le pose (glisser-déposer)
+var _grp_glisse := false              # vrai pendant qu'on déplace la sélection en glissant
+var _grp_delta := Vector2i.ZERO
+var _grp_raison := ""
+var _calque: Node2D                   # UNE seule surface où tout le surlignage est dessiné (au lieu d'un nœud par objet : bien plus léger)
 
 var _plan: Array = []                 # plan modifiable de la salle (liste de textes)
 var _salle: Ecran
@@ -131,6 +147,9 @@ static func surcharger(ecran: Ecran, revele := false) -> void:
 		ecran.herbes_plus[Vector2i(int(c[0]), int(c[1]))] = true
 	for c in herbes.get("moins", []):
 		ecran.herbes_moins[Vector2i(int(c[0]), int(c[1]))] = true
+	ecran.deco_moins = {}
+	for c in herbes.get("deco", []):
+		ecran.deco_moins[Vector2i(int(c[0]), int(c[1]))] = true
 
 
 # --- Activation ---------------------------------------------------------------------------------
@@ -152,6 +171,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if actif and event.keycode == KEY_ESCAPE:
 			_annuler_prise()
+			_vider_selection()
 			get_viewport().set_input_as_handled()
 			return
 		if actif and event.keycode == KEY_H and _est_village() and _bouton_herbes != null:
@@ -160,28 +180,118 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if actif and event.keycode == KEY_DELETE and _main == "" and not _mode_herbes:
-			_supprimer(_case_souris())
+			_supprimer_selection()
 			return
+		if actif and event.keycode == KEY_R and not _mode_herbes:
+			_tourner()
+			get_viewport().set_input_as_handled()
+			return
+		if actif and _main == "" and not _mode_herbes and _sel_objets() > 0:
+			var d := Vector2i.ZERO
+			match event.keycode:
+				KEY_LEFT: d = Vector2i(-1, 0)
+				KEY_RIGHT: d = Vector2i(1, 0)
+				KEY_UP: d = Vector2i(0, -1)
+				KEY_DOWN: d = Vector2i(0, 1)
+			if d != Vector2i.ZERO:
+				_deplacer_selection(d)
+				get_viewport().set_input_as_handled()
 
 
 # Les clics sont lus ici (avant l'interface) : un autre élément plein écran du jeu pouvait avaler le clic
 # avant `_unhandled_input`. On ignore seulement les clics sur la barre du haut et la liste de droite.
+#   - appui sur un objet = le prendre (le lâcher sur une autre case le pose : glisser-déposer ; ou clic = poser) ;
+#   - appui sur le vide puis glisser = rectangle de sélection ; appui sur un objet sélectionné puis glisser = déplace toute la sélection.
 func _input(event: InputEvent) -> void:
 	if actif and _mode_herbes:
 		_input_herbes(event)
 		return
-	if not actif or not (event is InputEventMouseButton and event.pressed):
+	if not actif:
 		return
-	for zone in [_haut, _palette]:
-		if zone and zone.get_global_rect().has_point(event.position):
-			return
+	if event is InputEventMouseMotion:
+		if _rect_actif:
+			_rect_b = _salle.get_local_mouse_position()
+			_calque.queue_redraw()
+		elif _grp_glisse:
+			var d := _case_souris() - _appui_case
+			if d != _grp_delta:
+				_grp_delta = d
+				_grp_raison = _refus_groupe(d) if d != Vector2i.ZERO else ""
+				_calque.queue_redraw()
+		return
+	if not (event is InputEventMouseButton):
+		return
+	if event.pressed:
+		for zone in [_haut, _palette]:
+			if zone and zone.get_global_rect().has_point(event.position):
+				return
 	var vue := get_viewport()   # avant le clic : poser un objet recharge la scène et retire ce nœud de l'arbre
-	if event.button_index == MOUSE_BUTTON_LEFT:
-		vue.set_input_as_handled()
-		_clic(_case_souris())
-	elif event.button_index == MOUSE_BUTTON_RIGHT:
+	if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		vue.set_input_as_handled()
 		_annuler_prise()
+		_vider_selection()
+	elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		vue.set_input_as_handled()
+		_appui(_case_souris(), event.position)
+	elif event.button_index == MOUSE_BUTTON_LEFT:
+		vue.set_input_as_handled()
+		_relache(_case_souris(), event.position)
+
+
+func _appui(c: Vector2i, pos: Vector2) -> void:
+	_appui_case = c
+	_appui_pos = pos
+	_pris_a_l_appui = false
+	if not _dans_plan(c):
+		return
+	if _main != "":   # un objet est tenu : cet appui le pose
+		_clic(c)
+		return
+	var coin := _coin_en(c)
+	if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
+		if _sel.has(coin):   # on saisit la sélection : elle se déplace d'un bloc
+			_grp_glisse = true
+			_grp_delta = Vector2i.ZERO
+			_grp_raison = ""
+			return
+		_vider_selection()
+		_clic(c)
+		_pris_a_l_appui = _main != ""
+		return
+	# le vide (ou un pavé, un petit décor, un bâtiment) : début d'un rectangle de sélection
+	_rect_actif = true
+	_rect_a = _salle.get_local_mouse_position()
+	_rect_b = _rect_a
+	_calque.queue_redraw()
+
+
+func _relache(c: Vector2i, pos: Vector2) -> void:
+	if _grp_glisse:
+		_grp_glisse = false
+		var d := _grp_delta
+		_grp_delta = Vector2i.ZERO
+		if d != Vector2i.ZERO:
+			_deplacer_selection(d)
+		else:
+			_calque.queue_redraw()
+		return
+	if _rect_actif:
+		_rect_actif = false
+		if pos.distance_to(_appui_pos) < 5.0:   # simple clic : on sélectionne la case (pavé, petit décor) ou on désélectionne
+			_vider_selection()
+			_selectionner_case(_appui_case)
+			if _sel.is_empty() and _dans_plan(_appui_case):
+				var coin := _coin_en(_appui_case)
+				if coin.x >= 0 and not _liste_objets().has(_lettre(coin)):
+					Etat.annoncer("Un bâtiment ne se déplace pas ici : demande à Claude.")
+		else:
+			_selectionner_rectangle()
+		_calque.queue_redraw()
+		_texte_info()
+		return
+	if _pris_a_l_appui and _main != "" and c != _appui_case:   # glisser-déposer : on lâche l'objet sur une autre case
+		_pris_a_l_appui = false
+		_clic(c)
 
 
 func _activer() -> void:
@@ -199,6 +309,8 @@ func _activer() -> void:
 	_reservees = _cases_reservees() if _est_village() else {}
 	_sol_sous = _salle.sol_dessous.duplicate()
 	_mode_herbes = false
+	_sel = {}
+	_deco_cases = _cases_deco_du_jeu() if _est_village() else {}
 	_creer_interface()
 	_rafraichir()
 
@@ -221,6 +333,9 @@ func _creer_interface() -> void:
 	_surcouche = Node2D.new()
 	_surcouche.z_index = 200
 	_salle.add_child(_surcouche)
+	_calque = Calque.new()
+	_calque.rappel = _dessiner
+	_surcouche.add_child(_calque)
 	_cadre = ColorRect.new()
 	_cadre.size = Vector2(TUILE, TUILE)
 	_surcouche.add_child(_cadre)
@@ -236,7 +351,7 @@ func _creer_interface() -> void:
 	_fantome.add_theme_constant_override("outline_size", 3)
 	_fantome.visible = false
 	_surcouche.add_child(_fantome)
-	# Panneau fixe (haut + liste d'objets à droite).
+	# Panneau fixe (boutons en haut, liste d'objets à droite, aide en bas).
 	_ui = CanvasLayer.new()
 	_ui.layer = 11
 	monde.add_child(_ui)
@@ -246,11 +361,7 @@ func _creer_interface() -> void:
 	_ui.add_child(haut)
 	var ligne := HBoxContainer.new()
 	haut.add_child(ligne)
-	_info = Label.new()
-	_info.add_theme_font_size_override("font_size", 7)
-	_info.custom_minimum_size = Vector2(150, 0)
-	ligne.add_child(_info)
-	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Quitter", _desactiver]]
+	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Suppr", _supprimer_selection], ["Tourner (R)", _tourner], ["Quitter", _desactiver]]
 	for b in boutons:
 		var bouton := Button.new()
 		bouton.text = b[0]
@@ -258,6 +369,14 @@ func _creer_interface() -> void:
 		bouton.focus_mode = Control.FOCUS_NONE
 		bouton.pressed.connect(b[1])
 		ligne.add_child(bouton)
+	_info = Label.new()   # une ligne d'aide en bas de l'écran : dit toujours quoi faire
+	_info.position = Vector2(3, 211)
+	_info.add_theme_font_size_override("font_size", 7)
+	_info.add_theme_color_override("font_color", Color(1, 1, 0.8))
+	_info.add_theme_color_override("font_outline_color", Color.BLACK)
+	_info.add_theme_constant_override("outline_size", 3)
+	_info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ui.add_child(_info)
 	var defil := ScrollContainer.new()
 	defil.position = Vector2(300, 22)
 	defil.custom_minimum_size = Vector2(96, 196)
@@ -289,44 +408,63 @@ func _creer_interface() -> void:
 
 # Redessine les étiquettes d'après le plan courant.
 func _rafraichir() -> void:
-	for e in _etiquettes:
-		e.queue_free()
-	_etiquettes.clear()
-	for y in _plan.size():
-		for x in _plan[y].length():
-			var c: String = _plan[y][x]
-			if _est_village() and Exterieur.OBJETS_G.has(c):   # cadre de l'emprise : doré = déplaçable, gris = bâtiment (fixe)
-				var e: Vector2i = Exterieur.OBJETS_G[c][1]
-				if e.x * e.y > 1 or not OBJETS_VILLAGE.has(c):
-					var cadre := ReferenceRect.new()
-					cadre.editor_only = false
-					cadre.border_width = 1.0
-					cadre.border_color = Color(1, 0.85, 0.2, 0.9) if OBJETS_VILLAGE.has(c) else Color(0.6, 0.6, 0.6, 0.5)
-					cadre.position = Vector2(x * TUILE, y * TUILE)
-					cadre.size = Vector2(e.x * TUILE, e.y * TUILE)
-					cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-					_surcouche.add_child(cadre)
-					_etiquettes.append(cadre)
-			if _liste_objets().has(c):
-				var l := Label.new()
-				l.text = c
-				l.position = Vector2(x * TUILE + 3, y * TUILE - 1)
-				l.add_theme_font_size_override("font_size", 8)
-				l.add_theme_color_override("font_color", Color(1, 1, 1))
-				l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-				l.add_theme_constant_override("outline_size", 4)
-				_surcouche.add_child(l)
-				_etiquettes.append(l)
+	_calque.queue_redraw()
 	_texte_info()
 
 
+# Dessine d'un seul coup (un seul nœud) : cadres des objets, lettres du donjon, sélection, rectangle, aperçu du déplacement de groupe.
+func _dessiner(c: Node2D) -> void:
+	var police := ThemeDB.fallback_font
+	for y in _plan.size():
+		for x in _plan[y].length():
+			var l: String = _plan[y][x]
+			if _est_village() and Exterieur.OBJETS_G.has(l):   # cadre de l'emprise : doré = déplaçable, gris = bâtiment (fixe)
+				var e: Vector2i = Exterieur.OBJETS_G[l][1]
+				if e.x * e.y > 1 or not OBJETS_VILLAGE.has(l):
+					var couleur := Color(1, 0.85, 0.2, 0.9) if OBJETS_VILLAGE.has(l) else Color(0.6, 0.6, 0.6, 0.5)
+					c.draw_rect(Rect2(x * TUILE + 0.5, y * TUILE + 0.5, e.x * TUILE - 1, e.y * TUILE - 1), couleur, false, 1.0)
+			if not _est_village() and _liste_objets().has(l):   # donjon : la lettre de l'objet sur sa case
+				var p := Vector2(x * TUILE + 3, y * TUILE + 9)
+				c.draw_string_outline(police, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color.BLACK)
+				c.draw_string(police, p, l, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+	for case in _sel:   # sélection : bleu clair
+		var genre: String = _sel[case]
+		var taille := _emprise_de(_lettre(case)) if genre == "obj" else Vector2i.ONE
+		var r := Rect2(case.x * TUILE, case.y * TUILE, taille.x * TUILE, taille.y * TUILE)
+		c.draw_rect(r, Color(0.3, 0.8, 1, 0.3))
+		c.draw_rect(r, Color(0.5, 0.9, 1, 1), false, 1.0)
+	if _grp_glisse and _grp_delta != Vector2i.ZERO:   # aperçu du déplacement : vert = permis, rouge = refusé
+		var couleur2 := Color(0.2, 1, 0.3, 0.4) if _grp_raison == "" else Color(1, 0.2, 0.2, 0.4)
+		for case in _sel:
+			if _sel[case] == "obj":
+				var e2 := _emprise_de(_lettre(case))
+				c.draw_rect(Rect2((case.x + _grp_delta.x) * TUILE, (case.y + _grp_delta.y) * TUILE, e2.x * TUILE, e2.y * TUILE), couleur2)
+	if _rect_actif:
+		var r2 := Rect2(_rect_a, _rect_b - _rect_a).abs()
+		c.draw_rect(r2, Color(0.3, 0.8, 1, 0.15))
+		c.draw_rect(r2, Color(0.5, 0.9, 1, 0.9), false, 1.0)
+
+
+# Petit nœud qui délègue son dessin à une fonction de l'éditeur.
+class Calque extends Node2D:
+	var rappel: Callable
+
+	func _draw() -> void:
+		if rappel.is_valid():
+			rappel.call(self)
+
+
 func _texte_info() -> void:
+	if _info == null:
+		return
 	if _mode_herbes:
-		_info.text = "HERBES : clic = ajouter / retirer (glisse pour en faire plusieurs)"
-	elif _main == "":
-		_info.text = "%s : clic = prendre, Suppr = supprimer" % _nom_plan()
+		_info.text = "HERBES : clic = ajouter / retirer (glisse pour en faire plusieurs) · H = quitter ce mode"
+	elif _main != "":
+		_info.text = "« %s » : clic = poser · R = tourner · clic droit = annuler" % _liste_objets().get(_main, _main)
+	elif not _sel.is_empty():
+		_info.text = "%d sélectionné(s) : glisse = déplacer · flèches = décaler · Suppr = supprimer · Échap = désélectionner" % _sel.size()
 	else:
-		_info.text = "« %s » : clic = poser, clic droit = annuler" % _liste_objets().get(_main, _main)
+		_info.text = "Clic = prendre un objet · glisse sur le vide = sélectionner une zone · Suppr · H = herbes"
 
 
 func _process(_delta: float) -> void:
@@ -358,7 +496,7 @@ func _process(_delta: float) -> void:
 		else:
 			_cadre.position = Vector2(survol.x * TUILE, survol.y * TUILE)
 			_cadre.size = Vector2(TUILE, TUILE)
-			_cadre.color = Color(1, 1, 1, 0.08)
+			_cadre.color = Color(0.3, 0.8, 1, 0.25) if (_deco_cases.has(survol) or _lettre(survol) == ";" or _lettre(survol) == ":") else Color(1, 1, 1, 0.08)
 		_fantome.visible = false
 	else:
 		var coin := survol - _prise
@@ -510,6 +648,11 @@ func _coupe_un_passage(coin: Vector2i) -> bool:
 	var apres: Dictionary = avant.duplicate()
 	for c in _cases_de(coin, _main):
 		apres[c] = true
+	return _passages_bouches(avant, apres)
+
+
+# Vrai si le passage de `avant` à `apres` (cases solides) ferme une sortie entière ou sépare des points à garder atteignables.
+func _passages_bouches(avant: Dictionary, apres: Dictionary) -> bool:
 	# Une sortie (suite de cases libres au bord de l'écran) ne doit pas être entièrement bouchée.
 	for sortie in _sorties(avant):
 		var libre := false
@@ -669,13 +812,208 @@ func _annuler_prise() -> void:
 		_rafraichir()
 
 
-func _supprimer(c: Vector2i) -> void:
+# --- Sélection, suppression, déplacement de groupe, rotation -----------------------------------
+
+func _vider_selection() -> void:
+	if not _sel.is_empty():
+		_sel = {}
+		if _calque:
+			_calque.queue_redraw()
+		_texte_info()
+
+
+func _sel_objets() -> int:
+	var n := 0
+	for case in _sel:
+		if _sel[case] == "obj":
+			n += 1
+	return n
+
+
+# Sélectionne ce qu'il y a sur une case : un objet, un pavé / chemin, ou un petit décor du sol (brindille, pierre...).
+func _selectionner_case(c: Vector2i) -> void:
+	if not _dans_plan(c):
+		return
 	var coin := _coin_en(c)
 	if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
-		var sol: String = _sol_sous.get(coin, "")
-		_sol_sous.erase(coin)
-		_poser_lettre(coin, sol if sol != "" else ".")
+		_sel[coin] = "obj"
+	elif _lettre(c) == ";" or _lettre(c) == ":":
+		_sel[c] = "sol"
+	elif _deco_cases.has(c):
+		_sel[c] = "deco"
+
+
+# Rectangle : objets touchés, pavés et petits décors dedans (les chemins de terre ne sont PAS pris : on ne les efface qu'à l'unité).
+func _selectionner_rectangle() -> void:
+	var r := Rect2(_rect_a, _rect_b - _rect_a).abs()
+	var x0 := floori(r.position.x / TUILE)
+	var y0 := floori(r.position.y / TUILE)
+	var x1 := floori(r.end.x / TUILE)
+	var y1 := floori(r.end.y / TUILE)
+	_sel = {}
+	for y in range(maxi(y0, 0), mini(y1, _plan.size() - 1) + 1):
+		for x in range(maxi(x0, 0), mini(x1, _plan[y].length() - 1) + 1):
+			var c := Vector2i(x, y)
+			var coin := _coin_en(c)
+			if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
+				_sel[coin] = "obj"
+			elif _lettre(c) == ";":
+				_sel[c] = "sol"
+			elif _deco_cases.has(c):
+				_sel[c] = "deco"
+
+
+# Suppr : la sélection, sinon ce qui est sous la souris.
+func _supprimer_selection() -> void:
+	if _main != "" or _mode_herbes:
+		return
+	if _sel.is_empty():
+		_selectionner_case(_case_souris())
+	if _sel.is_empty():
+		return
+	var deco := false
+	for case in _sel:
+		match _sel[case]:
+			"obj":
+				var sol: String = _sol_sous.get(case, "")
+				_sol_sous.erase(case)
+				_poser_lettre(case, sol if sol != "" else ".")
+			"sol":
+				_poser_lettre(case, ".")
+			"deco":
+				_salle.deco_moins[case] = true
+				deco = true
+	_sel = {}
+	if deco:
+		_ecrire_herbes()
+	_enregistrer_et_recharger()
+
+
+func _supprimer(c: Vector2i) -> void:   # (gardé pour les tests : supprime ce qu'il y a sur la case)
+	_sel = {}
+	_selectionner_case(c)
+	_supprimer_selection()
+
+
+# Pourquoi la sélection ne peut pas être décalée de `d` cases ("" = c'est permis).
+func _refus_groupe(d: Vector2i) -> String:
+	var anciennes := {}
+	for case in _sel:
+		if _sel[case] == "obj":
+			for c in _cases_de(case, _lettre(case)):
+				anciennes[c] = true
+	var nouvelles := {}
+	for case in _sel:
+		if _sel[case] != "obj":
+			continue
+		var l := _lettre(case)
+		for c in _cases_de(case + d, l):
+			if not _dans_plan(c):
+				return "Ça dépasse de l'écran."
+			nouvelles[c] = true
+			if anciennes.has(c):
+				continue
+			var m := _lettre(c)
+			if m != "." and (not _est_village() or (m != ":" and m != ";")):
+				return "Case occupée."
+			if _est_village():
+				var e := _salle as Exterieur
+				if e._solides.has(c) or e._couvertes.has(c):
+					return "Il y a déjà un objet ici."
+				if _reservees.has(c):
+					return "Un habitant, un animal ou un coffre se trouve ici."
+				if e._cases_portes.has(c):
+					return "Ne bouche pas une porte."
+	if _est_village():
+		var e2 := _salle as Exterieur
+		var avant: Dictionary = e2._solides.duplicate()
+		var apres: Dictionary
+		for case in _sel:
+			if _sel[case] == "obj" and Exterieur.OBJETS_G[_lettre(case)][2]:
+				for c in _cases_de(case, _lettre(case)):
+					avant.erase(c)
+		apres = avant.duplicate()
+		for case in _sel:
+			if _sel[case] == "obj" and Exterieur.OBJETS_G[_lettre(case)][2]:
+				for c in _cases_de(case + d, _lettre(case)):
+					apres[c] = true
+		if _passages_bouches(avant, apres):
+			return "Ça boucherait un passage (sortie, porte, habitant ou coffre)."
+	return ""
+
+
+func _deplacer_selection(d: Vector2i) -> void:
+	var raison := _refus_groupe(d)
+	if raison != "":
+		Etat.annoncer(raison)
+		_calque.queue_redraw()
+		return
+	var objets := {}
+	for case in _sel:
+		if _sel[case] == "obj":
+			objets[case] = _lettre(case)
+	for case in objets:   # d'abord on retire tout (les cases d'arrivée peuvent être d'anciennes cases)
+		var sol: String = _sol_sous.get(case, "")
+		_sol_sous.erase(case)
+		_poser_lettre(case, sol if sol != "" else ".")
+	for case in objets:
+		var n: Vector2i = case + d
+		var dessous := _lettre(n)
+		if dessous == ":" or dessous == ";":
+			_sol_sous[n] = dessous
+		_poser_lettre(n, objets[case])
+	_sel = {}
+	_enregistrer_et_recharger()
+
+
+# R : fait pivoter l'objet tenu, ou celui sous la souris (clôture <-> clôture verticale).
+func _tourner() -> void:
+	if _mode_herbes:
+		return
+	if _main != "":
+		if not PIVOTS.has(_main):
+			Etat.annoncer("Cet objet ne pivote pas.")
+			return
+		_main = PIVOTS[_main]
+		var e := _emprise_de(_main)
+		_prise = Vector2i(mini(_prise.x, e.x - 1), mini(_prise.y, e.y - 1))
+		_derniere_case = Vector2i(-99, -99)
+		_texte_info()
+		return
+	var coin := _coin_en(_case_souris())
+	if coin.x < 0 or not PIVOTS.has(_lettre(coin)):
+		Etat.annoncer("Mets la souris sur une clôture, puis R.")
+		return
+	var l := _lettre(coin)
+	_main = l
+	_origine = Vector2i(-1, -1)
+	_anciennes = _cases_de(coin, l)
+	_ancien_solide = true
+	_poser_lettre(coin, ".")
+	_main = PIVOTS[l]
+	var raison := _refus(coin)
+	if raison == "":
+		_poser_lettre(coin, _main)
+		_main = ""
+		_anciennes = []
 		_enregistrer_et_recharger()
+	else:
+		_poser_lettre(coin, l)
+		_main = ""
+		_anciennes = []
+		Etat.annoncer("Pas la place pour la faire pivoter : " + raison)
+
+
+# Cases où le jeu sème un petit décor du sol (calcul identique à celui de l'écran).
+func _cases_deco_du_jeu() -> Dictionary:
+	var r := {}
+	var e := _salle as Exterieur
+	var interdites := e._cases_des_champs()
+	for y in _plan.size():
+		for x in _plan[y].length():
+			if not e._touffe_ici(x, y) and e._deco_ici(x, y, interdites) != "":
+				r[Vector2i(x, y)] = true
+	return r
 
 
 # --- Enregistrement ----------------------------------------------------------------------------
@@ -792,16 +1130,21 @@ func _ecrire_herbes() -> void:
 		plus.append([c.x, c.y])
 	for c in _salle.herbes_moins:
 		moins.append([c.x, c.y])
-	if plus.is_empty() and moins.is_empty():
+	var deco: Array = []
+	for c in _salle.deco_moins:
+		deco.append([c.x, c.y])
+	if plus.is_empty() and moins.is_empty() and deco.is_empty():
 		tous.erase(_nom_plan())
 	else:
-		tous[_nom_plan()] = {"plus": plus, "moins": moins}
+		tous[_nom_plan()] = {"plus": plus, "moins": moins, "deco": deco}
 	donnees[cle] = tous
 	_ecrire(donnees)
 
 
 # Recharge la scène (le héros reste où il est, la partie est gardée) et rouvre l'éditeur.
 func _recharger() -> void:
+	if sans_rechargement:
+		return
 	reouvrir = true
 	Etat.memoriser_position(monde.joueur.position)
 	monde.get_tree().reload_current_scene()
