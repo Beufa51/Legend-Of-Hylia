@@ -20,6 +20,9 @@ class_name Interieur
 
 @export var style := "maison"
 @export var decorable := false
+@export var papier_fixe := -1          # (style cosy, pièce non décorable) papier peint imposé : 0-7 = ceux de la boutique, 8 = pierre, 9 = planches
+@export var sol_pierre := false        # (style cosy) sol de dalles de pierre au lieu du parquet (caserne)
+@export var decors_fixes: PackedStringArray   # (style cosy) décors du catalogue posés d'office : "id x y" (fenêtres, tableaux, meubles, plantes...)
 @export var cases_vitales: PackedStringArray
 
 # Par style : sol, murs. Meubles : lettre -> [image, emprise (largeur, hauteur) en cases, bloque ?]
@@ -132,6 +135,8 @@ func _construire() -> void:
 	add_child(noir)
 	# 1) le sol et les murs pleins
 	var sols: Array = def["sol"]
+	if sol_pierre:
+		sols = STYLES["caserne"]["sol"]
 	var bas_cosy := int(_geometrie()["y_bas"]) if style == "cosy" else -1
 	for y in layout.size():
 		for x in layout[y].length():
@@ -141,7 +146,7 @@ func _construire() -> void:
 				_solides[cellule] = true
 			elif c == "#":
 				if style != "cosy" or y == bas_cosy:   # (style cosy : le mur du haut et les murs de côté sont dessinés d'un bloc plus bas)
-					_sprites_murs.append(_poser(def["mur"], Vector2(cellule * TUILE)))
+					_sprites_murs.append(_poser(STYLES["caserne"]["mur"] if sol_pierre else def["mur"], Vector2(cellule * TUILE)))
 				_solides[cellule] = true
 			elif def["haut"].has(c):
 				_solides[cellule] = true   # (le dessin du pan de mur vient après)
@@ -193,6 +198,8 @@ func _construire() -> void:
 		_ranger_murs_mal_places()
 		poser_decors()
 		appliquer_peinture()
+	elif decors_fixes.size() > 0:
+		poser_decors()
 	if style == "cosy":
 		_poser_ambiance()
 	_poser_pnjs()
@@ -280,6 +287,8 @@ func _poser_murs_cosy() -> void:
 
 
 func _papier_choisi() -> int:
+	if papier_fixe >= 0:
+		return papier_fixe
 	var n := int(Etat.peinture["murs"])
 	if n < 0 or n >= Decors.PAPIERS.size() or not n in Etat.papiers:
 		return 0
@@ -381,9 +390,14 @@ func poser_decors() -> void:
 		for enfant in calque.get_children():
 			enfant.queue_free()
 	var places := []
-	for i in Etat.decors.size():
-		if Etat.decors[i]["x"] >= 0 and decor_ici(i):
-			places.append(Etat.decors[i])
+	if decorable:
+		for i in Etat.decors.size():
+			if Etat.decors[i]["x"] >= 0 and decor_ici(i):
+				places.append(Etat.decors[i])
+	for ligne in decors_fixes:   # décors d'une pièce non décorable : "id x y" (ou "id x y r")
+		var m := ligne.split(" ", false)
+		if m.size() >= 3 and Decors.CATALOGUE.has(m[0]):
+			places.append({"id": m[0], "x": int(m[1]), "y": int(m[2]), "r": int(m[3]) if m.size() > 3 else 0})
 	places.sort_custom(func(a, b): return a["y"] + Decors.emprise_de(a).y < b["y"] + Decors.emprise_de(b).y)
 	var hauteurs := {}   # index dans Etat.decors -> soulèvement (px) des petits objets posés sur une table
 	for i in Etat.decors.size():

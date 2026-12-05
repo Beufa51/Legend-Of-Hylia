@@ -223,8 +223,12 @@ layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.........
 grille = Vector2i(4, 5)
 pnjs = PackedStringArray("Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Mon fils, garde du royaume ! // Ton père va être si fier de toi. Je lui écris tout de suite ! Viens, le repas de fête est prêt ! ## [fragment_gauche] Mon fils, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // Ton père a commencé comme ça, lui aussi. // Et regarde dans le coffre : ton vieux masque, celui qu'il t'avait offert quand c'était la mode ! Tu ne le quittais plus... Tu l'as porté des mois. Je l'ai gardé pour toi.")
 passages = PackedStringArray("12 12 MaisonHeros 6 7", "16 6 $records")
+style = "cosy"
+papier_fixe = 5
+decors_fixes = PackedStringArray("fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "lanterne_murale 3 2", "ficus 3 5", "tapis_petit 11 11")
+teinte = Color(1.0, 0.97, 0.92, 1.0)
 indice = "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#x#z#v#x#y#w##  ", "   ####################  ", "   #.L......q.p.S.....#  ", "   #..................#  ", "   #.......t..........#  ", "   #.............T....#  ", "   #....k.......C.....#  ", "   #.................o#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #...L......q.p.S......# ", " #.....................# ", " #.........t...........# ", " #...............T.....# ", " #......k.......C......# ", " #...................o.# ", " #.....................# ", " ###########m########### ", "                         ")
 
 [node name="InterieurMaisonOuest" parent="." instance=ExtResource("4")]
 grille = Vector2i(2, 5)
@@ -240,21 +244,33 @@ layout = PackedStringArray("                         ", "                       
 grille = Vector2i(0, 5)
 pnjs = PackedStringArray("Romane 10 7 bas | Romane | [!maison_achetee] Bienvenue Chez Romane et Valentine ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue Chez Romane et Valentine : décorations pour la maison ! // Meubles, tapis, graines, tout se paie en rubis. Coupe les herbes hautes, casse les pots : tu en trouveras partout. // Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique", "Valentine 14 7 bas | Valentine | [!maison_achetee] Coucou ! Ici, c'est la boutique de ma soeur Romane et moi. // Reviens quand tu auras une maison à décorer : on a de quoi la rendre douillette ! ## Oh, un client ! Regarde les papiers peints, ils viennent d'arriver ! // Et si tu cultives un potager, nous rachetons tes légumes. | boutique")
 passages = PackedStringArray("12 12 PlaceDuCoq 5 7")
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#v#x#z#x#y#w##  ", "   ####################  ", "   #.a...b....b..a....#  ", "   #s................s#  ", "   #...............n..#  ", "   #.d.........c......#  ", "   #....i.r...........#  ", "   #f.e.j.......h..g..#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+style = "cosy"
+papier_fixe = 2
+decors_fixes = PackedStringArray("fenetre_volets 4 2", "fenetre_volets 19 2", "enseigne 11 2", "lanterne_murale 8 2", "lanterne_murale 15 2")
+teinte = Color(1.0, 0.97, 0.92, 1.0)
+layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #...a...b....b..a.....# ", " #..s................s.# ", " #.................n...# ", " #...d.........c.......# ", " #......i.r............# ", " #..f.e.j.......h..g...# ", " #.....................# ", " ###########m########### ", "                         ")
 
 [node name="InterieurStand" parent="." instance=ExtResource("4")]
 grille = Vector2i(1, 5)
 pnjs = PackedStringArray("Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir")
 passages = PackedStringArray("12 12 VillageOuest 17 7")
 minijeu = "tir"
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#y#x#x#x#x#x#y#w##  ", "   ####################  ", "   #.o.&.&.&.&.&.&.qo.#  ", "   #..................#  ", "   #..................#  ", "   #.......t..........#  ", "   #.p................#  ", "   #..U...............#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+style = "cosy"
+papier_fixe = 9
+decors_fixes = PackedStringArray("fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "banc 15 10", "ficus 21 9", "lampadaire 3 10")
+teinte = Color(1.0, 0.97, 0.92, 1.0)
+layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #..o..&.&.&.&.&.&.q.o.# ", " #.....................# ", " #.....................# ", " #.........t...........# ", " #...p.................# ", " #....U................# ", " #.....................# ", " ###########m########### ", "                         ")
 
 [node name="InterieurCaserne" parent="." instance=ExtResource("4")]
 grille = Vector2i(3, 5)
 pnjs = PackedStringArray("Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces.")
 passages = PackedStringArray("12 12 VillageEst 19 7")
-style = "caserne"
-layout = PackedStringArray("                         ", "                         ", "                         ", "   #w#z#x#w#x#z#x#w#x##  ", "   ####################  ", "   #.G..G..G...H......#  ", "   #..................#  ", "   #............J.....#  ", "   #................D.#  ", "   #.F..M.............#  ", "   #...............K..#  ", "   #..................#  ", "   #########m##########  ", "                         ")
+style = "cosy"
+papier_fixe = 8
+sol_pierre = true
+decors_fixes = PackedStringArray("fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2")
+teinte = Color(0.95, 0.98, 1.0, 1.0)
+layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #...G..G..G...H.......# ", " #.....................# ", " #..............J......# ", " #..................D..# ", " #...F..M..............# ", " #.................K...# ", " #.....................# ", " ###########m########### ", "                         ")
 
 [node name="Player" parent="." instance=ExtResource("3")]
 position = Vector2(1720, 1219)

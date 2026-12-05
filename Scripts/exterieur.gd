@@ -686,6 +686,18 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 				_solides[cellule + Vector2i(dx, dy)] = true
 
 
+# Cette case est-elle la porte d'une maison dont la porte est fermée ? (solide : le héros ne monte pas dessus)
+func _porte_fermee(case: Vector2i) -> bool:
+	for l in PORTES_MAISONS:
+		if l == "U":
+			continue
+		var x: int = case.x - PORTES_MAISONS[l]
+		var y := case.y - 2
+		if x >= 0 and y >= 0 and y < layout.size() and x < layout[y].length() and layout[y][x] == l:
+			return not _porte_ouverte(case)
+	return false
+
+
 # La porte de cette case mène-t-elle vraiment quelque part ? (un passage « x y Ecran ... » ; pas un message « ! » ni un passage `?drapeau` encore fermé)
 func _porte_ouverte(case: Vector2i) -> bool:
 	for ligne in passages:
@@ -884,7 +896,8 @@ func _creer_collisions() -> void:
 	for ligne in passages:
 		var m := ligne.split(" ", false, 2)
 		if m.size() >= 2:
-			_solides.erase(Vector2i(int(m[0]), int(m[1])))   # on marche dans la porte
+			if not _porte_fermee(Vector2i(int(m[0]), int(m[1]))):
+				_solides.erase(Vector2i(int(m[0]), int(m[1])))   # on marche dans la porte (sauf si elle est fermée)
 	var corps := StaticBody2D.new()
 	add_child(corps)
 	for cellule in _solides:

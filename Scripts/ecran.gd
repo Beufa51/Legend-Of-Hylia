@@ -277,6 +277,11 @@ func _poser_pnjs() -> void:
 			pnj.minijeu = parties[3].strip_edges()
 
 
+# Cette case de passage est-elle une porte de maison FERMÉE (on ne doit pas pouvoir marcher dessus) ? Redéfini par exterieur.gd.
+func _porte_fermee(_case: Vector2i) -> bool:
+	return false
+
+
 # Passages : une petite zone sur la case ; quand le joueur y entre -> changement d'écran (signal Etat.passage)
 func _poser_passages() -> void:
 	for ligne in passages:
@@ -288,6 +293,8 @@ func _poser_passages() -> void:
 		zone.collision_layer = 0
 		zone.collision_mask = 1
 		zone.position = Vector2(int(m[0]) * TUILE + 8, int(m[1]) * TUILE + 8)
+		if _porte_fermee(Vector2i(int(m[0]), int(m[1]))):
+			zone.position.y += TUILE   # porte fermée = case SOLIDE : le message se déclenche juste devant elle
 		var forme := RectangleShape2D.new()
 		forme.size = Vector2(10, 8)
 		var collision := CollisionShape2D.new()
