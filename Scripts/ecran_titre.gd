@@ -1,63 +1,164 @@
 extends CanvasLayer
 class_name EcranTitre
-# Écran titre : fond du village au crépuscule, titre doré, menu Continuer / Nouvelle partie.
+# Écran titre : flash blanc -> le village vu du ciel (clip A, joué une fois) -> le titre arrive par-dessus
+# -> le village reste vivant en BOUCLE (clip B, sans flash) pendant que le joueur choisit dans le menu.
 # Émet `choisi(continuer)` ; c'est Scripts/demarrage.gd qui lance la bonne scène.
+# N'importe quelle touche pendant le clip A = passer directement au titre et au menu.
 
 signal choisi(continuer: bool)
 
 const OR := Color(0.98, 0.84, 0.4)
-const FOND := "res://Assets/Titre/fond_titre.jpg"
+const VIDEO_A := "res://Assets/Titre/titre_a.ogv"           # clip A + 2 s du clip B (12 s)
+const VIDEO_BOUCLE := "res://Assets/Titre/titre_boucle.ogv"   # boucle sans couture (8 s)
+const FOND := "res://Assets/Titre/fond_titre.jpg"             # repli si les vidéos manquent
+const LOGO := "res://Assets/Titre/logo_titre.png"
+const MUSIQUE := "res://Assets/Musique/03_royal_castle.ogg"
+const JINGLE := "res://Assets/Ninja_adventure/Audio/Jingles/Secret2.wav"
+const DUREE_A := 12.0      # durée du clip A (la boucle prend le relais à la fin)
+const TEMPS_LOGO := 4.2    # seconde du clip A où le titre arrive (le village s'est posé)
+const LOGO_TAILLE := Vector2(236, 106)   # en pixels du jeu (400x224)
 
-var _boutons: Array[Button] = []
+var _video_a: VideoStreamPlayer
+var _video_b: VideoStreamPlayer
+var _logo: TextureRect
+var _eclat: ColorRect
+var _etincelles: CPUParticles2D
 var _menu: VBoxContainer
 var _confirmation: VBoxContainer
 var _bouton_non: Button
+var _boutons: Array[Button] = []
+var _musique: AudioStreamPlayer
+var _noir: ColorRect
+var _boucle_lancee := false
+var _logo_montre := false
+var _menu_montre := false
+var _parti := false
 
 
 func _ready() -> void:
 	layer = 10
 
-	# Fond : image du village (plein écran, recadrée pour remplir le 400x224).
-	var fond := TextureRect.new()
-	fond.texture = load(FOND)
-	fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(fond)
+	# Fond noir (derrière les vidéos).
+	var noir_fond := ColorRect.new()
+	noir_fond.color = Color.BLACK
+	noir_fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(noir_fond)
 
-	# Léger voile sombre pour que le texte ressorte.
-	var voile := ColorRect.new()
-	voile.color = Color(0, 0, 0, 0.25)
-	voile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(voile)
+	if ResourceLoader.exists(VIDEO_A) and ResourceLoader.exists(VIDEO_BOUCLE):
+		# La boucle est dessous (elle démarre quand le clip A finit), le clip A dessus.
+		_video_b = _creer_video(VIDEO_BOUCLE)
+		_video_b.loop = true
+		_video_b.finished.connect(func() -> void: if _boucle_lancee: _video_b.play())   # sécurité si `loop` n'existe pas
+		_video_a = _creer_video(VIDEO_A)
+		_video_a.finished.connect(_lancer_boucle)
+		_video_a.play()
+	else:
+		# Sans les vidéos : l'ancienne image fixe, le titre et le menu tout de suite.
+		var fond := TextureRect.new()
+		fond.texture = load(FOND)
+		fond.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		fond.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(fond)
 
-	# Titre doré avec contour sombre.
-	var titre := Label.new()
-	titre.text = Noms.TITRE_JEU
-	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titre.position = Vector2(0, 30)
-	titre.size = Vector2(400, 40)
-	titre.add_theme_font_size_override("font_size", 22)
-	titre.add_theme_color_override("font_color", OR)
-	titre.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.02))
-	titre.add_theme_constant_override("outline_size", 4)
-	add_child(titre)
+	_creer_logo()
+	_creer_menu()
 
+	# Éclat blanc-doré au moment où le titre arrive, puis fondu au noir quand on part.
+	_eclat = ColorRect.new()
+	_eclat.color = Color(1, 0.93, 0.7, 0)
+	_eclat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_eclat.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_eclat)
+	_noir = ColorRect.new()
+	_noir.color = Color(0, 0, 0, 0)
+	_noir.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_noir.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_noir)
+
+	_lancer_musique()
+	if _video_a == null:
+		_montrer_logo(true)
+
+
+func _creer_video(chemin: String) -> VideoStreamPlayer:
+	var v := VideoStreamPlayer.new()
+	v.stream = load(chemin)
+	v.expand = true
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(v)
+	return v
+
+
+# Le titre (image) : caché au départ, il arrive en grossissant avec un éclat doré.
+func _creer_logo() -> void:
+	_logo = TextureRect.new()
+	if ResourceLoader.exists(LOGO):
+		_logo.texture = load(LOGO)
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_logo.size = LOGO_TAILLE
+	_logo.position = Vector2((400 - LOGO_TAILLE.x) / 2.0, 4)
+	_logo.pivot_offset = LOGO_TAILLE / 2.0
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_logo.visible = false
+	add_child(_logo)
+	if _logo.texture == null:
+		# Sans l'image du logo : le titre en texte doré.
+		var titre := Label.new()
+		titre.text = Noms.TITRE_JEU
+		titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		titre.size = LOGO_TAILLE
+		titre.add_theme_font_size_override("font_size", 20)
+		titre.add_theme_color_override("font_color", OR)
+		titre.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.02))
+		titre.add_theme_constant_override("outline_size", 4)
+		_logo.add_child(titre)
+
+	# Étincelles dorées qui montent autour du titre (petites, additives).
+	_etincelles = CPUParticles2D.new()
+	_etincelles.position = _logo.position + LOGO_TAILLE / 2.0
+	_etincelles.amount = 22
+	_etincelles.lifetime = 3.2
+	_etincelles.preprocess = 2.0
+	_etincelles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_etincelles.emission_rect_extents = Vector2(LOGO_TAILLE.x * 0.45, LOGO_TAILLE.y * 0.4)
+	_etincelles.direction = Vector2(0, -1)
+	_etincelles.spread = 25.0
+	_etincelles.gravity = Vector2.ZERO
+	_etincelles.initial_velocity_min = 3.0
+	_etincelles.initial_velocity_max = 9.0
+	_etincelles.scale_amount_min = 0.8
+	_etincelles.scale_amount_max = 1.6
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color(1, 0.92, 0.55, 0))
+	degrade.add_point(0.25, Color(1, 0.92, 0.55, 0.9))
+	degrade.set_color(1, Color(1, 0.8, 0.3, 0))
+	_etincelles.color_ramp = degrade
+	var materiau := CanvasItemMaterial.new()
+	materiau.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_etincelles.material = materiau
+	_etincelles.emitting = false
+	_etincelles.visible = false
+	add_child(_etincelles)
+
+
+func _creer_menu() -> void:
 	# Menu : « Continuer » seulement s'il existe une partie sauvegardée.
-	var menu := VBoxContainer.new()
-	menu.position = Vector2(140, 130)
-	menu.size = Vector2(120, 70)
-	add_child(menu)
-	_menu = menu
+	_menu = VBoxContainer.new()
+	_menu.position = Vector2(140, 142)
+	_menu.size = Vector2(120, 70)
+	_menu.visible = false
+	add_child(_menu)
 	if Etat.scene_sauvee != "":
-		_ajouter_bouton(menu, "Continuer", func() -> void: choisi.emit(true))
-	_ajouter_bouton(menu, "Nouvelle partie", _nouvelle_partie)
-	if _boutons.size() > 0:
-		_boutons[0].grab_focus()
+		_ajouter_bouton(_menu, "Continuer", func() -> void: _partir(true))
+	_ajouter_bouton(_menu, "Nouvelle partie", _nouvelle_partie)
 
 	# Confirmation (affichée seulement si une sauvegarde existe et serait effacée).
 	_confirmation = VBoxContainer.new()
-	_confirmation.position = Vector2(100, 120)
+	_confirmation.position = Vector2(100, 132)
 	_confirmation.size = Vector2(200, 80)
 	_confirmation.visible = false
 	add_child(_confirmation)
@@ -69,13 +170,133 @@ func _ready() -> void:
 	question.add_theme_constant_override("outline_size", 3)
 	_confirmation.add_child(question)
 	_bouton_non = _ajouter_bouton(_confirmation, "Non, continuer", _annuler_confirmation)
-	_ajouter_bouton(_confirmation, "Oui, effacer", func() -> void: choisi.emit(false))
+	_ajouter_bouton(_confirmation, "Oui, effacer", func() -> void: _partir(false))
+
+
+func _lancer_musique() -> void:
+	if not ResourceLoader.exists(MUSIQUE):
+		return
+	var flux = load(MUSIQUE)
+	if flux is AudioStreamOggVorbis:
+		flux.loop = true
+	_musique = AudioStreamPlayer.new()
+	_musique.stream = flux
+	_musique.volume_db = -40.0
+	if AudioServer.get_bus_index("Musique") != -1:
+		_musique.bus = "Musique"
+	add_child(_musique)
+	_musique.play()
+	create_tween().tween_property(_musique, "volume_db", -9.0, 2.0)
+
+
+func _process(_delta: float) -> void:
+	if _video_a == null or _boucle_lancee:
+		return
+	var t := _video_a.stream_position
+	if not _logo_montre and t >= TEMPS_LOGO:
+		_montrer_logo(false)
+	if t >= DUREE_A - 0.08:
+		_lancer_boucle()
+
+
+# Le clip A est fini : la boucle (même plan, sans flash) prend le relais sans coupure visible.
+func _lancer_boucle() -> void:
+	if _boucle_lancee or _video_b == null:
+		return
+	_boucle_lancee = true
+	_video_b.play()
+	# On garde le clip A (dernière image) un instant par-dessus, le temps que la boucle démarre.
+	get_tree().create_timer(0.2).timeout.connect(func() -> void:
+		if is_instance_valid(_video_a):
+			_video_a.stop()
+			_video_a.visible = false)
+	_montrer_logo(false)   # au cas où (clip passé / en retard)
+
+
+# Le titre arrive : zoom + éclat doré + petit tintement ; puis le menu se dévoile.
+func _montrer_logo(vite: bool) -> void:
+	if _logo_montre:
+		return
+	_logo_montre = true
+	_logo.visible = true
+	_etincelles.visible = true
+	_etincelles.emitting = true
+	if vite:
+		_logo.modulate = Color.WHITE
+		_logo.scale = Vector2.ONE
+		_afficher_menu(0.3)
+	else:
+		_logo.scale = Vector2(1.45, 1.45)
+		_logo.modulate = Color(1.9, 1.7, 1.2, 0.0)
+		var t := create_tween().set_parallel(true)
+		t.tween_property(_logo, "modulate", Color.WHITE, 1.3)
+		t.tween_property(_logo, "scale", Vector2.ONE, 1.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_jouer_jingle()
+		_flasher()
+		_afficher_menu(1.6)
+	# Ensuite le titre respire doucement (brillance et petit flottement).
+	var vie := create_tween().set_loops()
+	vie.tween_property(_logo, "modulate", Color(1.12, 1.08, 0.95), 1.8).set_trans(Tween.TRANS_SINE).set_delay(1.4)
+	vie.tween_property(_logo, "modulate", Color.WHITE, 1.8).set_trans(Tween.TRANS_SINE)
+	var flotte := create_tween().set_loops()
+	flotte.tween_property(_logo, "position:y", 2.5, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	flotte.tween_property(_logo, "position:y", 5.5, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func _flasher() -> void:
+	_eclat.color = Color(1, 0.93, 0.7, 0.55)
+	create_tween().tween_property(_eclat, "color:a", 0.0, 0.7)
+
+
+func _jouer_jingle() -> void:
+	if not ResourceLoader.exists(JINGLE):
+		return
+	var son := AudioStreamPlayer.new()
+	son.stream = load(JINGLE)
+	son.volume_db = -10.0
+	add_child(son)
+	son.play()
+	son.finished.connect(son.queue_free)
+
+
+func _afficher_menu(delai: float) -> void:
+	if _menu_montre:
+		return
+	_menu_montre = true
+	_menu.modulate.a = 0.0
+	_menu.visible = true
+	var t := create_tween()
+	t.tween_interval(delai)
+	t.tween_property(_menu, "modulate:a", 1.0, 0.6)
+	t.tween_callback(func() -> void:
+		if not _boutons.is_empty() and not _confirmation.visible:
+			_boutons[0].grab_focus())
+
+
+# N'importe quelle touche / clic pendant le clip A : on saute au titre et au menu.
+func _input(evenement: InputEvent) -> void:
+	if _menu_montre or _parti:
+		return
+	var appui := false
+	if evenement is InputEventKey and evenement.pressed and not evenement.echo:
+		appui = true
+	elif evenement is InputEventMouseButton and evenement.pressed:
+		appui = true
+	elif evenement is InputEventJoypadButton and evenement.pressed:
+		appui = true
+	elif evenement is InputEventScreenTouch and evenement.pressed:
+		appui = true
+	if not appui:
+		return
+	get_viewport().set_input_as_handled()
+	_lancer_boucle()
+	_montrer_logo(true)
 
 
 # « Nouvelle partie » : s'il existe une sauvegarde, on demande d'abord confirmation (Non par défaut).
 func _nouvelle_partie() -> void:
 	if Etat.scene_sauvee == "" and not Etat.a_sauvegarde_manuelle():
-		choisi.emit(false)
+		_partir(false)
 		return
 	_menu.visible = false
 	_confirmation.visible = true
@@ -86,6 +307,18 @@ func _annuler_confirmation() -> void:
 	_confirmation.visible = false
 	_menu.visible = true
 	_boutons[0].grab_focus()
+
+
+# Le joueur a choisi : la musique s'éteint, fondu au noir, puis le jeu démarre.
+func _partir(continuer: bool) -> void:
+	if _parti:
+		return
+	_parti = true
+	var t := create_tween().set_parallel(true)
+	t.tween_property(_noir, "color:a", 1.0, 0.7)
+	if _musique != null:
+		t.tween_property(_musique, "volume_db", -50.0, 0.7)
+	t.finished.connect(func() -> void: choisi.emit(continuer))
 
 
 func _ajouter_bouton(parent: Node, texte: String, action: Callable) -> Button:

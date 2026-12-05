@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Legend of Hylia"
+config/name="Le serment du bouclier royal"
 run/main_scene="res://Scenes/demarrage.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
