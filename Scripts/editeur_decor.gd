@@ -1,8 +1,10 @@
 extends Node
 class_name EditeurDecor
 # ÉDITEUR DE DÉCOR (mode développeur, touche F2 ; seulement quand on lance le jeu depuis Godot).
-# Tu déplaces toi-même miroirs, statues, coqs, pots, cloches... avec la souris :
-#   - clic sur un objet = le PRENDRE, clic sur une case vide = le POSER (la salle se recharge tout de suite) ;
+# Tu déplaces toi-même miroirs, statues, coqs, pots, cloches... (donjons) ET arbres, buissons, tonneaux, clôtures, fleurs... (village) avec la souris :
+#   - clic sur un objet = le PRENDRE, clic sur une case vide = le POSER (l'écran se recharge tout de suite) ;
+#   - au village, les objets sont de plusieurs cases (un arbre = 3x3) : un cadre montre leur emprise, un aperçu suit la souris,
+#     vert = posable, rouge = refusé (déjà un objet, une porte, un habitant, ou ça boucherait un passage) ; les bâtiments ne se déplacent pas ici ;
 #   - clic droit ou Échap = annuler la prise ; Suppr (sur un objet survolé) = le supprimer ;
 #   - panneau de droite = ajouter un nouvel objet ; boutons du haut = annuler le dernier changement / revenir au plan d'origine.
 # Les changements sont écrits dans `res://ajustements_decor.json` (un plan par écran) et relus au chargement de chaque salle.
@@ -23,6 +25,18 @@ const OBJETS := {
 	"<": "sentinelle gauche", ">": "sentinelle droite", "r": "départ du reflet", "a": "dalle du reflet",
 }
 
+# Objets du VILLAGE (écrans extérieurs) : lettre -> nom. L'emprise (largeur x hauteur en cases) vient de Exterieur.OBJETS_G.
+# Les bâtiments (maisons, façades, stèles, girouette) ne sont pas dans la liste : leurs portes sont liées à des coordonnées.
+const OBJETS_VILLAGE := {
+	"A": "arbre vert", "a": "arbre roux", "P": "arbre fleuri", "b": "buisson", "B": "buisson à baies",
+	"f": "tournesol", "g": "fleur rouge", "w": "marguerite", "o": "tonneau", "x": "caisse", "n": "panneau",
+	"u": "souche", "r": "rocher", "j": "bannière", "W": "puits", "E": "étal", "e": "clôture", "z": "poteau",
+	"2": "étal de fruits", "3": "tonneau de pommes", "4": "caisse de légumes", "5": "panier d'œufs",
+	"6": "bûches", "7": "bac à fleurs", "%": "banc", "8": "jarres", "9": "échelle", "0": "panier de linge",
+	"c": "ronces", "y": "grosses ronces", "t": "mauvaises herbes", "v": "vieille brouette", "p": "panneau penché",
+	"s": "épouvantail", "m": "boîte aux lettres", "l": "banc de jardin", "i": "tas de bois", "k": "arrosoir", "d": "foin rond",
+}
+
 static var _cache = null              # contenu du json (vidé à chaque écriture)
 static var _histo: Array = []         # changements précédents (pour « Annuler ») : {scene, nom, avant}
 static var reouvrir := false          # vrai = l'éditeur se rouvre après le rechargement de la salle
@@ -31,6 +45,14 @@ var monde: Node2D
 var actif := false
 var _main := ""                       # lettre tenue à la souris ("" = rien)
 var _origine := Vector2i(-1, -1)      # case d'où l'objet a été pris (-1 = pris dans le panneau)
+var _prise := Vector2i.ZERO           # case saisie, relative au coin haut-gauche de l'objet (on le pose comme on l'a tenu)
+var _anciennes: Array = []            # cases que l'objet tenu occupait (elles redeviennent libres)
+var _ancien_solide := false
+var _reservees: Dictionary = {}       # cases occupées par un habitant, un animal, un coffre... (village)
+var _apercu: Sprite2D                 # image de l'objet tenu (village)
+var _derniere_case := Vector2i(-99, -99)
+var _derniere_raison := ""
+
 var _plan: Array = []                 # plan modifiable de la salle (liste de textes)
 var _salle: Ecran
 var _surcouche: Node2D
@@ -73,11 +95,12 @@ static func _ecrire(donnees: Dictionary) -> void:
 
 
 # Appelé par chaque écran quand il entre dans la scène : prend le plan ajusté s'il existe.
-static func surcharger(ecran: Ecran) -> void:
+# `revele` : l'écran est dans son état « révélé » (autre plan, ex. le Parvis une fois la forêt écartée) : clé « Nom#revele ».
+static func surcharger(ecran: Ecran, revele := false) -> void:
 	if ecran.owner == null or ecran.owner.scene_file_path == "":
 		return
 	var scene: Dictionary = _lire().get(ecran.owner.scene_file_path.get_file(), {})
-	var plan = scene.get(String(ecran.name), null)
+	var plan = scene.get(String(ecran.name) + ("#revele" if revele else ""), null)
 	if plan is Array and plan.size() == 14:
 		for ligne in plan:
 			if not (ligne is String) or ligne.length() != 25:
@@ -131,15 +154,16 @@ func _input(event: InputEvent) -> void:
 func _activer() -> void:
 	_salle = null
 	for e in monde.get_children():
-		if e is Room and e.grille == monde.salle_actuelle:
+		if (e is Room or e is Exterieur) and e.grille == monde.salle_actuelle:
 			_salle = e
 	if _salle == null:
-		Etat.annoncer("Éditeur de décor : seulement dans une salle de donjon.")
+		Etat.annoncer("Éditeur de décor : seulement dans une salle de donjon ou un écran du village (pas dans une maison).")
 		return
 	actif = true
 	monde.joueur.set_physics_process(false)
 	monde.joueur.velocity = Vector2.ZERO
 	_plan = Array(_salle.layout)
+	_reservees = _cases_reservees() if _est_village() else {}
 	_creer_interface()
 	_rafraichir()
 
@@ -165,6 +189,11 @@ func _creer_interface() -> void:
 	_cadre = ColorRect.new()
 	_cadre.size = Vector2(TUILE, TUILE)
 	_surcouche.add_child(_cadre)
+	_apercu = Sprite2D.new()
+	_apercu.centered = false
+	_apercu.modulate = Color(1, 1, 1, 0.75)
+	_apercu.visible = false
+	_surcouche.add_child(_apercu)
 	_fantome = Label.new()
 	_fantome.add_theme_font_size_override("font_size", 8)
 	_fantome.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
@@ -200,9 +229,9 @@ func _creer_interface() -> void:
 	_ui.add_child(defil)
 	var liste := VBoxContainer.new()
 	defil.add_child(liste)
-	for lettre in OBJETS:
+	for lettre in _liste_objets():
 		var bouton := Button.new()
-		bouton.text = "%s  %s" % [lettre, OBJETS[lettre]]
+		bouton.text = "%s  %s" % [lettre, _liste_objets()[lettre]]
 		bouton.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		bouton.add_theme_font_size_override("font_size", 7)
 		bouton.focus_mode = Control.FOCUS_NONE
@@ -219,7 +248,19 @@ func _rafraichir() -> void:
 	for y in _plan.size():
 		for x in _plan[y].length():
 			var c: String = _plan[y][x]
-			if OBJETS.has(c):
+			if _est_village() and Exterieur.OBJETS_G.has(c):   # cadre de l'emprise : doré = déplaçable, gris = bâtiment (fixe)
+				var e: Vector2i = Exterieur.OBJETS_G[c][1]
+				if e.x * e.y > 1 or not OBJETS_VILLAGE.has(c):
+					var cadre := ReferenceRect.new()
+					cadre.editor_only = false
+					cadre.border_width = 1.0
+					cadre.border_color = Color(1, 0.85, 0.2, 0.9) if OBJETS_VILLAGE.has(c) else Color(0.6, 0.6, 0.6, 0.5)
+					cadre.position = Vector2(x * TUILE, y * TUILE)
+					cadre.size = Vector2(e.x * TUILE, e.y * TUILE)
+					cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					_surcouche.add_child(cadre)
+					_etiquettes.append(cadre)
+			if _liste_objets().has(c):
 				var l := Label.new()
 				l.text = c
 				l.position = Vector2(x * TUILE + 3, y * TUILE - 1)
@@ -234,9 +275,9 @@ func _rafraichir() -> void:
 
 func _texte_info() -> void:
 	if _main == "":
-		_info.text = "%s : clic = prendre, Suppr = supprimer" % _salle.name
+		_info.text = "%s : clic = prendre, Suppr = supprimer" % _nom_plan()
 	else:
-		_info.text = "« %s » : clic = poser, clic droit = annuler" % OBJETS.get(_main, _main)
+		_info.text = "« %s » : clic = poser, clic droit = annuler" % _liste_objets().get(_main, _main)
 
 
 func _process(_delta: float) -> void:
@@ -244,18 +285,32 @@ func _process(_delta: float) -> void:
 		return
 	var survol := _case_souris()
 	_cadre.visible = _dans_plan(survol)
-	_cadre.position = Vector2(survol.x * TUILE, survol.y * TUILE)
 	if _main == "":
-		_cadre.color = Color(1, 0.9, 0.2, 0.3) if OBJETS.has(_lettre(survol)) else Color(1, 1, 1, 0.08)
+		_apercu.visible = false
+		var coin := _coin_en(survol)
+		if coin.x >= 0:   # tout l'objet survolé s'éclaire
+			var e := _emprise_de(_lettre(coin))
+			_cadre.position = Vector2(coin.x * TUILE, coin.y * TUILE)
+			_cadre.size = Vector2(e.x * TUILE, e.y * TUILE)
+			_cadre.color = Color(1, 0.9, 0.2, 0.3) if _liste_objets().has(_lettre(coin)) else Color(0.7, 0.7, 0.7, 0.25)
+		else:
+			_cadre.position = Vector2(survol.x * TUILE, survol.y * TUILE)
+			_cadre.size = Vector2(TUILE, TUILE)
+			_cadre.color = Color(1, 1, 1, 0.08)
+		_fantome.visible = false
 	else:
-		_cadre.color = Color(0.2, 1, 0.3, 0.4) if _lettre(survol) == "." else Color(1, 0.2, 0.2, 0.4)
-	if _main != "":
-		var c := survol
+		var coin := survol - _prise
+		var e := _emprise_de(_main)
+		_cadre.position = Vector2(coin.x * TUILE, coin.y * TUILE)
+		_cadre.size = Vector2(e.x * TUILE, e.y * TUILE)
+		if coin != _derniere_case:   # le calcul de refus (passages...) n'est refait que quand on change de case
+			_derniere_case = coin
+			_derniere_raison = _refus(coin)
+		_cadre.color = Color(0.2, 1, 0.3, 0.35) if _derniere_raison == "" else Color(1, 0.2, 0.2, 0.4)
 		_fantome.visible = true
 		_fantome.text = _main
-		_fantome.position = Vector2(c.x * TUILE + 3, c.y * TUILE - 1)
-	else:
-		_fantome.visible = false
+		_fantome.position = Vector2(coin.x * TUILE + 3, coin.y * TUILE - 1)
+		_montrer_apercu(coin)
 
 
 func _case_souris() -> Vector2i:
@@ -276,45 +331,235 @@ func _poser_lettre(c: Vector2i, lettre: String) -> void:
 	_plan[c.y] = ligne.substr(0, c.x) + lettre + ligne.substr(c.x + 1)
 
 
+func _est_village() -> bool:
+	return _salle is Exterieur
+
+
+func _liste_objets() -> Dictionary:
+	return OBJETS_VILLAGE if _est_village() else OBJETS
+
+
+# Nom du plan dans le fichier : « Parvis » ou, une fois la forêt écartée, « Parvis#revele ».
+func _nom_plan() -> String:
+	return String(_salle.name) + ("#revele" if _salle.revele_actif else "")
+
+
+# Largeur x hauteur (en cases) d'un objet : 1x1 dans les donjons, celle de Exterieur.OBJETS_G au village.
+func _emprise_de(lettre: String) -> Vector2i:
+	if _est_village() and Exterieur.OBJETS_G.has(lettre):
+		return Exterieur.OBJETS_G[lettre][1]
+	return Vector2i.ONE
+
+
+func _cases_de(coin: Vector2i, lettre: String) -> Array:
+	var cases: Array = []
+	var e := _emprise_de(lettre)
+	for dx in e.x:
+		for dy in e.y:
+			cases.append(coin + Vector2i(dx, dy))
+	return cases
+
+
+# Le coin haut-gauche de l'objet dont l'emprise contient la case `c` ((-1,-1) = aucun). Au village, le dernier trouvé gagne (il est dessiné au-dessus).
+func _coin_en(c: Vector2i) -> Vector2i:
+	if not _dans_plan(c):
+		return Vector2i(-1, -1)
+	if not _est_village():
+		return c if OBJETS.has(_lettre(c)) else Vector2i(-1, -1)
+	var trouve := Vector2i(-1, -1)
+	for y in range(0, c.y + 1):
+		for x in range(0, c.x + 1):
+			var l: String = _plan[y][x]
+			if Exterieur.OBJETS_G.has(l):
+				var e: Vector2i = Exterieur.OBJETS_G[l][1]
+				if c.x < x + e.x and c.y < y + e.y:
+					trouve = Vector2i(x, y)
+	return trouve
+
+
 func _clic(c: Vector2i) -> void:
 	if not _dans_plan(c):
 		return
-	var l := _lettre(c)
 	if _main == "":
-		if OBJETS.has(l):
-			_main = l
-			_origine = c
-			_poser_lettre(c, ".")
+		var coin := _coin_en(c)
+		if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
+			_main = _lettre(coin)
+			_origine = coin
+			_prise = c - coin
+			_anciennes = _cases_de(coin, _main)
+			_ancien_solide = _est_village() and Exterieur.OBJETS_G[_main][2]
+			_derniere_case = Vector2i(-99, -99)
+			_poser_lettre(coin, ".")
+			_montrer_original(false)
 			_rafraichir()
-		elif l != ".":
-			Etat.annoncer("Cet élément (mur, porte, tapis...) ne se déplace pas ici.")
+		elif coin.x >= 0:
+			Etat.annoncer("Un bâtiment ne se déplace pas ici : demande à Claude.")
+		elif _lettre(c) != ".":
+			Etat.annoncer("Cet élément (mur, porte, chemin, eau...) ne se déplace pas ici.")
 	else:
-		if l == ".":
-			_poser_lettre(c, _main)
+		var coin := c - _prise
+		var raison := _refus(coin)
+		if raison == "":
+			_poser_lettre(coin, _main)
 			_main = ""
 			_enregistrer_et_recharger()
 		else:
-			Etat.annoncer("Case occupée : choisis une case vide.")
+			Etat.annoncer(raison)
+
+
+# Pourquoi l'objet tenu ne peut pas être posé avec son coin en `coin` ("" = c'est permis).
+func _refus(coin: Vector2i) -> String:
+	if not _est_village():
+		return "" if _lettre(coin) == "." else "Case occupée : choisis une case vide."
+	var e := _salle as Exterieur
+	for c in _cases_de(coin, _main):
+		if not _dans_plan(c):
+			return "Ça dépasse de l'écran."
+		if _lettre(c) != ".":
+			return "Case occupée : choisis une case vide."
+		if not _anciennes.has(c) and (e._solides.has(c) or e._couvertes.has(c)):
+			return "Il y a déjà un objet ici (arbre, clôture, relief...)."
+		if _reservees.has(c):
+			return "Un habitant, un animal ou un coffre se trouve ici."
+		if e._cases_portes.has(c):
+			return "Ne bouche pas une porte."
+	if _coupe_un_passage(coin):
+		return "Ça boucherait un passage (sortie, porte, habitant ou coffre)."
+	return ""
+
+
+# Au village : poser un objet solide ne doit ni fermer une sortie ni couper l'écran en deux (sorties, portes, habitants, coffres).
+func _coupe_un_passage(coin: Vector2i) -> bool:
+	if not Exterieur.OBJETS_G[_main][2]:
+		return false
+	var e := _salle as Exterieur
+	var avant: Dictionary = e._solides
+	var apres: Dictionary = e._solides.duplicate()
+	if _ancien_solide:
+		for c in _anciennes:
+			apres.erase(c)
+	for c in _cases_de(coin, _main):
+		apres[c] = true
+	var points := _points_cles()
+	var a := _composantes(avant, points)
+	var b := _composantes(apres, points)
+	return b[0] > a[0] or b[1] < a[1]
+
+
+# Les cases qui doivent rester atteignables : bord de l'écran (sorties), portes, habitants, coffres, rochers-passages.
+func _points_cles() -> Array:
+	var points: Array = []
+	for x in _plan[0].length():
+		points.append(Vector2i(x, 0))
+		points.append(Vector2i(x, _plan.size() - 1))
+	for y in _plan.size():
+		points.append(Vector2i(0, y))
+		points.append(Vector2i(_plan[0].length() - 1, y))
+	for c in (_salle as Exterieur)._cases_portes:
+		points.append(c)
+	for c in _reservees:
+		points.append(c)
+	return points
+
+
+# [nombre de zones séparées, nombre de points clés libres] : la marche est possible sur toute case qui n'est pas solide.
+func _composantes(solides: Dictionary, points: Array) -> Array:
+	var vus := {}
+	var zones := 0
+	var libres := 0
+	for p in points:
+		if solides.has(p) or not _dans_plan(p):
+			continue
+		libres += 1
+		if vus.has(p):
+			continue
+		zones += 1
+		var pile: Array = [p]
+		vus[p] = true
+		while not pile.is_empty():
+			var c: Vector2i = pile.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var n: Vector2i = c + d
+				if _dans_plan(n) and not vus.has(n) and not solides.has(n):
+					vus[n] = true
+					pile.append(n)
+	return [zones, libres]
+
+
+# Cases occupées par ce qui n'est pas dans le plan : habitants, animaux, pots, coffres, trouvailles, monstres...
+func _cases_reservees() -> Dictionary:
+	var r := {}
+	var e := _salle as Exterieur
+	_reserver(r, e.pnjs, 1, 2, "|")
+	_reserver(r, e.animaux, 1, 2)
+	_reserver(r, e.pots_village, 0, 1)
+	_reserver(r, e.coffres, 0, 1, "|")
+	_reserver(r, e.secrets, 0, 1, "|")
+	_reserver(r, e.secrets, 2, 3, "|")
+	_reserver(r, e.trouvailles, 0, 1, "|")
+	_reserver(r, e.ennemis, 1, 2)
+	return r
+
+
+func _reserver(r: Dictionary, lignes: PackedStringArray, ix: int, iy: int, coupe := "") -> void:
+	for ligne in lignes:
+		var texte: String = ligne.split(coupe)[0] if coupe != "" else ligne
+		var m := texte.split(" ", false)
+		if m.size() > maxi(ix, iy) and m[ix].is_valid_int() and m[iy].is_valid_int() and int(m[ix]) >= 0:
+			r[Vector2i(int(m[ix]), int(m[iy]))] = true
+
+
+# Au village, l'objet saisi disparaît de sa place d'origine tant qu'on le tient (et revient si on annule).
+func _montrer_original(visible: bool) -> void:
+	if _est_village() and _origine.x >= 0:
+		var image = (_salle as Exterieur)._objets.get(_origine, null)
+		if image != null and is_instance_valid(image):
+			image.visible = visible
+
+
+# L'image de l'objet tenu, posée comme le jeu la poserait (centrée sur l'emprise, alignée en bas).
+func _montrer_apercu(coin: Vector2i) -> void:
+	if not _est_village() or not Exterieur.OBJETS_G.has(_main):
+		_apercu.visible = false
+		return
+	var def: Array = Exterieur.OBJETS_G[_main]
+	var tex: Texture2D = _salle._image(def[0])
+	if tex == null:
+		_apercu.visible = false
+		return
+	var e: Vector2i = def[1]
+	_apercu.texture = tex
+	var taille := Vector2(tex.get_size())
+	_apercu.position = (Vector2((coin.x + e.x / 2.0) * TUILE, (coin.y + e.y) * TUILE) - Vector2(taille.x / 2.0, taille.y)).round()
+	_apercu.visible = true
 
 
 func _prendre_du_panneau(lettre: String) -> void:
 	_annuler_prise()
 	_main = lettre
 	_origine = Vector2i(-1, -1)
+	_prise = Vector2i.ZERO
+	_anciennes = []
+	_ancien_solide = false
+	_derniere_case = Vector2i(-99, -99)
 	_texte_info()
 
 
 func _annuler_prise() -> void:
 	if _main != "" and _origine.x >= 0:
 		_poser_lettre(_origine, _main)   # l'objet repart d'où il venait
+	_montrer_original(true)
 	_main = ""
+	_anciennes = []
 	if actif:
+		_apercu.visible = false
 		_rafraichir()
 
 
 func _supprimer(c: Vector2i) -> void:
-	if _dans_plan(c) and OBJETS.has(_lettre(c)):
-		_poser_lettre(c, ".")
+	var coin := _coin_en(c)
+	if coin.x >= 0 and _liste_objets().has(_lettre(coin)):
+		_poser_lettre(coin, ".")
 		_enregistrer_et_recharger()
 
 
@@ -327,8 +572,8 @@ func _cle_scene() -> String:
 func _enregistrer_et_recharger() -> void:
 	var donnees := _lire().duplicate(true)
 	var scene: Dictionary = donnees.get(_cle_scene(), {})
-	_histo.append({"scene": _cle_scene(), "nom": String(_salle.name), "avant": scene.get(String(_salle.name), null)})
-	scene[String(_salle.name)] = _plan.duplicate()
+	_histo.append({"scene": _cle_scene(), "nom": _nom_plan(), "avant": scene.get(_nom_plan(), null)})
+	scene[_nom_plan()] = _plan.duplicate()
 	donnees[_cle_scene()] = scene
 	_ecrire(donnees)
 	_recharger()
@@ -343,7 +588,7 @@ func _annuler_dernier() -> void:
 
 
 func _plan_origine() -> void:
-	_restaurer(_cle_scene(), String(_salle.name), null)   # null = on enlève l'ajustement : la salle reprend le plan de la scène
+	_restaurer(_cle_scene(), _nom_plan(), null)   # null = on enlève l'ajustement : la salle reprend le plan de la scène
 
 
 func _restaurer(cle_scene: String, nom: String, plan) -> void:

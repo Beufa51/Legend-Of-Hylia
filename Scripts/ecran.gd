@@ -32,6 +32,7 @@ var interieur := false             # vrai dans une maison (pas de vent ni de feu
 # (ex. le parvis : la forêt s'est écartée et le corps du coq est apparu, voir world.gd::_ceremonie_stele).
 @export var drapeau_revele := ""
 @export var layout_revele: PackedStringArray
+var revele_actif := false                  # vrai une fois l'écran passé à son plan « révélé » (voir _appliquer_revelation)
 @export var teinte_revele := Color.WHITE   # teinte de l'écran une fois révélé (ex. le Parvis au crépuscule, comme l'image du château)
 @export var passages_revele: PackedStringArray
 @export var pnjs_revele: PackedStringArray   # habitants de l'écran une fois le drapeau levé (vide = plus personne : ex. le garde qui s'écarte)
@@ -49,6 +50,8 @@ func _enter_tree() -> void:
 func _appliquer_revelation() -> void:
 	if drapeau_revele != "" and Etat.est(drapeau_revele) and not layout_revele.is_empty():
 		layout = layout_revele
+		revele_actif = true
+		EditeurDecor.surcharger(self, true)   # plan « révélé » ajusté par l'éditeur de décor (F2), s'il existe
 		passages = passages_revele
 		pnjs = pnjs_revele
 		teinte = teinte_revele
