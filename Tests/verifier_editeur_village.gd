@@ -81,9 +81,64 @@ func _ready() -> void:
 	for y in 14:
 		solides[Vector2i(12, y)] = true
 	var points := editeur._points_cles()
-	var libre: Array = editeur._composantes({}, points)
-	var coupe: Array = editeur._composantes(solides, points)
-	_verifier(coupe[0] > libre[0], "le test de passage voit qu'un mur sépare l'écran en deux (%d -> %d zones)" % [libre[0], coupe[0]])
+	var libre: int = editeur._zones({}, points)
+	var coupe: int = editeur._zones(solides, points)
+	_verifier(coupe > libre, "le test de passage voit qu'un mur sépare l'écran en deux (%d -> %d zones)" % [libre, coupe])
+	editeur._desactiver()
+
+	# une sortie ne peut pas être entièrement bouchée, mais un arbre au bord (hors sortie) est permis
+	monde._teleporter(verger)
+	editeur._activer()
+	var sorties: Array = editeur._sorties(verger._solides)
+	_verifier(sorties.size() > 0, "le Verger a des sorties (%d)" % sorties.size())
+	editeur._main = "A"
+	editeur._anciennes = []
+	editeur._ancien_solide = false
+	editeur._origine = Vector2i(-1, -1)
+	var bouchee := false
+	for sortie in sorties:
+		if sortie.size() <= 3 and sortie[0].y == 0:
+			editeur._main = "A"
+			bouchee = editeur._coupe_un_passage(sortie[0])
+	_verifier(bouchee, "boucher toute une sortie est refusé")
+	# chemin : un buisson peut se poser sur un chemin qui ne bloque rien d'essentiel, et le chemin reste dessous
+	editeur._main = "b"
+	var sur_chemin := Vector2i(-1, -1)
+	for y in range(3, 11):
+		for x in range(3, 22):
+			var c := Vector2i(x, y)
+			if sur_chemin.x < 0 and editeur._lettre(c) == ":" and editeur._refus(c) == "":
+				sur_chemin = c
+	_verifier(sur_chemin.x >= 0, "un objet peut se poser sur un chemin libre (%s)" % str(sur_chemin))
+	if sur_chemin.x >= 0:
+		verger.sol_dessous[sur_chemin] = ":"
+		_verifier(verger._est_chemin(sur_chemin.x, sur_chemin.y), "le chemin reste sous l'objet (sol_dessous)")
+		verger.sol_dessous.erase(sur_chemin)
+	editeur._main = ""
+
+	# herbes à couper : ajouter, retirer, enregistrer
+	var vide := Vector2i(-1, -1)
+	for y in range(10, 2, -1):   # (de l'autre côté du plan que le buisson posé plus bas)
+		for x in range(21, 2, -1):
+			var c := Vector2i(x, y)
+			if vide.x < 0 and verger.peut_herbe(c) and not verger.a_herbe(c):
+				vide = c
+	_verifier(vide.x >= 0, "une case d'herbe nue existe (%s)" % str(vide))
+	if vide.x >= 0:
+		_verifier(verger.ajouter_herbe(vide) and verger.a_herbe(vide), "ajouter une touffe")
+		_verifier(not verger.ajouter_herbe(vide), "pas deux touffes sur la même case")
+		editeur._ecrire_herbes()
+		var enreg = EditeurDecor._lire().get("village.tscn#herbes", {}).get("Verger", {})
+		_verifier(enreg.get("plus", []).size() == 1, "l'ajout est écrit dans le fichier")
+		_verifier(verger.retirer_herbe(vide) and not verger.a_herbe(vide), "retirer une touffe")
+		editeur._ecrire_herbes()
+		_verifier(EditeurDecor._lire().get("village.tscn#herbes", {}).get("Verger", {}).get("plus", []).is_empty(), "le retrait annule l'ajout")
+		verger.ajouter_herbe(vide)
+	var touffe := Vector2i(-1, -1)
+	for c in verger._places_herbes:
+		if touffe.x < 0 and c != vide and verger.a_herbe(c):
+			touffe = c
+	var herbe_cas := vide
 	editeur._desactiver()
 
 	# un plan ajusté est repris au chargement (état normal) ...
@@ -108,7 +163,10 @@ func _ready() -> void:
 	if cle_rev.x >= 0:
 		ligne = nouveau_rev[cle_rev.y]
 		nouveau_rev[cle_rev.y] = ligne.substr(0, cle_rev.x) + "b" + ligne.substr(cle_rev.x + 1)
-	EditeurDecor._ecrire({"village.tscn": {"Verger": nouveau, "Parvis#revele": nouveau_rev}})
+	var herbes_json := {"Verger": {"plus": [[herbe_cas.x, herbe_cas.y]], "moins": []}}
+	if touffe.x >= 0:
+		herbes_json["Verger"]["moins"] = [[touffe.x, touffe.y]]
+	EditeurDecor._ecrire({"village.tscn": {"Verger": nouveau, "Parvis#revele": nouveau_rev}, "village.tscn#herbes": herbes_json})
 	monde.queue_free()
 	await get_tree().process_frame
 	Etat.noter("corps_revele")
@@ -117,6 +175,10 @@ func _ready() -> void:
 	await get_tree().create_timer(0.5).timeout
 	var verger2 := _ecran(monde2, "Verger")
 	_verifier(verger2.layout[libre_case.y][libre_case.x] == "b", "plan ajusté du village repris au chargement")
+	if herbe_cas.x >= 0:
+		_verifier(verger2.a_herbe(herbe_cas), "une touffe ajoutée à la main est reprise au chargement")
+	if touffe.x >= 0:
+		_verifier(not verger2.a_herbe(touffe), "une touffe retirée à la main n'est pas replantée")
 	var parvis2 := _ecran(monde2, "Parvis")
 	_verifier(parvis2.revele_actif, "le Parvis est révélé (drapeau levé)")
 	if cle_rev.x >= 0:

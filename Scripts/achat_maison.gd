@@ -3,7 +3,7 @@ class_name AchatMaison
 # L'ACHAT DE LA PROPRIÉTÉ (un terrain avec une grande maison et un jardin, au SUD de chez Maman). Le vendeur (un habitant de la place du village, devant la boutique, ligne se terminant par « | maison »)
 # annonce 4000 rubis tant que des GOBELINS squattent le terrain.
 # Une fois le terrain nettoyé (drapeau « terrain_nettoye », voir ennemi.gd), le prix tombe à Decors.PRIX_MAISON : il propose de vendre.
-# Acheter = drapeau « maison_achetee » : la porte de la maison s'ouvre, le jardin est à nous, Rosine vend meubles et graines.
+# Acheter = drapeau « maison_achetee » : la porte de la maison s'ouvre, le jardin est à nous, Romane et Valentine vendent meubles et graines.
 
 const SON_ACHAT := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
 
@@ -42,4 +42,4 @@ func _sur_choix(index: int) -> void:
 	add_child(son)
 	if son.stream != null:
 		son.play()
-	Etat.annoncer("Le terrain est à toi ! Va voir ta maison, et passe chez Rosine : meubles et graines t'attendent.")
+	Etat.annoncer("Le terrain est à toi ! Va voir ta maison, et passe Chez Romane et Valentine : meubles et graines t'attendent.")

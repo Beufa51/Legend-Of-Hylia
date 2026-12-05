@@ -223,7 +223,7 @@ pnjs_ouest = [
     "[odette1_fait] Merci pour les navets ! Maintenant, il me faudrait DEUX TOURNESOLS pour mon huile. >> odette2 ## "
     "[odette1&a_navet_3] Trois navets tout frais ! Ma soupe sera délicieuse. // Tiens : des rubis, et des graines de marguerite pour égayer ton jardin ! >> odette1_fait,prend:navet:3,rubis:30,graine:marguerite:2 ## "
     "[odette1] Il me faut TROIS NAVETS pour ma soupe. Ils sont dans ton sac, après la récolte. ## "
-    "Je suis Odette, la cuisinière du village. Dis-moi, tu as bien un jardin, au bout du sentier ? // Rapporte-moi TROIS NAVETS : ma soupe te les paiera bien ! (Rosine vend des graines.) >> odette1",
+    "Je suis Odette, la cuisinière du village. Dis-moi, tu as bien un jardin, au bout du sentier ? // Rapporte-moi TROIS NAVETS : ma soupe te les paiera bien ! (Romane et Valentine vendent des graines.) >> odette1",
 ]
 animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 
@@ -475,17 +475,19 @@ MEUBLES_MAISON = [('Z', 21, 9)]
 int_maison = interieur_cosy(12, MEUBLES_MAISON)
 VITALES_MAISON = ["12 11", "20 9", "20 10"]   # porte (en 1er), accès à la malle
 
-# LA BOUTIQUE DE ROSINE (intérieur visitable, dans la maison de gauche de la place) : étagères, tables, tonneaux ; Rosine au centre.
+# LA BOUTIQUE DE ROMANE ET VALENTINE (intérieur visitable, dans la maison de gauche de la place) : étagères, tables, tonneaux ; les soeurs Romane et Valentine au centre.
 MEUBLES_BOUTIQUE = [('a', 5, 5), ('b', 9, 5), ('b', 14, 5), ('a', 17, 5), ('s', 4, 6), ('s', 21, 6), ('d', 5, 8), ('f', 4, 10), ('i', 8, 9), ('j', 8, 10), ('c', 15, 8), ('h', 16, 10), ('g', 19, 10), ('e', 6, 10), ('r', 10, 9), ('n', 19, 7)]
 int_boutique = interieur(12, MEUBLES_BOUTIQUE, ['w', 'y', 'x', 'v', 'x', 'z', 'x', 'y', 'w'], gauche=3, droite=22, bas=12)
-pnjs_int_boutique = ["Villager 12 7 bas | Marchande Rosine | [!maison_achetee] Bienvenue dans ma boutique ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue dans ma boutique ! Meubles, tapis, graines, tout se paie en rubis. // Coupe les herbes hautes, casse les pots : tu en trouveras partout. Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique"]
+pnjs_int_boutique = [
+    "Romane 10 7 bas | Romane | [!maison_achetee] Bienvenue Chez Romane et Valentine ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue Chez Romane et Valentine : décorations pour la maison ! // Meubles, tapis, graines, tout se paie en rubis. Coupe les herbes hautes, casse les pots : tu en trouveras partout. // Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique",
+    "Valentine 14 7 bas | Valentine | [!maison_achetee] Coucou ! Ici, c'est la boutique de ma soeur Romane et moi. // Reviens quand tu auras une maison à décorer : on a de quoi la rendre douillette ! ## Oh, un client ! Regarde les papiers peints, ils viennent d'arriver ! // Et si tu cultives un potager, nous rachetons tes légumes. | boutique"]
 pnjs_int_heros = ["Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Mon fils, garde du royaume ! // Ton père va être si fier de toi. Je lui écris tout de suite ! Viens, le repas de fête est prêt ! ## [fragment_gauche] Mon fils, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // Ton père a commencé comme ça, lui aussi. // Et regarde dans le coffre : ton vieux masque, celui qu'il t'avait offert quand c'était la mode ! Tu ne le quittais plus... Tu l'as porté des mois. Je l'ai gardé pour toi."]
 int_caserne = interieur(12, [('G', 5, 5), ('G', 8, 5), ('G', 11, 5), ('H', 15, 5), ('J', 16, 7), ('F', 5, 9), ('M', 8, 9), ('D', 20, 8), ('K', 19, 10)],
                         ['w', 'z', 'x', 'w', 'x', 'z', 'x', 'w', 'x'], gauche=3, droite=22, bas=12)
 pnjs_int_caserne = ["Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces."]
 
 FERMEE = "La porte est fermée à clé."
-ferme_place = ["5 6 InterieurBoutique 12 11", "20 6 ! " + FERMEE]   # la maison de gauche est la BOUTIQUE de Rosine
+ferme_place = ["5 6 InterieurBoutique 12 11", "20 6 ! " + FERMEE]   # la maison de gauche est la BOUTIQUE de Romane et Valentine
 ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 11"]   # la maison rouge est le STAND DE TIR
 
 # STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `&` (rangée du fond)
@@ -715,7 +717,7 @@ interieurs = [
     ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"],
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
     ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'style': 'cosy', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
-        'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Rosine vend de quoi la rendre douillette !"}),
+        'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Romane et Valentine vendent de quoi la rendre douillette !"}),
     ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"]}),
     ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir'}),
     ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 18 7"], 'style': 'caserne'}),

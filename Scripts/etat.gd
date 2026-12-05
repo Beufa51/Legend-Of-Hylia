@@ -25,7 +25,7 @@ const FICHIER_MANUEL := "user://sauvegarde_manuelle.json"      # sauvegarde choi
 
 var drapeaux := {}
 var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) : sert à acheter des décors pour la maison
-var recoltes := {}                  # légumes récoltés au jardin (le SAC) : { "navet": 4, ... } ; on les vend chez Rosine ou on les livre (commandes)
+var recoltes := {}                  # légumes récoltés au jardin (le SAC) : { "navet": 4, ... } ; on les vend chez Romane et Valentine ou on les livre (commandes)
 var graines := {}                    # graines possédées : { "navet": 3, ... } (jardin de la propriété, voir jardin.gd)
 var jardin := {}                     # parcelles du jardin : { "x,y": { "etat": "labouree" | "plantee", "graine": "navet", "t": temps unix } }
 var peinture := {"murs": 0, "sol": 0}   # papier peint (indice dans Decors.PAPIERS) et sol (indice dans Decors.COULEURS_SOL) choisis pour la maison achetée
