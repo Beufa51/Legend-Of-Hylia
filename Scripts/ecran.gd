@@ -45,6 +45,7 @@ static var _cache := {}
 var sol_dessous := {}    # case -> ":" ou ";" : chemin / pavé qui reste sous un objet posé là (l'objet ne l'efface plus)
 var herbes_plus := {}    # cases où l'on a AJOUTÉ une touffe d'herbe à couper
 var herbes_moins := {}   # cases où l'on a RETIRÉ une touffe
+var deco_moins := {}     # cases où l'on a RETIRÉ un petit décor du sol (brindille, pierre plate, fleur fantaisie...)
 
 # Éditeur de décor (F2) : si le développeur a déplacé des objets dans cet écran, on prend son plan (ajustements_decor.json).
 func _enter_tree() -> void:
