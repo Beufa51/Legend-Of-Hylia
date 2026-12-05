@@ -108,7 +108,7 @@ const OBJETS_G := {
 	"X": ["v_pierre_d_vide", Vector2i(3, 1), true, 0.0],           # pierre de l'aile droite
 }
 # Colonne de la porte de chaque maison (0 à 3, depuis la gauche) : sert à placer les `passages` (voir generer_village.py)
-const PORTES_MAISONS := {"M": 2, "N": 2, "T": 2, "R": 2, "S": 2, "K": 2, "L": 2, "U": 3}
+const PORTES_MAISONS := {"M": 2, "N": 2, "T": 2, "R": 2, "S": 3, "K": 3, "L": 2, "U": 3}
 # Centre de la fenêtre d'une pierre-stèle, depuis le coin haut-gauche de son emprise 3x1 (en pixels) : là où vole le symbole
 const NICHE_STELE := Vector2(24, 0)
 # Stèles : lettre -> [côté, image une fois le symbole déposé]

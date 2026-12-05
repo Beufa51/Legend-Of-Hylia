@@ -10,35 +10,57 @@ HD = "Assets/HD/"
 MAISONS = {"orange": (8, 2), "bleue": (5, 2), "rouge": (5, 2), "chaume": (5, 2), "caserne": (8, 3), "pierre": (8, 3), "bois": (6, 2)}
 
 
-def deplacer_banniere(a, dx=-76):
-    """La bannière de gauche pendait devant l'ouverture noire : on la décale sur le mur de gauche. Le mur laissé vide est reconstitué :
-    en haut par un morceau de mur propre pris à droite, en bas par l'anneau de pierre de l'arche (symétrique autour de la porte)."""
+def _retirer_banniere(a, x0, x1, source_haut, miroir_bas):
+    """Retire une bannière (corps rouge + tringle) de la zone x0..x1 : renvoie (image sans bannière, pixels de la bannière {(y, x): rgba}).
+    Le mur laissé vide : en haut (y < 164) un morceau de mur propre pris à `x + source_haut`, en bas l'anneau de pierre en miroir
+    (si miroir_bas) autour de l'axe de la porte, sinon le même morceau de mur."""
     h, w = a.shape[:2]
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     rouge = ((r > g + 90) & (g < 90)) | ((r > 200) & (g > 120) & (b < 90))
     zone = np.zeros((h, w), bool)
-    zone[124:222, 84:150] = True
+    zone[124:222, x0:x1] = True
     corps = ndimage.binary_dilation(rouge & zone, iterations=2) & zone
     tige = np.zeros((h, w), bool)
     sel = (abs(r - g) < 45) & (abs(g - b) < 45) & (r > 70) & (r < 252)
-    tige[124:144, 84:150] = sel[124:144, 84:150]
+    tige[124:144, x0:x1] = sel[124:144, x0:x1]
     masque = (corps | ndimage.binary_dilation(tige, iterations=1)) & (a[..., 3] > 0)
-    # contour sombre de la bannière : on l'ajoute (pixels foncés voisins du corps rouge)
     masque |= ndimage.binary_dilation(masque, iterations=2) & zone & (r < 120) & (g < 80)
     sortie = a.copy()
-    cx = 142.5
-    zone_restau = ndimage.binary_dilation(masque, iterations=2) & zone
-    ys, xs = np.nonzero(zone_restau)
+    ys, xs = np.nonzero(ndimage.binary_dilation(masque, iterations=2) & zone)
     for y, x in zip(ys, xs):
-        if y >= 164:
-            sortie[y, x] = a[y, int(round(2 * cx - x))]
+        if y >= 164 and miroir_bas:
+            sortie[y, x] = a[y, int(round(285 - x))]
         else:
-            sortie[y, x] = a[y, x + 230]
+            sortie[y, x] = a[y, x + source_haut]
     ys, xs = np.nonzero(masque)
-    for y, x in zip(ys, xs):
-        if 0 <= x + dx < w:
-            sortie[y, x + dx] = a[y, x]
-    return sortie
+    return sortie, {(y, x): a[y, x].copy() for y, x in zip(ys, xs)}
+
+
+def recentrer_caserne(a):
+    """Dans l'image d'origine l'arche de la grande porte est décalée à gauche de l'axe de la façade. On la remet AU MILIEU (axe x = 195)
+    avec une bannière de chaque côté : bannières retirées, arche déplacée de +53 px (le mur laissé vide est refait avec un morceau de mur
+    propre pris à droite), bannières reposées symétriquement."""
+    h, w = a.shape[:2]
+    a, gauche = _retirer_banniere(a, 84, 150, 230, True)
+    a, droite = _retirer_banniere(a, 244, 300, 60, False)
+    bloc = a[160:h, 58:228].copy()
+    for y in range(160, h):
+        for x in range(58, 111):
+            a[y, x] = a[y, x + 242]
+    a[160:h, 111:281] = bloc
+    for pixels, dx in ((gauche, -50), (droite, 54)):
+        for (y, x), v in pixels.items():
+            a[y, x + dx] = v
+    return a
+
+
+def porte_deja_centree(a):
+    """Vrai si l'arche est déjà à l'axe (pas de bois de porte à x = 142, mais à x = 195)."""
+    h = a.shape[0]
+    def bois(x):
+        r, g, b = a[h - 40, x, :3]
+        return r > g + 12 and r > b + 30 and r < 215
+    return bois(195) and not bois(142)
 
 
 def grande_porte(nom):
@@ -46,8 +68,10 @@ def grande_porte(nom):
     p = HD + "v_maison_%s.png" % nom
     sortie = HD + "v_maison_%s_noire.png" % nom
     a = np.array(Image.open(p).convert("RGBA")).astype(int)
-    cx, rx, ry, ressaut, bas = 142.5, 60.0, 22.0, 206, 272
-    a = deplacer_banniere(a)
+    if not porte_deja_centree(a):
+        a = recentrer_caserne(a)
+        Image.fromarray(a.astype(np.uint8), "RGBA").save(p)   # la version à porte de bois est aussi recentrée
+    cx, rx, ry, ressaut, bas = 195.5, 60.0, 22.0, 206, 272
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
     h = a.shape[0]
     for y in range(184, min(bas, h - 1) + 1):

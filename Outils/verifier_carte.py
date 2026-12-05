@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import generer_village as gv
 
 W, H = gv.W, gv.H
-PORTES = {'M': 2, 'N': 2, 'T': 2, 'R': 2, 'S': 2, 'K': 2, 'L': 2, 'U': 3}   # colonne de la porte (PORTES_MAISONS de exterieur.gd)
+PORTES = {'M': 2, 'N': 2, 'T': 2, 'R': 2, 'S': 3, 'K': 3, 'L': 2, 'U': 3}   # colonne de la porte (PORTES_MAISONS de exterieur.gd)
 FACADES = 'FGJH'   # façades 25x12 : la porte = les 3 cases (11..13, 11)
 
 ext = {nom: (grille, g) for nom, grille, g, _ in gv.ecrans}

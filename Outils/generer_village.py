@@ -300,7 +300,7 @@ pnjs_est = [
     "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde et je n'ai jamais vu le fond de la Forteresse. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !",
 ]
 animaux_est = ['d 20 7', 'c 12 11']
-passages_est = ["18 6 InterieurCaserne 12 11"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
+passages_est = ["19 6 InterieurCaserne 12 11"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
 
 # --- FERME (3,3) : pattes du coq, au sud-est. Entrée par l'ouest (la rivière), sortie nord vers le village est.
 #     Enclos à poules à DROITE (clôtures `e`/`z`, cases `k` = intérieur, entrée au sud en (17..18, 8)),
@@ -720,7 +720,7 @@ interieurs = [
         'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Romane et Valentine vendent de quoi la rendre douillette !"}),
     ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"]}),
     ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir'}),
-    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 18 7"], 'style': 'caserne'}),
+    ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 19 7"], 'style': 'caserne'}),
 ]
 depart = (4 * 400 + 7 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans la maison du héros, à côté du lit
 
