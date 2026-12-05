@@ -22,8 +22,33 @@ x0, x1 = cols[0], cols[-1] + 1
 y0, y1 = p1a, p2b + 1                                   # la poutre du haut est coupée
 rogne = img.crop((x0, y0, x1, y1))
 L = 156                                                 # 52 px de jeu
-echelle = L / rogne.width
-h = round(rogne.height * echelle)
-rogne = rogne.resize((L, h), Image.LANCZOS)
-rogne.save("Assets/HD/v_enseigne_deux.png")
-print("hauteur de jeu :", h / 3, "panneau 1 : 0-%.1f, panneau 2 : %.1f-%.1f" % ((p1b + 1 - y0) * echelle / 3, (p2a - y0) * echelle / 3, h / 3))
+# PANNEAU SUR POTEAU : poutre du haut + chaînes + 2 panneaux, au-dessus d'un poteau de bois planté dans l'herbe
+def morceau(a, b, h):
+    return img.crop((x0, a, x1, b)).resize((L, h), Image.LANCZOS)
+poutre = morceau(groupes[0][0], groupes[0][1] + 1, 12)
+chaine1 = morceau(groupes[0][1] + 1, p1a, 12)
+p1 = morceau(p1a, p1b + 1, 27)
+chaine2 = morceau(p1b + 1, p2a, 6)
+p2 = morceau(p2a, p2b + 1, 27)
+H_HAUT = 12 + 12 + 27 + 6 + 27
+H_POTEAU = 45
+out = Image.new("RGBA", (L, H_HAUT + H_POTEAU), (0, 0, 0, 0))
+y = 0
+for m in (poutre, chaine1, p1, chaine2, p2):
+    out.alpha_composite(m, (0, y)); y += m.height
+# poteau (centré, sous les panneaux) : bois sombre, reflet à gauche, ombre à droite, pied dans l'herbe
+px = out.load()
+cx = L // 2
+for yy in range(H_HAUT - 27 - 6 - 27 + 18, H_HAUT + H_POTEAU):    # part de derrière les panneaux
+    for xx in range(cx - 7, cx + 8):
+        if px[xx, yy][3] != 0 and yy < H_HAUT:
+            continue                                            # les panneaux restent devant le poteau
+        d = xx - (cx - 7)
+        c = (40, 22, 12) if d in (0, 14) else ((150, 100, 56) if d < 4 else (116, 76, 42) if d < 10 else (86, 54, 30))
+        px[xx, yy] = c + (255,)
+for xx in range(cx - 12, cx + 13):                              # petit tertre de terre au pied
+    for yy in range(H_HAUT + H_POTEAU - 6, H_HAUT + H_POTEAU):
+        if abs(xx - cx) < 12 - (H_HAUT + H_POTEAU - 1 - yy) // 2:
+            px[xx, yy] = (96, 72, 44, 255) if yy < H_HAUT + H_POTEAU - 2 else (70, 52, 32, 255)
+out.save("Assets/HD/v_enseigne_deux.png")
+print("enseigne sur poteau : %.0f x %.0f px de jeu, panneau 1 = 8-17, panneau 2 = 21-30 (en px de jeu)" % (L / 3, out.height / 3))

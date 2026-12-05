@@ -678,18 +678,23 @@ const TEXTE_BOUTIQUE_2 := "décoration de maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	# image Gemini (2 panneaux de bois + chaînes, 52x40 px de jeu : panneau 1 = 0-14, panneau 2 = 21-40) ; le texte est écrit par le code
+	# PANNEAU SUR POTEAU planté dans l'herbe devant la boutique (image Gemini 52x43 px de jeu : poutre + 2 panneaux + poteau) ;
+	# le texte est écrit par le code. Le pied est sur la case (cellule + (-3, 1)), solide.
+	var pied := cellule + Vector2i(-3, 1)
 	var tex: Texture2D = _image("v_enseigne_deux")
 	var enseigne := Sprite2D.new()
 	enseigne.texture = tex
 	enseigne.centered = false
-	enseigne.z_index = 2
 	lisser_hd(enseigne)
 	var taille := Vector2(tex.get_size())
-	enseigne.position = Vector2(cellule.x * TUILE + 8.0 - taille.x / 2.0, (cellule.y + 1) * TUILE - 3.0 - taille.y).round()
+	enseigne.position = Vector2(pied.x * TUILE + 8.0 - taille.x / 2.0, (pied.y + 1) * TUILE - taille.y).round()
 	add_child(enseigne)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 0.0, 14.0)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 21.0, 19.0)
+	enseigne.z_index = 1   # le héros passe derrière le panneau quand il est plus haut
+	_hauts.append([enseigne, (pied.y + 1) * TUILE, Vector2(pied.x * TUILE - 14, (pied.x + 1) * TUILE + 14)])
+	_solides[pied] = true
+	_couvertes[pied] = true
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 8.0, 9.0)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 19.0, 9.0)
 
 
 func _texte_enseigne(parent: Node, texte: String, largeur: float, haut: float, hauteur: float) -> void:
@@ -700,7 +705,7 @@ func _texte_enseigne(parent: Node, texte: String, largeur: float, haut: float, h
 	l.add_theme_color_override("font_outline_color", Color(0.15, 0.07, 0.03))
 	l.add_theme_constant_override("outline_size", 1)
 	var largeur_texte := l.get_theme_default_font().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 4).x
-	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), haut + roundf((hauteur - 7.0) / 2.0))
+	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), haut + roundf((hauteur - 8.0) / 2.0) - 1.0)
 	l.size = Vector2(largeur, 8)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
