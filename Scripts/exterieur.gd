@@ -674,7 +674,7 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 
 # L'ENSEIGNE de la boutique de décoration : DEUX panneaux de bois accrochés sur la façade (le nom, puis dessous la spécialité).
 const TEXTE_BOUTIQUE_1 := "Chez Romane et Valentine."
-const TEXTE_BOUTIQUE_2 := "décoration de maison"
+const TEXTE_BOUTIQUE_2 := "décorations de maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
