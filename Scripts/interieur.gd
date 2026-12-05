@@ -276,7 +276,7 @@ func _poser_murs_cosy() -> void:
 		c.centered = false
 		c.texture = _image("v_papier_cote_%d" % n)
 		c.flip_h = cote == 1   # (le mur de droite est le miroir de celui de gauche)
-		c.position = Vector2(g["x_g"] if cote == 0 else g["x_d"], g["y_sol"]) * TUILE
+		c.position = Vector2(g["x_g"] if cote == 0 else g["x_d"], g["y_haut"] if n == 10 else g["y_sol"]) * TUILE   # (le cadre « Zelda 3 » monte jusqu'en haut : pas de cassure au coin)
 		add_child(c)
 		_papiers_cotes.append(c)
 	# la poutre du bas (le mur devant nous) : un liseré clair sur le dessus pour la détacher du noir
