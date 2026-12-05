@@ -9,7 +9,7 @@ RACINE = os.path.join(os.path.dirname(__file__), "..")
 VARIANTES = {"blanche": "Chicken_Sprite_Sheet.png", "rousse": "Chicken_Sprite_Sheet_Light_Brown.png",
              "brune": "Chicken_Sprite_Sheet_Dark_Brown.png", "noire": "Chicken_Sprite_Sheet_Black.png"}
 IMAGES = [(0, 0), (0, 1), (0, 2), (0, 3), (2, 0), (1, 2)]   # (ligne, colonne) : 4 images de marche, repos debout, picore (tête basse)
-K = 1.3
+K = 2.0
 
 for nom, fichier in VARIANTES.items():
     src = Image.open(os.path.join(RACINE, "Assets", "PNG", fichier)).convert("RGBA")

@@ -154,6 +154,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_annuler_prise()
 			get_viewport().set_input_as_handled()
 			return
+		if actif and event.keycode == KEY_H and _est_village() and _bouton_herbes != null:
+			_bouton_herbes.button_pressed = not _bouton_herbes.button_pressed
+			_basculer_herbes()
+			get_viewport().set_input_as_handled()
+			return
 		if actif and event.keycode == KEY_DELETE and _main == "" and not _mode_herbes:
 			_supprimer(_case_souris())
 			return
@@ -246,8 +251,6 @@ func _creer_interface() -> void:
 	_info.custom_minimum_size = Vector2(150, 0)
 	ligne.add_child(_info)
 	var boutons := [["Annuler", _annuler_dernier], ["Origine", _plan_origine], ["Quitter", _desactiver]]
-	if _est_village():
-		boutons.push_front(["Herbes", _basculer_herbes])
 	for b in boutons:
 		var bouton := Button.new()
 		bouton.text = b[0]
@@ -255,16 +258,24 @@ func _creer_interface() -> void:
 		bouton.focus_mode = Control.FOCUS_NONE
 		bouton.pressed.connect(b[1])
 		ligne.add_child(bouton)
-		if b[0] == "Herbes":
-			_bouton_herbes = bouton
-			bouton.toggle_mode = true
 	var defil := ScrollContainer.new()
 	defil.position = Vector2(300, 22)
 	defil.custom_minimum_size = Vector2(96, 196)
 	defil.size = Vector2(96, 196)
 	_ui.add_child(defil)
 	var liste := VBoxContainer.new()
+	liste.custom_minimum_size = Vector2(88, 0)
 	defil.add_child(liste)
+	if _est_village():   # gros bouton vert en tête de la liste : ajouter / retirer des herbes à couper (raccourci H)
+		var bh := Button.new()
+		bh.text = "HERBES (H)"
+		bh.toggle_mode = true
+		bh.add_theme_font_size_override("font_size", 8)
+		bh.modulate = Color(0.55, 1.0, 0.55)
+		bh.focus_mode = Control.FOCUS_NONE
+		bh.pressed.connect(_basculer_herbes)
+		liste.add_child(bh)
+		_bouton_herbes = bh
 	for lettre in _liste_objets():
 		var bouton := Button.new()
 		bouton.text = "%s  %s" % [lettre, _liste_objets()[lettre]]
