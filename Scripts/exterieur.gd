@@ -656,6 +656,10 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 	var image := _poser_sprite(def[0], cellule, emprise, def[3])
 	_objets[cellule] = image
 	var lettre_objet := layout[cellule.y][cellule.x]
+	if PORTES_MAISONS.has(lettre_objet) and lettre_objet != "U" and _porte_ouverte(cellule + Vector2i(PORTES_MAISONS[lettre_objet], 2)):
+		var noire := String(def[0]) + "_noire"
+		if Ecran.existe(DOSSIER_HD + noire + ".png"):
+			image.texture = _image(noire)   # porte qui s'ouvre vraiment : ouverture sombre (les portes FERMÉES gardent leur porte de bois)
 	if STELES.has(lettre_objet) and Etat.est("stele_" + STELES[lettre_objet][0]):
 		image.texture = _image(STELES[lettre_objet][1])   # le symbole est déjà déposé
 	if lettre_objet == "1":
@@ -670,6 +674,19 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 			_couvertes[cellule + Vector2i(dx, dy)] = true
 			if def[2]:
 				_solides[cellule + Vector2i(dx, dy)] = true
+
+
+# La porte de cette case mène-t-elle vraiment quelque part ? (un passage « x y Ecran ... » ; pas un message « ! » ni un passage `?drapeau` encore fermé)
+func _porte_ouverte(case: Vector2i) -> bool:
+	for ligne in passages:
+		var m := ligne.split(" ", false, 3)
+		if m.size() >= 3 and int(m[0]) == case.x and int(m[1]) == case.y:
+			if m[2] == "!":
+				return false
+			if m[2].begins_with("?"):
+				return Etat.est(m[2].substr(1))
+			return true
+	return false
 
 
 # L'ENSEIGNE de la boutique de décoration : DEUX panneaux de bois accrochés sur la façade (le nom, puis dessous la spécialité).
