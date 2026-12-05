@@ -678,66 +678,32 @@ const TEXTE_BOUTIQUE_2 := "décoration de maison"
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	var centre_x := cellule.x * TUILE + 8.0
-	var bas := (cellule.y + 1) * TUILE - 3.0
-	# panneau du bas (plus petit), suspendu par deux chaînettes au panneau du haut
-	_panneau_enseigne(TEXTE_BOUTIQUE_2, Vector2(centre_x, bas), 50.0, 9.0, true)
-	_panneau_enseigne(TEXTE_BOUTIQUE_1, Vector2(centre_x, bas - 12.0), 58.0, 10.0, false)
+	# image Gemini (2 panneaux de bois + chaînes, 52x40 px de jeu : panneau 1 = 0-14, panneau 2 = 21-40) ; le texte est écrit par le code
+	var tex: Texture2D = _image("v_enseigne_deux")
+	var enseigne := Sprite2D.new()
+	enseigne.texture = tex
+	enseigne.centered = false
+	enseigne.z_index = 2
+	lisser_hd(enseigne)
+	var taille := Vector2(tex.get_size())
+	enseigne.position = Vector2(cellule.x * TUILE + 8.0 - taille.x / 2.0, (cellule.y + 1) * TUILE - 3.0 - taille.y).round()
+	add_child(enseigne)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 0.0, 14.0)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 21.0, 19.0)
 
 
-func _panneau_enseigne(texte: String, bas_milieu: Vector2, largeur: float, hauteur: float, chainettes: bool) -> void:
-	var plaque := Node2D.new()
-	plaque.z_index = 2
-	plaque.position = Vector2(bas_milieu.x - largeur / 2.0, bas_milieu.y - hauteur)
-	add_child(plaque)
-	var ombre := ColorRect.new()   # ombre portée sur le mur
-	ombre.color = Color(0, 0, 0, 0.28)
-	ombre.position = Vector2(2, 2)
-	ombre.size = Vector2(largeur, hauteur)
-	plaque.add_child(ombre)
-	if chainettes:
-		for x in [6.0, largeur - 7.0]:
-			var chaine := ColorRect.new()
-			chaine.color = Color(0.25, 0.25, 0.28)
-			chaine.position = Vector2(x, -3)
-			chaine.size = Vector2(1, 3)
-			plaque.add_child(chaine)
-	var cadre := ColorRect.new()   # bois sombre (contour) puis planche claire
-	cadre.color = Color(0.20, 0.11, 0.06)
-	cadre.size = Vector2(largeur, hauteur)
-	plaque.add_child(cadre)
-	var planche := ColorRect.new()
-	planche.color = Color(0.62, 0.40, 0.20)
-	planche.position = Vector2(1, 1)
-	planche.size = Vector2(largeur - 2, hauteur - 2)
-	plaque.add_child(planche)
-	var haut := ColorRect.new()
-	haut.color = Color(0.80, 0.58, 0.32)
-	haut.position = Vector2(1, 1)
-	haut.size = Vector2(largeur - 2, 1)
-	plaque.add_child(haut)
-	var ombre_bas := ColorRect.new()
-	ombre_bas.color = Color(0.42, 0.26, 0.12)
-	ombre_bas.position = Vector2(1, hauteur - 2)
-	ombre_bas.size = Vector2(largeur - 2, 1)
-	plaque.add_child(ombre_bas)
-	for x in [1.0, largeur - 3.0]:   # clous
-		var clou := ColorRect.new()
-		clou.color = Color(0.95, 0.80, 0.35)
-		clou.position = Vector2(x, hauteur / 2.0 - 1)
-		clou.size = Vector2(2, 2)
-		plaque.add_child(clou)
+func _texte_enseigne(parent: Node, texte: String, largeur: float, haut: float, hauteur: float) -> void:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_size_override("font_size", 4)
 	l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
-	l.add_theme_color_override("font_outline_color", Color(0.22, 0.11, 0.04))
+	l.add_theme_color_override("font_outline_color", Color(0.15, 0.07, 0.03))
 	l.add_theme_constant_override("outline_size", 1)
 	var largeur_texte := l.get_theme_default_font().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 4).x
-	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), -1)
-	l.size = Vector2(largeur, hauteur)
+	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), haut + roundf((hauteur - 7.0) / 2.0))
+	l.size = Vector2(largeur, 8)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plaque.add_child(l)
+	parent.add_child(l)
 
 
 # Une image centrée sur son emprise, alignée en bas. `balance` > 0 : elle se balance au vent (base fixe).
