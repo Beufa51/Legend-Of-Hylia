@@ -84,6 +84,7 @@ var _cadre: ColorRect
 var _ui: CanvasLayer
 var _info: Label
 var _palette: Control
+var _appui_sur_ui := false            # le clic en cours a commencé sur la barre du haut ou la liste de droite
 var _haut: Control   # barre du haut (boutons) : un clic dessus ne doit pas toucher le décor
 
 
@@ -222,9 +223,14 @@ func _input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton):
 		return
 	if event.pressed:
+		_appui_sur_ui = false
 		for zone in [_haut, _palette]:
 			if zone and zone.get_global_rect().has_point(event.position):
+				_appui_sur_ui = true
 				return
+	elif _appui_sur_ui:   # le relâchement d'un clic fait sur un bouton lui revient (sinon « pressed » n'est jamais émis)
+		_appui_sur_ui = false
+		return
 	var vue := get_viewport()   # avant le clic : poser un objet recharge la scène et retire ce nœud de l'arbre
 	if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		vue.set_input_as_handled()
@@ -1018,7 +1024,7 @@ func _cases_deco_du_jeu() -> Dictionary:
 	var interdites := e._cases_des_champs()
 	for y in _plan.size():
 		for x in _plan[y].length():
-			if not e._touffe_ici(x, y) and e._deco_ici(x, y, interdites) != "":
+			if e._touffe_ici(x, y) or e._deco_ici(x, y, interdites) != "":
 				r[Vector2i(x, y)] = true
 	return r
 

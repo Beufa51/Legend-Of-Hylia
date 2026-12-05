@@ -675,6 +675,10 @@ func _poser_objet_g(def: Array, cellule: Vector2i) -> void:
 # L'ENSEIGNE de la boutique de décoration : DEUX panneaux de bois accrochés sur la façade (le nom, puis dessous la spécialité).
 const TEXTE_BOUTIQUE_1 := "Chez Romane et Valentine."
 const TEXTE_BOUTIQUE_2 := "décorations de maison"
+# Image de l'enseigne (Outils/traiter_enseigne_deux.py) : x du poteau et zones des 2 panneaux, en px de jeu.
+const ENSEIGNE_POTEAU_X := 13.4
+const ENSEIGNE_PANNEAU_1 := Rect2(25.4, 17.9, 46.0, 17.1)
+const ENSEIGNE_PANNEAU_2 := Rect2(23.6, 39.8, 51.4, 18.9)
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
@@ -687,26 +691,27 @@ func _plaque_boutique(cellule: Vector2i) -> void:
 	enseigne.centered = false
 	lisser_hd(enseigne)
 	var taille := Vector2(tex.get_size())
-	enseigne.position = Vector2(pied.x * TUILE + 8.0 - taille.x / 2.0, (pied.y + 1) * TUILE - taille.y).round()
+	enseigne.position = Vector2(pied.x * TUILE + 8.0 - ENSEIGNE_POTEAU_X, (pied.y + 1) * TUILE - taille.y).round()
 	add_child(enseigne)
 	enseigne.z_index = 1   # le héros passe derrière le panneau quand il est plus haut
-	_hauts.append([enseigne, (pied.y + 1) * TUILE, Vector2(pied.x * TUILE - 14, (pied.x + 1) * TUILE + 14)])
+	_hauts.append([enseigne, (pied.y + 1) * TUILE, Vector2(pied.x * TUILE - 14, pied.x * TUILE + 8.0 - ENSEIGNE_POTEAU_X + taille.x)])
 	_solides[pied] = true
 	_couvertes[pied] = true
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, taille.x, 8.0, 9.0)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, taille.x, 19.0, 9.0)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, ENSEIGNE_PANNEAU_1)
+	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, ENSEIGNE_PANNEAU_2)
 
 
-func _texte_enseigne(parent: Node, texte: String, largeur: float, haut: float, hauteur: float) -> void:
+# Écrit `texte` centré dans un panneau de l'enseigne (`zone` = x, y, largeur, hauteur du panneau en px de jeu, dans l'image).
+func _texte_enseigne(parent: Node, texte: String, zone: Rect2) -> void:
 	var l := Label.new()
 	l.text = texte
-	l.add_theme_font_size_override("font_size", 4)
+	l.add_theme_font_size_override("font_size", 3)
 	l.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
 	l.add_theme_color_override("font_outline_color", Color(0.15, 0.07, 0.03))
 	l.add_theme_constant_override("outline_size", 1)
-	var largeur_texte := l.get_theme_default_font().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 4).x
-	l.position = Vector2(roundf((largeur - largeur_texte) / 2.0), haut + roundf((hauteur - 8.0) / 2.0) - 1.0)
-	l.size = Vector2(largeur, 8)
+	var largeur_texte := l.get_theme_default_font().get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 3).x
+	l.position = Vector2(zone.position.x + roundf((zone.size.x - largeur_texte) / 2.0), zone.position.y + roundf((zone.size.y - 6.0) / 2.0) - 1.0)
+	l.size = Vector2(zone.size.x, 6)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)
 
@@ -808,7 +813,7 @@ func _cases_des_champs() -> Dictionary:
 
 # Une touffe d'herbe ici ? Sur ~1 case d'herbe sur 6, pas sous un objet ni au bord d'un chemin (calcul fixe, pas de hasard).
 func _touffe_ici(x: int, y: int) -> bool:
-	if (x * 37 + y * 91 + grille.x * 13) % 6 != 0 or layout[y][x] != "." or _couvertes.has(Vector2i(x, y)):
+	if (x * 37 + y * 91 + grille.x * 13) % 6 != 0 or layout[y][x] != "." or _couvertes.has(Vector2i(x, y)) or deco_moins.has(Vector2i(x, y)):
 		return false
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 		if _est_chemin(x + d.x, y + d.y):
