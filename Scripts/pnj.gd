@@ -73,6 +73,8 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 		_sprite.texture = Ecran.charger_brut(HD % perso + ".png")
 		_sprite.scale = Vector2.ONE / Ecran.FACTEUR_HD
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if perso in GARDES:
+			Ecran.pixeliser(_sprite, 2.0)   # les gardes ont le même rendu à gros pixels nets que le héros
 		_sprite.position = Vector2(0, -10)
 		_tex_repos = Ecran.charger_brut(HD % perso + "_repos.png")
 		_tex_marche = Ecran.charger_brut(HD % perso + "_marche.png")
