@@ -116,12 +116,23 @@ def cadre():
 
 
 def cote_cadre():
-    """Mur de côté PLAT (pas de perspective) : bande beige entre deux liserés sombres, comme sur Zelda 3. 16 px de large, 7 cases de haut."""
-    im = Image.new("RGB", (16, 112))
+    """Mur de côté PLAT, comme sur Zelda 3 : il monte JUSQU'EN HAUT du cadre (même poutre que le mur du fond, sans cassure au coin), puis une bande beige
+    entre deux liserés sombres. 16 px de large, 10 cases de haut (160 px) : de la poutre du haut jusqu'au mur du bas."""
+    haut = 160
+    im = Image.new("RGB", (16, haut))
     px = im.load()
-    for yy in range(112):
+    for yy in range(haut):
         for xx in range(16):
-            if xx < 2:
+            if yy < 9:                                   # la poutre du haut continue dans le coin
+                if yy < 3:
+                    c = (92, 62, 40)
+                elif yy < 7:
+                    c = (150, 104, 66) if yy != 3 else (176, 128, 84)
+                else:
+                    c = (110, 76, 48)
+                if xx < 2:
+                    c = (92, 62, 40)
+            elif xx < 2:
                 c = (92, 62, 40)
             elif xx < 4:
                 c = (150, 104, 66)
@@ -174,7 +185,7 @@ def sol_planches(v):
 def main():
     m = cadre().resize((W * 3, H * 3), Image.NEAREST)
     m.save(os.path.join(tp.SORTIE, "v_papier_10.png"))
-    cote_cadre().resize((48, 336), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_papier_cote_10.png"))
+    cote_cadre().resize((48, 480), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_papier_cote_10.png"))
     mur_bas().resize((48, 48), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_mur_cadre.png"))
     for v in (1, 2):
         sol_planches(v).resize((48, 48), Image.NEAREST).save(os.path.join(tp.SORTIE, "v_sol_planches_%d.png" % v))
