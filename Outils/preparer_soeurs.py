@@ -9,8 +9,8 @@ from PIL import Image
 HD = "Assets/HD/"
 # nom : (habitant de départ, teinte visée de la robe en degrés, saturation x, luminosité x)
 SOEURS = {
-    "Romane": ("Woman", 335, 1.05, 1.15),        # cheveux rouges, robe rose
-    "Valentine": ("Villager5", 285, 0.95, 1.10), # cheveux blonds, robe violette
+    "Romane": ("SoeurA", 335, 1.05, 1.15),        # cheveux rouges, robe rose
+    "Valentine": ("SoeurB", 285, 0.95, 1.10), # cheveux blonds, robe violette
 }
 SUFFIXES = ["", "_repos", "_marche"]
 

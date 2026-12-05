@@ -199,6 +199,19 @@ func _ready() -> void:
 	_verifier(editeur._sel.get(pave, "") == "sol", "un clic sur un pavé le sélectionne")
 	editeur._supprimer_selection()
 	_verifier(editeur._lettre(pave) == ".", "Suppr efface le pavé")
+	# clic sur un objet (il est pris) puis Suppr : il est supprimé pour de bon
+	var tonneau := Vector2i(-1, -1)
+	for y in editeur._plan.size():
+		for x in editeur._plan[y].length():
+			if tonneau.x < 0 and editeur._plan[y][x] in "b":
+				tonneau = Vector2i(x, y)
+	if tonneau.x >= 0:
+		editeur._clic(tonneau)
+		_verifier(editeur._main != "", "un clic sur un objet le prend")
+		editeur._supprimer_main()
+		_verifier(editeur._main == "" and editeur._lettre(tonneau) == ".", "Suppr pendant qu'on tient l'objet le supprime")
+	# seuls les boutons de la barre du haut bloquent les clics
+	_verifier(not editeur._sur_ui(Vector2(200, 100)), "le milieu de l'écran n'est pas bloqué")
 	var deco := Vector2i(-1, -1)
 	for c in editeur._deco_cases:
 		deco = c
