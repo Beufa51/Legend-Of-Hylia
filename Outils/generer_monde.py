@@ -217,7 +217,7 @@ p5d = vide(); plume_grille(p5d)
 put(p5d, 'R', (1, 6)); put(p5d, 'Y', (3, 9))
 put(p5d, 'N', (10, 6), (16, 9), (16, 3), (7, 9)); put(p5d, 'M', (10, 9), (7, 3))
 put(p5d, 'V', (2, 2), (3, 2), (22, 2), (21, 2), (22, 11), (21, 11))
-put(p5d, 'S', (20, 6)); put(p5d, 'O', (18, 11))
+put(p5d, 'S', (20, 6)); put(p5d, 'O', (13, 7))   # statue du coq déplacée par l'éditeur F2 (2026-12-05) : (18,11) -> (13,7)
 
 # 5e (POINTE DE L'AILE) : le coq ne chante qu'au soleil. Dégager le bloc du rayon, régler 2 miroirs pour éclairer
 #      la statue : elle chante. Rejouer la mélodie sur les cloches : l'alcôve s'ouvre -> FRAGMENT de l'aile gauche (W).
