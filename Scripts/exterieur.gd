@@ -565,6 +565,12 @@ func _poser_relief() -> void:
 				var r := 0 if j == 0 else (2 if j == h - 2 else (3 if j == h - 1 else 1))
 				var c := 0 if i == 0 else (2 if i == w - 1 else 1)
 				var nom_ter := "v_ter_%d%d" % [r, c]
+				if r == 1 and c == 1:   # dessus de la colline : même herbe détaillée (fleurs, touffes, rochers) que le reste du village
+					var hh := ((x0 + i) * 73 + (y0 + j) * 151 + grille.x * 31 + grille.y * 17) % 24
+					if hh < 12:
+						_poser("v_herbe_sol_%d" % (hh + 1), Vector2((x0 + i) * TUILE, (y0 + j) * TUILE))
+						_couvertes[Vector2i(x0 + i, y0 + j)] = true
+						continue
 				var variante := (x0 + i) * 7 % 3 + 1   # le milieu des falaises a des variantes HD (v_ter_<r>1_2 / _3) : le motif ne se répète pas
 				if c == 1 and variante > 1 and Ecran.existe(DOSSIER_HD + nom_ter + "_%d.png" % variante):
 					nom_ter += "_%d" % variante
