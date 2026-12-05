@@ -226,7 +226,7 @@ passages = PackedStringArray("12 12 MaisonHeros 6 7", "16 6 $records")
 style = "cosy"
 papier_fixe = 10
 sol_fixe = "planches"
-decors_fixes = PackedStringArray("fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "pk_lit 3 5", "pk_chevet 5 5", "pk_horloge 8 5", "pk_cuisiniere 10 5", "pk_frigo 12 5", "pk_bibliotheque_pleine 16 5", "pk_plante 21 5", "pk_tapis_grand 11 7", "pk_table_longue 17 8", "pk_chaise_bois 16 9", "pk_chaise_bois 20 9", "pk_commode 3 10", "pk_plante 21 10", "pk_tapis_runner 11 11")
+decors_fixes = PackedStringArray("fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "pk_lit 3 5", "pk_chevet 5 5", "pk_horloge 8 5", "pk_cuisiniere 10 5", "pk_frigo 12 5", "pk_bibliotheque_pleine 16 5", "pk_plante 21 5", "pk_tapis_grand 11 7", "pk_table_longue 17 8", "pk_chaise_bois 16 9", "pk_chaise_bois 20 9", "pk_commode 3 10", "pk_plante 21 10", "pk_tapis_runner 11 11", "p16_tapis_vert 5 7", "p16_tabouret_bas 14 9", "p16_plante 14 5", "p16_tapis_ovale_beige 7 11")
 teinte = Color(1.0, 0.97, 0.92, 1.0)
 indice = "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."
 layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #.....................# ", " #.....................# ", " #.....................# ", " #.....................# ", " #......k..............# ", " #.....................# ", " #.....................# ", " ###########m########### ", "                         ")
@@ -248,7 +248,7 @@ passages = PackedStringArray("12 12 PlaceDuCoq 5 7")
 style = "cosy"
 papier_fixe = 10
 sol_fixe = "planches"
-decors_fixes = PackedStringArray("fenetre_volets 4 2", "fenetre_volets 19 2", "enseigne 11 2", "lanterne_murale 8 2", "lanterne_murale 15 2")
+decors_fixes = PackedStringArray("fenetre_volets 4 2", "fenetre_volets 19 2", "enseigne 11 2", "lanterne_murale 8 2", "lanterne_murale 15 2", "p16_tapis_or 11 11", "p16_plante 2 5", "p16_plante 22 5", "p16_tabouret 13 9")
 teinte = Color(1.0, 0.97, 0.92, 1.0)
 layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #...a...b....b..a.....# ", " #..s................s.# ", " #.................n...# ", " #...d.........c.......# ", " #......i.r............# ", " #..f.e.j.......h..g...# ", " #.....................# ", " ###########m########### ", "                         ")
 
@@ -260,7 +260,7 @@ minijeu = "tir"
 style = "cosy"
 papier_fixe = 10
 sol_fixe = "planches"
-decors_fixes = PackedStringArray("fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "pk_table_longue 5 9", "pk_chaise_bois 8 10", "pk_banc_pouf 15 10", "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5")
+decors_fixes = PackedStringArray("fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "pk_table_longue 5 9", "pk_chaise_bois 8 10", "pk_banc_pouf 15 10", "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5", "p16_tabouret 11 10", "p16_tapis_ovale_beige 17 10")
 teinte = Color(1.0, 0.97, 0.92, 1.0)
 layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #.....&.&.&.&.&.&.....# ", " #.....................# ", " #.....................# ", " #.....................# ", " #.....................# ", " #.....................# ", " #.....................# ", " ###########m########### ", "                         ")
 
@@ -271,7 +271,7 @@ passages = PackedStringArray("12 12 VillageEst 19 7")
 style = "cosy"
 papier_fixe = 10
 sol_pierre = true
-decors_fixes = PackedStringArray("fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2", "pk_armoire_brune 3 5", "pk_colonne 21 5", "pk_banc_pouf 13 10", "pk_chaise_bois 11 10")
+decors_fixes = PackedStringArray("fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2", "pk_armoire_brune 3 5", "pk_colonne 21 5", "pk_banc_pouf 13 10", "pk_chaise_bois 11 10", "p16_tabouret 7 10", "p16_tabouret_bas 15 10", "p16_tapis_ovale_gris 18 10")
 teinte = Color(0.95, 0.98, 1.0, 1.0)
 layout = PackedStringArray("                         ", "                         ", " ####################### ", " ####################### ", " ####################### ", " #...G..G..G...H.......# ", " #.....................# ", " #..............J......# ", " #..................D..# ", " #...F..M..............# ", " #.................K...# ", " #.....................# ", " ###########m########### ", "                         ")
 

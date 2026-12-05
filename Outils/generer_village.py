@@ -458,7 +458,7 @@ MEUBLES_HEROS = [('k', 8, 9)]   # le coffre de Maman (les autres meubles sont de
 # TOUS les intérieurs du village (sauf la maison à acheter, qui est décorable) utilisent la pièce « cosy » (voir interieur_cosy plus bas) : papier peint,
 # lambris, murs de côté en perspective, lumière chaude, + des décors du catalogue posés d'office (`decors_fixes` : "id x y").
 DECORS_HEROS = ["fenetre_rideaux_creme 9 2", "fenetre_rideaux_creme 19 2", "tableau_colline 13 2", "pk_lit 3 5", "pk_chevet 5 5", "pk_horloge 8 5", "pk_cuisiniere 10 5", "pk_frigo 12 5",
-    "pk_bibliotheque_pleine 16 5", "pk_plante 21 5", "pk_tapis_grand 11 7", "pk_table_longue 17 8", "pk_chaise_bois 16 9", "pk_chaise_bois 20 9", "pk_commode 3 10", "pk_plante 21 10", "pk_tapis_runner 11 11"]
+    "pk_bibliotheque_pleine 16 5", "pk_plante 21 5", "pk_tapis_grand 11 7", "pk_table_longue 17 8", "pk_chaise_bois 16 9", "pk_chaise_bois 20 9", "pk_commode 3 10", "pk_plante 21 10", "pk_tapis_runner 11 11", "p16_tapis_vert 5 7", "p16_tabouret_bas 14 9", "p16_plante 14 5", "p16_tapis_ovale_beige 7 11"]
 
 # MAISON ACHETÉE (la propriété, au sud de chez Maman, 200 rubis une fois les monstres chassés) : GRANDE (18 x 7 cases), VIDE au départ, avec la MALLE (Z) :
 # un coup d'épée sur la malle ouvre le menu déco (meubles, peinture des murs, sol).
@@ -482,13 +482,13 @@ VITALES_MAISON = ["12 11", "20 9", "20 10"]   # porte (en 1er), accès à la mal
 # LA BOUTIQUE DE ROMANE ET VALENTINE (intérieur visitable, dans la maison de gauche de la place) : étagères, tables, tonneaux ; les soeurs Romane et Valentine au centre.
 MEUBLES_BOUTIQUE = [('a', 5, 5), ('b', 9, 5), ('b', 14, 5), ('a', 17, 5), ('s', 4, 6), ('s', 21, 6), ('d', 5, 8), ('f', 4, 10), ('i', 8, 9), ('j', 8, 10), ('c', 15, 8), ('h', 16, 10), ('g', 19, 10), ('e', 6, 10), ('r', 10, 9), ('n', 19, 7)]
 int_boutique = interieur_cosy(12, MEUBLES_BOUTIQUE)
-DECORS_BOUTIQUE = ["fenetre_volets 4 2", "fenetre_volets 19 2", "enseigne 11 2", "lanterne_murale 8 2", "lanterne_murale 15 2"]
+DECORS_BOUTIQUE = ["fenetre_volets 4 2", "fenetre_volets 19 2", "enseigne 11 2", "lanterne_murale 8 2", "lanterne_murale 15 2", "p16_tapis_or 11 11", "p16_plante 2 5", "p16_plante 22 5", "p16_tabouret 13 9"]
 pnjs_int_boutique = [
     "Romane 10 7 bas | Romane | [!maison_achetee] Bienvenue Chez Romane et Valentine ! Meubles, tapis, graines pour le jardin... // Mais il te faut une maison d'abord : le vendeur, sur la place, en a une au bout du sentier. Elle est gardée par des gobelins... Les chasser la rendrait bien moins chère ! ## [rosine_vue] Te revoilà ! Un meuble, des graines pour ton jardin ? ## Bienvenue Chez Romane et Valentine : décorations pour la maison ! // Meubles, tapis, graines, tout se paie en rubis. Coupe les herbes hautes, casse les pots : tu en trouveras partout. // Les meubles arrivent dans la malle de ta maison. >> rosine_vue | boutique",
     "Valentine 14 7 bas | Valentine | [!maison_achetee] Coucou ! Ici, c'est la boutique de ma soeur Romane et moi. // Reviens quand tu auras une maison à décorer : on a de quoi la rendre douillette ! ## Oh, un client ! Regarde les papiers peints, ils viennent d'arriver ! // Et si tu cultives un potager, nous rachetons tes légumes. | boutique"]
 pnjs_int_heros = ["Woman 12 7 bas | Maman | [epreuve_reussie] Garde du royaume ! Mon fils, garde du royaume ! // Ton père va être si fier de toi. Je lui écris tout de suite ! Viens, le repas de fête est prêt ! ## [fragment_gauche] Mon fils, la moitié du blason ! Je vais préparer un grand repas. // Mais d'abord, va te reposer. ## [capitaine_vu] Le capitaine t'a parlé ? Alors file à la Forteresse, et fais attention à toi ! ## Bien dormi ? Aujourd'hui, c'est ton grand jour ! // Le capitaine Aubrac t'attend à la caserne, à l'est de la place du village. // Ton père a commencé comme ça, lui aussi. // Et regarde dans le coffre : ton vieux masque, celui qu'il t'avait offert quand c'était la mode ! Tu ne le quittais plus... Tu l'as porté des mois. Je l'ai gardé pour toi."]
 int_caserne = interieur_cosy(12, [('G', 5, 5), ('G', 8, 5), ('G', 11, 5), ('H', 15, 5), ('J', 16, 7), ('F', 5, 9), ('M', 8, 9), ('D', 20, 8), ('K', 19, 10)])
-DECORS_CASERNE = ["fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2", "pk_armoire_brune 3 5", "pk_colonne 21 5", "pk_banc_pouf 13 10", "pk_chaise_bois 11 10"]
+DECORS_CASERNE = ["fenetre_nue 4 2", "fenetre_nue 10 2", "fenetre_nue 20 2", "banniere 7 2", "banniere 13 2", "banniere 17 2", "pk_armoire_brune 3 5", "pk_colonne 21 5", "pk_banc_pouf 13 10", "pk_chaise_bois 11 10", "p16_tabouret 7 10", "p16_tabouret_bas 15 10", "p16_tapis_ovale_gris 18 10"]
 pnjs_int_caserne = ["Villager3 15 9 gauche | Soldat Gilles | Ici dorment les recrues de la garde royale. // Ne touche pas aux lits, on dit qu'ils sont habités... par des puces."]
 
 FERMEE = "La porte est fermée à clé."
@@ -498,7 +498,7 @@ ferme_ouest = ["5 6 ! " + FERMEE, "17 6 InterieurStand 12 11"]   # la maison rou
 # STAND DE TIR (maison rouge du village ouest) : les pots du jeu apparaissent sur les cases `&` (rangée du fond)
 int_stand = interieur_cosy(12, [])
 DECORS_STAND = ["fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "pk_table_longue 5 9", "pk_chaise_bois 8 10", "pk_banc_pouf 15 10",
-    "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5"]
+    "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5", "p16_tabouret 11 10", "p16_tapis_ovale_beige 17 10"]
 for x in (7, 9, 11, 13, 15, 17): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
 pnjs_int_stand = ["Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prête ? C'est parti ! | tir"]
 

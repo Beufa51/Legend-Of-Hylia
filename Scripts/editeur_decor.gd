@@ -148,6 +148,10 @@ static func surcharger(ecran: Ecran, revele := false) -> void:
 		ecran.herbes_plus[Vector2i(int(c[0]), int(c[1]))] = true
 	for c in herbes.get("moins", []):
 		ecran.herbes_moins[Vector2i(int(c[0]), int(c[1]))] = true
+	if ecran is Interieur:   # décors d'une pièce déplacés par l'éditeur d'intérieur (editeur_interieur.gd)
+		var decors = donnees.get(fichier + "#decors", {}).get(nom, null)
+		if decors is Array:
+			ecran.decors_fixes = PackedStringArray(decors)
 	ecran.deco_moins = {}
 	for c in herbes.get("deco", []):
 		ecran.deco_moins[Vector2i(int(c[0]), int(c[1]))] = true
@@ -161,9 +165,18 @@ func _ready() -> void:
 		_activer.call_deferred()
 
 
+func _dans_une_piece() -> bool:
+	for e in monde.get_children():
+		if e is Interieur and e.grille == monde.salle_actuelle:
+			return true
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F2:
+			if not actif and _dans_une_piece():
+				return   # (dans une maison, c'est l'éditeur d'intérieur qui répond : editeur_interieur.gd)
 			if actif:
 				_desactiver()
 			else:

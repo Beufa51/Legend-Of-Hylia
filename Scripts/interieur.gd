@@ -707,7 +707,7 @@ func _sol_libre(case: Vector2i) -> bool:
 
 # Coup de lance sur un décor actif.
 func utiliser_decor(id: String) -> void:
-	if id == "lit_bleu" and not Etat.en_dialogue:
+	if id in ["lit_bleu", "pk_lit", "p16_lit_vert", "p16_lit_bleu"] and not Etat.en_dialogue:
 		var menu := MenuListe.ouvrir(self, "Un bon lit", [{"texte": "Dormir un peu"}, {"texte": "Pas maintenant"}])
 		menu.choisi.connect(func(i):
 			if i == 0:
