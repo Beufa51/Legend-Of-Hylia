@@ -323,10 +323,14 @@ func _poser_sol() -> void:
 			elif _sol(x, y) == ";":
 				_poser("v_pave_%d" % (1 + (x * 7 + y * 3) % 3), pos)   # PLACE PAVÉE : dalles de pierre (voir Outils/fabriquer_pave.py)
 			elif _est_chemin(x, y):
-				_poser(_nom_chemin(x, y), pos)
+				var nom_c := _nom_chemin(x, y)
+				var hc := (x * 37 + y * 101 + grille.x * 13 + grille.y * 7) % 7   # variantes de terre (mouchetures différentes) : 4 cases sur 7
+				if hc < 4 and Ecran.existe(DOSSIER_HD + nom_c + "_v%d.png" % (hc % 2 + 1)):
+					nom_c += "_v%d" % (hc % 2 + 1)
+				_poser(nom_c, pos)
 			else:
-				var h := (x * 73 + y * 151 + grille.x * 31 + grille.y * 17) % 24   # « hasard » fixe : environ 1 case sur 4 porte un détail (fleurs, touffe, cailloux)
-				_poser("v_herbe_sol_%d" % (h + 1) if h < 6 else "v_herbe_sol", pos)
+				var h := (x * 73 + y * 151 + grille.x * 31 + grille.y * 17) % 24   # « hasard » fixe : environ 1 case sur 2 porte un détail (fleurs, touffe, cailloux du pack)
+				_poser("v_herbe_sol_%d" % (h + 1) if h < 12 else "v_herbe_sol", pos)
 
 
 # Une porte de maison s'OUVRE (rectangle sombre qui s'ouvre sur la porte, puis se referme) : appelée par world.gd quand le héros entre ou sort.
