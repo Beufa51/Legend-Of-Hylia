@@ -1,88 +1,114 @@
-"""Fabrique le COFFRE du village (Assets/HD/v_coffre_1..5.png, 60x66 = image de jeu 20x22 x3) : coffre de bois à couvercle bombé,
-bandes de fer, coins et serrure dorés ; 5 images : fermé, entrouvert (fente de lumière), qui s'ouvre, ouvert avec des pièces, ouvert qui brille.
+"""Fabrique le COFFRE du village (Assets/HD/v_coffre_1..5.png, 60x66 = image de jeu 20x22 x3) en VRAI PIXEL ART : dessiné sur une grille de 30x33
+puis agrandi x2 sans lissage (même rendu net que le héros et les habitants). Coffre royal : bois brun-rouge à planches, bandes dorées,
+couvercle bombé, serrure dorée à gemme. 5 images : fermé, fermé qui brille (fente de lumière), couvercle qui se lève, ouvert avec des pièces, ouvert qui brille.
 Dessin ORIGINAL. À lancer APRÈS traiter_hd.py (qui écrit les anciens coffres)."""
-import math
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image
 
-S = 4
-W, H = 60 * S, 66 * S
-BOIS = (150, 92, 46); BOIS_C = (186, 120, 62); BOIS_F = (104, 62, 32); CONTOUR = (50, 28, 16)
-FER = (96, 100, 118); FER_C = (150, 156, 176); OR = (246, 196, 60); OR_F = (176, 118, 28)
-
-
-def corps(d):
-    # base : face avant en planches
-    d.rounded_rectangle((26, 132, 214, 244), radius=14, fill=BOIS, outline=CONTOUR, width=5)
-    for y in (160, 188, 216):
-        d.line((30, y, 210, y), fill=BOIS_F, width=3)
-    d.rectangle((30, 136, 210, 146), fill=BOIS_C)          # arête claire du haut
-    for x in (52, 188):                                    # bandes de fer
-        d.rectangle((x - 11, 132, x + 11, 244), fill=FER, outline=CONTOUR, width=4)
-        d.line((x - 6, 138, x - 6, 238), fill=FER_C, width=3)
-    for x, y in ((52, 150), (188, 150), (52, 228), (188, 228)):   # rivets dorés
-        d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=OR, outline=OR_F, width=2)
+W, H = 30, 33
+C = (38, 20, 18)                                  # contour
+BOIS = [(150, 78, 48), (128, 62, 38), (104, 48, 30)]   # clair, moyen, sombre
+OR = [(255, 226, 120), (240, 180, 50), (170, 108, 28)]  # clair, moyen, sombre
+INT = (58, 24, 24)                                # intérieur rouge sombre
+INT2 = (96, 40, 36)
 
 
-def serrure(d, haut):
-    d.rounded_rectangle((100, haut, 140, haut + 46), radius=8, fill=OR, outline=OR_F, width=4)
-    d.ellipse((113, haut + 12, 127, haut + 26), fill=CONTOUR)
-    d.polygon([(117, haut + 24), (123, haut + 24), (125, haut + 38), (115, haut + 38)], fill=CONTOUR)
+def rect(px, x0, y0, x1, y1, c):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if 0 <= x < W and 0 <= y < H:
+                px[x, y] = c + (255,)
 
 
-def couvercle_ferme(d, dy=0):
-    d.rounded_rectangle((26, 70 + dy, 214, 142 + dy), radius=44, fill=BOIS_C, outline=CONTOUR, width=5,
-                        corners=(True, True, False, False))
-    for x in (52, 188):
-        d.rectangle((x - 11, 92 + dy, x + 11, 142 + dy), fill=FER, outline=CONTOUR, width=4)
-        d.line((x - 6, 96 + dy, x - 6, 138 + dy), fill=FER_C, width=3)
-    d.arc((40, 78 + dy, 200, 150 + dy), 200, 290, fill=(222, 160, 96), width=5)   # reflet sur le dessus
+def corps(px):
+    rect(px, 4, 18, 25, 28, C)                    # contour
+    rect(px, 5, 19, 24, 27, BOIS[1])
+    rect(px, 5, 19, 24, 20, BOIS[0])              # haut éclairé
+    rect(px, 5, 26, 24, 27, BOIS[2])              # bas dans l'ombre
+    for y in (22, 24):                            # joints de planches
+        rect(px, 5, y, 24, y, BOIS[2])
+    for x0 in (7, 20):                            # bandes dorées
+        rect(px, x0, 18, x0 + 2, 28, C)
+        rect(px, x0 + 1, 19, x0 + 1, 27, OR[1])
+        rect(px, x0, 19, x0, 27, OR[0])
+        rect(px, x0 + 2, 19, x0 + 2, 27, OR[2])
+    rect(px, 6, 29, 24, 30, (0, 0, 0))            # ombre au sol
+    for x in range(6, 25):
+        px[x, 29] = (30, 40, 24, 110)
+        px[x, 30] = (30, 40, 24, 70)
 
 
-def interieur(d, lumiere):
-    d.ellipse((36, 112, 204, 150), fill=(36, 18, 10), outline=CONTOUR, width=4)
-    if lumiere:
-        for (x, y, r) in ((84, 124, 15), (116, 120, 18), (150, 126, 14), (100, 132, 12), (134, 134, 13)):
-            d.ellipse((x - r, y - r // 2 - 4, x + r, y + r // 2 + 4), fill=OR, outline=OR_F, width=3)
-            d.ellipse((x - r // 2, y - r // 3 - 3, x + r // 3, y - 1), fill=(255, 236, 150))
+def serrure(px, y):
+    rect(px, 12, y, 17, y + 6, C)
+    rect(px, 13, y + 1, 16, y + 5, OR[1])
+    rect(px, 13, y + 1, 16, y + 1, OR[0])
+    rect(px, 13, y + 5, 16, y + 5, OR[2])
+    rect(px, 14, y + 2, 15, y + 3, C)             # trou de serrure
+    px[14, y + 4] = C + (255,)
 
 
-def halo(im, force):
-    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    gd = ImageDraw.Draw(g)
-    gd.ellipse((50, 70, 190, 170), fill=(255, 220, 90, int(150 * force)))
-    g = g.filter(ImageFilter.GaussianBlur(14))
-    return Image.alpha_composite(g, im)
+def couvercle(px, dy=0, ferme=True):
+    rect(px, 4, 9 + dy, 25, 18 + dy, C)
+    rect(px, 5, 10 + dy, 24, 17 + dy, BOIS[1])
+    rect(px, 5, 9 + dy, 24, 9 + dy, C)
+    for (x0, x1, y) in ((4, 5, 9), (24, 25, 9), (4, 4, 10), (25, 25, 10)):      # coins arrondis
+        rect(px, x0, y + dy, x1, y + dy, (0, 0, 0, 0)[:3]) if False else None
+    for x in (4, 25):
+        px[x, 9 + dy] = (0, 0, 0, 0)
+    rect(px, 7, 10 + dy, 22, 11 + dy, BOIS[0])    # dessus éclairé
+    rect(px, 5, 16 + dy, 24, 17 + dy, BOIS[2])
+    for x0 in (7, 20):
+        rect(px, x0, 9 + dy, x0 + 2, 18 + dy, C)
+        rect(px, x0 + 1, 10 + dy, x0 + 1, 17 + dy, OR[1])
+        rect(px, x0, 10 + dy, x0, 17 + dy, OR[0])
+        rect(px, x0 + 2, 10 + dy, x0 + 2, 17 + dy, OR[2])
 
 
-def frame(n):
+def interieur(px):
+    rect(px, 5, 15, 24, 19, C)
+    rect(px, 6, 16, 23, 19, INT)
+    rect(px, 6, 16, 23, 16, INT2)
+
+
+def pieces(px, eclat=False):
+    for (x, y, n) in ((9, 15, 0), (13, 14, 1), (17, 15, 0), (21, 14, 1), (11, 17, 1), (15, 17, 0), (19, 17, 1)):
+        rect(px, x, y, x + 2, y + 1, C)
+        rect(px, x, y, x + 1, y + 1, OR[n])
+        px[x, y] = OR[0] + (255,)
+    if eclat:
+        for (x, y) in ((6, 12), (24, 11), (15, 10), (10, 9), (21, 8)):
+            rect(px, x - 1, y, x + 1, y, (255, 250, 200))
+            rect(px, x, y - 1, x, y + 1, (255, 250, 200))
+
+
+def dessiner(i):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.ellipse((14, 232, 226, 258), fill=(0, 0, 0, 70))      # ombre au sol
-    if n == 1:
-        corps(d); couvercle_ferme(d); serrure(d, 118)
-    elif n == 2:                                           # entrouvert : fente de lumière
-        corps(d)
-        d.rectangle((30, 120, 210, 138), fill=(255, 226, 120))
-        couvercle_ferme(d, -14); serrure(d, 104)
-        im = halo(im, 0.45)
+    px = im.load()
+    if i in (1, 2):
+        corps(px)
+        couvercle(px, 0)
+        serrure(px, 14)
+        if i == 2:                                 # fente de lumière entre couvercle et corps
+            rect(px, 5, 18, 24, 18, (255, 244, 170))
+            rect(px, 4, 17, 25, 17, (255, 226, 120))
+    elif i == 3:
+        corps(px)
+        interieur(px)
+        couvercle(px, -6)
+        rect(px, 6, 17, 23, 18, INT)
     else:
-        # couvercle rabattu en arrière (vu de face : sa doublure rouge), de plus en plus haut
-        haut = {3: 80, 4: 50, 5: 46}[n]          # le couvercle reste accroché à la charnière (bord arrière du coffre)
-        d.rounded_rectangle((42, haut, 198, 122), radius=22, fill=(120, 40, 36), outline=CONTOUR, width=5,
-                            corners=(True, True, False, False))
-        d.rounded_rectangle((54, haut + 12, 186, 118), radius=14, fill=(150, 58, 46))
-        corps(d)
-        interieur(d, n >= 4)
-        im = halo(im, {3: 0.5, 4: 0.8, 5: 1.0}[n])
-    return im.resize((60, 66), Image.LANCZOS)
+        corps(px)
+        interieur(px)
+        pieces(px, eclat=(i == 5))
+        rect(px, 5, 8, 24, 13, C)                  # couvercle rabattu vers l'arrière
+        rect(px, 6, 9, 23, 12, INT2)
+        rect(px, 6, 9, 23, 9, (130, 60, 52))
+        pieces(px, eclat=(i == 5))
+        for x0 in (7, 20):
+            rect(px, x0, 8, x0 + 2, 13, C)
+            rect(px, x0 + 1, 9, x0 + 1, 12, OR[1])
+    return im.resize((W * 2, H * 2), Image.NEAREST)
 
 
-if __name__ == "__main__":
-    ims = [frame(n) for n in range(1, 6)]
-    for n, im in enumerate(ims, 1):
-        im.save(f"Assets/HD/v_coffre_{n}.png")
-    c = Image.new("RGBA", (60 * 5 * 3, 66 * 3), (96, 168, 60, 255))
-    for i, im in enumerate(ims):
-        j = im.resize((180, 198), Image.LANCZOS); c.paste(j, (i * 180, 0), j)
-    c.save("Outils/apercus/coffre_zelda.png")
-    print("5 images de coffre écrites")
+for i in range(1, 6):
+    dessiner(i).save(f"Assets/HD/v_coffre_{i}.png")
+print("coffres écrits")
