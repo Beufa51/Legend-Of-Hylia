@@ -208,6 +208,17 @@ func _ready() -> void:
 	editeur._supprimer_selection()
 	_verifier(placeg.deco_moins.has(deco), "le petit décor est marqué supprimé")
 	_verifier(EditeurDecor._lire().get("village.tscn#herbes", {}).get("PlaceDuCoq", {}).get("deco", []).size() == 1, "la suppression du décor est écrite dans le fichier")
+	var touffe_g := Vector2i(-1, -1)
+	for y in editeur._plan.size():
+		for x in editeur._plan[y].length():
+			if touffe_g.x < 0 and placeg.a_herbe(Vector2i(x, y)):
+				touffe_g = Vector2i(x, y)
+	if touffe_g.x >= 0:
+		editeur._vider_selection()
+		editeur._selectionner_case(touffe_g)
+		_verifier(editeur._sel.get(touffe_g, "") == "herbe", "un clic sur une touffe la sélectionne")
+		editeur._supprimer_selection()
+		_verifier(not placeg.a_herbe(touffe_g), "Suppr retire la touffe d'herbe")
 	# une clôture pivote (2x1 <-> 1x2)
 	editeur._prendre_du_panneau("e")
 	editeur._tourner()

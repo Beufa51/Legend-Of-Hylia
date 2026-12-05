@@ -496,7 +496,7 @@ func _process(_delta: float) -> void:
 		else:
 			_cadre.position = Vector2(survol.x * TUILE, survol.y * TUILE)
 			_cadre.size = Vector2(TUILE, TUILE)
-			_cadre.color = Color(0.3, 0.8, 1, 0.25) if (_deco_cases.has(survol) or _lettre(survol) == ";" or _lettre(survol) == ":") else Color(1, 1, 1, 0.08)
+			_cadre.color = Color(0.3, 0.8, 1, 0.25) if (_deco_cases.has(survol) or (_salle is Exterieur and (_salle as Exterieur).a_herbe(survol)) or _lettre(survol) == ";" or _lettre(survol) == ":") else Color(1, 1, 1, 0.08)
 		_fantome.visible = false
 	else:
 		var coin := survol - _prise
@@ -841,6 +841,8 @@ func _selectionner_case(c: Vector2i) -> void:
 		_sel[c] = "sol"
 	elif _deco_cases.has(c):
 		_sel[c] = "deco"
+	elif _salle is Exterieur and (_salle as Exterieur).a_herbe(c):
+		_sel[c] = "herbe"
 
 
 # Rectangle : objets touchés, pavés et petits décors dedans (les chemins de terre ne sont PAS pris : on ne les efface qu'à l'unité).
@@ -861,6 +863,8 @@ func _selectionner_rectangle() -> void:
 				_sel[c] = "sol"
 			elif _deco_cases.has(c):
 				_sel[c] = "deco"
+			elif _salle is Exterieur and (_salle as Exterieur).a_herbe(c):
+				_sel[c] = "herbe"
 
 
 # Suppr : la sélection, sinon ce qui est sous la souris.
@@ -882,6 +886,9 @@ func _supprimer_selection() -> void:
 				_poser_lettre(case, ".")
 			"deco":
 				_salle.deco_moins[case] = true
+				deco = true
+			"herbe":
+				(_salle as Exterieur).retirer_herbe(case)
 				deco = true
 	_sel = {}
 	if deco:
