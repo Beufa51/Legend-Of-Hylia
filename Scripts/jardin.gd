@@ -4,14 +4,10 @@ class_name Jardin
 #  - un coup d'épée sur une parcelle d'herbe la LABOURE ;
 #  - un coup d'épée sur une parcelle labourée PLANTE une graine (achetée chez Romane et Valentine) ; plusieurs sortes = petit menu ;
 #  - la plante POUSSE en temps réel (même quand le jeu est fermé : on retient l'heure de la plantation) ;
-#  - un coup d'épée sur une plante mûre la RÉCOLTE : des rubis jaillissent (et parfois une graine de plus).
+#  - on n'y plante que des FLEURS (plus de légumes) : une fleur épanouie se CUEILLE en bouquet pour le vase de la maison, ou reste comme un parterre.
 # État sauvegardé dans Etat.jardin ("x,y" -> { etat, graine, t }) et Etat.graines (graines possédées).
 
 const CULTURES := {
-	"navet":      {"nom": "Navet",      "prix": 5,  "duree": 90.0,  "gain": 8, "couleur": Color(0.88, 0.7, 0.95)},
-	"carotte":    {"nom": "Carotte",    "prix": 8,  "duree": 150.0, "gain": 14, "couleur": Color(0.95, 0.55, 0.15)},
-	"tournesol":  {"nom": "Tournesol",  "prix": 12, "duree": 240.0, "gain": 26, "couleur": Color(1.0, 0.85, 0.15)},
-	"citrouille": {"nom": "Citrouille", "prix": 25, "duree": 420.0, "gain": 60, "couleur": Color(0.95, 0.5, 0.1)},
 	"rose":       {"nom": "Rose",       "prix": 12, "duree": 150.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.85, 0.12, 0.2)},
 	"tulipe":     {"nom": "Tulipe",     "prix": 8,  "duree": 90.0,  "gain": 0, "fleur": true, "stades": 5, "couleur": Color(1.0, 0.8, 0.15)},
 	"marguerite": {"nom": "Marguerite", "prix": 6,  "duree": 100.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.97, 0.97, 0.9)},
@@ -19,12 +15,11 @@ const CULTURES := {
 	"pivoine":    {"nom": "Pivoine",    "prix": 16, "duree": 210.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.95, 0.4, 0.6)},
 	"bleuet":     {"nom": "Bleuet",     "prix": 8,  "duree": 110.0, "gain": 0, "fleur": true, "stades": 5, "couleur": Color(0.3, 0.42, 0.92)},
 }
-# « gain » = le prix auquel Romane et Valentine rachètent un légume du sac. ARROSAGE : un coup d'épée sur une plante qui pousse l'arrose
+# ARROSAGE : un coup d'épée sur une plante qui pousse l'arrose
 # (elle gagne BONUS_ARROSAGE de sa durée, la terre reste humide DUREE_HUMIDE s, 4 arrosages au plus par plante).
 const BONUS_ARROSAGE := 0.15
 const DUREE_HUMIDE := 45.0
 const ARROSAGES_MAX := 4
-const ORDRE := ["navet", "carotte", "tournesol", "citrouille"]
 # Les FLEURS DE DÉCOR sont dans CULTURES (clé « fleur ») (planche `fleurs_hd`, 5 stades) : elles ne rapportent rien, mais restent fleuries pour embellir le jardin ;
 # cueillies, elles donnent un bouquet (décor « vase_fleurs ») dans la malle de la maison.
 const ORDRE_FLEURS := ["marguerite", "tulipe", "bleuet", "lavande", "rose", "pivoine"]
@@ -178,11 +173,10 @@ class Parcelle extends StaticBody2D:
 			_labourer()
 		elif d["etat"] == "labouree":
 			_menu_terre()
+		elif not Jardin.CULTURES.has(d["graine"]):   # (vieille sauvegarde : un légume qui n'existe plus) la terre redevient de l'herbe
+			_defricher()
 		elif mure():
-			if Jardin.est_fleur(d["graine"]):
-				_menu_fleur(d["graine"])
-			else:
-				_recolter_zone()
+			_menu_fleur(d["graine"])
 		elif humide() or int(d.get("arr", 0)) >= Jardin.ARROSAGES_MAX:
 			var reste := int((1.0 - progres()) * float(Jardin.CULTURES[d["graine"]]["duree"]))
 			_attente = 2.0
@@ -206,29 +200,6 @@ class Parcelle extends StaticBody2D:
 		_poussiere(Color(0.45, 0.7, 1.0))
 		queue_redraw()
 
-	# Les légumes mûrs de la parcelle ET des 8 voisines sont cueillis d'un seul coup d'épée.
-	func _recolter_zone() -> void:
-		var lot: Array = []
-		for p in get_parent().get_children():
-			if p is Parcelle and absi(p.case.x - case.x) <= 1 and absi(p.case.y - case.y) <= 1 and p.mure():
-				var d = p.donnees()
-				if d != null and not Jardin.est_fleur(d["graine"]):
-					lot.append(p)
-		var noms := {}
-		var graines_gagnees := 0
-		for p in lot:
-			var id: String = p.donnees()["graine"]
-			noms[id] = int(noms.get(id, 0)) + 1
-			if p._recolter(id):
-				graines_gagnees += 1
-		var morceaux := PackedStringArray()
-		for id in noms:
-			morceaux.append("%d %s" % [noms[id], String(Jardin.CULTURES[id]["nom"]).to_lower()])
-		var texte := "Dans le sac : " + ", ".join(morceaux) + "."
-		if graines_gagnees > 0:
-			texte += " Et %d graine%s de plus !" % [graines_gagnees, "s" if graines_gagnees > 1 else ""]
-		Etat.annoncer(texte)
-
 	func _duree(s: int) -> String:
 		return "%d min %02d s" % [s / 60, s % 60] if s >= 60 else "%d s" % maxi(s, 1)
 
@@ -245,7 +216,7 @@ class Parcelle extends StaticBody2D:
 	# Coup de lance sur une terre labourée : un MENU (plus jamais de graine plantée par accident).
 	func _menu_terre() -> void:
 		var possedees: Array = []
-		for id in Jardin.ORDRE + Jardin.ORDRE_FLEURS:
+		for id in Jardin.ORDRE_FLEURS:
 			if int(Etat.graines.get(id, 0)) > 0:
 				possedees.append(id)
 		var entrees: Array = []
@@ -335,41 +306,6 @@ class Parcelle extends StaticBody2D:
 		_son(SON_BECHE, -10.0, 1.3)
 		_poussiere(Color(0.45, 0.3, 0.16))
 		queue_redraw()
-
-	# Cueille UN légume : il part dans le SAC (à vendre chez Romane et Valentine, ou à livrer pour une commande). Renvoie vrai si une graine est regagnée.
-	func _recolter(id: String) -> bool:
-		Etat.ajouter_recolte(id, 1)
-		var graine := randf() < 0.25
-		if graine:
-			Etat.graines[id] = int(Etat.graines.get(id, 0)) + 1
-		Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
-		Etat.sauver()
-		_son(SON_RECOLTE, -6.0, 1.0)
-		_poussiere(Jardin.CULTURES[id]["couleur"])
-		_envoler_legume(id)
-		queue_redraw()
-		return graine
-
-	# Le légume s'élève au-dessus de la parcelle puis disparaît dans le sac.
-	func _envoler_legume(id: String) -> void:
-		if not _images_ok:
-			return
-		var tex := Ecran.charger_brut(HD_JARDIN % ("%s_%d" % [id, Jardin.stades(id) - 1]))
-		if tex == null:
-			return
-		var sp := Sprite2D.new()
-		sp.texture = tex
-		sp.centered = false
-		sp.scale = Vector2.ONE / Ecran.FACTEUR_HD
-		sp.position = Vector2(-16.0 / Ecran.FACTEUR_HD, -16.0)
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		Ecran.pixeliser(sp)
-		sp.z_index = 3
-		add_child(sp)
-		var t := sp.create_tween().set_parallel(true)
-		t.tween_property(sp, "position:y", sp.position.y - 22.0, 0.7).set_ease(Tween.EASE_OUT)
-		t.tween_property(sp, "modulate:a", 0.0, 0.7).set_delay(0.25)
-		t.chain().tween_callback(sp.queue_free)
 
 	func _son(chemin: String, db: float, hauteur: float) -> void:
 		var flux = load(chemin)

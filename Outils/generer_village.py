@@ -212,18 +212,8 @@ pnjs_ouest = [
     "Woman 10 9 haut | Colette | [q_panier_rendu] Mon linge sèche, et mon cœur est léger : merci ! Moi, je préfère les coqs de ma basse-cour. ## [q_panier_trouve] Mon panier de linge ! Et pas une chaussette de perdue ! // Tiens, tu l'as bien mérité : des rubis, et un insigne de ma collection. >> q_panier_rendu,rubis:60,insigne_q_colette ## [q_panier_pris] Mon panier a été emporté par le vent, vers l'est de l'allée de la Forteresse. Il y aurait une source cachée, derrière des ronces épaisses... ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve. // Dis-moi, le vent a emporté mon panier de linge jusque dans les bois, à l'est de l'allée de la Forteresse. // Personne n'ose y aller. Tu pourrais le chercher ? >> q_panier_pris",
     "OldMan 9 7 droite | Vieux Gaspard | [fragment_gauche] Une aile entière... Ton père n'a jamais dépassé la quatrième plume, tu sais. // Lui, il garde le royaume à Cocorico, maintenant. Il serait fier de toi. Moi aussi, petit. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // Ton père est parti garder le roi à Cocorico, et toi tu rêves de le suivre. // Ça me rappelle le masque qu'il t'avait offert, quand tu étais haut comme ça. Tu ne le quittais plus !",
     "Boy 20 8 gauche | Tom | [q_pot_rendu] Mon pot de fleurs trône sur ma fenêtre, grâce à toi ! // Un conseil : n'embête pas les poules. Elles se vengent. ## [q_pot_trouve] Mon pot de fleurs ! Maman ne me grondera pas ! // Tiens, pour toi : des rubis, et un insigne que j'avais trouvé. >> q_pot_rendu,rubis:30,insigne_q_tom ## [q_pot_pris] Le vent a emporté mon pot dans un bois secret ! On dit qu'un sentier caché part de l'allée de la Forteresse, vers l'ouest. Cherche un sentier barré de ronces épaisses... ## Oh non, le vent a emporté le pot de fleurs de Maman ! // Il a volé dans un bois dont personne ne connaît l'entrée. Tu peux le retrouver pour moi ? Tu as ton épée : les ronces, ça se coupe ! >> q_pot_pris",
-    # COMMANDES DE RÉCOLTES (le sac du jardin) : 3 commandes à la suite ; « a_navet_3 » = on a 3 navets dans le sac, « prend:navet:3 » les retire (Etat.est / Etat.appliquer_pose)
-    "Villager 14 9 bas | Cuisinière Odette | "
-    "[odette3_fait] Ma cuisine est la plus belle du village, grâce à ton jardin ! Reviens quand tu veux goûter. ## "
-    "[odette3&a_carotte_4&a_citrouille_1] Quatre carottes et une citrouille ! Mon grand festin sera magnifique ! // Voilà pour toi : des rubis, et des graines de rose pour ton jardin. >> odette3_fait,prend:carotte:4,prend:citrouille:1,rubis:120,graine:rose:2 ## "
-    "[odette3] Pour mon festin, il me faut encore QUATRE CAROTTES et UNE CITROUILLE. Ils sont dans ton sac ? ## "
-    "[odette2_fait] Mon festin approche ! Il me faut maintenant QUATRE CAROTTES et UNE CITROUILLE. Je te paierai bien, et j'ajoute des graines de rose ! >> odette3 ## "
-    "[odette2&a_tournesol_2] Deux beaux tournesols ! Quelle huile je vais faire ! // Tiens : des rubis, et une graine de pivoine, la plus belle des fleurs. >> odette2_fait,prend:tournesol:2,rubis:60,graine:pivoine:1 ## "
-    "[odette2] Il me faut DEUX TOURNESOLS, bien mûrs. N'oublie pas de les arroser avec ton épée : ils poussent plus vite ! ## "
-    "[odette1_fait] Merci pour les navets ! Maintenant, il me faudrait DEUX TOURNESOLS pour mon huile. >> odette2 ## "
-    "[odette1&a_navet_3] Trois navets tout frais ! Ma soupe sera délicieuse. // Tiens : des rubis, et des graines de marguerite pour égayer ton jardin ! >> odette1_fait,prend:navet:3,rubis:30,graine:marguerite:2 ## "
-    "[odette1] Il me faut TROIS NAVETS pour ma soupe. Ils sont dans ton sac, après la récolte. ## "
-    "Je suis Odette, la cuisinière du village. Dis-moi, tu as bien un jardin, au bout du sentier ? // Rapporte-moi TROIS NAVETS : ma soupe te les paiera bien ! (Romane et Valentine vendent des graines.) >> odette1",
+    # ODETTE : plus de légumes (le jardin ne sert qu aux fleurs)
+    "Villager 14 9 bas | Cuisinière Odette | Quelle belle journée ! Une cuisine sans fleurs sur la table, ce n'est pas une cuisine. // Tu as un petit jardin de fleurs, au bout du sentier ? Un bouquet sur la table, ça change tout ! (Romane et Valentine vendent des graines de fleurs.)",
 ]
 animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 
@@ -231,27 +221,30 @@ animaux_ouest = ['c 6 10', 'h 20 7', 'c 16 8']
 #     (façon Stardew Valley). Le terrain est infesté de GOBELINS : le vendeur (sur la place, devant la boutique) demande 4000 rubis, mais une fois les monstres battus
 #     (drapeau « terrain_nettoye ») le prix tombe à 200 (Scripts/achat_maison.gd). La porte de la maison est fermée tant qu'elle n'est pas achetée.
 prop = vide()
-chemin(prop, 10, 24, 7, 8)                      # vers le jardin (ouest) et la maison (est)
-chemin(prop, 16, 17, 6, 6)                      # devant la porte de la maison
+chemin(prop, 4, 24, 7, 8)                       # chemin d'entrée (est) jusqu'au petit jardin de fleurs (ouest)
+chemin(prop, 10, 12, 6, 6)                      # devant la porte de la maison
 bordure(prop)
-maison(prop, 'M', 14, 2)                        # la maison : porte en (16,6)
-# clôture du jardin : lettre # = clôture de bois RACCORDÉE (planche Gemini, Outils/traiter_clotures.py), comme celles que le joueur pose
-for x in range(2, 11): put(prop, '#', (x, 2), (x, 10))      # en haut et en bas du jardin (x 2 à 10, coins compris)
-for y in range(3, 10): put(prop, '#', (2, y))               # côté gauche
-put(prop, '#', (10, 3), (10, 4), (10, 5), (10, 9))          # côté droit (entrée du jardin : rangées 6 à 8)
-put(prop, 'W', (13, 10)); put(prop, 'o', (19, 9), (21, 9)); put(prop, 'x', (22, 10))
-put(prop, 'n', (9, 6))                                       # panneau du jardin
-put(prop, 'f', (18, 8), (20, 6), (22, 6), (13, 6), (14, 9)); put(prop, 'g', (19, 6), (21, 8), (12, 9)); put(prop, 'w', (18, 9), (23, 8), (15, 6))
-put(prop, 'A', (22, 3)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
-# TERRAIN REMIS EN ÉTAT (drapeau « terrain_nettoye », appliqué au chargement de l'écran) : épouvantail, brouette neuve, boîte aux lettres, banc, bois, arrosoir, foin.
+maison(prop, 'M', 9, 2)                         # la maison, AU MILIEU : porte en (11,6)
+# petit JARDIN DE FLEURS clôturé (lettre # = clôture raccordée) : 5 x 2 parcelles ; entrée par le bas (colonnes 4 à 6)
+for x in range(2, 9): put(prop, '#', (x, 3))
+for x in (2, 3, 7, 8): put(prop, '#', (x, 6))
+for y in (4, 5): put(prop, '#', (2, y), (8, y))
+# BACS À FLEURS de chaque côté de la porte et un PARTERRE de fleurs à l'est de la maison
+put(prop, '7', (9, 7), (13, 7), (18, 3), (21, 3)); put(prop, '6', (14, 3))
+for _y, _l in ((4, 'f'), (5, 'g'), (6, 'w')):
+    for _x in range(18, 23): put(prop, 'fgw'[(_x + _y) % 3] if _l else _l, (_x, _y))
+put(prop, 'W', (15, 10)); put(prop, 'o', (19, 9), (21, 9)); put(prop, 'x', (22, 10))
+put(prop, 'n', (9, 9))                                       # panneau du jardin
+put(prop, 'f', (4, 9), (13, 9), (6, 10)); put(prop, 'g', (7, 9), (11, 10)); put(prop, 'w', (3, 10), (17, 9))
+put(prop, 'A', (22, 11)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
+# TERRAIN REMIS EN ÉTAT (drapeau « terrain_nettoye », appliqué au chargement de l'écran) : brouette neuve, boîte aux lettres, banc, bois, arrosoir.
 prop_revele = copy.deepcopy(prop)
-put(prop_revele, 's', (3, 4)); put(prop_revele, 'k', (3, 8)); put(prop_revele, 'h', (11, 5)); put(prop_revele, 'm', (23, 6)); put(prop_revele, 'l', (11, 9))   # épouvantail et arrosoir DANS le jardin ; brouette et bois contre le mur de la maison
-put(prop_revele, 'i', (13, 5)); put(prop_revele, 'g', (23, 10), (7, 11))
+put(prop_revele, 'h', (17, 6)); put(prop_revele, 'm', (23, 7)); put(prop_revele, 'l', (11, 9)); put(prop_revele, 'k', (9, 3)); put(prop_revele, 'i', (17, 5))
 # TERRAIN ENVAHI (avant) : ronces, mauvaises herbes, vieille brouette, panneau penché.
-put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (11, 10), (23, 9), (1, 12))
-put(prop, 't', (0, 6), (12, 11), (19, 11), (16, 12)); put(prop, 'v', (16, 11)); put(prop, 'p', (9, 6))
-jardin_prop = ["4 3 6 7"]                                    # 6 x 7 = 42 parcelles (la colonne 3, contre la clôture, reste libre pour l'épouvantail et l'arrosoir)
-ennemis_prop = ["gobelin 5 5", "gobeline 8 9", "gobelin 4 8", "gobeline 16 10", "gobelin 12 4", "chef_gobelin 18 7"]   # que des gobelins (les plantes carnivores sont retirées)
+put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (12, 11), (23, 9), (1, 12))
+put(prop, 't', (0, 6), (14, 11), (19, 11), (16, 12)); put(prop, 'v', (17, 6)); put(prop, 'p', (9, 9))
+jardin_prop = ["3 4 5 2"]                                    # 5 x 2 = 10 parcelles : on n'y plante que des FLEURS (bouquets pour la maison)
+ennemis_prop = ["gobelin 5 9", "gobeline 9 9", "gobelin 15 9", "gobeline 21 8", "gobelin 3 8", "chef_gobelin 18 8"]   # que des gobelins (les plantes carnivores sont retirées)
 pnjs_prop = []
 pnjs_place = ["Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors, ça te plaît, ta maison ? Prends soin du jardin ! ## [terrain_nettoye] Tu as chassé tous les gobelins ?! Je ne m'y attendais pas... // Sans eux, ma maison ne vaut plus 4000 rubis : je te la laisse à 200 ! >> vendeur_calme ## Psst ! Je vends ma maison, au bout du sentier, au sud de chez Maman : 4000 rubis ! // Mais personne n'en veut : une bande de gobelins campe devant la porte. // Si quelqu'un les chassait, je baisserais mon prix à 200 rubis... | maison"]
 animaux_prop = []
@@ -670,8 +663,8 @@ ecrans = [
     ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (-1, 4), prop, {'passages': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
-        'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["16 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
+    ('Propriete', (-1, 4), prop, {'passages': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
+        'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'pnjs': pnjs_place, 'passages': ferme_place}),
     ('VillageEst', (3, 2), est, {'animaux': animaux_est, 'pnjs': pnjs_est, 'passages': passages_est, 'terrasses': terrasses_est, 'escaliers': escaliers_est}),
@@ -723,7 +716,7 @@ for _n, _gr, _g, _p in ecrans:
 interieurs = [
     ('InterieurHeros', (4, 5), int_heros, {'pnjs': pnjs_int_heros, 'passages': ["12 12 MaisonHeros 6 7", "16 6 $records"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_HEROS, 'teinte': (1.0, 0.97, 0.92, 1.0),
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
-    ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 16 7"], 'decorable': True, 'style': 'cosy', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
+    ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 11 7"], 'decorable': True, 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
         'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Romane et Valentine vendent de quoi la rendre douillette !"}),
     ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_BOUTIQUE, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
     ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir', 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_STAND, 'teinte': (1.0, 0.97, 0.92, 1.0)}),

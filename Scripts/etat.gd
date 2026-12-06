@@ -25,7 +25,6 @@ const FICHIER_MANUEL := "user://sauvegarde_manuelle.json"      # sauvegarde choi
 
 var drapeaux := {}
 var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) : sert à acheter des décors pour la maison
-var recoltes := {}                  # légumes récoltés au jardin (le SAC) : { "navet": 4, ... } ; on les vend chez Romane et Valentine ou on les livre (commandes)
 var graines := {}                    # graines possédées : { "navet": 3, ... } (jardin de la propriété, voir jardin.gd)
 var jardin := {}                     # parcelles du jardin : { "x,y": { "etat": "labouree" | "plantee", "graine": "navet", "t": temps unix } }
 var peinture := {"murs": 0, "sol": 0}   # papier peint (indice dans Decors.PAPIERS) et sol (indice dans Decors.COULEURS_SOL) choisis pour la maison achetée
@@ -167,8 +166,6 @@ func appliquer_pose(pose: String) -> void:
 		if m[0] == "rubis" and m.size() == 2:
 			gagner_rubis(int(m[1]))
 			gains.append("+%d rubis" % int(m[1]))
-		elif m[0] == "prend" and m.size() == 3:   # prend:navet:3 = retire 3 navets du sac (livraison)
-			ajouter_recolte(m[1], -int(m[2]))
 		elif m[0] == "graine" and m.size() == 3:
 			graines[m[1]] = int(graines.get(m[1], 0)) + int(m[2])
 			gains.append("+%d graines de %s" % [int(m[2]), m[1]])
@@ -208,20 +205,7 @@ func est(nom: String) -> bool:
 			elif not est(p):
 				return false
 		return true
-	if nom.begins_with("a_"):   # « a_navet_3 » : on a au moins 3 navets dans le sac
-		var m := nom.split("_")
-		return m.size() == 3 and int(recoltes.get(m[1], 0)) >= int(m[2])
 	return nom != "" and drapeaux.get(nom, false)
-
-
-# Ajoute (ou retire, si n < 0) des légumes du sac.
-func ajouter_recolte(id: String, n := 1) -> void:
-	var v := maxi(int(recoltes.get(id, 0)) + n, 0)
-	if v <= 0:
-		recoltes.erase(id)
-	else:
-		recoltes[id] = v
-	sauver()
 
 
 # « Annuler / retour » dans un menu : Échap, la touche Pause, ou le bouton B de la manette (Godot ne le relie pas toujours à ui_cancel).
@@ -282,7 +266,6 @@ func _ecrire(chemin: String) -> bool:
 		"rubis": rubis,
 		"decors": decors,
 		"graines": graines,
-		"recoltes": recoltes,
 		"jardin": jardin,
 		"peinture": peinture,
 		"papiers": papiers,
@@ -319,10 +302,6 @@ func charger(chemin := FICHIER) -> void:
 	for id in donnees.get("graines", {}):
 		if Jardin.CULTURES.has(str(id)):
 			graines[str(id)] = int(donnees["graines"][id])
-	recoltes = {}
-	for id in donnees.get("recoltes", {}):
-		if Jardin.CULTURES.has(str(id)) and not Jardin.est_fleur(str(id)) and int(donnees["recoltes"][id]) > 0:
-			recoltes[str(id)] = int(donnees["recoltes"][id])
 	jardin = {}
 	for cle in donnees.get("jardin", {}):
 		var p = donnees["jardin"][cle]
@@ -361,7 +340,6 @@ func charger_manuel() -> bool:
 	records.clear()
 	rubis = 0
 	graines = {}
-	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
 	papiers = [0]
@@ -386,7 +364,6 @@ func effacer() -> void:
 	rubis = 0
 	decors = []
 	graines = {}
-	recoltes = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
 	papiers = [0]

@@ -180,11 +180,11 @@ func _ready() -> void:
 
 	# QUÊTES : récompenses de conversation et objet perdu
 	var rubis0 := Etat.rubis
-	var graines0 := int(Etat.graines.get("navet", 0))
+	var graines0 := int(Etat.graines.get("rose", 0))
 	var ins0 := Etat.nombre_insignes()
-	Etat.appliquer_pose("q_test_rendu,rubis:25,graine:navet:2,insigne_q_test")
+	Etat.appliquer_pose("q_test_rendu,rubis:25,graine:rose:2,insigne_q_test")
 	_verifier(Etat.est("q_test_rendu") and Etat.rubis == rubis0 + 25, "pose : drapeau + 25 rubis")
-	_verifier(int(Etat.graines.get("navet", 0)) == graines0 + 2, "pose : 2 graines de navet")
+	_verifier(int(Etat.graines.get("rose", 0)) == graines0 + 2, "pose : 2 graines de rose")
 	_verifier(Etat.nombre_insignes() == ins0 + 1, "pose : un insigne")
 	var riv = monde.get_node("Riviere")
 	var perdu: Trouvaille = null

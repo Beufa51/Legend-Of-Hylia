@@ -195,19 +195,21 @@ func _ready() -> void:
 	Etat.rubis = 50
 	Etat.minijeu_demande.emit("boutique")
 	await get_tree().process_frame
-	boutique._choix = boutique._articles().find("graine:navet")
+	_verifier(boutique._articles().find("graine:navet") == -1 and not Jardin.CULTURES.has("navet"), "plus de graines de légumes : seulement des fleurs")
+	boutique._choix = boutique._articles().find("graine:rose")
+	_verifier(boutique._choix >= 0, "la boutique vend des graines de rose")
 	boutique._acheter()
 	boutique._acheter()
 	boutique.fermer()
 	await get_tree().create_timer(0.3).timeout
-	_verifier(int(Etat.graines.get("navet", 0)) == 2 and Etat.rubis == 50 - 2 * Jardin.CULTURES["navet"]["prix"], "2 graines de navet achetées (%d rubis restants)" % Etat.rubis)
+	_verifier(int(Etat.graines.get("rose", 0)) == 2 and Etat.rubis == 50 - 2 * Jardin.CULTURES["rose"]["prix"], "2 graines de rose achetées (%d rubis restants)" % Etat.rubis)
 
-	# --- le jardin de la propriété ---
+	# --- le petit jardin de fleurs de la propriété ---
 	var jardin: Jardin = null
 	for n in propriete.get_children():
 		if n is Jardin:
 			jardin = n
-	_verifier(jardin != null and jardin.get_child_count() == 42, "le jardin a 42 parcelles")
+	_verifier(jardin != null and jardin.get_child_count() == 10, "le jardin n'a plus que 10 parcelles")
 	var parcelle = jardin.get_child(0)
 	var cle: String = parcelle.cle()
 	parcelle.frapper()
@@ -217,27 +219,16 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var menu_terre := _menu_ouvert()
 	_verifier(menu_terre != null and menu_terre.entrees.size() == 3, "un coup de lance sur la terre labourée ouvre un MENU (planter / herbe / laisser)")
-	_verifier(Etat.jardin[cle]["etat"] == "labouree" and int(Etat.graines.get("navet", 0)) == 2, "rien n'est planté tant qu'on n'a pas choisi")
+	_verifier(Etat.jardin[cle]["etat"] == "labouree" and int(Etat.graines.get("rose", 0)) == 2, "rien n'est planté tant qu'on n'a pas choisi")
 	menu_terre._choix = 0
 	menu_terre.valider()
 	await get_tree().create_timer(0.3).timeout
-	_verifier(Etat.jardin[cle]["etat"] == "plantee" and int(Etat.graines.get("navet", 0)) == 1, "une graine est plantée (il en reste 1)")
-	_verifier(not parcelle.mure() and parcelle.progres() >= 0.0, "la plante vient d'être plantée : pas mûre")
-	Etat.jardin[cle]["t"] = Jardin.maintenant() - 1000.0   # le temps passe (même jeu fermé)
-	_verifier(parcelle.mure(), "après assez de temps la plante est mûre")
+	_verifier(Etat.jardin[cle]["etat"] == "plantee" and int(Etat.graines.get("rose", 0)) == 1, "une graine est plantée (il en reste 1)")
+	_verifier(not parcelle.mure() and parcelle.progres() >= 0.0, "la fleur vient d'être plantée : pas épanouie")
 	# ARROSAGE : une plante qui pousse s'arrose d'un coup de lance (avance de 15 %, terre humide)
-	parcelle._attente = 0.0
-	Etat.graines["navet"] = 1
 	var cle_a: String = jardin.get_child(3).cle()
 	var pa = jardin.get_child(3)
-	pa.frapper()
-	pa._attente = 0.0
-	pa.frapper()
-	await get_tree().process_frame
-	var menu_a := _menu_ouvert()
-	menu_a._choix = 0
-	menu_a.valider()
-	await get_tree().create_timer(0.3).timeout
+	Etat.jardin[cle_a] = {"etat": "plantee", "graine": "rose", "t": Jardin.maintenant()}
 	var progres0: float = pa.progres()
 	pa._attente = 0.0
 	pa.frapper()
@@ -246,24 +237,12 @@ func _ready() -> void:
 	pa._attente = 0.0
 	pa.frapper()
 	_verifier(int(Etat.jardin[cle_a]["arr"]) == arr, "terre encore humide : pas de 2e arrosage (on voit le temps restant)")
-	Etat.jardin[cle_a]["t"] = Jardin.maintenant() - 1000.0
-	# RÉCOLTE EN ZONE : 3 voisines mûres cueillies d'un coup, légumes dans le SAC
-	Etat.graines.clear()
-	Etat.recoltes.clear()
-	for k in [1, 6, 7]:
-		Etat.jardin[jardin.get_child(k).cle()] = {"etat": "plantee", "graine": "carotte", "t": Jardin.maintenant() - 1000.0}
-	Etat.jardin[jardin.get_child(6).cle()]["graine"] = "navet"
-	var rubis_av := Etat.rubis
-	parcelle._attente = 0.0
-	Etat.jardin[cle] = {"etat": "plantee", "graine": "navet", "t": Jardin.maintenant() - 1000.0}
-	parcelle.frapper()
-	_verifier(Etat.rubis == rubis_av, "la récolte ne donne plus de rubis tout de suite")
-	_verifier(int(Etat.recoltes.get("navet", 0)) >= 1 and Etat.recoltes.size() >= 1, "les légumes vont dans le sac (%s)" % str(Etat.recoltes))
-	var total_sac := 0
-	for id in Etat.recoltes:
-		total_sac += int(Etat.recoltes[id])
-	_verifier(total_sac >= 3, "une récolte en zone cueille plusieurs parcelles d'un coup (%d)" % total_sac)
-	_verifier(Etat.jardin[cle]["etat"] == "labouree", "récolte : la parcelle redevient labourée")
+	# VIEILLE SAUVEGARDE : un légume qui n'existe plus est remis en herbe sans erreur
+	var cle_v: String = jardin.get_child(5).cle()
+	Etat.jardin[cle_v] = {"etat": "plantee", "graine": "carotte", "t": 0.0}
+	jardin.get_child(5)._attente = 0.0
+	jardin.get_child(5).frapper()
+	_verifier(not Etat.jardin.has(cle_v), "une plante de l'ancien jardin (carotte) est retirée")
 	# une récolte garantie (rubis) ne disparaît pas
 	var rubis_avant := Etat.rubis
 	var b := Butin.creer(propriete, Vector2(100, 100), "vert", true)
@@ -273,56 +252,26 @@ func _ready() -> void:
 	b.queue_free()
 	await get_tree().process_frame
 	_verifier(Etat.rubis == rubis_avant + 1, "un butin garanti non ramassé est compté quand l'écran se décharge")
-	# VENTE au rayon « Vendre mes récoltes »
-	Etat.recoltes = {"navet": 2}
-	Etat.rubis = 0
-	Etat.minijeu_demande.emit("boutique")
-	await get_tree().process_frame
-	boutique._rayon = Boutique.RAYONS.size() - 1
-	boutique._choix = 0
-	_verifier(boutique._articles() == ["recolte:navet"], "le rayon vente montre le sac")
-	boutique._acheter()
-	_verifier(Etat.rubis == Jardin.CULTURES["navet"]["gain"] and int(Etat.recoltes.get("navet", 0)) == 1, "vendre un navet : +%d rubis, 1 reste dans le sac" % Jardin.CULTURES["navet"]["gain"])
-	boutique.fermer()
-	await get_tree().create_timer(0.3).timeout
-	# COMMANDES : « a_navet_3 » et « prend: »
-	Etat.recoltes = {"navet": 3}
-	_verifier(Etat.est("a_navet_3") and not Etat.est("a_navet_4") and Etat.est("a_navet_3&!zzz") and not Etat.est("a_navet_3&zzz"), "conditions « a_x_n » et « & »")
-	Etat.appliquer_pose("prend:navet:3,rubis:10")
-	_verifier(Etat.recoltes.is_empty(), "livrer : les navets quittent le sac")
 	# LIT : dormir rend les cœurs, sauve et arrose le jardin
-	var cle_l: String = jardin.get_child(30).cle()
-	Etat.jardin[cle_l] = {"etat": "plantee", "graine": "carotte", "t": Jardin.maintenant() - 10.0}
-	var p_avant: float = jardin.get_child(30).progres()
+	var cle_l: String = jardin.get_child(9).cle()
+	Etat.jardin[cle_l] = {"etat": "plantee", "graine": "rose", "t": Jardin.maintenant() - 10.0}
+	var p_avant: float = jardin.get_child(9).progres()
 	var heros_l := get_tree().get_first_node_in_group("joueur")
 	heros_l.coeurs = 1
 	maison._au_reveil()
 	_verifier(heros_l.coeurs == heros_l.coeurs_max(), "dormir : tous les cœurs reviennent")
-	_verifier(jardin.get_child(30).progres() > p_avant + 0.15 and jardin.get_child(30).humide(), "dormir : le jardin a bu pendant la nuit")
+	_verifier(jardin.get_child(9).progres() > p_avant + 0.15 and jardin.get_child(9).humide(), "dormir : le jardin a bu pendant la nuit")
 	Etat.decors.append({"id": "lit_bleu", "x": 8, "y": 7})
 	maison.poser_decors()
 	var lit_actif := maison._calque_decors.get_children().filter(func(n): return n is DecorActif)
 	_verifier(lit_actif.size() == 1, "le lit posé réagit au coup de lance (DecorActif)")
 	Etat.decors.pop_back()
 	maison.poser_decors()
-	# COMMANDES d'Odette (village ouest)
-	var odette: Pnj = null
-	for n in get_tree().get_nodes_in_group("pnj"):
-		if n.nom_affiche == "Cuisinière Odette":
-			odette = n
-	_verifier(odette != null, "Odette existe au village ouest")
-	if odette != null:
-		Etat.recoltes = {}
-		var v1: Dictionary = odette._version_courante()
-		_verifier("odette1" == v1["pose"], "1re rencontre : elle passe sa commande (3 navets)")
-		Etat.noter("odette1")
-		_verifier("TROIS NAVETS" in odette._version_courante()["texte"][0], "sans navets : elle rappelle la commande")
-		Etat.recoltes = {"navet": 3}
-		_verifier("prend:navet:3" in odette._version_courante()["pose"], "avec 3 navets : elle les prend et paie")
-		Etat.recoltes = {}
-		Etat.drapeaux.erase("odette1")
+	# MURS « Zelda 3 » de la maison achetée : papier imposé, pas de menu de papier peint
+	_verifier(maison.papier_fixe == 10 and maison.sol_fixe == "planches", "la maison achetée a les murs plats « Zelda 3 » et le sol de planches")
 	Etat.graines.clear()
-	var parcelle2 = jardin.get_child(1)   # (déjà labourée par la récolte en zone)
+	var parcelle2 = jardin.get_child(1)
+	Etat.jardin[parcelle2.cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
 	parcelle2._attente = 0.0
 	parcelle2.frapper()
 	await get_tree().process_frame
@@ -335,7 +284,7 @@ func _ready() -> void:
 	# --- les FLEURS de décor ---
 	Etat.graines.clear()
 	Etat.graines["rose"] = 1
-	var parcelle3 = jardin.get_child(20)
+	var parcelle3 = jardin.get_child(8)
 	parcelle3.frapper()
 	parcelle3._attente = 0.0
 	parcelle3.frapper()
@@ -394,12 +343,10 @@ func _ready() -> void:
 	Etat.papiers = [0, 2]
 	Etat.peinture = {"murs": 2, "sol": 2}
 	maison.appliquer_peinture()
-	_verifier(maison.style == "cosy" and maison._papier_haut != null and maison._papier_haut.texture == maison._image("v_papier_2"), "le papier peint change (mur du haut)")
-	_verifier(maison._papiers_cotes.size() == 2 and maison._papiers_cotes[0].texture == maison._image("v_papier_cote_2"), "les murs de côté suivent le papier peint")
+	_verifier(maison.style == "cosy" and maison._papier_haut != null and maison._papier_haut.texture == maison._image("v_papier_10"), "les murs restent « Zelda 3 » (papier imposé)")
 	_verifier(maison._sprites_sol.size() > 0 and maison._sprites_sol[0].material != null, "le sol est repeint")
-	Etat.peinture = {"murs": 5, "sol": 0}   # (un papier qu'on ne possède pas : retour au crème)
+	Etat.peinture = {"murs": 5, "sol": 0}
 	maison.appliquer_peinture()
-	_verifier(maison._papier_haut.texture == maison._image("v_papier_0"), "un papier non possédé n'est pas posé")
 	_verifier(maison._sprites_sol[0].material == null, "sol « parquet naturel » : plus de shader")
 	Etat.peinture = {"murs": 0, "sol": 0}
 	maison.appliquer_peinture()
@@ -409,7 +356,7 @@ func _ready() -> void:
 	for n in maison.get_children():
 		if n is MenuListe:
 			menu = n
-	_verifier(menu != null and menu.entrees.size() == 4, "le menu déco propose 4 choix")
+	_verifier(menu != null and menu.entrees.size() == 3, "le menu déco propose 3 choix (meubles, sol, fermer)")
 	if menu != null:
 		menu.fermer()
 	await get_tree().create_timer(0.4).timeout
@@ -417,13 +364,13 @@ func _ready() -> void:
 
 	# --- sauvegarde : les décors reviennent en entiers ---
 	var f := FileAccess.open("user://test_decors.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"drapeaux": [], "decors": [{"id": "chaise", "x": 9.0, "y": 9.0, "m": true}, {"id": "inconnu", "x": 1, "y": 1}], "graines": {"navet": 2.0, "inconnue": 3}, "jardin": {"3,4": {"etat": "plantee", "graine": "carotte", "t": 1000.5}}, "peinture": {"murs": 4.0, "sol": 1.0}, "papiers": [3.0, 99.0, 3.0], "version": 2}))
+	f.store_string(JSON.stringify({"drapeaux": [], "decors": [{"id": "chaise", "x": 9.0, "y": 9.0, "m": true}, {"id": "inconnu", "x": 1, "y": 1}], "graines": {"rose": 2.0, "navet": 1, "inconnue": 3}, "jardin": {"3,4": {"etat": "plantee", "graine": "rose", "t": 1000.5}}, "peinture": {"murs": 4.0, "sol": 1.0}, "papiers": [3.0, 99.0, 3.0], "version": 2}))
 	f.close()
 	Etat.charger("user://test_decors.json")
 	DirAccess.remove_absolute("user://test_decors.json")
 	_verifier(Etat.decors.size() == 1 and typeof(Etat.decors[0]["x"]) == TYPE_INT, "décors relus de la sauvegarde (entiers, inconnus ignorés)")
-	_verifier(Etat.graines == {"navet": 2}, "graines relues de la sauvegarde (inconnues ignorées)")
-	_verifier(Etat.jardin.has("3,4") and Etat.jardin["3,4"]["graine"] == "carotte" and Etat.peinture["murs"] == 4 and Etat.peinture["sol"] == 1, "jardin et peinture relus de la sauvegarde")
+	_verifier(Etat.graines == {"rose": 2}, "graines relues de la sauvegarde (inconnues ignorées)")
+	_verifier(Etat.jardin.has("3,4") and Etat.jardin["3,4"]["graine"] == "rose" and Etat.peinture["murs"] == 4 and Etat.peinture["sol"] == 1, "jardin et peinture relus de la sauvegarde")
 
 	_verifier(Decors.rot(Etat.decors[0]) == 1, "un meuble tourné (ancienne clé m) reste tourné après rechargement")
 	_verifier(Etat.papiers == [0, 3], "papiers peints possédés relus (le crème d'office, inconnus et doublons ignorés)")
@@ -559,44 +506,14 @@ func _tester_cosy() -> void:
 			if e is Polygon2D:
 				rayons += 1
 	_verifier(rayons == 2, "chaque fenêtre laisse entrer un rayon de soleil")
-	# le papier peint s'achète chez Rosine
 	var boutique: Boutique = null
 	for n in monde.get_children():
 		if n is Boutique:
 			boutique = n
 	boutique.ouvrir()
-	_verifier("papier:3" in boutique._tous() and not "papier:0" in boutique._tous(), "les papiers peints sont en vente (sauf le crème, offert)")
-	var avant := Etat.rubis
-	boutique._acheter("papier:3")
-	_verifier(3 in Etat.papiers and Etat.rubis == avant - int(Decors.PAPIERS[3]["prix"]), "acheter un papier peint : payé et possédé")
-	boutique._acheter("papier:3")
-	_verifier(Etat.rubis == avant - int(Decors.PAPIERS[3]["prix"]), "un papier déjà possédé ne se rachète pas")
+	_verifier(not boutique._tous().any(func(k): return String(k).begins_with("papier:")), "plus de papiers peints en vente (murs « Zelda 3 »)")
 	boutique.fermer()
 	await get_tree().create_timer(0.3).timeout
-	# la grille du papier peint : essayer en direct, garder
-	maison._menu_papier()
-	await get_tree().process_frame
-	var grille: GrilleDecors = null
-	for n in maison.get_children():
-		if n is GrilleDecors:
-			grille = n
-	_verifier(grille != null and grille.entrees.size() == 2, "la grille ne montre que les papiers possédés")
-	if grille != null:
-		grille.choisir(3)
-		await get_tree().process_frame
-		_verifier(Etat.peinture["murs"] == 3 and maison._papier_haut.texture == maison._image("v_papier_3"), "survoler un papier l'essaie en direct sur le mur")
-		grille.ferme.emit()
-		await get_tree().create_timer(0.6).timeout
-		_verifier(Etat.peinture["murs"] == 0 and maison._papier_haut.texture == maison._image("v_papier_0"), "annuler remet l'ancien papier")
-	maison._menu_papier()
-	await get_tree().process_frame
-	for n in maison.get_children():
-		if n is GrilleDecors:
-			grille = n
-	grille.choisir(3)
-	grille.confirme.emit(3)
-	await get_tree().create_timer(0.6).timeout
-	_verifier(Etat.peinture["murs"] == 3, "garder un papier : il reste posé")
 	for n in maison.get_children():   # (ferme le menu déco rouvert)
 		if n is MenuListe:
 			n.fermer()

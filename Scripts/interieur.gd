@@ -916,7 +916,9 @@ func ouvrir_menu_deco() -> void:
 		return
 	var cosy := style == "cosy"
 	var entrees: Array = [{"texte": "Placer les meubles"}]
-	if cosy:
+	if cosy and papier_fixe >= 0:
+		pass   # murs « Zelda 3 » imposés : plus de papier peint à choisir
+	elif cosy:
 		entrees.append({"texte": "Papier peint : " + String(Decors.PAPIERS[_papier_choisi()]["nom"])})
 	else:
 		entrees.append({"texte": "Peindre les murs", "couleur": Decors.COULEURS_MURS[Etat.peinture["murs"]]["couleur"]})
@@ -930,12 +932,12 @@ func _suite_menu_deco(i: int) -> void:
 	await get_tree().create_timer(0.2).timeout   # (le menu finit de se fermer)
 	if i == 0:
 		ouvrir_decoration()
-	elif i == 1:
+	elif i == 1 and not (style == "cosy" and papier_fixe >= 0):
 		if style == "cosy":
 			_menu_papier()
 		else:
 			_menu_peinture("murs")
-	elif i == 2:
+	elif i == 1 or (i == 2 and not (style == "cosy" and papier_fixe >= 0)):
 		_menu_peinture("sol")
 
 

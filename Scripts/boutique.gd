@@ -12,7 +12,7 @@ const SON_FERME := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Move2.wav"
 const OR := Color(0.98, 0.84, 0.4)
 const ROUGE := Color(1.0, 0.45, 0.4)
 # Les RAYONS (onglets) : nom affiché, filtre.
-const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Jardin", "jardin"], ["Légumes", "legume"], ["Fleurs", "fleur"], ["Vendre", "vente"]]
+const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Jardin", "jardin"], ["Fleurs", "fleur"]]
 const PRIX_ARMURE := 400
 
 var _ouverte := false
@@ -48,8 +48,7 @@ func ouvrir() -> void:
 	_grille = GrilleDecors.ouvrir(self, "Chez Romane et Valentine : Décorations pour la maison", RAYONS, _entrees(), {
 		"rubis": true,
 		"aide": "Flèches : choisir    Espace : acheter    Maj / R : rayon    Échap : partir",
-		"aide_pad": "Croix : choisir    A : acheter    LB / RB : rayon    B : partir",
-		"vides": {"vente": "Ton sac est vide. Récolte des légumes dans ton jardin, puis reviens me les vendre !"}})
+		"aide_pad": "Croix : choisir    A : acheter    LB / RB : rayon    B : partir"})
 	_grille.confirme.connect(_acheter)
 	_grille.ferme.connect(fermer)
 
@@ -80,15 +79,8 @@ func _tous() -> Array:
 	var liste := []
 	for id in Decors.ORDRE:
 		liste.append(id)
-	for graine in Jardin.ORDRE:
-		liste.append("graine:" + graine)
 	for graine in Jardin.ORDRE_FLEURS:
 		liste.append("graine:" + graine)
-	for n in range(1, Decors.PAPIERS.size()):   # les PAPIERS PEINTS (le crème est offert)
-		liste.append("papier:%d" % n)
-	for id in Jardin.ORDRE:   # le SAC : un article par légume possédé
-		if int(Etat.recoltes.get(id, 0)) > 0:
-			liste.append("recolte:" + id)
 	if not Etat.est("armure_doree"):
 		liste.append("tenue:armure")   # l'armure dorée de la garde (aussi offerte à l'adoubement)
 	return liste
@@ -99,10 +91,8 @@ func _rayon_de(id: String) -> String:
 		return "mural"
 	if _tenue(id):
 		return "meuble"
-	if _recolte(id):
-		return "vente"
 	if _graine(id):
-		return "fleur" if Jardin.est_fleur(id.substr(7)) else "legume"
+		return "fleur"
 	return Decors.categorie(id)
 
 
@@ -112,17 +102,13 @@ func _articles() -> Array:
 	var liste := []
 	for id in _tous():
 		var r := _rayon_de(id)
-		if (filtre == "" and r != "vente") or filtre == r:
+		if filtre == "" or filtre == r:
 			liste.append(id)
 	return liste
 
 
 func _graine(id: String) -> bool:
 	return id.begins_with("graine:")
-
-
-func _recolte(id: String) -> bool:
-	return id.begins_with("recolte:")
 
 
 func _tenue(id: String) -> bool:
@@ -138,8 +124,6 @@ func _nom(id: String) -> String:
 		return "Papier peint : " + String(Decors.PAPIERS[int(id.substr(7))]["nom"])
 	if _tenue(id):
 		return "Armure dorée de la garde"
-	if _recolte(id):
-		return String(Jardin.CULTURES[id.substr(8)]["nom"])
 	if _graine(id):
 		return "Graines de " + String(Jardin.CULTURES[id.substr(7)]["nom"]).to_lower()
 	return Decors.CATALOGUE[id]["nom"]
@@ -150,14 +134,10 @@ func _prix(id: String) -> int:
 		return int(Decors.PAPIERS[int(id.substr(7))]["prix"])
 	if _tenue(id):
 		return PRIX_ARMURE
-	if _recolte(id):
-		return int(Jardin.CULTURES[id.substr(8)]["gain"])   # prix de RACHAT
 	return Jardin.CULTURES[id.substr(7)]["prix"] if _graine(id) else Decors.CATALOGUE[id]["prix"]
 
 
 func _complet(id: String) -> bool:
-	if _recolte(id):
-		return false
 	if _papier(id):
 		return int(id.substr(7)) in Etat.papiers
 	if _tenue(id):
@@ -170,16 +150,12 @@ func _complet(id: String) -> bool:
 func _texte(id: String) -> String:
 	if _papier(id):
 		return String(Decors.PAPIERS[int(id.substr(7))]["texte"]) + " Pour l'essayer : frappe la malle de ta maison, « Papier peint »."
-	if _recolte(id):
-		return "Je te rachète tes légumes frais, un par un (dans le sac : %d). Garde-en pour les commandes des villageois : elles rapportent plus !" % int(Etat.recoltes.get(id.substr(8), 0))
 	if _tenue(id):
 		return "Un casque à cimier d'or et une armure dorée : la tenue des gardes du roi. Elle te sera aussi offerte à ton adoubement."
 	if _graine(id):
 		var c: Dictionary = Jardin.CULTURES[id.substr(7)]
 		var duree := "%d min %02d s" % [int(c["duree"]) / 60, int(c["duree"]) % 60]
-		if Jardin.est_fleur(id.substr(7)):
-			return "Une fleur pour embellir ton jardin (tu as %d graine(s)). Épanouie en %s, elle reste fleurie. Cueillie, elle fait un bouquet pour la maison." % [int(Etat.graines.get(id.substr(7), 0)), duree]
-		return "À planter dans le jardin de ta propriété (tu as %d graine(s)). Mûr en %s, se revend %d rubis. Arrose-le avec ton épée pour qu'il pousse plus vite !" % [int(Etat.graines.get(id.substr(7), 0)), duree, c["gain"]]
+		return "Une fleur pour ton petit jardin (tu as %d graine(s)). Épanouie en %s, elle reste fleurie. Cueillie, elle fait un bouquet pour la maison. Arrose-la avec ton épée !" % [int(Etat.graines.get(id.substr(7), 0)), duree]
 	return Decors.CATALOGUE[id]["texte"]
 
 
@@ -198,8 +174,6 @@ func _image(id: String) -> Texture2D:
 		return _charger("insigne")
 	if _graine(id):
 		return _charger("jardin_%s_%d" % [id.substr(7), Jardin.stades(id.substr(7)) - 1])
-	if _recolte(id):
-		return _charger("jardin_%s_3" % id.substr(8))
 	return _charger(Decors.CATALOGUE[id]["image"])
 
 
@@ -208,11 +182,8 @@ func _entrees() -> Array:
 	var liste := []
 	for id in _tous():
 		var complet := _complet(id)
-		var e := {"cle": id, "nom": _nom(id), "texture": _image(id), "rayon": _rayon_de(id), "texte": _texte(id), "grise": complet, "hors_tout": _recolte(id)}
-		if _recolte(id):
-			e["etiquette"] = "+%d" % _prix(id)
-			e["badge"] = "x%d" % int(Etat.recoltes.get(id.substr(8), 0))
-		elif complet:
+		var e := {"cle": id, "nom": _nom(id), "texture": _image(id), "rayon": _rayon_de(id), "texte": _texte(id), "grise": complet}
+		if complet:
 			e["etiquette"] = "à toi" if _papier(id) else "complet"
 			e["etiquette_couleur"] = Color(0.6, 0.62, 0.7)
 		else:
@@ -237,15 +208,6 @@ func _maj(texte := "") -> void:
 func _acheter(cle = null) -> void:
 	var id: String = String(cle) if cle != null else String(_articles()[_choix] if _choix < _articles().size() else "")
 	if id == "":
-		return
-	if _recolte(id):   # VENDRE un légume du sac
-		var legume := id.substr(8)
-		if int(Etat.recoltes.get(legume, 0)) <= 0:
-			return
-		Etat.ajouter_recolte(legume, -1)
-		Etat.gagner_rubis(_prix(id))
-		_jouer(SON_ACHAT)
-		_maj("Merci ! +%d rubis. Il t'en reste %d dans le sac." % [_prix(id), int(Etat.recoltes.get(legume, 0))])
 		return
 	if _complet(id):
 		_jouer(SON_NON)
