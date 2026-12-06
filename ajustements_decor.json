@@ -80,6 +80,38 @@
 			"...........:::..........b",
 			".........bb:::b.........b"
 		],
+		"InterieurCaserne": [
+			"                         ",
+			"                         ",
+			" ####################### ",
+			" ####################### ",
+			" ####################### ",
+			" #...G..G..G.....J..K..# ",
+			" #.....................# ",
+			" #.............F.......# ",
+			" #................D....# ",
+			" #..M..................# ",
+			" #.....................# ",
+			" #.....................# ",
+			" ###########m########### ",
+			"                         "
+		],
+		"InterieurHeros": [
+			"                         ",
+			"                         ",
+			" ####################### ",
+			" ####################### ",
+			" ####################### ",
+			" #.....................# ",
+			" #.....................# ",
+			" #.....................# ",
+			" #.....................# ",
+			" #......k..............# ",
+			" #.....................# ",
+			" #.....................# ",
+			" ###########m########### ",
+			"                         "
+		],
 		"MaisonHeros": [
 			"A..a..P..bb:::bbbbbbbbbbb",
 			"...........:::bbbbbbbbb.b",
@@ -223,6 +255,44 @@
 			"a..f..g....:::.bwfwfwfb.b",
 			"...........:::.bbbbbbbb.b",
 			"...bbbbbbbb:::bbbbbbbbbbb"
+		]
+	},
+	"village.tscn#decors": {
+		"InterieurCaserne": [
+			"fenetre_nue 4 2",
+			"fenetre_nue 10 2",
+			"fenetre_nue 20 2",
+			"banniere 7 2",
+			"banniere 13 2",
+			"banniere 17 2",
+			"pk_colonne 22 5 1",
+			"pk_armoire_brune 2 5",
+			"p16_tabouret 3 10",
+			"p16_tabouret_bas 8 10",
+			"poele 14 5"
+		],
+		"InterieurHeros": [
+			"fenetre_rideaux_creme 9 2",
+			"fenetre_rideaux_creme 19 2",
+			"tableau_colline 13 2",
+			"pk_cuisiniere 10 5",
+			"pk_frigo 12 5",
+			"pk_bibliotheque_pleine 16 5",
+			"pk_plante 21 5",
+			"pk_tapis_grand 11 7",
+			"pk_table_longue 17 8",
+			"pk_chaise_bois 20 9",
+			"pk_plante 21 10",
+			"pk_tapis_runner 11 11",
+			"p16_plante 14 5",
+			"p16_tapis_ovale_beige 7 11",
+			"pk_chevet 6 8",
+			"p16_tapis_vert 3 7",
+			"pk_horloge 5 5",
+			"pk_commode 2 5 1",
+			"p16_tabouret_bas 16 9",
+			"pk_chaise_bois 4 7 1",
+			"p16_canape 14 7"
 		]
 	},
 	"village.tscn#herbes": {
