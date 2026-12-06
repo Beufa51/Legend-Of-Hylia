@@ -53,7 +53,7 @@ const MEUBLES := {
 	"T": ["v_table_ronde", Vector2i(2, 2), true],
 	"U": ["v_table", Vector2i(4, 2), true],
 	"C": ["v_chaise", Vector2i(1, 1), true],
-	"k": ["v_coffre", Vector2i(2, 2), true],
+	"k": ["v_coffre", Vector2i(1, 1), true],
 	"o": ["v_tonneau", Vector2i(1, 1), true],
 	"p": ["v_pot", Vector2i(1, 1), true],
 	"q": ["v_marmite", Vector2i(1, 1), true],
