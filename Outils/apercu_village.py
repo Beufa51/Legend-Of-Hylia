@@ -134,7 +134,7 @@ def solides_ecran(g, props):
 
 def rendre_interieur(g, props):
     out = Image.new("RGBA", (W * 16, H * 16), (0, 0, 0, 255))
-    sols, mur, haut = STYLES_INT[props.get("style", "maison")]
+    sols, mur, haut = STYLES_INT[props.get("style", "maison") if props.get("style") in STYLES_INT else "maison"]
     for y in range(H):
         for x in range(W):
             c = g[y][x]
