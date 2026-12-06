@@ -721,23 +721,17 @@ const ENSEIGNE_PANNEAU_2 := Rect2(23.6, 39.8, 51.4, 18.9)
 
 
 func _plaque_boutique(cellule: Vector2i) -> void:
-	# PANNEAU SUR POTEAU planté dans l'herbe devant la boutique (image Gemini 52x43 px de jeu : poutre + 2 panneaux + poteau) ;
-	# le texte est écrit par le code. Le pied est sur la case (cellule + (-3, 1)), solide.
-	var pied := cellule + Vector2i(-3, 1)
-	var tex: Texture2D = _image("v_enseigne_deux")
-	var enseigne := Sprite2D.new()
-	enseigne.texture = tex
-	enseigne.centered = false
-	lisser_hd(enseigne)
-	var taille := Vector2(tex.get_size())
-	enseigne.position = Vector2(pied.x * TUILE + 8.0 - ENSEIGNE_POTEAU_X, (pied.y + 1) * TUILE - taille.y).round()
-	add_child(enseigne)
-	enseigne.z_index = 1   # le héros passe derrière le panneau quand il est plus haut
-	_hauts.append([enseigne, (pied.y + 1) * TUILE, Vector2(pied.x * TUILE - 14, pied.x * TUILE + 8.0 - ENSEIGNE_POTEAU_X + taille.x)])
-	_solides[pied] = true
-	_couvertes[pied] = true
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_1, ENSEIGNE_PANNEAU_1)
-	_texte_enseigne(enseigne, TEXTE_BOUTIQUE_2, ENSEIGNE_PANNEAU_2)
+	# ÉTENDARDS de la boutique : deux bannières au coq accrochées au mur, une de chaque côté de la porte (plus de panneau écrit).
+	var tex: Texture2D = _image("v_banniere")
+	for decalage in [-2, 2]:
+		var banniere := Sprite2D.new()
+		banniere.texture = tex
+		banniere.centered = false
+		lisser_hd(banniere)
+		var taille := Vector2(tex.get_size())
+		banniere.position = Vector2((cellule.x + decalage) * TUILE + 8.0 - taille.x / 2.0, (cellule.y + 2) * TUILE - taille.y).round()
+		banniere.z_index = 2   # accrochée SUR la façade
+		add_child(banniere)
 
 
 # Écrit `texte` centré dans un panneau de l'enseigne (`zone` = x, y, largeur, hauteur du panneau en px de jeu, dans l'image).

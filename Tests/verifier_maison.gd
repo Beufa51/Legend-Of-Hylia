@@ -409,9 +409,9 @@ func _tester_jardin_deco() -> void:
 	_verifier(prop.decors_jardin and prop._brouette != null, "la propriété a sa brouette à décors")
 	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
 	_verifier(maison._malle != null and not maison.decor_ici(_index("cloture_bois")), "la maison ignore les décors du jardin")
-	_verifier(prop._fixes.size() > 20 and prop._calque_jardin.get_child_count() > 20, "la clôture du jardin (lettre #) est dessinée (%d morceaux)" % prop._fixes.size())
-	_verifier(prop._image_raccord("", Vector2i(4, 2), prop._fixes) == "v_cloture_h" and prop._image_raccord("", Vector2i(2, 5), prop._fixes) == "v_cloture_poteau", "les morceaux de la clôture du plan se raccordent")
-	monde.joueur.global_position = prop.global_position + Vector2(20 * 16 + 8, 11 * 16 + 8)
+	_verifier(prop._fixes.size() > 10 and prop._calque_jardin.get_child_count() > 10, "la clôture du jardin (lettre #) est dessinée (%d morceaux)" % prop._fixes.size())
+	_verifier(prop._image_raccord("", Vector2i(4, 3), prop._fixes) == "v_cloture_h" and prop._image_raccord("", Vector2i(2, 5), prop._fixes) == "v_cloture_poteau", "les morceaux de la clôture du plan se raccordent")
+	monde.joueur.global_position = prop.global_position + Vector2(17 * 16 + 8, 7 * 16 + 8)
 	prop._brouette.frapper()
 	await get_tree().process_frame
 	var deco: Decoration = null
@@ -424,32 +424,32 @@ func _tester_jardin_deco() -> void:
 	deco._prendre_sorte("cloture_bois")
 	await get_tree().process_frame
 	_verifier(not prop.peut_poser(deco._main, Vector2i(14, 7)), "pas de clôture sur le chemin")
-	_verifier(not prop.peut_poser(deco._main, Vector2i(5, 5)), "pas de clôture sur les parcelles")
-	for x in range(3, 8):
-		deco._curseur = Vector2i(x, 1)
+	_verifier(not prop.peut_poser(deco._main, Vector2i(5, 4)), "pas de clôture sur les parcelles")
+	for x in range(7, 11):
+		deco._curseur = Vector2i(x, 10)
 		deco._action()
 	var posees := 0
 	for d in Etat.decors:
 		if d["id"] == "cloture_bois" and d["x"] >= 0:
 			posees += 1
-	_verifier(posees == 5, "5 morceaux posés d'affilée (pose en série) : %d" % posees)
-	_verifier(prop._image_raccord("cloture_bois", Vector2i(3, 1), _familles(prop)) == "v_cloture_fin_g" and prop._image_raccord("cloture_bois", Vector2i(5, 1), _familles(prop)) == "v_cloture_h" and prop._image_raccord("cloture_bois", Vector2i(7, 1), _familles(prop)) == "v_cloture_fin_d", "les clôtures posées se raccordent (bouts, milieu)")
-	_verifier(prop.position_bloquee(prop.position + Vector2(5 * 16 + 8, 1 * 16 + 8)), "une clôture posée bloque le passage")
-	# boucher l'entrée du jardin (colonne 10, rangées 6 à 8) rendrait les parcelles inaccessibles : refusé
-	_verifier(prop._tout_atteignable({}) and not prop._tout_atteignable({Vector2i(10, 6): true, Vector2i(10, 7): true, Vector2i(10, 8): true}), "on ne peut jamais fermer l'accès aux parcelles")
+	_verifier(posees == 4, "4 morceaux posés d'affilée (pose en série) : %d" % posees)
+	_verifier(prop._image_raccord("cloture_bois", Vector2i(7, 10), _familles(prop)) == "v_cloture_fin_g" and prop._image_raccord("cloture_bois", Vector2i(8, 10), _familles(prop)) == "v_cloture_h" and prop._image_raccord("cloture_bois", Vector2i(10, 10), _familles(prop)) == "v_cloture_fin_d", "les clôtures posées se raccordent (bouts, milieu)")
+	_verifier(prop.position_bloquee(prop.position + Vector2(8 * 16 + 8, 10 * 16 + 8)), "une clôture posée bloque le passage")
+	# boucher l'entrée du jardin (colonnes 4 à 6, rangée 6) rendrait les parcelles inaccessibles : refusé
+	_verifier(prop._tout_atteignable({}) and not prop._tout_atteignable({Vector2i(4, 6): true, Vector2i(5, 6): true, Vector2i(6, 6): true}), "on ne peut jamais fermer l'accès aux parcelles")
 	var ig := _index("portillon")
-	_verifier(prop.peut_poser(ig, Vector2i(10, 7)), "un portillon peut se poser sur le chemin, à l'entrée du jardin")
-	Etat.decors[ig]["x"] = 10
-	Etat.decors[ig]["y"] = 7
+	_verifier(prop.peut_poser(ig, Vector2i(5, 6)), "un portillon peut se poser sur le chemin, à l'entrée du jardin")
+	Etat.decors[ig]["x"] = 5
+	Etat.decors[ig]["y"] = 6
 	prop.poser_decors()
 	_verifier(prop._portillons.size() == 1, "le portillon est posé")
 	deco._fermer()
 	await get_tree().create_timer(0.3).timeout
 	monde._teleporter(prop)
-	monde.joueur.global_position = prop.global_position + Vector2(11 * 16 + 4, 7 * 16 + 8)
+	monde.joueur.global_position = prop.global_position + Vector2(5 * 16 + 8, 7 * 16 + 8)
 	await get_tree().create_timer(0.4).timeout
 	_verifier(prop._portillons[0][2] and prop._portillons[0][0].scale.x < 0.5, "le portillon s'ouvre devant le héros")
-	monde.joueur.global_position = prop.global_position + Vector2(16 * 16, 7 * 16 + 8)
+	monde.joueur.global_position = prop.global_position + Vector2(14 * 16, 9 * 16 + 8)
 	await get_tree().create_timer(0.4).timeout
 	_verifier(not prop._portillons[0][2] and prop._portillons[0][0].scale.x > 0.9, "il se referme derrière lui")
 	_verifier(not Etat.en_dialogue, "le mode décoration du jardin se referme")
