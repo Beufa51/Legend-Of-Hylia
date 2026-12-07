@@ -408,7 +408,7 @@ for yy in (3, 7):
         put(verger, 'A' if (k + yy) % 2 else 'a', (xx, yy))
 for xx, lettres in ((3, 'wg'), (7, 'gw')):
     for k, yy in enumerate((4, 5, 8, 9)): put(verger, lettres[k % 2], (xx, yy))
-put(verger, 'n', (10, 10))
+
 put(verger, 'u', (14, 10))
 put(verger, 'f', (14, 2), (17, 2), (21, 3)); put(verger, 'g', (14, 9), (19, 2), (20, 4)); put(verger, 'w', (14, 5), (14, 12), (18, 3), (21, 2))
 # RELIEF : une terrasse (verger en hauteur) à droite, avec son escalier
@@ -659,7 +659,7 @@ ecrans = [
     ('BoisSecret', (0, 0), bois, {'teinte': (0.8, 0.92, 0.82, 1.0), 'trouvailles': trouvailles_secretes['BoisSecret'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
     ('SourceSecrete', (4, 0), source, {'teinte': (0.84, 0.94, 1.0, 1.0), 'trouvailles': trouvailles_secretes['SourceSecrete'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
     # --- cou et ailes basses (y=1)
-    ('Verger', (1, 1), verger, {'texte_panneau': "Verger d'Anselme. Les pommes sont comptées, petit garde !", 'animaux': animaux_verger, 'pnjs': pnjs_verger, 'terrasses': terrasses_verger, 'escaliers': escaliers_verger}),
+    ('Verger', (1, 1), verger, {'animaux': animaux_verger, 'pnjs': pnjs_verger, 'terrasses': terrasses_verger, 'escaliers': escaliers_verger}),
     ('GrandChemin', (2, 1), grand, {'texte_panneau': 'Au nord : la Forteresse du Coq. Bonne chance, recrue !', 'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)

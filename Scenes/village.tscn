@@ -84,7 +84,6 @@ layout = PackedStringArray("A..a..bbbbbbbbbbbba..P..b", "........Bf~~~~~fB......
 
 [node name="Verger" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 1)
-texte_panneau = "Verger d'Anselme. Les pommes sont comptées, petit garde !"
 animaux = PackedStringArray("c 8 6", "h 15 6")
 pnjs = PackedStringArray("OldMan 10 6 droite | Jardinier Anselme | [q_seau_rendu] Mes pommiers te remercient, et mon dos aussi ! // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. Prends ton temps : l'épreuve ne se gagne pas en courant. ## [q_seau_trouve] Mon seau ! Tu l'as retrouvé ! // Tiens, pour ta peine : des rubis et des graines de fleurs. Fais-les pousser dans ton jardin ! >> q_seau_rendu,rubis:25,graine:marguerite:2 ## [q_seau_pris] Mon seau doit traîner près de la rivière, au sud de la place. J'y ai fait boire mon âne hier. ## Mes arbres ont vu passer bien des recrues. // Dis-moi, petit : j'ai perdu mon seau en revenant de la rivière. Tu voudrais bien le chercher ? Il doit être près de l'eau, au sud de la place. >> q_seau_pris")
 terrasses = PackedStringArray("16 1 7 6")
@@ -92,7 +91,7 @@ escaliers = PackedStringArray("18 4")
 herbes = PackedStringArray("14 1 2 12", "16 7 7 2")
 coffres = PackedStringArray("21 3 insigne_vg1 | Un insigne de la Garde ! (%d / 14)")
 secrets = PackedStringArray()
-layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::..........b", "...........:::...f.g.w..b", "A...a...A..:::....w..f..b", "...w...g...:::......g...b", "...g...w...:::..........b", "b..........:::..........b", "A...a...A..:::..........b", "...w...g...:::BA.....A..b", "...g...w...:::....P.....b", "b.........n:::u.........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::..........b", "...........:::...f.g.w..b", "A...a...A..:::....w..f..b", "...w...g...:::......g...b", "...g...w...:::..........b", "b..........:::..........b", "A...a...A..:::..........b", "...w...g...:::BA.....A..b", "...g...w...:::....P.....b", "b..........:::u.........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="GrandChemin" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 1)
