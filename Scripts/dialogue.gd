@@ -17,6 +17,7 @@ var _lignes: PackedStringArray
 var _index := 0
 var _tween: Tween
 var _ouvert := false
+var _voix: AudioStreamPlayer      # voix de la ligne affichée (Assets/Voix/<Nom>_<md5>.mp3, fabriquées par Outils/generer_voix.py)
 var _options: PackedStringArray = []   # options du choix (vide = dialogue simple)
 var _choix := 0                        # option sélectionnée
 var _en_choix := false                 # les options sont affichées
@@ -40,6 +41,9 @@ func _ready() -> void:
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_suite = _etiquette(Vector2(350, 50), Vector2(20, 14), Color(0.98, 0.84, 0.4))
 	_suite.text = "▼"
+	_voix = AudioStreamPlayer.new()
+	_voix.volume_db = -3.0
+	add_child(_voix)
 	Etat.dialogue_demande.connect(_ouvrir)
 	Etat.choix_demande.connect(_ouvrir_choix)
 
@@ -94,6 +98,23 @@ func _afficher_ligne() -> void:
 	_tween.tween_property(_texte, "visible_characters", _lignes[_index].length(), _lignes[_index].length() / VITESSE)
 	_tween.finished.connect(func(): _suite.visible = true)
 	_jouer_son()
+	_dire(_lignes[_index])
+
+
+# Joue la voix de la ligne si son fichier existe (sinon : rien, comme avant).
+func _dire(ligne: String) -> void:
+	_voix.stop()
+	var chemin := "res://Assets/Voix/%s_%s.mp3" % [_nom.text, ligne.strip_edges().md5_text().left(10)]
+	var flux: AudioStream = null
+	if ResourceLoader.exists(chemin):
+		flux = load(chemin)
+	elif FileAccess.file_exists(chemin):   # pas encore importé par l'éditeur
+		var mp3 := AudioStreamMP3.new()
+		mp3.data = FileAccess.get_file_as_bytes(chemin)
+		flux = mp3
+	if flux != null:
+		_voix.stream = flux
+		_voix.play()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -129,6 +150,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _fermer() -> void:
+	_voix.stop()
 	_boite.visible = false
 	_ouvert = false
 	# Petit délai : sinon la touche qui ferme la boîte déclencherait aussitôt un coup de lance
