@@ -8,7 +8,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLE = os.environ.get("ELEVENLABS_API_KEY", "dummy")
 # Voix premade (disponibles sans abonnement). Matilda = chaleureuse, convient à Maman.
 VOIX = {"Maman": "XrExE9yKIg1WjnnlVkGX"}
-MODELE = "eleven_multilingual_v2"
+MODELE = "eleven_v3"   # plus expressif et naturel que multilingual_v2
 
 
 def lignes_de(nom):
@@ -35,9 +35,9 @@ def generer(nom, ligne):
     if os.path.exists(chemin):
         return 0
     corps = json.dumps({"text": ligne, "model_id": MODELE,
-                        "voice_settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.3}}).encode()
+                        "voice_settings": {"stability": 0.4}}).encode()
     req = urllib.request.Request(
-        "https://api.elevenlabs.io/v1/text-to-speech/%s?output_format=mp3_44100_64" % VOIX[nom],
+        "https://api.elevenlabs.io/v1/text-to-speech/%s?output_format=mp3_44100_128" % VOIX[nom],
         data=corps, headers={"xi-api-key": CLE, "Content-Type": "application/json", "Accept": "audio/mpeg"})
     with urllib.request.urlopen(req, timeout=60) as r:
         open(chemin, "wb").write(r.read())
