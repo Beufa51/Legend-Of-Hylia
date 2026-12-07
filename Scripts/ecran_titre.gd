@@ -238,9 +238,7 @@ func _montrer_logo(vite: bool) -> void:
 	var vie := create_tween().set_loops()
 	vie.tween_property(_logo, "modulate", Color(1.12, 1.08, 0.95), 1.8).set_trans(Tween.TRANS_SINE).set_delay(1.4)
 	vie.tween_property(_logo, "modulate", Color.WHITE, 1.8).set_trans(Tween.TRANS_SINE)
-	var flotte := create_tween().set_loops()
-	flotte.tween_property(_logo, "position:y", 2.5, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	flotte.tween_property(_logo, "position:y", 5.5, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# (le logo ne flotte plus : il reste à la même place)
 
 
 func _flasher() -> void:
