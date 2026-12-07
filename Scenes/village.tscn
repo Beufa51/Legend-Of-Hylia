@@ -84,6 +84,7 @@ layout = PackedStringArray("A..a..bbbbbbbbbbbba..P..b", "........Bf~~~~~fB......
 
 [node name="Verger" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 1)
+texte_panneau = "Verger d'Anselme. Les pommes sont comptées, petit garde !"
 animaux = PackedStringArray("c 8 6", "h 15 6")
 pnjs = PackedStringArray("OldMan 10 6 droite | Jardinier Anselme | [q_seau_rendu] Mes pommiers te remercient, et mon dos aussi ! // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. Prends ton temps : l'épreuve ne se gagne pas en courant. ## [q_seau_trouve] Mon seau ! Tu l'as retrouvé ! // Tiens, pour ta peine : des rubis et des graines de fleurs. Fais-les pousser dans ton jardin ! >> q_seau_rendu,rubis:25,graine:marguerite:2 ## [q_seau_pris] Mon seau doit traîner près de la rivière, au sud de la place. J'y ai fait boire mon âne hier. ## Mes arbres ont vu passer bien des recrues. // Dis-moi, petit : j'ai perdu mon seau en revenant de la rivière. Tu voudrais bien le chercher ? Il doit être près de l'eau, au sud de la place. >> q_seau_pris")
 terrasses = PackedStringArray("16 1 7 6")
@@ -95,6 +96,7 @@ layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::.........
 
 [node name="GrandChemin" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 1)
+texte_panneau = "Au nord : la Forteresse du Coq. Bonne chance, recrue !"
 animaux = PackedStringArray("c 10 4")
 terrasses = PackedStringArray("0 1 8 8", "17 1 8 8")
 escaliers = PackedStringArray("3 6", "20 6")
@@ -117,6 +119,7 @@ layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::.........
 
 [node name="Propriete" parent="." instance=ExtResource("2")]
 grille = Vector2i(-1, 4)
+texte_panneau = "Jardin à fleurs. Frappe la terre à l'épée pour la labourer."
 passages = PackedStringArray("11 6 ?maison_achetee InterieurMaisonOuest 12 11")
 jardin = PackedStringArray("3 4 5 2")
 ennemis = PackedStringArray("gobelin 5 9", "gobeline 9 9", "gobelin 15 9", "gobeline 21 8", "gobelin 3 8", "chef_gobelin 18 8")
@@ -176,6 +179,7 @@ layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.......~~
 
 [node name="Champ" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 3)
+texte_panneau = "Le grand champ de Léon : de l'herbe à couper, des rubis à trouver !"
 pnjs = PackedStringArray("Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // Prêt ? C'est parti ! | champ")
 animaux = PackedStringArray("h 20 7")
 minijeu = "champ"
@@ -184,6 +188,7 @@ layout = PackedStringArray("bbbbbbbbbbbbbbbbbbbbbba..", "b......................
 
 [node name="Ferme" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 3)
+texte_panneau = "La ferme. Jeanne organise un concours d'œufs : va lui parler !"
 trouvailles = PackedStringArray("4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !")
 pnjs = PackedStringArray("Villager5 12 5 bas | Fermière Jeanne | Mes poules pondent comme jamais ! // Mais les œufs se cassent vite sur l'herbe... // Ramasse-les avant qu'ils éclatent : un œuf doré vaut trois points ! // 40 secondes. Prêt ? C'est parti ! | oeufs")
 animaux = PackedStringArray("c 7 9", "h 12 9")
@@ -210,6 +215,7 @@ layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "...............A.....a.
 
 [node name="RouteSud" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 4)
+texte_panneau = "Route du sud : en travaux. Passage interdit pour l'instant."
 animaux = PackedStringArray("c 9 6")
 pnjs = PackedStringArray("Villager3 12 9 bas | Garde de la route | [epreuve_reussie] Garde du royaume ! La route est ouverte pour toi... mais pas encore aujourd'hui : le capitaine veut te voir. ## Halte ! Cette route est fermée. // En même temps, ça fait tellement longtemps qu'elle est en travaux que je ne l'ai jamais vue ouverte.")
 terrasses = PackedStringArray("0 2 8 8", "17 2 8 8")

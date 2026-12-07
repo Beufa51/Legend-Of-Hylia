@@ -25,6 +25,7 @@ const DOSSIER := "res://Assets/Gemini/tuiles/"
 # Passages (portes de maison...) : "x y Ecran dx dy" = en marchant sur la case (x,y), le joueur
 # arrive dans l'écran nommé `Ecran`, sur sa case (dx,dy). "x y ! texte" = simple message (porte fermée).
 @export var passages: PackedStringArray
+@export var texte_panneau := ""   # texte lu en s'approchant d'un panneau (lettre `n` du plan) : il suit le panneau s'il est déplacé par l'éditeur
 # Mini-jeu de cet écran : "tir" (stand de tir) ou "oeufs" (concours d'œufs). Un habitant le lance (4e partie de sa ligne dans `pnjs`).
 @export var minijeu := ""
 var interieur := false             # vrai dans une maison (pas de vent ni de feuilles)
@@ -284,6 +285,7 @@ func _porte_fermee(_case: Vector2i) -> bool:
 
 # Passages : une petite zone sur la case ; quand le joueur y entre -> changement d'écran (signal Etat.passage)
 func _poser_passages() -> void:
+	_poser_panneaux()
 	for ligne in passages:
 		var m := ligne.split(" ", false, 2)
 		if m.size() < 3:
@@ -344,3 +346,25 @@ func _poser_minijeu() -> void:
 	if jeu != null:
 		jeu.initialiser(self)
 		add_child(jeu)
+
+
+# Un panneau (lettre `n`) affiche `texte_panneau` quand le héros s'en approche (zone un peu plus large que sa case).
+func _poser_panneaux() -> void:
+	if texte_panneau == "":
+		return
+	for y in layout.size():
+		for x in layout[y].length():
+			if layout[y][x] != "n":
+				continue
+			var zone := Area2D.new()
+			zone.collision_layer = 0
+			zone.collision_mask = 1
+			zone.position = Vector2(x * TUILE + 8, y * TUILE + 8)
+			var forme := RectangleShape2D.new()
+			forme.size = Vector2(30, 30)
+			var collision := CollisionShape2D.new()
+			collision.shape = forme
+			zone.add_child(collision)
+			add_child(zone)
+			var texte := texte_panneau
+			zone.body_entered.connect(func(corps): if corps.is_in_group("joueur"): Etat.annoncer(texte))

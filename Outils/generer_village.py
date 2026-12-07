@@ -659,11 +659,11 @@ ecrans = [
     ('BoisSecret', (0, 0), bois, {'teinte': (0.8, 0.92, 0.82, 1.0), 'trouvailles': trouvailles_secretes['BoisSecret'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
     ('SourceSecrete', (4, 0), source, {'teinte': (0.84, 0.94, 1.0, 1.0), 'trouvailles': trouvailles_secretes['SourceSecrete'], 'musique_ecran': 'res://Assets/Musique/13_magic_temple.ogg'}),
     # --- cou et ailes basses (y=1)
-    ('Verger', (1, 1), verger, {'animaux': animaux_verger, 'pnjs': pnjs_verger, 'terrasses': terrasses_verger, 'escaliers': escaliers_verger}),
-    ('GrandChemin', (2, 1), grand, {'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
+    ('Verger', (1, 1), verger, {'texte_panneau': "Verger d'Anselme. Les pommes sont comptées, petit garde !", 'animaux': animaux_verger, 'pnjs': pnjs_verger, 'terrasses': terrasses_verger, 'escaliers': escaliers_verger}),
+    ('GrandChemin', (2, 1), grand, {'texte_panneau': 'Au nord : la Forteresse du Coq. Bonne chance, recrue !', 'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (-1, 4), prop, {'passages': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
+    ('Propriete', (-1, 4), prop, {'texte_panneau': "Jardin à fleurs. Frappe la terre à l'épée pour la labourer.", 'passages': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
         'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'pnjs': pnjs_place, 'passages': ferme_place}),
@@ -671,13 +671,13 @@ ecrans = [
     # --- pattes (y=3)
     ('MaisonHeros', (1, 3), heros, {'animaux': animaux_heros, 'passages': passages_heros}),
     ('Riviere', (2, 3), riviere, {'animaux': animaux_riviere, 'pnjs': pnjs_riviere, 'trouvailles': ["9 10 v_seau q_seau_pris q_seau_trouve | Tu as retrouvé le seau d'Anselme !"]}),
-    ('Champ', (0, 3), champ, {'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
-    ('Ferme', (3, 3), ferme, {'trouvailles': ["4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !"], 'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'oeufs'}),
+    ('Champ', (0, 3), champ, {'texte_panneau': "Le grand champ de Léon : de l'herbe à couper, des rubis à trouver !", 'pnjs': pnjs_champ, 'animaux': animaux_champ, 'minijeu': 'champ'}),
+    ('Ferme', (3, 3), ferme, {'texte_panneau': "La ferme. Jeanne organise un concours d'œufs : va lui parler !", 'trouvailles': ["4 9 v_jarres q_jarre_pris q_jarre_trouve | Tu as retrouvé la jarre d'appâts de Bastien !"], 'pnjs': pnjs_ferme, 'animaux': animaux_ferme, 'passages': passages_ferme, 'minijeu': 'oeufs'}),
     # --- le sentier du sous-bois vers la propriété (y=4)
     ('Sentier1', (1, 4), sentier1, {'passages': passages_sentier1, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     ('Sentier2', (0, 4), sentier2, {'animaux': animaux_sentier, 'pnjs': pnjs_sentier2, 'teinte': (0.88, 0.96, 0.9, 1.0)}),
     # --- queue (y=4)
-    ('RouteSud', (2, 4), route, {'animaux': animaux_route, 'pnjs': pnjs_route, 'terrasses': terrasses_route, 'escaliers': escaliers_route}),
+    ('RouteSud', (2, 4), route, {'texte_panneau': "Route du sud : en travaux. Passage interdit pour l'instant.", 'animaux': animaux_route, 'pnjs': pnjs_route, 'terrasses': terrasses_route, 'escaliers': escaliers_route}),
 ]
 # HERBES À COUPER ("x y largeur hauteur", les obstacles sont sautés par le jeu) et POTS À RUBIS ("x y") : des rubis et des cœurs à chaque coin du village
 HERBES = {
