@@ -104,21 +104,20 @@ func poser_au_fond(case_puits: Vector2i, instantane := false) -> void:
 	_comble = true
 	z_index = 1   # au-dessus de l'image du puits, sinon il disparaît derrière elle
 	_collision.set_deferred("disabled", true)
-	var h := float(_sprite.texture.get_height())
-	var s := 0.5
-	var pos_fin := Vector2(8.0 - 8.0 * s, 9.0 - h * s * 0.5)
+	# il prend PILE la place du trou : même taille, face supérieure à plat (image « enfoncé ») au niveau du sol
+	var plat := _texture_enfonce != null
+	if plat:
+		_sprite.texture = _texture_enfonce
+	var fin := Vector2(0, TUILE - _sprite.texture.get_height()) if not plat else Vector2.ZERO
 	if instantane:
 		position = Vector2(case_puits * TUILE)
-		_sprite.scale = Vector2(s, s)
-		_sprite.position = pos_fin
-		modulate = Color(0.72, 0.78, 0.95)
+		_sprite.position = fin
 		return
 	var tween := create_tween()
 	_tween_chute = tween
 	tween.set_parallel(true)
-	tween.tween_property(_sprite, "scale", Vector2(s, s), 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(_sprite, "position", pos_fin, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(self, "modulate", Color(0.72, 0.78, 0.95), 0.32)
+	tween.tween_property(_sprite, "position", fin, 0.18).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "modulate", Color(0.85, 0.88, 1.0), 0.18)
 	tween.chain().tween_callback(_poussiere)
 
 
