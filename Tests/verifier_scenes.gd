@@ -398,6 +398,46 @@ func _tester_scene(chemin: String) -> void:
 				print("OK  Plume2a : lance enflammée, 6 braseros = porte ouverte")
 			heros.eteindre_feu()
 			get_tree().root.get_node("Etat").drapeaux.erase("p2_braseros")
+	# Plume 2b (la mèche) : sans feu rien ne brûle ; la flamme court sur la vraie mèche (pas sur la fausse, à 1 case) ; un bol seul s'éteint ; 2 bols = porte
+	if chemin.ends_with("world.tscn"):
+		var salle2b = scene.get_node_or_null("Plume2b")
+		var heros2 = scene.get("joueur")
+		await get_tree().process_frame
+		var etat2 = get_tree().root.get_node("Etat")
+		if salle2b == null or heros2 == null or salle2b._meches.size() != 31:
+			_erreurs.append("Plume2b : il faut 31 brins de mèche (%s)" % [salle2b._meches.size() if salle2b != null else "salle absente"])
+		else:
+			var m_gauche = salle2b._meches[Vector2i(4, 8)]
+			m_gauche.frapper()
+			if m_gauche.phase != Meche.FRAIS:
+				_erreurs.append("Plume2b : une mèche ne doit pas brûler sans lance enflammée")
+			heros2.prendre_feu()
+			m_gauche.frapper()
+			if heros2.a_feu():
+				_erreurs.append("Plume2b : allumer une mèche doit éteindre la lance")
+			await get_tree().create_timer(3.0).timeout
+			var bol_g = salle2b._meches[Vector2i(9, 6)]
+			var faux = salle2b._meches[Vector2i(7, 8)]
+			if bol_g.phase != Meche.BRULE or faux.phase != Meche.FRAIS:
+				_erreurs.append("Plume2b : la flamme doit courir jusqu'au bol de gauche (%d) sans gagner la fausse mèche (%d)" % [bol_g.phase, faux.phase])
+			if etat2.est("p2_meche"):
+				_erreurs.append("Plume2b : un seul bol allumé ne doit pas ouvrir la porte")
+			await get_tree().create_timer(8.0).timeout   # DUREE_BOL (6 s) écoulée : le bol de gauche s'éteint, et la cendre a repoussé (7 s)
+			if bol_g.phase != Meche.FRAIS:
+				_erreurs.append("Plume2b : un bol seul doit s'éteindre au bout de %.0f s" % Meche.DUREE_BOL)
+			# les deux bols à la suite : porte ouverte
+			heros2.prendre_feu()
+			salle2b._meches[Vector2i(4, 9)].frapper()
+			await get_tree().create_timer(1.0).timeout
+			heros2.prendre_feu()
+			salle2b._meches[Vector2i(20, 9)].frapper()
+			await get_tree().create_timer(2.5).timeout
+			if salle2b._meches[Vector2i(15, 6)].phase != Meche.BRULE or not etat2.est("p2_meche"):
+				_erreurs.append("Plume2b : les 2 bols allumés ensemble doivent ouvrir la porte (bol droit %d, drapeau %s)" % [salle2b._meches[Vector2i(15, 6)].phase, etat2.est("p2_meche")])
+			else:
+				print("OK  Plume2b : la flamme court sur la mèche, un bol seul s'éteint, 2 bols = porte ouverte")
+			heros2.eteindre_feu()
+			etat2.drapeaux.erase("p2_meche")
 	# Vestibule gauche : le cristal lance l'énergie dans les runes du sol ; la porte ne s'ouvre qu'une fois les runes dorées
 	if chemin.ends_with("world.tscn"):
 		var v = scene.get_node_or_null("Vestibule")

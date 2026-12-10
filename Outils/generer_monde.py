@@ -77,13 +77,30 @@ for x in range(4, 21): put(p2a, 'w', (x, 6))                               # la 
 for y in range(8, 12): put(p2a, 'w', (7, y), (17, y))                       # deux barrages : B et C ne sont joignables que par la rangée 7
 put(p2a, 'V', (2, 2), (3, 2), (22, 2), (21, 2), (22, 11), (21, 11))
 
-# --- Plume 2, écran du haut (la pointe) : un cristal à frapper ouvre la porte de l'alcôve où est la plume
+# --- Plume 2, écran du haut (la pointe) : « LA MÈCHE ». Même feu que la 2a : le foyer (l) enflamme la lance, mais ici
+#     une lance enflammée met le feu à des MÈCHES de paille sèche (f) : la flamme COURT de brin en brin, jusqu'au BOL de pierre (g)
+#     au bout. Les deux bols allumés = la porte de l'alcôve s'ouvre. Chaque mèche allumée éteint la lance (retour au foyer).
+#     A gauche comme à droite : une vraie mèche (elle touche le bol) et une fausse (il manque UNE case : un vide). Un bol allumé
+#     s'éteint au bout de 6 s : il faut allumer les DEUX avant. Les flaques (w) éteignent la lance en chemin. Aucun texte.
 p2b = vide(); sol(p2b, 2, 22, 2, 11); sol(p2b, 11, 13, 12, 13)
 for x in range(2, 23): p2b[5][x] = '#'
 for x in (11, 12, 13): p2b[5][x] = 'D'
 put(p2b, 'G', (12, 3)); put(p2b, 'B', (9, 3), (15, 3))
 for x in range(10, 15): put(p2b, 'T', (x, 4))
-put(p2b, 'K', (4, 8)); put(p2b, 'S', (20, 7)); put(p2b, 'O', (3, 11)); put(p2b, 'V', (22, 11), (21, 11), (22, 10))
+put(p2b, 'l', (12, 9))                                                          # le foyer
+put(p2b, 'g', (9, 6), (15, 6))                                                  # les 2 bols
+# mèche de gauche (vraie) : du bol (9,6) vers la gauche puis le long du mur ouest
+for x in range(4, 9): put(p2b, 'f', (x, 6))
+for y in range(7, 11): put(p2b, 'f', (4, y))
+# fausse mèche de gauche : à 1 case de la vraie (le vide est en (5,8))
+for x in range(6, 10): put(p2b, 'f', (x, 8))
+put(p2b, 'f', (9, 9), (9, 10))
+# mèche de droite (vraie) : du bol (15,6) vers le bas puis vers l'est
+put(p2b, 'f', (15, 7), (15, 8), (16, 8), (17, 8), (18, 8), (19, 8), (20, 8), (20, 9), (20, 10))
+# fausse mèche de droite : le long du mur est (le vide est la colonne 21)
+for y in range(6, 11): put(p2b, 'f', (22, y))
+put(p2b, 'w', (7, 9), (7, 10), (7, 11), (17, 9), (17, 10), (17, 11))          # petits barrages d'eau
+put(p2b, 'V', (2, 11), (3, 11), (22, 11), (21, 11), (2, 2), (22, 2))
 
 # --- PLUME 3 : « LE CHANT DU COQ ». Frapper la statue du coq (C) : elle chante une mélodie et chaque cloche
 #     s'allume quand sa note passe. Il faut rejouer la mélodie sur les cloches (1 à 5) avec la lance.
@@ -245,7 +262,7 @@ salles = [
     ('Plume1', (1, -1), p1, (0.90, 0.96, 1.08), {'drapeau_plaque': 'p1_plaque', 'drapeau_porte': 'p1_plaque', 'drapeau_gemme': 'plume1'}),
     ('Epine2', (2, 0), e2, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume2'}),
     ('Plume2a', (2, -1), p2a, (1.0, 1.0, 1.0), {'sombre': 'true', 'drapeau_braseros': 'p2_braseros', 'drapeau_porte': 'p2_braseros', 'braseros_feu': 'true'}),
-    ('Plume2b', (2, -2), p2b, (1.04, 0.98, 0.9), {'drapeau_cristal': 'p2_cristal', 'drapeau_porte': 'p2_cristal', 'drapeau_gemme': 'plume2'}),
+    ('Plume2b', (2, -2), p2b, (1.04, 0.98, 0.9), {'drapeau_porte': 'p2_meche', 'drapeau_gemme': 'plume2'}),
     ('Epine3', (3, 0), e3, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume3'}),
     ('Plume3a', (3, -1), p3a, (1.04, 0.98, 0.9), {'melodie': '132', 'drapeau_melodie': 'p3_chant1', 'drapeau_porte': 'p3_chant1'}),
     ('Plume3b', (3, -2), p3b, (1.02, 0.96, 0.92), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)'}),

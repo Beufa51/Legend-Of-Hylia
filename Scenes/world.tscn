@@ -66,13 +66,12 @@ layout = PackedStringArray("###########DDD###########", "###########DDD#########
 [node name="Plume2b" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, -2)
 teinte = Color(1.04, 0.98, 0.9, 1)
-drapeau_cristal = "p2_cristal"
-drapeau_porte = "p2_cristal"
+drapeau_porte = "p2_meche"
 drapeau_gemme = "plume2"
 plumes_gravees = 2
 sol_style = "suie"
 drapeau_plumes_gravees = "plume2"
-layout = PackedStringArray("#########################", "#########################", "##.....................##", "##.......B..G..B.......##", "##........TTTTT........##", "###########DDD###########", "##.....................##", "##..................S..##", "##..K..................##", "##.....................##", "##....................V##", "##.O.................VV##", "###########...###########", "###########...###########")
+layout = PackedStringArray("#########################", "#########################", "##V...................V##", "##.......B..G..B.......##", "##........TTTTT........##", "###########DDD###########", "##..fffffg.....g......f##", "##..f..........f......f##", "##..f.ffff.....ffffff.f##", "##..f..w.f..l....w..f.f##", "##..f..w.f.......w..f.f##", "##VV...w.........w...VV##", "###########...###########", "###########...###########")
 
 [node name="Epine3" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 0)

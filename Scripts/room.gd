@@ -14,6 +14,8 @@ class_name Room
 #   L  = brasero à allumer à la lance, dans une salle `sombre` (voir `drapeau_braseros`)
 #   l  = FOYER (salle `braseros_feu`) : brasero allumé en permanence, un coup de lance enflamme la lance quelques secondes
 #   w  = flaque d'eau (ne bloque pas) : y entrer avec la lance enflammée l'éteint
+#   f  = brin de MÈCHE (paille sèche, on marche dessus) : une lance enflammée y met le feu, la flamme court de case en case (voir meche.gd)
+#   g  = BOL de pierre au bout d'une mèche : allumé, il reste allumé ; tous les bols allumés = `drapeau_porte`
 #   P  = bouton de sol : s'enfonce quand un bloc est dessus (voir `drapeau_plaque`)
 #   1 à 5 = cloche à frapper à la lance (le chiffre = sa note, 1 = la plus grave)
 #   C  = statue du coq chanteur : frappée, elle joue la `melodie` de la salle
@@ -137,6 +139,7 @@ var _occupe := {}
 var _blocs: Array[Bloc] = []
 var _plaques: Array[Vector2i] = []
 var _braseros: Array[Brasero] = []
+var _meches := {}          # { case : Meche } brins de mèche (lettres f et g)
 var _flaques := {}         # { case : vrai } flaques d'eau (éteignent la lance enflammée)
 var _ordre := 0            # mode chemin : combien de braseros sont déjà allumés dans l'ordre
 var _t_chemin := 0.0       # mode chemin : temps écoulé depuis le premier brasero
@@ -208,6 +211,9 @@ func _ready() -> void:
 	for d in [drapeau_porte, drapeau_porte2, drapeau_serrure]:
 		if Etat.est(d):
 			_sur_drapeau(d)  # drapeau déjà levé : les portes sont ouvertes d'emblée, sans bruit
+	if drapeau_porte != "" and Etat.est(drapeau_porte):
+		for m in _meches.values():
+			m.finir_instantane()   # mèches déjà brûlées : les bols brûlent, le reste est en cendres
 	_chargement = false
 	if _cible != null and Etat.est(drapeau_rayon):
 		_cible.allumer()
@@ -503,6 +509,8 @@ func _poser_objets() -> void:
 					_tableau = tableau
 				"I":
 					_poser("stele_inscription", pos + Vector2(-1, TUILE - _image("stele_inscription").get_height()))   # stèle à inscription : le texte se lit en marchant devant (passage « ! »)
+				"f", "g":
+					_poser_meche(Vector2i(x, y), layout[y][x] == "g")
 				"V":
 					var pot := Pot.new()
 					pot.position = pos
@@ -1007,7 +1015,9 @@ func reinitialiser() -> void:
 			brasero.eteindre()
 	_ordre = 0
 	_t_chemin = 0.0
-	if braseros_feu:
+	for m in _meches.values():
+		m.remettre()
+	if braseros_feu or not _meches.is_empty():
 		var joueur = get_tree().get_first_node_in_group("joueur")
 		if joueur != null:
 			joueur.eteindre_feu()
@@ -1617,6 +1627,33 @@ func _regler_plot_apres(plot: Plot, delai: float) -> void:
 	await get_tree().create_timer(delai).timeout
 	if is_instance_valid(plot):
 		plot.regler((plot.couleur == Plot.ORANGE) == _orange_leves)
+
+
+# --- Les mèches (plume 2b : « La mèche ») ------------------------------------------------------
+func _poser_meche(c: Vector2i, bol: bool) -> void:
+	if _meches.has(c):
+		return
+	var m := Meche.new()
+	m.position = Vector2(c.x * TUILE, c.y * TUILE)
+	add_child(m)
+	m.initialiser(self, c, bol)
+	_meches[c] = m
+
+
+func meche_en(c: Vector2i):
+	return _meches.get(c)
+
+
+# Appelé par une mèche qui prend feu : quand TOUS les bols brûlent, la porte s'ouvre.
+func meche_allumee(m: Meche) -> void:
+	if not m.fin or drapeau_porte == "":
+		return
+	for autre in _meches.values():
+		if autre.fin and autre.phase != Meche.BRULE:
+			return
+	for autre in _meches.values():
+		autre.definitif = true   # plus de repousse : l'énigme est résolue
+	Etat.poser(drapeau_porte)
 
 
 # L'eau éteint la lance enflammée du joueur.
