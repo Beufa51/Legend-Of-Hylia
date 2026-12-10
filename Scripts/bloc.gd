@@ -45,6 +45,17 @@ func initialiser(une_salle: Node2D, sa_case: Vector2i, texture: Texture2D, textu
 	_collision = collision
 
 
+# Tri en profondeur : le bloc est dessiné DEVANT le joueur quand celui-ci est plus au nord (le haut du bloc dépasse sur sa case du nord :
+# sans ça les pieds du joueur passaient par-dessus le bloc), et derrière quand le joueur est au sud.
+func _process(_delta: float) -> void:
+	if _comble:
+		return
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	if joueur == null or not salle.is_ancestor_of(self):
+		return
+	z_index = 1 if joueur.global_position.y < global_position.y + TUILE / 2.0 else 0
+
+
 # Pousse le bloc d'une case dans la direction `dir` (ex. Vector2i.LEFT), si la place est libre.
 func pousser(dir: Vector2i) -> void:
 	if en_mouvement:
@@ -91,6 +102,7 @@ func tomber() -> void:
 # se pose SUR le bouton et reste visible au fond. `instantane` = rechargement d'une partie (pas d'animation).
 func poser_au_fond(case_puits: Vector2i, instantane := false) -> void:
 	_comble = true
+	z_index = 1   # au-dessus de l'image du puits, sinon il disparaît derrière elle
 	_collision.set_deferred("disabled", true)
 	var h := float(_sprite.texture.get_height())
 	var s := 0.5
