@@ -115,6 +115,7 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 # PICS « DOUX » (salle 3c) : chaque BANDE de pics (groupe de cases Z voisines) sort d'un bloc, une bande sur deux décalée d'un demi-cycle ;
 # un bloc poussé dans une bande la COINCE (elle ne sort plus) ; des pics sortis renvoient seulement sur la dernière case sûre (rien n'est remis à zéro).
 @export var pics_doux := false
+@export var trou_interrupteur := ""   # "x y" : un trou `q` avec un interrupteur au fond ; un bloc qui y tombe fait rentrer pour de bon les pics fixes (salle 3c)
 @export var colonnes_pics_fixes := PackedInt32Array()   # colonnes où les pics restent TOUJOURS sortis (un mur de pics : seul un bloc peut les écraser)
 @export var drapeau_reflet := ""     # levé quand toutes les dalles du reflet `a` sont occupées en même temps
 @export var sol_style := ""           # sol propre à la salle : claire, suie, notes, nuit, gris, doree (images sol_<style>*, Outils/traiter_lot4.py) ; vide = sol gris-bleu commun
@@ -160,6 +161,7 @@ var _calque_rayon: Node2D
 var _lumieres_rayon: Array[PointLight2D] = []
 var _statue_au_soleil := false
 var _chanteur: Chanteur
+var _interrupteur: Dictionary = {}   # trou à interrupteur : {case, sprite}
 var _pont_fini := false     # une colonne du gouffre est entièrement rebouchée : le pont est acquis (sauvegardé, plus remis à zéro)
 var _etait_visitee := false # la caméra était dans cette salle à l'image précédente
 var _eaux_a_combler := {}   # { case : {corps, pont} } eau « q » qu'un bloc comble
@@ -620,6 +622,15 @@ func _poser_objets() -> void:
 					var sprite_dalle := _poser("trou_comble", pos)     # la case rebouchée (cachée tant que le trou est ouvert), SOUS les blocs
 					sprite_dalle.visible = false
 					_eaux_a_combler[Vector2i(x, y)] = {"corps": corps, "pont": null, "sprite": sprite_trou, "dalle": sprite_dalle}
+					if trou_interrupteur != "" and Vector2i(x, y) == _case_interrupteur():
+						# l'interrupteur dort au fond du trou : bouton rond de pierre, voyant éteint, avec une petite lueur qui le désigne
+						var bouton := _poser("bouton_reflet", pos + Vector2(3.5, 5.5))
+						bouton.scale = Vector2(0.58, 0.58)   # plus petit que le trou : on voit le bord du puits autour
+						bouton.modulate = Color(0.55, 0.6, 0.8)
+						_interrupteur = {"case": Vector2i(x, y), "sprite": bouton}
+						var lueur_b := Lumiere.creer(Color(0.5, 0.75, 1.0), 0.16, 0.35)
+						lueur_b.position = pos + Vector2(8, 10)
+						add_child(lueur_b)
 				"r":
 					_case_reflet = Vector2i(x, y)
 				"h":
@@ -819,6 +830,8 @@ func _colonne_rebouchee(x: int) -> bool:
 
 # Au chargement d'une partie : si le pont a déjà été fait, on le remet instantanément (sinon le joueur resterait coincé de l'autre côté du gouffre).
 func _restaurer_pont() -> void:
+	if not _interrupteur.is_empty() and Etat.est("interr_%d_%d" % [grille.x, grille.y]):
+		_actionner_interrupteur(true)
 	var prefixe := "pont_%d_%d_" % [grille.x, grille.y]
 	for nom in Etat.drapeaux.keys():
 		if not String(nom).begins_with(prefixe):
@@ -874,11 +887,12 @@ func _trou_ou_mur(x: int, y: int) -> bool:
 # Un bloc poussé dans un trou « q » TOMBE dedans (derrière le bord, avec de la poussière) et le REBOUCHE : la case devient une dalle de sol, le bloc a disparu.
 func bloc_arrive(bloc: Bloc) -> void:
 	var cellule := bloc.case
-	if pics_doux and _pics.has(cellule):
-		if _pics[cellule].coince:
-			_pics[cellule].ecraser()   # le bloc avance dans une bande déjà coincée : il écrase aussi cette dalle
-		else:
-			_coincer_bande(cellule)
+	if not _interrupteur.is_empty() and cellule == _interrupteur["case"]:
+		# le bloc tombe sur l'interrupteur : le bouton s'enfonce et les pics fixes rentrent (pour de bon)
+		liberer(cellule)
+		bloc.tomber()
+		_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Impact4.wav", -4.0)
+		get_tree().create_timer(0.3).timeout.connect(_actionner_interrupteur.bind(false))
 		return
 	if not _eaux_a_combler.has(cellule) or _eaux_a_combler[cellule]["pont"] != null:
 		return
@@ -916,8 +930,6 @@ func case_libre(cellule: Vector2i) -> bool:
 		return false
 	if _eaux_a_combler.has(cellule):
 		return true   # un trou : le bloc y entre et le comble ; une fois comblé, c'est du sol
-	if pics_doux and _pics.has(cellule):
-		return true   # un bloc peut entrer dans les pics : il coince leur mécanisme
 	return ".TPFXVouziarpe".contains(layout[cellule.y][cellule.x])
 
 
@@ -1032,7 +1044,8 @@ func reinitialiser() -> void:
 		_lisere.visible = false
 	_pique = false
 	for pics in _pics.values():
-		pics.decoincer()
+		if not (pics.fixe and _interrupteur.get("actionne", false)):   # l'interrupteur enfoncé est définitif
+			pics.decoincer()
 	_maj_poids()
 
 
@@ -1570,6 +1583,32 @@ func _piquer_doucement(joueur: Node2D) -> void:
 
 
 # Le bloc est entré dans une bande de pics : toute la bande (cases Z voisines) se bloque, rentrée, pour de bon (jusqu'à R).
+func _case_interrupteur() -> Vector2i:
+	var morceaux := trou_interrupteur.split(" ")
+	return Vector2i(int(morceaux[0]), int(morceaux[1]))
+
+
+# L'interrupteur est enfoncé : voyant allumé, une onde dorée court du trou vers les pics fixes, qui s'enfoncent dans le sol les uns après les autres. Définitif (sauvegardé).
+func _actionner_interrupteur(instantane: bool) -> void:
+	if _interrupteur.is_empty() or _interrupteur.get("actionne", false):
+		return
+	_interrupteur["actionne"] = true
+	Etat.noter("interr_%d_%d" % [grille.x, grille.y])
+	var bouton: Sprite2D = _interrupteur["sprite"]
+	bouton.texture = _image("bouton_reflet_on")
+	bouton.modulate = Color.WHITE
+	var origine: Vector2 = Vector2(_interrupteur["case"] * TUILE) + Vector2(8, 8)
+	for c in _pics.keys():
+		var p: Pics = _pics[c]
+		if p.fixe and not p.coince:
+			var delai := 0.0 if instantane else origine.distance_to(Vector2(c * TUILE) + Vector2(8, 8)) / 140.0
+			p.rentrer(delai, instantane)
+	if not instantane:
+		_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Magic & Skill/Magic2.wav", -4.0)
+		_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Impact5.wav", -8.0)
+		Etat.secousse.emit()
+
+
 func _coincer_bande(depart: Vector2i) -> void:
 	var a_voir := [depart]
 	var vus := {depart: true}

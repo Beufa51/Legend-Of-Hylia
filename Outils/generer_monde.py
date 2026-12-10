@@ -124,8 +124,8 @@ put(p3b, 'V', (2, 11), (3, 11), (2, 10), (3, 10), (2, 9)); put(p3b, 'O', (3, 2))
 
 # 3c (la pointe) : « LE CHANT ENTRE LES PICS » = combinaison des cloches (3a) et du bloc (3b) + rapidité.
 #     Deux BANDES DE PICS (colonnes 6-8 et 16-18) coupent la salle de haut en bas ; les cloches sont de part et d'autre.
-#     Bande de GAUCHE = pics TOUJOURS sortis (un mur de pics) : le BLOC (9,6), collé contre elle, s'y pousse et l'ÉCRASE.
-#     (Le bloc est dans la colonne 9 : pour le pousser à droite il faudrait se tenir dans les pics -> il ne peut aller que dans la bonne bande.)
+#     Bande de GAUCHE = pics TOUJOURS sortis (un mur de pics) : on pousse le BLOC (10,6) dans le TROU (10,9) ; il tombe sur l'INTERRUPTEUR
+#     qui dort au fond : le bouton s'enfonce et les pics de gauche rentrent dans le sol pour de bon.
 #     Bande de DROITE = pics qui sortent et rentrent : on traverse au bon moment (rapidité).
 #     Pas frustrant : des pics sortis renvoient juste sur la dernière case sûre ; les cloches justes RESTENT allumées.
 #     La mélodie ouvre l'alcôve où se trouve la plume.
@@ -136,7 +136,7 @@ for y in range(5, 12):
     for x in (6, 7, 8, 16, 17, 18): put(p3c, 'Z', (x, y))                      # les deux bandes de pics
 put(p3c, 'C', (12, 9))
 for y in (10, 11): put(p3c, 'T', (11, y), (12, y), (13, y))
-put(p3c, 'X', (9, 6))                                                          # le bloc, contre le mur de pics
+put(p3c, 'X', (10, 6)); put(p3c, 'q', (10, 9))                                 # le bloc, et un TROU avec un interrupteur au fond (3 poussées vers le bas)
 put(p3c, '3', (3, 6)); put(p3c, '2', (4, 9)); put(p3c, '1', (14, 7)); put(p3c, '5', (21, 6)); put(p3c, '4', (20, 9))   # à mi-hauteur
 put(p3c, 'V', (2, 11), (3, 11), (22, 11), (21, 11))
 
@@ -260,7 +260,7 @@ salles = [
     ('Epine3', (3, 0), e3, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume3'}),
     ('Plume3a', (3, -1), p3a, (1.04, 0.98, 0.9), {'melodie': '132', 'drapeau_melodie': 'p3_chant1', 'drapeau_porte': 'p3_chant1'}),
     ('Plume3b', (3, -2), p3b, (1.02, 0.96, 0.92), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)'}),
-    ('Plume3c', (3, -3), p3c, (1.0, 0.97, 0.94), {'pics_doux': 'true', 'periode_pics': '2.8', 'colonnes_pics_fixes': 'PackedInt32Array(6, 7, 8)', 'melodie': '31524', 'drapeau_melodie': 'p3_chant3',
+    ('Plume3c', (3, -3), p3c, (1.0, 0.97, 0.94), {'pics_doux': 'true', 'periode_pics': '2.8', 'colonnes_pics_fixes': 'PackedInt32Array(6, 7, 8)', 'trou_interrupteur': '10 9', 'melodie': '31524', 'drapeau_melodie': 'p3_chant3',
         'drapeau_porte': 'p3_chant3', 'drapeau_gemme': 'plume3'}),
     ('Epine4', (4, 0), e4, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume4'}),
     ('Plume4a', (4, -1), p4a, (0.94, 0.96, 1.04), {'retour': retour_p4(1), 'drapeau_repos': REPOS_P4}),

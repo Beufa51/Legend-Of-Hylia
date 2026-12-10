@@ -199,36 +199,49 @@ func _tester_scene(chemin: String) -> void:
 					_erreurs.append("Plume3b : R doit rouvrir le gouffre")
 				else:
 					print("OK  Plume3b : 3 blocs comblent une colonne du gouffre, R le rouvre")
-		# Plume 3c : le bloc poussé dans la bande de gauche la coince (21 pics rentrés pour de bon), la droite tourne encore ; R la décoince
+		# Plume 3c : le bloc poussé dans le trou tombe sur l'interrupteur -> la bande de gauche (21 pics fixes) rentre pour de bon, la droite tourne encore
 		if chemin.ends_with("world.tscn"):
 			var salle3c = scene.get_node_or_null("Plume3c")
-			if salle3c == null or salle3c._blocs.size() != 1 or salle3c._pics.size() != 42 or not salle3c.pics_doux or salle3c.sombre:
-				_erreurs.append("Plume3c : il faut 1 bloc, 42 pics doux, salle claire")
+			if salle3c == null or salle3c._blocs.size() != 1 or salle3c._pics.size() != 42 or not salle3c.pics_doux or salle3c.sombre or salle3c._interrupteur.is_empty():
+				_erreurs.append("Plume3c : il faut 1 bloc, 42 pics doux, un trou à interrupteur, salle claire")
 			else:
 				salle3c.reinitialiser()
 				var bloc3c = salle3c._blocs[0]
 				if not salle3c._pics[Vector2i(7, 8)].fixe or salle3c._pics[Vector2i(17, 8)].fixe:
 					_erreurs.append("Plume3c : la bande de gauche doit être fixe (toujours sortie), pas la droite")
 				await bloc3c.pousser(Vector2i.LEFT)
+				await bloc3c.pousser(Vector2i.LEFT)
+				if bloc3c.case != Vector2i(8, 6) and bloc3c.case != Vector2i(10, 6) and bloc3c.case != Vector2i(9, 6):
+					pass
+				if salle3c._pics.has(bloc3c.case):
+					_erreurs.append("Plume3c : un bloc ne doit pas entrer dans les pics")
+				salle3c.reinitialiser()
+				for i in 3:
+					await bloc3c.pousser(Vector2i.DOWN)
+				await get_tree().create_timer(0.6).timeout
 				var coinces := 0
 				for c in salle3c._pics:
 					if salle3c._pics[c].coince:
 						coinces += 1
-				if bloc3c.case != Vector2i(8, 6) or coinces != 21 or salle3c._pics[Vector2i(17, 8)].coince:
-					_erreurs.append("Plume3c : bloc en %s, %d pics coincés (attendu (8,6), 21)" % [bloc3c.case, coinces])
+				if bloc3c.case != Vector2i(10, 9) or coinces != 21 or salle3c._pics[Vector2i(17, 8)].coince or not Etat.est("interr_3_-3"):
+					_erreurs.append("Plume3c : bloc en %s, %d pics rentrés (attendu (10,9), 21), drapeau %s" % [bloc3c.case, coinces, Etat.est("interr_3_-3")])
 				else:
 					salle3c.reinitialiser()
-					if salle3c._pics[Vector2i(7, 8)].coince or bloc3c.case != Vector2i(9, 6):
-						_erreurs.append("Plume3c : R doit remettre le bloc et décoincer les pics")
+					var encore := 0
+					for c in salle3c._pics:
+						if salle3c._pics[c].coince:
+							encore += 1
+					Etat.drapeaux.erase("interr_3_-3")
+					salle3c.cloche_frappee(3)
+					salle3c.cloche_frappee(1)
+					var allumees: bool = salle3c._cloches[3]._active and salle3c._cloches[1]._active and not salle3c._cloches[5]._active
+					salle3c.cloche_frappee(2)   # fausse note : tout s'éteint
+					if encore != 21:
+						_erreurs.append("Plume3c : R ne doit pas rouvrir les pics une fois l'interrupteur enfoncé (%d rentrés)" % encore)
+					elif not allumees or salle3c._cloches[3]._active:
+						_erreurs.append("Plume3c : les cloches justes doivent rester allumées, et s'éteindre sur une fausse note")
 					else:
-						salle3c.cloche_frappee(3)
-						salle3c.cloche_frappee(1)
-						var allumees: bool = salle3c._cloches[3]._active and salle3c._cloches[1]._active and not salle3c._cloches[5]._active
-						salle3c.cloche_frappee(2)   # fausse note : tout s'éteint
-						if not allumees or salle3c._cloches[3]._active:
-							_erreurs.append("Plume3c : les cloches justes doivent rester allumées, et s'éteindre sur une fausse note")
-						else:
-							print("OK  Plume3c : mur de pics écrasé par le bloc, R le remet ; cloches justes allumées")
+						print("OK  Plume3c : le bloc tombé sur l'interrupteur fait rentrer les pics de gauche pour de bon ; cloches justes allumées")
 	# Plume 4c (le bruit) : 2 pots sonores ; en briser un fait fixer la sentinelle vers lui pendant duree_bruit, puis elle se retourne ; R remet le pot
 	if chemin.ends_with("world.tscn"):
 		var s4c = scene.get_node_or_null("Plume4c")

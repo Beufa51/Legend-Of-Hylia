@@ -103,6 +103,23 @@ func coincer(sous_le_bloc: bool) -> void:
 	_poussiere.emitting = true
 
 
+# Un interrupteur a été enfoncé : après `delai` secondes (la vague part du bouton), le pic s'enfonce dans le sol d'un éclat doré et ne ressort plus.
+func rentrer(delai: float, instantane := false) -> void:
+	coince = true
+	dangereux = false
+	if instantane:
+		_sprite.texture = _images[0]
+		return
+	var tw := create_tween()
+	tw.tween_interval(delai)
+	tw.tween_callback(func() -> void:
+		_sprite.texture = _images[2]
+		_sprite.modulate = Color(1.6, 1.4, 0.8))
+	tw.tween_interval(0.12)
+	tw.tween_callback(func() -> void: _sprite.texture = _images[0])
+	tw.tween_property(_sprite, "modulate", Color.WHITE, 0.3)
+
+
 # Le bloc est passé sur cette dalle : pointes tordues, pierre fendue (reste visible si le bloc continue plus loin).
 func ecraser() -> void:
 	_ecrase = true
