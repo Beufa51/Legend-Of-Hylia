@@ -62,6 +62,10 @@ func _lancer() -> void:
 				for i in 3:
 					await bloc.pousser(Vector2i.RIGHT)
 		monde._teleporter(ecran)
+		if OS.get_environment("FEU") != "" and nom == "Plume2b":
+			# variable FEU=1 : met le feu à la palissade de gauche (et on photographie pendant qu'elle flambe)
+			ecran._barricades[Vector2i(7, 10)].allumer()
+			_attente = 0.9
 		if OS.get_environment("PORTE") != "":
 			var pc := OS.get_environment("PORTE").split(",")
 			ecran.ouvrir_porte(Vector2i(int(pc[0]), int(pc[1])), 6.0)
