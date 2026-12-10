@@ -623,14 +623,10 @@ func _poser_objets() -> void:
 					sprite_dalle.visible = false
 					_eaux_a_combler[Vector2i(x, y)] = {"corps": corps, "pont": null, "sprite": sprite_trou, "dalle": sprite_dalle}
 					if trou_interrupteur != "" and Vector2i(x, y) == _case_interrupteur():
-						# l'interrupteur dort au fond du trou : bouton rond de pierre, voyant éteint, avec une petite lueur qui le désigne
-						var bouton := _poser("bouton_reflet", pos + Vector2(3.5, 5.5))
-						bouton.scale = Vector2(0.58, 0.58)   # plus petit que le trou : on voit le bord du puits autour
-						bouton.modulate = Color(0.55, 0.6, 0.8)
+						# l'interrupteur dort au fond du puits : image Gemini (vue de dessus, voyant éteint) à la place du trou générique
+						sprite_trou.visible = false
+						var bouton := _poser("interrupteur_off", pos)
 						_interrupteur = {"case": Vector2i(x, y), "sprite": bouton}
-						var lueur_b := Lumiere.creer(Color(0.5, 0.75, 1.0), 0.16, 0.35)
-						lueur_b.position = pos + Vector2(8, 10)
-						add_child(lueur_b)
 				"r":
 					_case_reflet = Vector2i(x, y)
 				"h":
@@ -867,7 +863,7 @@ func _maj_levres() -> void:
 		var e: Dictionary = _eaux_a_combler[c]
 		var rempli: bool = e["pont"] != null
 		if e.has("levre"):
-			e["levre"].visible = (not rempli) and not _trou_vide(c + Vector2i(0, 1))
+			e["levre"].visible = (not rempli) and not _trou_vide(c + Vector2i(0, 1)) and (_interrupteur.is_empty() or c != _interrupteur["case"])
 			e["levre_o"].visible = rempli and _trou_vide(c + Vector2i(-1, 0))
 			e["levre_e"].visible = rempli and _trou_vide(c + Vector2i(1, 0))
 
@@ -1595,8 +1591,10 @@ func _actionner_interrupteur(instantane: bool) -> void:
 	_interrupteur["actionne"] = true
 	Etat.noter("interr_%d_%d" % [grille.x, grille.y])
 	var bouton: Sprite2D = _interrupteur["sprite"]
-	bouton.texture = _image("bouton_reflet_on")
-	bouton.modulate = Color.WHITE
+	bouton.texture = _image("interrupteur_on")
+	var lueur := Lumiere.creer(Color(0.4, 1.0, 0.5), 0.3, 0.5)
+	lueur.position = Vector2(_interrupteur["case"] * TUILE) + Vector2(8, 11)
+	add_child(lueur)
 	var origine: Vector2 = Vector2(_interrupteur["case"] * TUILE) + Vector2(8, 8)
 	for c in _pics.keys():
 		var p: Pics = _pics[c]
