@@ -172,7 +172,8 @@ func _process(delta: float) -> void:
 	if donjon and nouvelle == SORTIE_DONJON and Etat.est("fragment_" + cote):
 		if not Etat.est("vue_aerienne_" + cote):
 			if VUE_AERIENNE_A_LA_SORTIE:
-				VueAerienne.new(self).jouer(cote)   # on sort du donjon avec l'aile : vue du ciel
+				_vue = VueAerienne.new(self)
+				_vue.jouer(cote)   # on sort du donjon avec l'aile : vue du ciel
 			else:   # (désactivée : la vision de la fin v2 la remplace par l'assemblage au parvis, voir CLAUDE.md)
 				Etat.noter("vue_aerienne_" + cote)
 				_ramener("@village:" + _temple(), Vector2i(12, 12), "Tu ressors de la Forteresse avec le symbole de l'aile. Les stèles du parvis l'attendent !")
@@ -741,7 +742,8 @@ func _dev_assemblage() -> void:
 
 func _dev_cinematique() -> void:
 	_menu_dev.visible = false
-	VueAerienne.new(self).jouer(cote)
+	_vue = VueAerienne.new(self)
+	_vue.jouer(cote)
 
 
 func _teleporter(salle: Ecran) -> void:
@@ -774,6 +776,7 @@ const CENTRE_BLASON := Vector2(200, 112)   # centre du blason à l'écran (l'éc
 const TAILLE_BLASON := Vector2(244, 132)   # taille de blason_socle.png
 # Racine de chaque aile dans l'image (affichée par fabriquer_objets.py) = point où l'aile s'accroche au corps
 const PIVOTS := {"gauche": Vector2(98, 61), "droite": Vector2(146, 61)}
+var _vue: VueAerienne   # garde la cinématique en vie (un RefCounted sans propriétaire est libéré au 1er await : écran noir)
 const VUE_AERIENNE_A_LA_SORTIE := true    # vue du ciel à la sortie d'une aile (l'aile seule, 5 plumes qui s'allument)
 const SORTIE_DONJON := Vector2i(0, 2)      # l'écran sous le vestibule = dehors
 const SON_ENVOL := "res://Assets/Ninja_adventure/Audio/Sounds/Whoosh & Slash/Launch.wav"

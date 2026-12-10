@@ -235,7 +235,7 @@ put(p5d, 'S', (20, 6)); put(p5d, 'O', (13, 7))   # statue du coq déplacée par 
 p5e = vide(); sol(p5e, 2, 22, 2, 11); sol(p5e, 11, 13, 12, 13)
 for x in range(2, 23): p5e[4][x] = '#'   # mur du fond remonté d'une rangée (4 au lieu de 5) : 7 rangées de jeu au lieu de 6, la salle respire
 for x in (11, 12, 13): p5e[4][x] = 'D'
-for x in (11, 12, 13): put(p5e, 'T', (x, 2), (x, 3))   # tapis = petit socle 3x2 sous le fragment (au lieu d'une bande en travers de l'alcôve)
+# (plus de tapis sous le fragment : il se confondait avec lui ; c'est un halo doré qui le met en valeur)
 put(p5e, 'W', (12, 2)); put(p5e, 'B', (9, 2), (15, 2))
 # Le rayon : bloc à dégager (comme en 5c), puis 6 miroirs. Au départ, le rayon fait déjà le circuit... à l'envers et rate le coq.
 # Solution UNIQUE (Outils/verifier_miroirs.py) : dégager le bloc, retourner (14,10), (18,10) et (18,8) ;
