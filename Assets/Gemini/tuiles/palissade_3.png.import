@@ -2,7 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
+<<<<<<< HEAD
 uid="uid://06k3dbvb6uc6"
+=======
+uid="uid://i5sb6406n0a"
+>>>>>>> 16a45a13ac467fcb3bf2bfd86a5184bf06917988
 path="res://.godot/imported/palissade_3.png-5aca98bbff1b2dfdc8865ffbcf99128f.ctex"
 metadata={
 "vram_texture": false

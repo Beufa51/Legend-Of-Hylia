@@ -2,7 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
+<<<<<<< HEAD
 uid="uid://dlwcug77osjav"
+=======
+uid="uid://blgufemcgxqey"
+>>>>>>> 16a45a13ac467fcb3bf2bfd86a5184bf06917988
 path="res://.godot/imported/flamme_4.png-eadcfcdab3ab444fa8d6e092ac808dd7.ctex"
 metadata={
 "vram_texture": false
