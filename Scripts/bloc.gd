@@ -87,6 +87,29 @@ func tomber() -> void:
 	tween.tween_callback(hide)
 
 
+# Le bloc tombe au fond d'un puits à interrupteur : il rapetisse (perspective : il s'éloigne du bord), s'assombrit un peu,
+# se pose SUR le bouton et reste visible au fond. `instantane` = rechargement d'une partie (pas d'animation).
+func poser_au_fond(case_puits: Vector2i, instantane := false) -> void:
+	_comble = true
+	_collision.set_deferred("disabled", true)
+	var h := float(_sprite.texture.get_height())
+	var s := 0.5
+	var pos_fin := Vector2(8.0 - 8.0 * s, 9.0 - h * s * 0.5)
+	if instantane:
+		position = Vector2(case_puits * TUILE)
+		_sprite.scale = Vector2(s, s)
+		_sprite.position = pos_fin
+		modulate = Color(0.72, 0.78, 0.95)
+		return
+	var tween := create_tween()
+	_tween_chute = tween
+	tween.set_parallel(true)
+	tween.tween_property(_sprite, "scale", Vector2(s, s), 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(_sprite, "position", pos_fin, 0.32).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_property(self, "modulate", Color(0.72, 0.78, 0.95), 0.32)
+	tween.chain().tween_callback(_poussiere)
+
+
 # Petit nuage de poussière à l'impact.
 func _poussiere() -> void:
 	var p := CPUParticles2D.new()
@@ -125,6 +148,7 @@ func reinitialiser() -> void:
 		_tween_chute.kill()
 	z_index = 0
 	modulate = Color(1, 1, 1)
+	_sprite.scale = Vector2.ONE
 	_comble = false
 	visible = true
 	_sprite.texture = _texture_normale
@@ -147,6 +171,7 @@ func revenir(cible: Vector2i) -> void:
 	_comble = false
 	visible = true
 	z_index = 0
+	_sprite.scale = Vector2.ONE
 	_sprite.texture = _texture_normale
 	_sprite.position = Vector2(0, TUILE - _texture_normale.get_height())
 	_collision.set_deferred("disabled", false)

@@ -218,7 +218,7 @@ func _tester_scene(chemin: String) -> void:
 				salle3c.reinitialiser()
 				for i in 3:
 					await bloc3c.pousser(Vector2i.DOWN)
-				await get_tree().create_timer(0.6).timeout
+				await get_tree().create_timer(1.2).timeout
 				var coinces := 0
 				for c in salle3c._pics:
 					if salle3c._pics[c].coince:

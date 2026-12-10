@@ -828,6 +828,12 @@ func _colonne_rebouchee(x: int) -> bool:
 func _restaurer_pont() -> void:
 	if not _interrupteur.is_empty() and Etat.est("interr_%d_%d" % [grille.x, grille.y]):
 		_actionner_interrupteur(true)
+		for b in get_tree().get_nodes_in_group("poussable"):
+			if b is Bloc and is_ancestor_of(b):
+				liberer(b.case)
+				b.case = _interrupteur["case"]
+				b.poser_au_fond(b.case, true)
+				break
 	var prefixe := "pont_%d_%d_" % [grille.x, grille.y]
 	for nom in Etat.drapeaux.keys():
 		if not String(nom).begins_with(prefixe):
@@ -886,9 +892,9 @@ func bloc_arrive(bloc: Bloc) -> void:
 	if not _interrupteur.is_empty() and cellule == _interrupteur["case"]:
 		# le bloc tombe sur l'interrupteur : le bouton s'enfonce et les pics fixes rentrent (pour de bon)
 		liberer(cellule)
-		bloc.tomber()
-		_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Impact4.wav", -4.0)
-		get_tree().create_timer(0.3).timeout.connect(_actionner_interrupteur.bind(false))
+		bloc.poser_au_fond(cellule)
+		get_tree().create_timer(0.3).timeout.connect(_jouer_effet.bind("res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Impact4.wav", -4.0))
+		get_tree().create_timer(0.4).timeout.connect(_actionner_interrupteur.bind(false))
 		return
 	if not _eaux_a_combler.has(cellule) or _eaux_a_combler[cellule]["pont"] != null:
 		return
