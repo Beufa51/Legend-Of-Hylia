@@ -2,7 +2,7 @@
 Usage : python3 Outils/verifier_barricades.py   (lit Scenes/world.tscn, salle Plume2b)"""
 import os, re
 from collections import deque
-FEU, VIT = 4.0, 8.75
+FEU, VIT = 6.0, 8.75
 w = open(os.path.join(os.path.dirname(__file__), "..", "Scenes", "world.tscn"), encoding="utf-8").read()
 bloc = w.split('name="Plume2b"')[1]
 plan = re.findall(r'"([^"]+)"', re.search(r"layout = PackedStringArray\((.*?)\)", bloc).group(1))
