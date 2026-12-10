@@ -1,6 +1,6 @@
 extends StaticBody2D
 class_name Meche
-# Un brin de MÈCHE (paille et ronces sèches) posé au sol : on peut marcher dessus.
+# Un brin de MÈCHE (ronces sèches, les mêmes que celles du village) posé au sol : on peut marcher dessus.
 # Un coup de lance ENFLAMMÉE y met le feu, et la flamme COURT de brin en brin (cases voisines, pas en diagonale)
 # jusqu'au bout de la traînée. Un brin « bol » (`fin`) est une vasque de pierre : une fois allumée, elle reste allumée.
 # Quand tous les bols de la salle brûlent EN MÊME TEMPS, la salle l'annonce (voir room.gd::meche_allumee) ; un bol seul s'éteint après DUREE_BOL.
@@ -26,6 +26,7 @@ var _anim := 0.0
 var _propage := false
 var _graine := 0.0
 var _lueur: PointLight2D
+var _ronce: Sprite2D   # l'image des ronces du village (v_ronces_m), posée sur les brins de mèche
 
 
 func initialiser(une_salle: Node2D, une_case: Vector2i, est_un_bol: bool) -> void:
@@ -44,6 +45,18 @@ func initialiser(une_salle: Node2D, une_case: Vector2i, est_un_bol: bool) -> voi
 	add_child(collision)
 	if fin:
 		add_to_group("frappable")   # l'aide visuelle (anneau doré) montre les bols
+	else:
+		var tex := Ecran.charger_hd("v_ronces_m")
+		if tex != null:
+			_ronce = Sprite2D.new()
+			_ronce.texture = tex
+			_ronce.centered = false
+			var t := tex.get_size()
+			_ronce.position = Vector2(8.0 - t.x / 2.0, 16.0 - t.y)   # centrée sur la case, posée sur son bord bas
+			_ronce.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			_ronce.flip_h = int(_graine) % 2 == 1   # un brin sur deux retourné : pas de motif qui se répète
+			Ecran.pixeliser(_ronce)
+			add_child(_ronce)
 	z_index = 0
 	set_process(true)
 
@@ -185,7 +198,19 @@ func _dessiner_cendre() -> void:
 		draw_circle(Vector2(5.0 + fmod(_graine, 6.0), 10.0), 0.9, Color(1.0, 0.45, 0.1, (rest - 0.6) * 2.5 * braise))
 
 
+func _maj_ronce() -> void:
+	if _ronce == null:
+		return
+	_ronce.visible = phase != CENDRE and not (phase == BRULE and _t >= DUREE * 0.6)
+	if phase == BRULE:
+		var noir := 1.0 - 0.75 * clampf(_t / (DUREE * 0.6), 0.0, 1.0)   # les ronces noircissent dans le feu
+		_ronce.modulate = Color(noir, noir * 0.9, noir * 0.8)
+	else:
+		_ronce.modulate = Color.WHITE
+
+
 func _draw() -> void:
+	_maj_ronce()
 	match phase:
 		FRAIS:
 			if fin:
