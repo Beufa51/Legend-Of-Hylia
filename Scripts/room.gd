@@ -324,6 +324,7 @@ func _creer_decor() -> void:
 					elif h == 4:
 						_poser("v_roche", Vector2(x * TUILE, y * TUILE) + Vector2(0, 1))
 	_poser_runes()
+	_poser_ombres_portees()
 	_poser_objets()
 	for e in emblemes_tapis:   # emblème du coq doré au centre d'un tapis
 		var xy := e.split(" ")
@@ -2307,6 +2308,8 @@ func _poser_details() -> void:
 		if _mur_haut_libre(x):
 			_poser_anime(TORCHE, Vector2(x * TUILE + 2, EPAISSEUR * TUILE - 24), x)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 2), 52.0)
+			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 18), 44.0)   # flaque de lumière au sol, sous la torche
+			_lumieres[-1].scale.y *= 0.55
 
 
 # Décor des ailes repris de la FAÇADE : frise de runes dorées sur la corniche du mur du haut (elle scintille doucement),
@@ -2428,6 +2431,36 @@ func _poser_vie_gouffre() -> void:
 	var vie := GouffreVie.new()
 	add_child(vie)
 	vie.initialiser(Rect2(haut * TUILE, (bas - haut) * TUILE), layout)
+
+
+# Ombres portées douces sous les objets fixes (statues, miroirs, braseros, piliers givrés...) : posées avant les objets, donc dessinées dessous.
+const LETTRES_A_OMBRE := "SOCIkcMNBLl"
+static var _tex_ombre: GradientTexture2D
+
+func _poser_ombres_portees() -> void:
+	if fond_image != "" or sombre:
+		return
+	if _tex_ombre == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0.05, 0.42))
+		g.set_color(1, Color(0, 0, 0.05, 0.0))
+		_tex_ombre = GradientTexture2D.new()
+		_tex_ombre.gradient = g
+		_tex_ombre.width = 32
+		_tex_ombre.height = 32
+		_tex_ombre.fill = GradientTexture2D.FILL_RADIAL
+		_tex_ombre.fill_from = Vector2(0.5, 0.5)
+		_tex_ombre.fill_to = Vector2(1.0, 0.5)
+	for y in layout.size():
+		for x in layout[y].length():
+			if not LETTRES_A_OMBRE.contains(layout[y][x]):
+				continue
+			var ombre := Sprite2D.new()
+			ombre.texture = _tex_ombre
+			ombre.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			ombre.position = Vector2(x * TUILE + 8, y * TUILE + 13)
+			ombre.scale = Vector2(26.0 / 32.0, 11.0 / 32.0)
+			add_child(ombre)
 
 
 # Vie de la salle (poussière, détails au sol, toiles, gouttes, chauve-souris, rayons) : pas dans les fonds peints ni à ciel ouvert.
