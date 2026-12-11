@@ -31,6 +31,7 @@ HABITANTS = {
     "Villager5": ("G", 5, 330, 1.5, 0.98),   # fermière : couettes noires, vêtements rose
     "SoeurA":    ("G", 6, 300, 1.5, 1.0),    # base de Romane (longs cheveux rouges) : voir preparer_soeurs.py, pas utilisée seule
     "SoeurB":    ("G", 7, 330, 1.5, 0.98),   # base de Valentine (queue de cheval orange)
+    "Ermite":    ("G", 2, 85,  1.1, 0.95),   # ermite : cheveux gris hirsutes, robe vert mousse
     "Vendeur":   ("D", 4, 355, 1.8, 0.92),   # marchand : cheveux dorés en pointes, vêtements rouges
 }
 

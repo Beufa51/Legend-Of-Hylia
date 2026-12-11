@@ -944,6 +944,8 @@
 
 - 2026-12-11 (suite 15) : **INSIGNES = VITRINE + QUÊTES** : le 1er achat chez Romane et Valentine offre une VITRINE (drapeau `vitrine_offerte`, dans la malle) qui expose les insignes trouvés (18 places, `interieur.gd::ETAGERES_VITRINE`) ; les quêtes seau, jarre, gratin (`insigne_q_plat`) et pommes (`insigne_q_pommes`) donnent désormais rubis + insigne ; `TOTAL_INSIGNES` = 18. Tests maison / quêtes OK, vitrine pas vue en rendu réel.
 
+- 2026-12-11 (suite 16) : **QUÊTE DE L'ERMITE RÉPARÉE** (l'utilisateur n'avait jamais trouvé le coffre) : (1) l'ermite avait le corps du héros à capuche (« un garde ») -> `preparer_pnj_cheveux.py` fabrique maintenant `Ermite` (vieil homme gris hirsute, robe vert mousse) APRÈS `preparer_pnj_rogue.py` ; (2) l'indice était faux (« tout au bout à gauche ») -> « au nord-ouest du sentier, tout contre les buissons » ; (3) la 2e réplique attendait un drapeau `secret_ermite` jamais levé -> `secret_insigne_er1` ; (4) les ronces ont des paillettes dorées (`secret_pierre.gd`). Ronces (1,4) -> coffre (1,3) de `Sentier2`. `Tests/verifier_ermite.tscn` TOUT BON ; pas joué.
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.

@@ -22,6 +22,23 @@ func initialiser(texture: Texture2D, quand_brise: Callable) -> void:
 	collision.shape = forme
 	collision.position = Vector2(8, 9)
 	add_child(collision)
+	# Quelques paillettes dorées : on devine que ces ronces cachent quelque chose
+	var paillettes := CPUParticles2D.new()
+	paillettes.position = Vector2(8, 8)
+	paillettes.amount = 6
+	paillettes.lifetime = 1.6
+	paillettes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	paillettes.emission_rect_extents = Vector2(9, 8)
+	paillettes.direction = Vector2(0, -1)
+	paillettes.spread = 30.0
+	paillettes.initial_velocity_min = 4.0
+	paillettes.initial_velocity_max = 9.0
+	paillettes.gravity = Vector2.ZERO
+	paillettes.scale_amount_min = 1.0
+	paillettes.scale_amount_max = 1.6
+	paillettes.color = Color(1.0, 0.9, 0.45, 0.9)
+	paillettes.z_index = 3
+	add_child(paillettes)
 
 
 # Appelé par la lance.
