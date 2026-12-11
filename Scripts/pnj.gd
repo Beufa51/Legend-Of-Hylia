@@ -83,6 +83,9 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 		elif perso in PIXELISES:
 			Ecran.pixeliser(_sprite, 2.0)   # dessin Gemini lisse : on le met en gros pixels, comme les autres habitants
 		_sprite.position = Vector2(0, -10)
+		if perso == "Ermite":   # un peu plus petit : il dépassait les autres habitants
+			_sprite.scale *= 0.8
+			_sprite.position.y += 2.6   # les pieds restent au même endroit
 		_tex_repos = Ecran.charger_brut(HD % perso + "_repos.png")
 		_tex_marche = Ecran.charger_brut(HD % perso + "_marche.png")
 		_rangees = maxi(1, _tex_repos.get_height() / taille_case)
