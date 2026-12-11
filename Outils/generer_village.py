@@ -694,6 +694,25 @@ HERBES = {
     'Sentier1': ["1 9 8 2", "14 9 8 2", "14 3 8 2"],
     'Sentier2': ["2 9 7 2", "14 9 9 2", "2 3 7 2"],
 }
+# HERBES EN MASSIFS : chaque rectangle devient des TOUFFES GROUPÉES (taches organiques) au lieu d'une grille pleine (effet « moquette »).
+# Remettre False pour revenir aux rectangles pleins. Le Champ (mini-jeu) reste plein.
+HERBES_ORGANIQUES = True
+def _massifs(lignes, graine):
+    import math
+    out = []
+    for lg in lignes:
+        x0, y0, w, h = [int(v) for v in lg.split()]
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                v = (math.sin(x * 0.85 + graine) + math.sin(y * 1.05 + graine * 1.7)
+                     + math.sin((x + y) * 0.55 + graine * 0.6) + math.sin((x - y) * 0.7 + graine * 2.3))
+                if v > -0.9 + 0.35 * ((x * 7 + y * 13 + graine) % 3):   # lisière irrégulière
+                    out.append("%d %d 1 1" % (x, y))
+    return out
+if HERBES_ORGANIQUES:
+    for _i, _k in enumerate(list(HERBES)):
+        if _k != 'Champ':
+            HERBES[_k] = _massifs(HERBES[_k], _i + 1)
 POTS = {
     'PlaceDuCoq': ["3 3", "5 3", "18 3", "21 3"],
     'VillageOuest': ["3 12", "5 12"],
