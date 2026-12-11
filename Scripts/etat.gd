@@ -146,7 +146,7 @@ func texte_equipement() -> String:
 
 
 # Combien d'INSIGNES de la Garde (trouvés dans les coffres du village, drapeaux « insigne_... ») ?
-const TOTAL_INSIGNES := 14
+const TOTAL_INSIGNES := 18
 func nombre_insignes() -> int:
 	var n := 0
 	for nom in drapeaux:

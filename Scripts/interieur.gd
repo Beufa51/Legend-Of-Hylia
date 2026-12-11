@@ -516,7 +516,7 @@ func objets_sur(index: int) -> Array:
 const JEUX_RUBANS := ["tir", "poules", "champ"]
 const COLONNES_RUBANS := [24.0, 43.0, 62.0, 81.0, 100.0]
 const RANGEES_RUBANS := [[12.0, 40.0], [50.0, 76.0], [80.0, 108.0]]   # bronze, argent, or (haut, bas)
-const ETAGERES_VITRINE := [[31.0, 4], [58.0, 3], [84.0, 3]]            # (dessus de l'étagère, nombre d'insignes)
+const ETAGERES_VITRINE := [[31.0, 6], [58.0, 6], [84.0, 6]]            # (dessus de l'étagère, nombre d'insignes)
 
 
 func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
@@ -562,8 +562,8 @@ func _vivifier_decor(sprite: Sprite2D, id: String) -> void:
 			for i in n:
 				var objet := Sprite2D.new()
 				objet.texture = tex
-				objet.scale = Vector2(0.62, 0.62)
-				var x := lerpf(9.0, 25.0, (i + 0.5) / n) if n > 1 else 17.0
+				objet.scale = Vector2(0.45, 0.45)
+				var x := lerpf(6.0, 28.0, (i + 0.5) / n) if n > 1 else 17.0
 				objet.position = Vector2(x, etagere[0] / 3.0 - 4.0)
 				if numero >= total:
 					objet.modulate = Color(0, 0, 0, 0.28)   # place vide : simple silhouette

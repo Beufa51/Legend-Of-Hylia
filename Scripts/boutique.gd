@@ -237,12 +237,18 @@ func _acheter(cle = null) -> void:
 	var n := mini(Decors.lot(id), Decors.CATALOGUE[id]["max"] - Decors.nombre(id))
 	for k in n:
 		Etat.decors.append({"id": id, "x": -1, "y": -1})
+	var cadeau := ""
+	if not Etat.est("vitrine_offerte"):   # premier achat : Romane et Valentine offrent la vitrine des insignes
+		Etat.noter("vitrine_offerte")
+		if Decors.nombre("vitrine") < Decors.CATALOGUE["vitrine"]["max"]:
+			Etat.decors.append({"id": "vitrine", "x": -1, "y": -1})
+		cadeau = " Et pour fêter ton premier achat, on t'offre une vitrine pour exposer tes insignes de la Garde !"
 	Etat.sauver()
 	if Decors.est_jardin(id):
 		_achats_jardin += 1
-		_maj("Merci ! « %s » t'attend dans la brouette de ta propriété." % _nom(id))
+		_maj("Merci ! « %s » t'attend dans la brouette de ta propriété.%s" % [_nom(id), cadeau])
 	else:
-		_maj("Merci ! « %s » est rangé dans la malle de ta maison." % _nom(id))
+		_maj("Merci ! « %s » est rangé dans la malle de ta maison.%s" % [_nom(id), cadeau])
 
 
 func _jouer(chemin: String) -> void:

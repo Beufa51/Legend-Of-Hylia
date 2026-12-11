@@ -68,9 +68,9 @@ func _sur_choix(index: int) -> void:
 	if index == COUPABLE:
 		Etat.dialogue_demande.emit("Anselme", PackedStringArray([
 			"Bastien ! Bien sûr : Gaspard dit vrai, Colette aussi... et lui seul a menti.",
-			"Quel flair ! Tiens : des rubis, et une graine de pivoine pour ton jardin."]))
+			"Quel flair ! Tiens : des rubis, un insigne de la Garde et une graine de pivoine."]))
 		await Etat.dialogue_fini
-		Etat.appliquer_pose("q_pommes_rendu,rubis:80,graine:pivoine:1")
+		Etat.appliquer_pose("q_pommes_rendu,rubis:80,graine:pivoine:1,insigne_q_pommes")
 	else:
 		Etat.dialogue_demande.emit("Anselme", PackedStringArray([
 			"Hmm... non. Si c'était lui, deux d'entre eux mentiraient. Or il n'y en a qu'un seul.",

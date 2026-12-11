@@ -942,6 +942,8 @@
   2) GARDIEN en 3 PHASES (`gardien.gd`) : `PV_MAX` 9, `PV_PHASE2` 6, `PV_PHASE3` 3 ; phase 3 = plus vite, DEUX charges d'affilée (`_double`), 5 pierres, étourdi 1,5 s.
   3) QUÊTES : `Scripts/quetes_village.gd` (class QuetesVillage) : LIVRAISON CHRONOMÉTRÉE (Odette, gratin à porter à Gilles à la caserne en 90 s, sinon `q_plat_pris` est effacé et on recommence ; récompense 60 rubis + graine de rose) et ENQUÊTE (après la quête du seau d'Anselme : pommes croquées, Gaspard / Bastien / Colette donnent chacun une phrase, un seul ment, choix du coupable = Bastien ; 80 rubis + pivoine). Signal `Etat.action_demandee` (poses `livraison`, `enquete` dans `appliquer_pose`). Anciennes quêtes d'objets perdus (seau, jarre, pot, panier) inchangées. IDÉES : cache-cache d'enfants, dressage du chien, mélodie des cloches pour la source.
 
+- 2026-12-11 (suite 15) : **INSIGNES = VITRINE + QUÊTES** : le 1er achat chez Romane et Valentine offre une VITRINE (drapeau `vitrine_offerte`, dans la malle) qui expose les insignes trouvés (18 places, `interieur.gd::ETAGERES_VITRINE`) ; les quêtes seau, jarre, gratin (`insigne_q_plat`) et pommes (`insigne_q_pommes`) donnent désormais rubis + insigne ; `TOTAL_INSIGNES` = 18. Tests maison / quêtes OK, vitrine pas vue en rendu réel.
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.
