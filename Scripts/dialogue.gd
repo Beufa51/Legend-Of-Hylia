@@ -12,6 +12,7 @@ const VITESSE := 45.0   # lettres par seconde
 const PORTRAITS := {
 	"Maman": "maman", "Capitaine Aubrac": "capitaine", "L'ermite": "ermite",
 	"Romane": "marchande", "La Magicienne": "magicienne",
+	"Valentine": "valentine", "Colette": "colette", "Paysan Léon": "leon", "Jardinier Anselme": "anselme",
 }
 
 var _boite: Panel
