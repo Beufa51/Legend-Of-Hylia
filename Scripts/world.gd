@@ -559,6 +559,7 @@ var _raccompagnement := false
 # `raison` : "garde" (repéré par une sentinelle), "chute" (tombé dans un trou), "pics" (marché sur des pics sortis),
 # "recommencer" (touche R dans une salle de glace).
 func _raccompagner(retour: Vector2, raison := "garde") -> void:
+	var echelle_heros: Vector2 = joueur.sprite.scale   # (chaque héros a sa propre échelle : ne jamais remettre 1 !)
 	var chute := raison == "chute"
 	if _raccompagnement:
 		return
@@ -593,7 +594,7 @@ func _raccompagner(retour: Vector2, raison := "garde") -> void:
 	joueur.arreter_glissade()
 	joueur.position = retour
 	joueur.velocity = Vector2.ZERO
-	joueur.sprite.scale = Vector2.ONE
+	joueur.sprite.scale = echelle_heros
 	joueur.sprite.rotation = 0.0
 	joueur.sprite.modulate = Color.WHITE
 	for enfant in get_children():
