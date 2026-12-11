@@ -16,6 +16,8 @@ var _tween_chute: Tween
 var _tween_pousse: Tween
 var _comble := false   # le bloc remplit un trou : son aspect ne change plus
 var _sprite: Sprite2D
+var _ombre: Sprite2D
+static var _tex_ombre: GradientTexture2D
 var _texture_normale: Texture2D
 var _texture_enfonce: Texture2D   # le bloc qui comble un trou (face supérieure au niveau du sol, bord sombre)
 var _texture_active: Texture2D   # rune dorée : le bloc est posé sur une marque
@@ -31,6 +33,15 @@ func initialiser(une_salle: Node2D, sa_case: Vector2i, texture: Texture2D, textu
 	sprite.texture = texture
 	sprite.centered = false
 	sprite.position = Vector2(0, TUILE - texture.get_height())   # un bloc plus haut que large : il dépasse vers le haut, son pied reste sur sa case
+	# ombre portée douce sous le bloc (dessinée derrière lui)
+	var ombre := Sprite2D.new()
+	ombre.texture = _texture_ombre()
+	ombre.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	ombre.position = Vector2(8, 14)
+	ombre.scale = Vector2(26.0 / 32.0, 10.0 / 32.0)
+	ombre.show_behind_parent = true
+	add_child(ombre)
+	_ombre = ombre
 	add_child(sprite)
 	_sprite = sprite
 	_texture_normale = texture
@@ -54,6 +65,21 @@ func _process(_delta: float) -> void:
 	if joueur == null or not salle.is_ancestor_of(self):
 		return
 	z_index = 1 if joueur.global_position.y < global_position.y + TUILE / 2.0 else 0
+
+
+static func _texture_ombre() -> GradientTexture2D:
+	if _tex_ombre == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0.05, 0.45))
+		g.set_color(1, Color(0, 0, 0.05, 0.0))
+		_tex_ombre = GradientTexture2D.new()
+		_tex_ombre.gradient = g
+		_tex_ombre.width = 32
+		_tex_ombre.height = 32
+		_tex_ombre.fill = GradientTexture2D.FILL_RADIAL
+		_tex_ombre.fill_from = Vector2(0.5, 0.5)
+		_tex_ombre.fill_to = Vector2(1.0, 0.5)
+	return _tex_ombre
 
 
 # Pousse le bloc d'une case dans la direction `dir` (ex. Vector2i.LEFT), si la place est libre.
@@ -102,6 +128,7 @@ func tomber() -> void:
 # se pose SUR le bouton et reste visible au fond. `instantane` = rechargement d'une partie (pas d'animation).
 func poser_au_fond(case_puits: Vector2i, instantane := false) -> void:
 	_comble = true
+	_ombre.visible = false
 	z_index = 1   # au-dessus de l'image du puits, sinon il disparaît derrière elle
 	_collision.set_deferred("disabled", true)
 	# il prend PILE la place du trou : même taille, face supérieure à plat (image « enfoncé ») au niveau du sol
@@ -159,6 +186,7 @@ func reinitialiser() -> void:
 		_tween_chute.kill()
 	z_index = 0
 	modulate = Color(1, 1, 1)
+	_ombre.visible = true
 	_sprite.scale = Vector2.ONE
 	_comble = false
 	visible = true
