@@ -8,11 +8,11 @@ class_name Dialogue
 
 const SON := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Accept.wav"
 const VITESSE := 45.0   # lettres par seconde
-# Interlocuteur (nom affiché) -> portrait. Le héros n'en a pas : son visage change dans l'intro.
+# Interlocuteur (nom affiché) -> portrait (« Toi » = le héros, dans le serment). Pas de portrait pour le capitaine ni les gardes (capuche du héros).
 const PORTRAITS := {
-	"Maman": "maman", "Capitaine Aubrac": "capitaine", "L'ermite": "ermite",
+	"Maman": "maman", "Toi": "heros", "L'ermite": "ermite",
 	"Romane": "marchande", "La Magicienne": "magicienne",
-	"Valentine": "valentine", "Colette": "colette", "Paysan Léon": "leon", "Jardinier Anselme": "anselme",
+	"Valentine": "valentine", "Colette": "colette", "Paysan Léon": "leon", "Jardinier Anselme": "anselme", "Anselme": "anselme",
 }
 
 var _boite: Panel
