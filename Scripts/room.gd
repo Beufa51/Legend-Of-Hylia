@@ -81,6 +81,8 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 @export var ciel_etoile := false   # (avec ciel_ouvert) murs en CRÉNEAUX et CIEL ÉTOILÉ au-delà des remparts au lieu de briques pleines (arène du boss)
 @export var ciel_ouvert := false   # salle SANS TOIT (cour du château, couloirs de la queue) : ombres de nuages, oiseaux, lumière de lune, feuilles (Scripts/ciel_ouvert.gd)
 @export var drapeau_plaque := ""   # levé quand TOUTES les plaques P portent un bloc
+@export var reponses := PackedStringArray()   # devinette : lignes "x y mot" (tablettes-réponses frappées à l'épée)
+@export var bonne_reponse := 0                # index (0, 1...) de la bonne tablette ; elle lève `drapeau_porte`
 @export var drapeau_porte := ""    # les portes D de cette salle s'ouvrent quand ce drapeau est levé
 @export var drapeau_gemme := ""    # levé quand on ramasse la plume G de cette salle
 @export var drapeau_cristal := ""  # levé quand on frappe le cristal K de cette salle
@@ -330,6 +332,7 @@ func _creer_decor() -> void:
 		var xy := e.split(" ")
 		_poser("tapis_embleme_48", Vector2(int(xy[0]) * TUILE, int(xy[1]) * TUILE))
 	_poser_portes()
+	_poser_reponses()
 	_poser_details()
 	_poser_vie_gouffre()
 	_poser_vie_salle()
@@ -738,6 +741,18 @@ func _poser_objets() -> void:
 
 
 # Portes D (drapeau_porte) et H (drapeau_porte2).
+# Devinette : une tablette par ligne de `reponses` ("x y mot", case du centre).
+func _poser_reponses() -> void:
+	for i in reponses.size():
+		var m := reponses[i].split(" ", false, 2)
+		if m.size() < 3:
+			continue
+		var tablette := Reponse.new()
+		tablette.position = Vector2(int(m[0]) * TUILE + 8, int(m[1]) * TUILE + 8)
+		add_child(tablette)
+		tablette.initialiser(m[2], i == bonne_reponse, drapeau_porte)
+
+
 func _poser_portes() -> void:
 	_poser_portes_lettre("D", _portes)
 	_poser_portes_lettre("H", _portes2)

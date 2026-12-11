@@ -182,56 +182,62 @@ layout = PackedStringArray("###########...###########", "###########...#########
 grille = Vector2i(-5, -1)
 teinte = Color(1.0, 0.95, 0.92, 1)
 retour = Vector2(-1800, -45)
-drapeau_levier = "d5_levier"
-drapeau_porte = "d5_levier"
-drapeau_coffre = "d5_cle"
-drapeau_cle = "d5_cle"
-drapeau_serrure = "d5_porte"
+drapeau_porte = "d5_devinette1"
+reponses = PackedStringArray("5 4 6", "9 4 12", "15 4 1", "19 4 7")
+bonne_reponse = 2
+passages = PackedStringArray("12 10 ! Six frères ont chacun une sœur. Combien de sœurs, en tout, dans cette famille ?")
 plumes_gravees = 5
 drapeau_plumes_gravees = "fragment_droite"
-layout = PackedStringArray("###########EEE###########", "###########EEE###########", "##.....#.V.....Z..Z..J.##", "##..Q..#.......Z..Z....##", "##.....#.......Z..Z....##", "###DDD##.......Z..Z....##", "##.............Z..Z....##", "##.............Z..Z...V##", "##.............Z..Z....##", "##.............Z..Z....##", "##.............Z..Z..B.##", "##V............Z..Z....##", "###########...###########", "###########...###########")
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##..........I..........##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
 [node name="PlumeD5b" parent="." instance=ExtResource("2")]
 grille = Vector2i(-5, -2)
 teinte = Color(0.95, 0.93, 1.06, 1)
 retour = Vector2(-1800, -269)
-drapeau_reflet = "d5_reflet"
-drapeau_porte = "d5_reflet"
+drapeau_porte = "d5_devinette2"
+reponses = PackedStringArray("5 4 Un livre", "9 4 La carte", "15 4 Un rêve", "19 4 Un miroir")
+bonne_reponse = 1
+passages = PackedStringArray("12 10 ! J'ai des villes sans maisons, des forêts sans arbres et des rivières sans eau. Que suis-je ?")
 plumes_gravees = 5
 drapeau_plumes_gravees = "fragment_droite"
-layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##......ro.............##", "##.......o.............##", "##......ao.............##", "##.......o.............##", "##########.............##", "##.....................##", "##.........uuuuuuuuuuuu##", "##........K.......a....##", "##.....................##", "##.....................##", "###########...###########", "###########...###########")
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##..........I..........##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
 [node name="PlumeD5c" parent="." instance=ExtResource("2")]
 grille = Vector2i(-5, -3)
 teinte = Color(0.9, 0.97, 1.1, 1)
 retour = Vector2(-1800, -493)
-drapeau_plaque = "d5_bouton"
-drapeau_porte2 = "d5_bouton"
+drapeau_porte = "d5_devinette3"
+reponses = PackedStringArray("5 4 À gauche", "9 4 À droite", "15 4 Au vent", "19 4 Nulle part")
+bonne_reponse = 3
+passages = PackedStringArray("12 10 ! Un coq pond un œuf au sommet du toit. De quel côté tombe l'œuf ?")
 plumes_gravees = 5
 drapeau_plumes_gravees = "fragment_droite"
-layout = PackedStringArray("###########HHH###########", "###########HHH###########", "###########...###########", "##iiiiiiiiiiiiiiiiii#ii##", "##ii#iiiiiiiiiiii##iiii##", "##iiiiPiiiiiiiiiiiiiiii##", "##iiiiiiiiiiiiiiiiiiiii##", "##i#iiiiiiiiiiiiiiiiiii##", "##iiiiii#iiiiiiiiXiiiii##", "##iiiiiiiiiiii#iiii#iii##", "##iiiiiiiiiiiiiiiiiiiii##", "##V...................V##", "###########...###########", "###########...###########")
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##..........I..........##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
 [node name="PlumeD5d" parent="." instance=ExtResource("2")]
 grille = Vector2i(-5, -4)
 teinte = Color(1.0, 0.97, 0.92, 1)
 retour = Vector2(-1800, -717)
-drapeau_fragile = "d5_dalles"
-drapeau_porte2 = "d5_dalles"
+drapeau_porte = "d5_devinette4"
+reponses = PackedStringArray("5 4 L'ombre", "9 4 Le soleil", "15 4 L'escalier", "19 4 Le vent")
+bonne_reponse = 2
+passages = PackedStringArray("12 10 ! Je monte et je descends, pourtant je ne bouge jamais. Que suis-je ?")
 plumes_gravees = 5
 drapeau_plumes_gravees = "fragment_droite"
-layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########HHH###########", "##########zzuoz##########", "##########zzzKz##########", "##########zzzzo##########", "############.############", "##.V...S.........O...V.##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##..........I..........##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
 [node name="PlumeD5e" parent="." instance=ExtResource("2")]
 grille = Vector2i(-5, -5)
 teinte = Color(1.06, 1.0, 0.9, 1)
 retour = Vector2(-1800, -941)
-drapeau_coffre = "d5_cle2"
-drapeau_cle = "d5_cle2"
-drapeau_serrure = "d5_alcove"
+drapeau_porte = "d5_devinette5"
+reponses = PackedStringArray("5 7 Lulu", "9 7 Léa", "15 7 Lyly", "19 7 Lola")
+bonne_reponse = 1
+passages = PackedStringArray("12 10 ! Le père de Léa a cinq filles : Lala, Lele, Lili, Lolo, et la dernière. Comment s'appelle la dernière ?")
 drapeau_gemme = "fragment_droite"
 plumes_gravees = 5
 drapeau_plumes_gravees = "fragment_droite"
-layout = PackedStringArray("#########################", "#########################", "#########B.....B#########", "#########...W...#########", "#########.......#########", "###########EEE###########", "###iiiiiiiiiiiiiiiiiiii##", "##iiiii#iiiiuiiiiiiii#o##", "##iiiiiiiiiiiiiii##iKii##", "###iiiiiiiioi#iiiiii#ii##", "##iiiiiiiuii#iiiiQ#iiii##", "##.....................##", "###########...###########", "###########...###########")
+layout = PackedStringArray("#########################", "#########################", "#########B.....B#########", "#########...W...#########", "#########.......#########", "###########DDD###########", "##.....................##", "##..B...............B..##", "##.....................##", "##..........I..........##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
 [node name="Player" parent="." instance=ExtResource("3")]
 position = Vector2(200, 404)

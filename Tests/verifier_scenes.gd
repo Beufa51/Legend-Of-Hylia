@@ -534,6 +534,38 @@ func _tester_scene(chemin: String) -> void:
 				print("OK  PlumeD2b : carré de 23 dalles et 2 poteaux, tracé d'un seul trait = résolue, R remet tout en rouge")
 			else:
 				_erreurs.append("PlumeD2b : résolue %s, liseré %s, dalles %d, bleues après R %d" % [resolue, lisere_vu, d2._dalles.size(), bleues_apres_r])
+		# PlumeD5a..e (devinettes) : une mauvaise tablette bloque et n'ouvre rien ; la bonne lève le drapeau de la porte
+		for nom_d5 in ["PlumeD5a", "PlumeD5b", "PlumeD5c", "PlumeD5d", "PlumeD5e"]:
+			var d5 = scene.get_node_or_null(nom_d5)
+			if d5 == null:
+				continue
+			var et5 = get_tree().root.get_node("Etat")
+			var tablettes: Array = []
+			for enfant in d5.get_children():
+				if enfant is Reponse:
+					tablettes.append(enfant)
+			var fausse = null
+			var bonne = null
+			for t in tablettes:
+				if t.bonne:
+					bonne = t
+				elif fausse == null:
+					fausse = t
+			var ok_d5: bool = tablettes.size() == 4 and bonne != null and fausse != null
+			if ok_d5:
+				Reponse._bloque_jusqua = 0.0
+				fausse.frapper()
+				ok_d5 = not et5.est(d5.drapeau_porte)
+				bonne.frapper()   # bloquée 2 s par la fausse : sans effet
+				ok_d5 = ok_d5 and not et5.est(d5.drapeau_porte)
+				Reponse._bloque_jusqua = 0.0
+				bonne.frapper()
+				ok_d5 = ok_d5 and et5.est(d5.drapeau_porte)
+			if ok_d5:
+				print("OK  %s : devinette (fausse = rien, bonne = porte)" % nom_d5)
+			else:
+				_erreurs.append("%s : devinette cassée (%d tablettes)" % [nom_d5, tablettes.size()])
+			et5.drapeaux.erase(d5.drapeau_porte)
 		# PlumeD4c (le sablier) : bloc sur le bouton = orange baissé ; on retient l'instant ; le bloc tombe dans le gouffre ;
 		# le sablier remonte le temps : le bloc ressort du trou et revient sur le bouton, le joueur (de l'autre côté) ne bouge pas.
 		var d4 = scene.get_node_or_null("PlumeD4c")

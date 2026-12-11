@@ -229,56 +229,35 @@ put(p4d, 'K', (15, 10)); put(p4d, 'h', (9, 10)); put(p4d, 'S', (4, 9)); put(p4d,
 def retour_d5(n):   # bas de l'écran n de la plume D5 (case (12,11)), en position dans le monde
     return 'Vector2(%d, %d)' % (-5 * 400 + 12 * 16 + 8, -224 * n + 11 * 16 + 3)
 
-# D5a : CLÉ + LEVIER + PICS. La clé est dans un coffre, au fond d'une niche fermée par une herse ; le levier qui ouvre la herse
-#       est de l'autre côté de deux colonnes de pics (qui sortent à tour de rôle). La clé ouvre la porte de bois du haut.
-p5a = vide(); sol(p5a, 2, 22, 2, 11); sol(p5a, 11, 13, 12, 13); sol(p5a, 11, 13, 0, 1)
-for x in (11, 12, 13): p5a[0][x] = 'E'; p5a[1][x] = 'E'
-for x in range(2, 8): p5a[5][x] = '#'
-for y in range(2, 6): p5a[y][7] = '#'
-put(p5a, 'D', (3, 5), (4, 5), (5, 5)); put(p5a, 'Q', (4, 3))
-for y in range(2, 12):
-    for x in (15, 18): p5a[y][x] = 'Z'
-put(p5a, 'J', (21, 2)); put(p5a, 'B', (21, 10)); put(p5a, 'V', (2, 11), (9, 2), (22, 7))
-
-# D5b : REFLET + PLOTS. Le reflet (en haut à gauche) est enfermé derrière une barrière ORANGE (colonne 9) ; le cristal la baisse...
-#       mais lève la barrière BLEUE (rangée 8) qui coupe la salle. Il faut poser le reflet sur sa dalle (8,4) et toi sur la tienne (18,9).
-#       (23 coups au lieu de 29 ; impossible sans le cristal ; plan trouvé par Outils/chercher_d5b.py)
-p5b = salle_reflet('D'); put(p5b, 'r', (8, 2))
-for x in range(2, 10): p5b[6][x] = '#'
-put(p5b, 'o', (9, 2), (9, 3), (9, 4), (9, 5))
-put(p5b, 'a', (8, 4), (18, 9))
-for x in range(11, 23): p5b[8][x] = 'u'
-put(p5b, 'K', (10, 9))
-
-# D5c : GLACE + BLOC + BOUTON. Le bouton (sol normal au milieu de la glace) arrête le bloc qui glisse dessus : la herse du haut
-#       s'ouvre. (17 coups ; impossible sans le bloc)
-p5c = vide(); champ_de_glace(p5c)
-for x in (11, 12, 13): p5c[0][x] = 'H'; p5c[1][x] = 'H'
-put(p5c, '#', (17, 4), (18, 4), (19, 9), (4, 4), (8, 8), (20, 3), (3, 7), (14, 9))
-put(p5c, 'P', (6, 5)); put(p5c, 'X', (17, 8))
-put(p5c, 'V', (2, 11), (22, 11))
-
-# D5d : DALLES DE COULEUR + PLOTS + CRISTAL. Champ de dalles 5x3 (colonnes 10-14, rangées 5-7), entrée unique (12,8) ;
-#       le cristal est AU MILIEU du champ : un plot baissé est un passage libre (il ne retourne rien), un plot levé un mur.
-#       Toutes bleues -> la herse H (rangée 4) du couloir de sortie s'ouvre. (19 coups ; impossible sans le cristal)
-p5d = vide(); sol(p5d, 2, 22, 9, 11); sol(p5d, 11, 13, 12, 13); sol(p5d, 11, 13, 0, 3)
-put(p5d, 'H', (11, 4), (12, 4), (13, 4))
-for y in range(5, 8):
-    for x in range(10, 15): p5d[y][x] = 'z'
-put(p5d, '.', (12, 8))
-put(p5d, 'o', (14, 7), (13, 5)); put(p5d, 'u', (12, 5)); put(p5d, 'K', (13, 6))
-put(p5d, 'V', (2, 11), (22, 11), (3, 9), (21, 9)); put(p5d, 'S', (7, 9)); put(p5d, 'O', (17, 9))
-
-# D5e (POINTE DE L'AILE) : GLACE + PLOTS + CRISTAL + COFFRE. La clé est dans le coffre, niché entre des rochers ; elle ouvre la
-#       grille à serrure de l'alcôve du FRAGMENT de l'aile droite. (26 coups ; impossible sans le cristal)
-p5e = vide()
-sol(p5e, 9, 15, 2, 4); put(p5e, 'W', (12, 3)); put(p5e, 'E', (11, 5), (12, 5), (13, 5))
-for y in range(6, 11):
-    for x in range(2, 23): p5e[y][x] = 'i'
-sol(p5e, 2, 22, 11, 11); sol(p5e, 11, 13, 12, 13)
-put(p5e, '#', (12, 10), (13, 9), (18, 10), (7, 7), (18, 8), (20, 9), (2, 9), (2, 6), (21, 7), (17, 8))
-put(p5e, 'o', (22, 7), (11, 9)); put(p5e, 'u', (9, 10), (12, 7)); put(p5e, 'K', (20, 8)); put(p5e, 'Q', (17, 10))
-put(p5e, 'B', (9, 2), (15, 2))
+# PLUME D5 = LES DEVINETTES (retour utilisateur : « trop complexe, une énigme à réponse par salle »). Chaque salle : une stèle à
+#       inscription (case (12,9), on lit la devinette en marchant devant, case (12,10)), 4 TABLETTES-RÉPONSES au fond ; la bonne,
+#       frappée à l'épée, ouvre la porte du haut (une mauvaise : bruit, rouge, tablettes bloquées 2 s). Une devinette plus dure par salle.
+def salle_devinette(porte, fin=False):
+    g = vide(); sol(g, 2, 22, 2, 11); sol(g, 11, 13, 12, 13)
+    if not fin: sol(g, 11, 13, 0, 1)
+    for x in (11, 12, 13): g[0][x] = porte; g[1][x] = porte
+    put(g, 'I', (12, 9))
+    put(g, 'B', (2, 7), (22, 7)); put(g, 'V', (2, 11), (22, 11), (2, 2), (22, 2))
+    return g
+def devinette_texte(texte): return '12 10 ! ' + texte
+REP_X = (5, 9, 15, 19)
+def tablettes(mots, ligne=4):
+    return 'PackedStringArray(%s)' % ', '.join('"%d %d %s"' % (x, ligne, m) for x, m in zip(REP_X, mots))
+DEVINETTES = [
+    # (mots, index de la bonne, texte)
+    (['6', '12', '1', '7'], 2, "Six frères ont chacun une sœur. Combien de sœurs, en tout, dans cette famille ?"),
+    (['Un livre', 'La carte', 'Un rêve', 'Un miroir'], 1, "J'ai des villes sans maisons, des forêts sans arbres et des rivières sans eau. Que suis-je ?"),
+    (['À gauche', 'À droite', 'Au vent', 'Nulle part'], 3, "Un coq pond un œuf au sommet du toit. De quel côté tombe l'œuf ?"),
+    (['L\'ombre', 'Le soleil', 'L\'escalier', 'Le vent'], 2, "Je monte et je descends, pourtant je ne bouge jamais. Que suis-je ?"),
+    (['Lulu', 'Léa', 'Lyly', 'Lola'], 1, "Le père de Léa a cinq filles : Lala, Lele, Lili, Lolo, et la dernière. Comment s'appelle la dernière ?"),
+]
+p5a = salle_devinette('D'); p5b = salle_devinette('D'); p5c = salle_devinette('D'); p5d = salle_devinette('D')
+p5e = salle_devinette('D', fin=True)
+# alcôve du fragment (pointe de l'aile) : la porte est la rangée 5, rien au-dessus
+for y in range(0, 12): p5e[y] = ['#'] * W
+sol(p5e, 2, 22, 6, 11); sol(p5e, 11, 13, 12, 13); sol(p5e, 9, 15, 2, 4)
+put(p5e, 'W', (12, 3)); put(p5e, 'D', (11, 5), (12, 5), (13, 5))
+put(p5e, 'I', (12, 9)); put(p5e, 'B', (9, 2), (15, 2), (4, 7), (20, 7)); put(p5e, 'V', (2, 11), (22, 11))
 
 # Chemin de runes de l'Entrée : du levier (12,2) vers la grille ouest (colonne 1), par le sol de la rangée 5.
 RUNES_ENT = ['12 3', '12 4'] + ['%d 5' % x for x in range(12, 1, -1)]
@@ -305,13 +284,16 @@ salles = [
     ('PlumeD4c', (-4, -3), p4c, (0.94, 0.95, 1.08), {'retour': retour_d4(3), 'drapeau_sortie': 'd4_temps3', 'rangee_sortie': '2', 'duree_sablier': '8.0', 'colonne_pont': '12'}),
     ('PlumeD4d', (-4, -4), p4d, (0.96, 0.94, 1.06), {'retour': retour_d4(4), 'drapeau_sortie': 'd4_temps4', 'rangee_sortie': '3', 'duree_sablier': '12.0', 'colonne_pont': '12', 'drapeau_gemme': 'plumeD4'}),
     ('Epine5', (-5, 0), e5, (0.90, 0.88, 0.98), {}),
-    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_levier': 'd5_levier', 'drapeau_porte': 'd5_levier',
-        'drapeau_coffre': 'd5_cle', 'drapeau_cle': 'd5_cle', 'drapeau_serrure': 'd5_porte'}),
-    ('PlumeD5b', (-5, -2), p5b, (0.95, 0.93, 1.06), {'retour': retour_d5(2), 'drapeau_reflet': 'd5_reflet', 'drapeau_porte': 'd5_reflet'}),
-    ('PlumeD5c', (-5, -3), p5c, (0.9, 0.97, 1.1), {'retour': retour_d5(3), 'drapeau_plaque': 'd5_bouton', 'drapeau_porte2': 'd5_bouton'}),
-    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.97, 0.92), {'retour': retour_d5(4), 'drapeau_fragile': 'd5_dalles', 'drapeau_porte2': 'd5_dalles'}),
-    ('PlumeD5e', (-5, -5), p5e, (1.06, 1.0, 0.9), {'retour': retour_d5(5), 'drapeau_coffre': 'd5_cle2', 'drapeau_cle': 'd5_cle2',
-        'drapeau_serrure': 'd5_alcove', 'drapeau_gemme': 'fragment_droite'}),
+    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_devinette1', 'reponses': tablettes(DEVINETTES[0][0], 4), 'bonne_reponse': str(DEVINETTES[0][1]),
+        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[0][2])}),
+    ('PlumeD5b', (-5, -2), p5b, (0.95, 0.93, 1.06), {'retour': retour_d5(2), 'drapeau_porte': 'd5_devinette2', 'reponses': tablettes(DEVINETTES[1][0], 4), 'bonne_reponse': str(DEVINETTES[1][1]),
+        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[1][2])}),
+    ('PlumeD5c', (-5, -3), p5c, (0.9, 0.97, 1.1), {'retour': retour_d5(3), 'drapeau_porte': 'd5_devinette3', 'reponses': tablettes(DEVINETTES[2][0], 4), 'bonne_reponse': str(DEVINETTES[2][1]),
+        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[2][2])}),
+    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.97, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_devinette4', 'reponses': tablettes(DEVINETTES[3][0], 4), 'bonne_reponse': str(DEVINETTES[3][1]),
+        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[3][2])}),
+    ('PlumeD5e', (-5, -5), p5e, (1.06, 1.0, 0.9), {'retour': retour_d5(5), 'drapeau_porte': 'd5_devinette5', 'reponses': tablettes(DEVINETTES[4][0], 7), 'bonne_reponse': str(DEVINETTES[4][1]),
+        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[4][2]), 'drapeau_gemme': 'fragment_droite'}),
 ]
 depart = (200, 224 + 180)   # (seulement si on lance la scène directement : sinon on arrive par le temple)
 
@@ -334,7 +316,7 @@ for nom, (gx, gy), g, c, ex in salles:
     out += 'teinte = Color(%s, %s, %s, 1)\n' % c
     for k, v in ex.items():
         # Même règle que generer_monde.py : les mélodies ("132") restent des TEXTES.
-        brut = v in ('true', 'false') or v.startswith(('Vector2(', 'PackedFloat32Array(', 'PackedStringArray(')) or ('.' in v and v.replace('.', '').isdigit()) or k in ('rangee_sortie', 'colonne_pont')
+        brut = v in ('true', 'false') or v.startswith(('Vector2(', 'PackedFloat32Array(', 'PackedStringArray(')) or ('.' in v and v.replace('.', '').isdigit()) or k in ('rangee_sortie', 'colonne_pont', 'bonne_reponse')
         out += ('%s = %s\n' % (k, v)) if brut else ('%s = "%s"\n' % (k, v.replace('"', '\\"')))
     m = re.match(r'PlumeD?(\d)', nom)   # plumes de pierre gravées au mur = numéro de la plume (décor repris de la façade)
     if m:
