@@ -2343,12 +2343,39 @@ func _poser_details() -> void:
 		for x in (COLONNES_NICHES if niches else []):
 			if _mur_haut_libre(x) and _mur_haut_libre(x + 1):
 				pass   # plus de niche ni de meurtrière : elles ne s'intégraient pas au mur
+	_poser_decor_mural()
 	for x in COLONNES_TORCHES:
 		if _mur_haut_libre(x):
 			_poser_anime(TORCHE, Vector2(x * TUILE + 2, EPAISSEUR * TUILE - 24), x)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 2), 52.0)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 18), 44.0)   # flaque de lumière au sol, sous la torche
 			_lumieres[-1].scale.y *= 0.55
+
+
+# Petits décors collés au mur du haut (planche Gemini `decor_mural.jpg`) : chaînes, fissure, toile, grille, plaque, bannière en lambeaux.
+# Choix fixé par la position de la salle (jamais deux fois pareil de suite), jamais sur une torche, une bannière, une porte ou une salle d'énigme à fenêtres.
+const DECOR_MURAL := ["dm_chaines", "dm_fissure", "dm_grille", "dm_plaque", "dm_banniere", "dm_toile"]
+const HAUTEUR_MURALE := {"dm_chaines": 4, "dm_fissure": 2, "dm_grille": 8, "dm_plaque": 10, "dm_banniere": 4, "dm_toile": 1}
+func _poser_decor_mural() -> void:
+	var graine: int = absi(grille.x * 7919 + grille.y * 104729 + 13)
+	var libres: Array[int] = []
+	for x in range(3, 22):
+		if x in COLONNES_BANNIERES or x in COLONNES_TORCHES or (x - 1) in COLONNES_TORCHES or (x + 1) in COLONNES_TORCHES:
+			continue
+		if _mur_haut_libre(x) and _mur_haut_libre(x + 1):
+			libres.append(x)
+	if libres.is_empty():
+		return
+	for k in 2:
+		var nom: String = DECOR_MURAL[(graine + k * 3) % DECOR_MURAL.size()]
+		var x: int = libres[(graine / 3 + k * 7) % libres.size()]
+		var img: Texture2D = _image(nom)
+		if img == null:
+			continue
+		var pos := Vector2(x * TUILE + TUILE / 2.0 - img.get_width() / 2.0, EPAISSEUR * TUILE - 14 + HAUTEUR_MURALE[nom])
+		if nom == "dm_toile":
+			pos = Vector2(x * TUILE, EPAISSEUR * TUILE - 14)
+		_poser(nom, pos)
 
 
 # Décor des ailes repris de la FAÇADE : frise de runes dorées sur la corniche du mur du haut (elle scintille doucement),
