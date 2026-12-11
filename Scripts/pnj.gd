@@ -18,6 +18,7 @@ const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
 const HD := "res://Assets/HD/pnj_%s"
 # Soldat et capitaine HD (Gemini) jugés peu naturels : ils reprennent leur version d'avant (Assets/Heros).
 const GARDES := ["Villager3", "KnightGold"]
+const PIXELISES := ["Ermite"]
 const FANTOMES := ["Sage"]   # habitants-esprits (sage des devinettes) : translucides et flottants
 const SANS_HD := []   # (les gardes passent aussi en HD : plus de « vieux gardes » en pixels qui jurent avec les autres habitants)
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
@@ -79,6 +80,8 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		if perso in GARDES:
 			Ecran.pixeliser(_sprite, 2.0)   # les gardes ont le même rendu à gros pixels nets que le héros
+		elif perso in PIXELISES:
+			Ecran.pixeliser(_sprite, 2.0)   # dessin Gemini lisse : on le met en gros pixels, comme les autres habitants
 		_sprite.position = Vector2(0, -10)
 		_tex_repos = Ecran.charger_brut(HD % perso + "_repos.png")
 		_tex_marche = Ecran.charger_brut(HD % perso + "_marche.png")

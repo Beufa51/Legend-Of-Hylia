@@ -948,6 +948,8 @@
 
 - 2026-12-11 (suite 17) : ERMITE = son ANCIEN dessin Gemini (vieux à capuche verte, longue barbe, bâton, sac de champignons) rétabli à la demande de l'utilisateur (`Assets/HD/pnj_Ermite*.png` repris du commit 4f9310bf) ; retiré de `preparer_pnj_rogue.py` et `preparer_pnj_cheveux.py` pour que ces outils ne l'écrasent plus (source : `traiter_hd.py::pnj`).
 
+- 2026-12-11 (suite 18) : l'ermite (dessin Gemini lisse) est PIXELISÉ comme les gardes (`pnj.gd::PIXELISES`, `Ecran.pixeliser(_sprite, 2.0)`) pour rester cohérent avec les autres habitants ; capture réelle vérifiée. Ajouter un nom à `PIXELISES` pour d'autres dessins lisses (ex. Vendeur).
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.
