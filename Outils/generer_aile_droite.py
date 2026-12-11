@@ -249,7 +249,7 @@ DEVINETTES = [
     (['La 1re', 'La 2e', 'La 3e', 'Aucune'], 2, "Trois salles : un immense brasier ; des bandits armés ; des lions morts de faim, sans rien manger depuis six mois. Laquelle traverser pour survivre ?"),
     (['1re place', '2e place', '3e place', '4e place'], 1, "Pendant une course, tu doubles le coureur qui est en deuxième position. À quelle place es-tu maintenant ?"),
     (['0', '2', '4', '6'], 0, "La princesse Zeda prépare une omelette. Elle casse 2 œufs, en fait cuire 2, et en mange 2. Combien reste-t-il d'œufs en tout à la fin ?"),
-    (['Lulu', 'Léa', 'Lyly', 'Lola'], 1, "Le père de Léa a cinq filles : Lala, Lele, Lili, Lolo, et la dernière. Comment s'appelle la dernière ?"),
+    (['1', '2', '3', '4'], 1, "Je suis le nombre d'yeux sur ton propre visage, et celui des ailes d'un oiseau de passage. Seul chiffre pair qui soit aussi premier, quel chiffre suis-je pour te récompenser ?"),
 ]
 p5a = salle_devinette('D'); p5b = salle_devinette('D'); p5c = salle_devinette('D'); p5d = salle_devinette('D')
 p5e = salle_devinette('D', fin=True)
