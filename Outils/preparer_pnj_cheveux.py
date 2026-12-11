@@ -2,7 +2,7 @@
 Chaque habitant = une coiffure (couleur / forme) + des vêtements repeints (rotation de teinte) + une taille.
 Les 4 vues de la planche : dos, face, regard à GAUCHE, regard à DROITE. La planche ne contient pas de marche : le pas est SIMULÉ (rebond, balancement, un pied qui se lève).
 Sortie (format de Scripts/pnj.gd, cases de 96 px) : Assets/HD/pnj_<Nom>.png (4 poses), _repos.png (4 images), _marche.png (6 images), 3 rangées bas / haut / côté droit.
-À lancer APRÈS traiter_hd.py et preparer_pnj_rogue.py. Les GARDES (Villager3, KnightGold) et l'Ermite restent faits sur le corps du héros (preparer_pnj_rogue.py).
+À lancer APRÈS traiter_hd.py et preparer_pnj_rogue.py. Les GARDES (Villager3, KnightGold) restent faits sur le corps du héros (preparer_pnj_rogue.py) ; l'Ermite garde son dessin Gemini (traiter_hd.py).
 Aperçu : python3 Outils/preparer_pnj_cheveux.py --apercu sortie.png"""
 import colorsys, math, os, sys
 import numpy as np
@@ -31,7 +31,6 @@ HABITANTS = {
     "Villager5": ("G", 5, 330, 1.5, 0.98),   # fermière : couettes noires, vêtements rose
     "SoeurA":    ("G", 6, 300, 1.5, 1.0),    # base de Romane (longs cheveux rouges) : voir preparer_soeurs.py, pas utilisée seule
     "SoeurB":    ("G", 7, 330, 1.5, 0.98),   # base de Valentine (queue de cheval orange)
-    "Ermite":    ("G", 2, 85,  1.1, 0.95),   # ermite : cheveux gris hirsutes, robe vert mousse
     "Vendeur":   ("D", 4, 355, 1.8, 0.92),   # marchand : cheveux dorés en pointes, vêtements rouges
 }
 

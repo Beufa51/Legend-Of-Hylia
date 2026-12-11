@@ -946,6 +946,8 @@
 
 - 2026-12-11 (suite 16) : **QUÊTE DE L'ERMITE RÉPARÉE** (l'utilisateur n'avait jamais trouvé le coffre) : (1) l'ermite avait le corps du héros à capuche (« un garde ») -> `preparer_pnj_cheveux.py` fabrique maintenant `Ermite` (vieil homme gris hirsute, robe vert mousse) APRÈS `preparer_pnj_rogue.py` ; (2) l'indice était faux (« tout au bout à gauche ») -> « au nord-ouest du sentier, tout contre les buissons » ; (3) la 2e réplique attendait un drapeau `secret_ermite` jamais levé -> `secret_insigne_er1` ; (4) les ronces ont des paillettes dorées (`secret_pierre.gd`). Ronces (1,4) -> coffre (1,3) de `Sentier2`. `Tests/verifier_ermite.tscn` TOUT BON ; pas joué.
 
+- 2026-12-11 (suite 17) : ERMITE = son ANCIEN dessin Gemini (vieux à capuche verte, longue barbe, bâton, sac de champignons) rétabli à la demande de l'utilisateur (`Assets/HD/pnj_Ermite*.png` repris du commit 4f9310bf) ; retiré de `preparer_pnj_rogue.py` et `preparer_pnj_cheveux.py` pour que ces outils ne l'écrasent plus (source : `traiter_hd.py::pnj`).
+
 ## PROCHAINE ÉTAPE (Sonnet) : tester 14b dans Godot, puis harmoniser le reste du village
 - Temple, corps du coq, intérieurs, clôtures, puits, tonneau, bannière encore dans l'ancien style (maisons FAITES en 14e) ; héros à harmoniser avec les habitants ; animation « au repos » des habitants (4 images dispo) ; secrets (bois/cascade) ; route du sud à ouvrir à l'épilogue.
 - Ensuite : stèle à refaire, rééquilibrage D5/énigmes, mode 7, contrôles tactiles.

@@ -28,7 +28,6 @@ VARIANTES = {
     "Villager4": ((58, 112, 124), (234, 222, 172), 1.0),    # pêcheur : bleu canard
     "Villager5": ((196, 112, 62), (252, 232, 204), 0.98),   # fermière / Rosine : orange chaud
     "Vendeur":   ((176, 84, 44),  (246, 206, 96),  0.9),    # petit marchand : rouille et or
-    "Ermite":    ((72, 94, 64),   (160, 140, 96),  0.96),   # ermite : vert mousse
 }
 DIRECTIONS = ["south", "north", "east"]
 
