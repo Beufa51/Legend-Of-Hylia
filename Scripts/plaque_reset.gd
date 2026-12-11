@@ -18,7 +18,7 @@ func initialiser(salle) -> void:
 	collision.position = Vector2(8, 9)
 	add_child(collision)
 	_anneau = Node2D.new()
-	_anneau.position = Vector2(8, 7)
+	_anneau.position = Vector2(8, 6)
 	_anneau.draw.connect(_dessiner)
 	add_child(_anneau)
 
@@ -30,18 +30,23 @@ func _process(delta: float) -> void:
 
 
 func _dessiner() -> void:
-	var pierre := Color(0.36, 0.40, 0.48)
-	var clair := Color(0.58, 0.63, 0.72)
-	var or_ := Color(1.0, 0.82, 0.35).lerp(Color.WHITE, _luit)
-	# socle (le dessin de l'anneau tourne : on dessine le socle dans le repère inverse)
-	_anneau.draw_set_transform(Vector2(0, 0), -_anneau.rotation, Vector2.ONE)
-	_anneau.draw_rect(Rect2(-7, -7, 14, 15), Color(0.15, 0.16, 0.2))
-	_anneau.draw_rect(Rect2(-6, -6, 12, 13), pierre)
-	_anneau.draw_rect(Rect2(-6, -6, 12, 2), clair)
+	# repère fixe : on annule la rotation de l'anneau pour le socle et le mini-sol
+	_anneau.draw_set_transform(Vector2.ZERO, -_anneau.rotation, Vector2.ONE)
+	_anneau.draw_rect(Rect2(-7, -8, 14, 16), Color(0.12, 0.13, 0.17))
+	_anneau.draw_rect(Rect2(-6, -7, 12, 14), Color(0.36, 0.40, 0.48))
+	_anneau.draw_rect(Rect2(-6, -7, 12, 2), Color(0.58, 0.63, 0.72))
+	# mini-sol : 2 dalles rouges et 2 bleues (ce que la borne remet en ordre)
+	var rouge := Color(0.82, 0.18, 0.2)
+	var bleu := Color(0.25, 0.5, 0.95)
+	_anneau.draw_rect(Rect2(-3.5, -3.5, 3, 3), rouge)
+	_anneau.draw_rect(Rect2(0.5, -3.5, 3, 3), bleu)
+	_anneau.draw_rect(Rect2(-3.5, 0.5, 3, 3), bleu)
+	_anneau.draw_rect(Rect2(0.5, 0.5, 3, 3), rouge)
 	_anneau.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# flèche circulaire dorée
-	_anneau.draw_arc(Vector2.ZERO, 3.6, 0.3, 4.9, 12, or_, 1.5)
-	_anneau.draw_colored_polygon(PackedVector2Array([Vector2(3.6, -1.6), Vector2(6.4, 0.6), Vector2(2.0, 1.4)]), or_)
+	# flèche circulaire dorée qui tourne autour du mini-sol
+	var or_ := Color(1.0, 0.82, 0.35).lerp(Color.WHITE, _luit)
+	_anneau.draw_arc(Vector2.ZERO, 7.2, 0.3, 4.9, 14, or_, 1.4)
+	_anneau.draw_colored_polygon(PackedVector2Array([Vector2(7.2, -2.4), Vector2(10.4, 1.0), Vector2(5.0, 1.8)]), or_)
 
 
 # Appelé par l'épée.

@@ -106,6 +106,7 @@ for y in range(4, 8):
 put(p2a, 'V', (3, 11), (21, 11), (3, 2), (21, 2)); put(p2a, 'S', (8, 9)); put(p2a, 'O', (16, 9)); put(p2a, 'B', (5, 9), (19, 9))
 # Stèle à inscription (demande de l'utilisateur : indice POÉTIQUE, pas une explication) ; on la lit depuis la case du sud (12,10).
 put(p2a, 'I', (12, 9)); put(p2a, 'j', (21, 8))
+BORNE_D2 = "21 9 ! Frappe la borne : le sol redeviendra tel que tu l'as trouvé."
 ENIGME_D2 = "12 10 ! « Le rouge m'insupporte. Seul un sol d'un bleu uniforme ouvrira le chemin vers la plume. »"
 
 # D2b (la pointe) : MÊME RÈGLE que D2a (tout mettre en bleu), complication = un CARRÉ de 5 x 5 dalles (colonnes 10-14, rangées 6-10)
@@ -291,9 +292,9 @@ salles = [
     ('PlumeD1', (-1, -1), p1, (0.98, 0.94, 1.06), {'drapeau_gemme': 'plumeD1'}),
     ('Epine2', (-2, 0), e2, (0.90, 0.88, 0.98), {'drapeau_porte': 'plumeD2', 'retour': RETOUR_E2}),
     ('PlumeD2a', (-2, -1), p2a, (1.0, 0.97, 0.92), {'drapeau_fragile': 'd2_sol1', 'drapeau_porte': 'd2_sol1', 'retour': retour_d2(1),
-        'passages': 'PackedStringArray("%s")' % ENIGME_D2}),
+        'passages': 'PackedStringArray("%s", "%s")' % (ENIGME_D2, BORNE_D2)}),
     ('PlumeD2b', (-2, -2), p2b, (0.98, 0.95, 0.9), {'drapeau_fragile': 'd2_sol2', 'drapeau_porte': 'd2_sol2', 'retour': retour_d2(2),
-        'drapeau_gemme': 'plumeD2'}),
+        'drapeau_gemme': 'plumeD2', 'passages': 'PackedStringArray("%s")' % BORNE_D2}),
     ('Epine3', (-3, 0), e3, (0.90, 0.88, 0.98), {'drapeau_porte': 'plumeD3'}),
     ('PlumeD3a', (-3, -1), p3a, (0.92, 0.98, 1.08), {'retour': retour_d3(1)}),
     ('PlumeD3b', (-3, -2), p3b, (0.9, 0.97, 1.1), {'retour': retour_d3(2), 'drapeau_plaque': 'd3_marque', 'drapeau_porte': 'd3_marque'}),
