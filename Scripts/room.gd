@@ -333,6 +333,7 @@ func _creer_decor() -> void:
 		_poser("tapis_embleme_48", Vector2(int(xy[0]) * TUILE, int(xy[1]) * TUILE))
 	_poser_portes()
 	_poser_reponses()
+	_poser_pnjs()
 	_poser_details()
 	_poser_vie_gouffre()
 	_poser_vie_salle()

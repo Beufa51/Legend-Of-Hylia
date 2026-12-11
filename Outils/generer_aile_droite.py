@@ -236,10 +236,14 @@ def salle_devinette(porte, fin=False):
     g = vide(); sol(g, 2, 22, 2, 11); sol(g, 11, 13, 12, 13)
     if not fin: sol(g, 11, 13, 0, 1)
     for x in (11, 12, 13): g[0][x] = porte; g[1][x] = porte
-    put(g, 'I', (12, 9))
     put(g, 'B', (2, 7), (22, 7)); put(g, 'V', (2, 11), (22, 11), (2, 2), (22, 2))
     return g
-def devinette_texte(texte): return '12 10 ! ' + texte
+def vieillard(i, texte, drapeau):
+    # un VIEUX SAGE (habitant OldMan, immobile) pose la devinette ; on lui parle (Espace), puis on frappe la bonne tablette
+    cherche = [t.strip() for t in texte.replace('? ', '?. ').split('. ') if t.strip()]
+    dit = ' // '.join(cherche)
+    ligne = ("OldMan 12 9 bas! | Le Sage | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la tablette qui porte la bonne réponse." % (drapeau, dit))
+    return 'PackedStringArray("%s")' % ligne.replace('"', "'")
 REP_X = (5, 9, 15, 19)
 def tablettes(mots, ligne=4):
     return 'PackedStringArray(%s)' % ', '.join('"%d %d %s"' % (x, ligne, m) for x, m in zip(REP_X, mots))
@@ -257,7 +261,7 @@ p5e = salle_devinette('D', fin=True)
 for y in range(0, 12): p5e[y] = ['#'] * W
 sol(p5e, 2, 22, 6, 11); sol(p5e, 11, 13, 12, 13); sol(p5e, 9, 15, 2, 4)
 put(p5e, 'W', (12, 3)); put(p5e, 'D', (11, 5), (12, 5), (13, 5))
-put(p5e, 'I', (12, 9)); put(p5e, 'B', (9, 2), (15, 2), (4, 7), (20, 7)); put(p5e, 'V', (2, 11), (22, 11))
+put(p5e, 'B', (9, 2), (15, 2), (4, 7), (20, 7)); put(p5e, 'V', (2, 11), (22, 11))
 
 # Chemin de runes de l'Entrée : du levier (12,2) vers la grille ouest (colonne 1), par le sol de la rangée 5.
 RUNES_ENT = ['12 3', '12 4'] + ['%d 5' % x for x in range(12, 1, -1)]
@@ -285,15 +289,15 @@ salles = [
     ('PlumeD4d', (-4, -4), p4d, (0.96, 0.94, 1.06), {'retour': retour_d4(4), 'drapeau_sortie': 'd4_temps4', 'rangee_sortie': '3', 'duree_sablier': '12.0', 'colonne_pont': '12', 'drapeau_gemme': 'plumeD4'}),
     ('Epine5', (-5, 0), e5, (0.90, 0.88, 0.98), {}),
     ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_devinette1', 'reponses': tablettes(DEVINETTES[0][0], 4), 'bonne_reponse': str(DEVINETTES[0][1]),
-        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[0][2])}),
+        'pnjs': vieillard(0, DEVINETTES[0][2], 'd5_devinette1')}),
     ('PlumeD5b', (-5, -2), p5b, (0.95, 0.93, 1.06), {'retour': retour_d5(2), 'drapeau_porte': 'd5_devinette2', 'reponses': tablettes(DEVINETTES[1][0], 4), 'bonne_reponse': str(DEVINETTES[1][1]),
-        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[1][2])}),
+        'pnjs': vieillard(1, DEVINETTES[1][2], 'd5_devinette2')}),
     ('PlumeD5c', (-5, -3), p5c, (0.9, 0.97, 1.1), {'retour': retour_d5(3), 'drapeau_porte': 'd5_devinette3', 'reponses': tablettes(DEVINETTES[2][0], 4), 'bonne_reponse': str(DEVINETTES[2][1]),
-        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[2][2])}),
+        'pnjs': vieillard(2, DEVINETTES[2][2], 'd5_devinette3')}),
     ('PlumeD5d', (-5, -4), p5d, (1.0, 0.97, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_devinette4', 'reponses': tablettes(DEVINETTES[3][0], 4), 'bonne_reponse': str(DEVINETTES[3][1]),
-        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[3][2])}),
+        'pnjs': vieillard(3, DEVINETTES[3][2], 'd5_devinette4')}),
     ('PlumeD5e', (-5, -5), p5e, (1.06, 1.0, 0.9), {'retour': retour_d5(5), 'drapeau_porte': 'd5_devinette5', 'reponses': tablettes(DEVINETTES[4][0], 7), 'bonne_reponse': str(DEVINETTES[4][1]),
-        'passages': 'PackedStringArray("%s")' % devinette_texte(DEVINETTES[4][2]), 'drapeau_gemme': 'fragment_droite'}),
+        'pnjs': vieillard(4, DEVINETTES[4][2], 'd5_devinette5'), 'drapeau_gemme': 'fragment_droite'}),
 ]
 depart = (200, 224 + 180)   # (seulement si on lance la scène directement : sinon on arrive par le temple)
 
