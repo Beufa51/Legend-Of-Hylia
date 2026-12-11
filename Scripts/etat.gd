@@ -88,10 +88,23 @@ func _completer_manette() -> void:
 
 
 func _ready() -> void:
+	_appliquer_police()
 	_completer_manette()
 	Reglages.demarrer()   # volumes du joueur (bus « Musique »)
 	charger()
 	drapeau_change.connect(_equipement_obtenu)
+
+
+## Police unique du jeu (Jersey 10, licence OFL). Les Labels la prennent seuls via `gui/theme/custom_font`
+## (project.godot) ; ce qui est DESSINÉ en code (`draw_string` : carte, devinettes, résultats, boutons tactiles)
+## passe par `ThemeDB.fallback_font`, qu'on aligne ici pour que tout le texte ait la même police.
+const POLICE := "res://Assets/Polices/Jersey10-Regular.ttf"
+
+
+func _appliquer_police() -> void:
+	var police = load(POLICE)
+	if police is Font:
+		ThemeDB.fallback_font = police
 
 
 func poser(nom: String) -> void:
