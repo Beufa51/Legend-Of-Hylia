@@ -2437,6 +2437,10 @@ func _poser_vie_salle() -> void:
 	var vie := VieSalle.new()
 	add_child(vie)
 	vie.initialiser(self)
+	if not sombre:   # ombre douce au pied des murs + vignette (les salles sombres ont déjà leur obscurité)
+		var eclairage := EclairageSalle.new()
+		add_child(eclairage)
+		eclairage.initialiser(self)
 
 
 func _mur_haut_libre(x: int) -> bool:
