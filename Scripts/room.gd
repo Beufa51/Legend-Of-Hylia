@@ -580,6 +580,12 @@ func _poser_objets() -> void:
 					add_child(coffre)
 					coffre.initialiser(drapeau_coffre, texte_coffre, _images_serie("coffre_", 5), _image("cle"))
 					_occupe[Vector2i(x, y)] = coffre
+				"j":
+					var borne := PlaqueReset.new()
+					borne.position = pos
+					add_child(borne)
+					borne.initialiser(self)
+					_occupe[Vector2i(x, y)] = borne
 				"J":
 					var levier := Levier.new()
 					levier.position = pos
@@ -1120,6 +1126,15 @@ func a_de_la_glace() -> bool:
 
 
 # Salle où la touche R ramène le joueur au début (on peut s'y coincer : glace, reflet décalé).
+# Borne de remise à zéro (lettre `j`) : remet les dalles de couleur à leur départ (énigme non résolue seulement).
+func remise_a_zero_joueur() -> void:
+	if _dalles_resolues():
+		return
+	for dalle in _dalles.values():
+		dalle.remettre()
+	_case_pied = Vector2i(-1, -1)
+
+
 func recommence_au_debut() -> bool:
 	if _sablier != null and not _temps_resolu:
 		return true   # on a pu se coincer (bloc dans le couloir, entre deux barrières) : R ramène au début

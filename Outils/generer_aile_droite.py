@@ -105,7 +105,7 @@ for y in range(4, 8):
     for x in range(10, 15): p2a[y][x] = 'z'
 put(p2a, 'V', (3, 11), (21, 11), (3, 2), (21, 2)); put(p2a, 'S', (8, 9)); put(p2a, 'O', (16, 9)); put(p2a, 'B', (5, 9), (19, 9))
 # Stèle à inscription (demande de l'utilisateur : indice POÉTIQUE, pas une explication) ; on la lit depuis la case du sud (12,10).
-put(p2a, 'I', (12, 9))
+put(p2a, 'I', (12, 9)); put(p2a, 'j', (21, 8))
 ENIGME_D2 = "12 10 ! « Le rouge m'insupporte. Seul un sol d'un bleu uniforme ouvrira le chemin vers la plume. »"
 
 # D2b (la pointe) : MÊME RÈGLE que D2a (tout mettre en bleu), complication = un CARRÉ de 5 x 5 dalles (colonnes 10-14, rangées 6-10)
@@ -119,7 +119,7 @@ put(p2b, 'G', (12, 3)); put(p2b, 'B', (9, 3), (15, 3))
 for x in range(10, 15): put(p2b, 'T', (x, 4))
 for y in range(6, 11):
     for x in range(10, 15): p2b[y][x] = 'z'
-put(p2b, '#', (11, 7), (13, 9))      # les 2 poteaux
+put(p2b, '#', (11, 7), (13, 9)); put(p2b, 'j', (21, 8))      # les 2 poteaux
 put(p2b, 'B', (6, 7), (18, 7)); put(p2b, 'S', (5, 2)); put(p2b, 'O', (19, 2))
 put(p2b, 'V', (3, 11), (21, 11), (3, 10), (21, 10), (4, 11), (20, 11))
 
