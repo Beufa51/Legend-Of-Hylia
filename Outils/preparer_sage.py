@@ -11,7 +11,7 @@ def case(l, c, flip=False):
 LIGNES = [(0, False), (4, False), (6, True)]
 planche = Image.new('RGBA', (6 * 96, 3 * 96))
 for r, (l, f) in enumerate(LIGNES):
-    for c in range(6): planche.paste(case(l, c, f), (c * 96, r * 96))
+    for c in range(6): planche.paste(case(l, 0, f), (c * 96, r * 96))   # même image : le sage ne marche pas sur place
 planche.save('Assets/HD/pnj_Sage_repos.png'); planche.save('Assets/HD/pnj_Sage_marche.png')
 poses = Image.new('RGBA', (4 * 96, 96))
 for i, (l, f) in enumerate([(0, False), (4, False), (6, False), (6, True)]): poses.paste(case(l, 0, f), (i * 96, 0))

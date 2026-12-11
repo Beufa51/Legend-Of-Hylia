@@ -17,6 +17,8 @@ var _largeur := 24.0
 var _etat := 0          # 0 attend, 1 fausse (rouge), 2 bonne (or)
 var _luit := 0.0
 var _dessin: Node2D
+var _stele: Sprite2D
+var _ecart := 1.0
 
 
 func initialiser(mot: String, est_bonne: bool, nom_drapeau: String) -> void:
@@ -25,12 +27,20 @@ func initialiser(mot: String, est_bonne: bool, nom_drapeau: String) -> void:
 	drapeau = nom_drapeau
 	add_to_group("frappable")
 	var police := ThemeDB.fallback_font
-	_largeur = maxf(26.0, police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 10.0)
+	_ecart = maxf(1.0, (police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x + 4.0) / 13.0)   # la stèle s'élargit pour les mots longs
+	_largeur = 16.0 * _ecart
 	var forme := RectangleShape2D.new()
-	forme.size = Vector2(_largeur, 12)
+	forme.size = Vector2(_largeur - 2.0, 10)
 	var collision := CollisionShape2D.new()
 	collision.shape = forme
+	collision.position = Vector2(0, 3)
 	add_child(collision)
+	_stele = Sprite2D.new()
+	_stele.texture = Ecran.charger_brut("res://Assets/Gemini/tuiles/stele_inscription.png")
+	_stele.centered = true
+	_stele.position = Vector2(0, -8)   # image 18x32 : le bas de la pierre tombe à y = +8
+	_stele.scale = Vector2(_ecart, 1.0)
+	add_child(_stele)
 	_dessin = Node2D.new()
 	_dessin.draw.connect(_dessiner)
 	add_child(_dessin)
@@ -44,67 +54,25 @@ func _process(delta: float) -> void:
 
 
 func _dessiner() -> void:
-	var l := _largeur + 4.0
-	var gele := Time.get_ticks_msec() < _bloque_jusqua and _etat == 0
 	var t_ms := Time.get_ticks_msec()
-	# Couleurs : pierre bleu-gris du donjon, or si juste, rouge si faux.
-	var dessus := Color(0.66, 0.71, 0.80)
-	var face := Color(0.42, 0.47, 0.57)
-	var ombre := Color(0.24, 0.27, 0.35)
-	var creux := Color(0.17, 0.19, 0.26)
-	var encre := Color(0.93, 0.90, 0.78)
-	var gemme := Color(0.45, 0.80, 1.0)
+	var gele := Time.get_ticks_msec() < _bloque_jusqua and _etat == 0
+	var teinte := Color.WHITE
+	var encre := Color(0.10, 0.13, 0.24)
 	if _etat == 2:
 		var p := 0.5 + 0.5 * sin(t_ms * 0.006)
-		dessus = Color(1.0, 0.92, 0.55)
-		face = Color(0.80, 0.60, 0.20).lerp(Color(1.0, 0.82, 0.35), p)
-		ombre = Color(0.55, 0.38, 0.10)
-		creux = Color(0.45, 0.30, 0.06)
-		encre = Color(1.0, 0.97, 0.80)
-		gemme = Color(1.0, 0.95, 0.5)
+		teinte = Color(1.5, 1.25 + 0.2 * p, 0.6)
+		encre = Color(0.35, 0.18, 0.02)
+		_dessin.draw_circle(Vector2(0, -8), 12.0 + 3.0 * p, Color(1.0, 0.9, 0.4, 0.16))
 	elif _etat == 1 or _luit > 0.0:
-		var r := clampf(_luit + 0.3, 0.0, 1.0)
-		face = face.lerp(Color(0.80, 0.18, 0.15), r)
-		dessus = dessus.lerp(Color(0.95, 0.45, 0.40), r)
-		gemme = Color(1.0, 0.3, 0.25)
+		teinte = Color.WHITE.lerp(Color(1.7, 0.45, 0.4), clampf(_luit + 0.3, 0.0, 1.0))
+		encre = Color(0.5, 0.05, 0.05)
 	elif gele:
-		face = Color(0.32, 0.34, 0.40)
-		dessus = Color(0.46, 0.49, 0.56)
-		encre = Color(0.6, 0.6, 0.62)
-		gemme = Color(0.4, 0.45, 0.5)
-	var x0 := -l / 2
-	# Ombre portée au sol
-	_dessin.draw_rect(Rect2(x0 + 2, 6, l, 3), Color(0, 0, 0, 0.28))
-	# Socle plus large
-	_dessin.draw_rect(Rect2(x0 - 1, 4, l + 2, 4), ombre)
-	_dessin.draw_rect(Rect2(x0 - 1, 4, l + 2, 1), dessus)
-	# Face de la stèle (contour sombre, biseau clair en haut/gauche, ombre en bas/droite)
-	_dessin.draw_rect(Rect2(x0, -8, l, 13), Color(0.08, 0.09, 0.13))
-	_dessin.draw_rect(Rect2(x0 + 1, -7, l - 2, 11), face)
-	_dessin.draw_rect(Rect2(x0 + 1, -7, l - 2, 1), dessus)
-	_dessin.draw_rect(Rect2(x0 + 1, -7, 1, 11), dessus)
-	_dessin.draw_rect(Rect2(x0 + 1, 3, l - 2, 1), ombre)
-	_dessin.draw_rect(Rect2(x0 + l - 2, -7, 1, 11), ombre)
-	# Rivets aux coins
-	for cx in [x0 + 3.0, x0 + l - 4.0]:
-		_dessin.draw_rect(Rect2(cx, -5, 1, 1), dessus)
-		_dessin.draw_rect(Rect2(cx, 1, 1, 1), ombre)
-	# Gemme au-dessus (s'allume si juste)
-	var lueur := 0.5 + 0.5 * sin(t_ms * 0.004)
-	var g := gemme
-	if _etat == 0 and not gele:
-		g = gemme.darkened(0.35 - 0.2 * lueur)
-	_dessin.draw_colored_polygon(PackedVector2Array([Vector2(-2, -11), Vector2(0, -14), Vector2(2, -11), Vector2(0, -8)]), g)
-	_dessin.draw_line(Vector2(-1, -11), Vector2(0, -13), Color(1, 1, 1, 0.7), 1.0)
-	if _etat == 2:
-		_dessin.draw_circle(Vector2(0, -11), 6.0 + 2.0 * lueur, Color(1.0, 0.9, 0.4, 0.18))
-	# Panneau gravé creusé pour le mot
-	_dessin.draw_rect(Rect2(x0 + 3, -5, l - 6, 8), creux)
-	_dessin.draw_rect(Rect2(x0 + 3, 2, l - 6, 1), dessus.darkened(0.2))
+		teinte = Color(0.6, 0.62, 0.7)
+		encre = Color(0.3, 0.3, 0.38)
+	_stele.modulate = teinte
 	var police := ThemeDB.fallback_font
-	var tx := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
-	_dessin.draw_string(police, Vector2(-tx.x / 2 + 1, 2), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.5))
-	_dessin.draw_string(police, Vector2(-tx.x / 2, 1), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, encre)
+	var tx := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+	_dessin.draw_string(police, Vector2(-tx.x / 2, -5.0), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, encre)
 
 
 # Appelé par l'épée.
@@ -126,6 +94,20 @@ func frapper() -> void:
 		for i in 4:
 			t.tween_property(self, "position:x", position.x + (3 if i % 2 == 0 else -3), 0.04)
 		t.tween_property(self, "position:x", position.x, 0.04)
+		_punir()
+
+
+# PUNITION d'une mauvaise réponse : la foudre du sage te rejette à l'entrée de la salle (aucun dégât, comme les pics).
+func _punir() -> void:
+	var salle := get_parent()
+	if salle == null or not "retour" in salle or salle.retour == Vector2.ZERO:
+		return
+	Etat.annoncer("Faux ! La foudre de la magicienne te renvoie à l'entrée...")
+	Etat.secousse.emit()
+	var retour: Vector2 = salle.retour
+	await get_tree().create_timer(0.6).timeout
+	if is_inside_tree() and not Etat.est(drapeau):
+		Etat.pique.emit(retour)
 
 
 func _son(chemin: String, hauteur: float) -> void:
