@@ -44,26 +44,67 @@ func _process(delta: float) -> void:
 
 
 func _dessiner() -> void:
-	var l := _largeur
+	var l := _largeur + 4.0
 	var gele := Time.get_ticks_msec() < _bloque_jusqua and _etat == 0
-	var base := Color(0.40, 0.44, 0.52)
-	var bord := Color(0.62, 0.67, 0.76)
-	var encre := Color(0.95, 0.93, 0.85)
+	var t_ms := Time.get_ticks_msec()
+	# Couleurs : pierre bleu-gris du donjon, or si juste, rouge si faux.
+	var dessus := Color(0.66, 0.71, 0.80)
+	var face := Color(0.42, 0.47, 0.57)
+	var ombre := Color(0.24, 0.27, 0.35)
+	var creux := Color(0.17, 0.19, 0.26)
+	var encre := Color(0.93, 0.90, 0.78)
+	var gemme := Color(0.45, 0.80, 1.0)
 	if _etat == 2:
-		base = Color(0.62, 0.48, 0.16).lerp(Color(1.0, 0.85, 0.35), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006))
-		bord = Color(1.0, 0.9, 0.5)
-		encre = Color(0.2, 0.12, 0.02)
+		var p := 0.5 + 0.5 * sin(t_ms * 0.006)
+		dessus = Color(1.0, 0.92, 0.55)
+		face = Color(0.80, 0.60, 0.20).lerp(Color(1.0, 0.82, 0.35), p)
+		ombre = Color(0.55, 0.38, 0.10)
+		creux = Color(0.45, 0.30, 0.06)
+		encre = Color(1.0, 0.97, 0.80)
+		gemme = Color(1.0, 0.95, 0.5)
 	elif _etat == 1 or _luit > 0.0:
-		base = base.lerp(Color(0.85, 0.15, 0.12), clampf(_luit + 0.3, 0.0, 1.0))
+		var r := clampf(_luit + 0.3, 0.0, 1.0)
+		face = face.lerp(Color(0.80, 0.18, 0.15), r)
+		dessus = dessus.lerp(Color(0.95, 0.45, 0.40), r)
+		gemme = Color(1.0, 0.3, 0.25)
 	elif gele:
-		base = Color(0.30, 0.32, 0.38)
+		face = Color(0.32, 0.34, 0.40)
+		dessus = Color(0.46, 0.49, 0.56)
 		encre = Color(0.6, 0.6, 0.62)
-	_dessin.draw_rect(Rect2(-l / 2 - 1, -7, l + 2, 15), Color(0.1, 0.11, 0.15))
-	_dessin.draw_rect(Rect2(-l / 2, -6, l, 12), base)
-	_dessin.draw_rect(Rect2(-l / 2, -6, l, 2), bord)
+		gemme = Color(0.4, 0.45, 0.5)
+	var x0 := -l / 2
+	# Ombre portée au sol
+	_dessin.draw_rect(Rect2(x0 + 2, 6, l, 3), Color(0, 0, 0, 0.28))
+	# Socle plus large
+	_dessin.draw_rect(Rect2(x0 - 1, 4, l + 2, 4), ombre)
+	_dessin.draw_rect(Rect2(x0 - 1, 4, l + 2, 1), dessus)
+	# Face de la stèle (contour sombre, biseau clair en haut/gauche, ombre en bas/droite)
+	_dessin.draw_rect(Rect2(x0, -8, l, 13), Color(0.08, 0.09, 0.13))
+	_dessin.draw_rect(Rect2(x0 + 1, -7, l - 2, 11), face)
+	_dessin.draw_rect(Rect2(x0 + 1, -7, l - 2, 1), dessus)
+	_dessin.draw_rect(Rect2(x0 + 1, -7, 1, 11), dessus)
+	_dessin.draw_rect(Rect2(x0 + 1, 3, l - 2, 1), ombre)
+	_dessin.draw_rect(Rect2(x0 + l - 2, -7, 1, 11), ombre)
+	# Rivets aux coins
+	for cx in [x0 + 3.0, x0 + l - 4.0]:
+		_dessin.draw_rect(Rect2(cx, -5, 1, 1), dessus)
+		_dessin.draw_rect(Rect2(cx, 1, 1, 1), ombre)
+	# Gemme au-dessus (s'allume si juste)
+	var lueur := 0.5 + 0.5 * sin(t_ms * 0.004)
+	var g := gemme
+	if _etat == 0 and not gele:
+		g = gemme.darkened(0.35 - 0.2 * lueur)
+	_dessin.draw_colored_polygon(PackedVector2Array([Vector2(-2, -11), Vector2(0, -14), Vector2(2, -11), Vector2(0, -8)]), g)
+	_dessin.draw_line(Vector2(-1, -11), Vector2(0, -13), Color(1, 1, 1, 0.7), 1.0)
+	if _etat == 2:
+		_dessin.draw_circle(Vector2(0, -11), 6.0 + 2.0 * lueur, Color(1.0, 0.9, 0.4, 0.18))
+	# Panneau gravé creusé pour le mot
+	_dessin.draw_rect(Rect2(x0 + 3, -5, l - 6, 8), creux)
+	_dessin.draw_rect(Rect2(x0 + 3, 2, l - 6, 1), dessus.darkened(0.2))
 	var police := ThemeDB.fallback_font
-	var t := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
-	_dessin.draw_string(police, Vector2(-t.x / 2, 3), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, encre)
+	var tx := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8)
+	_dessin.draw_string(police, Vector2(-tx.x / 2 + 1, 2), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0, 0, 0, 0.5))
+	_dessin.draw_string(police, Vector2(-tx.x / 2, 1), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, encre)
 
 
 # Appelé par l'épée.
