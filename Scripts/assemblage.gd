@@ -272,7 +272,7 @@ func _construire() -> void:
 		plan.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		# le symbole du fragment (celui du HUD) qui vole de la griffe jusqu'au plan
 		var symbole := _sprite(_texture("res://Assets/Gemini/tuiles/fragment_aile.png"), _chateau, PATTES[0 if cote == "g" else 1] + Vector2(0, -70), true)
-		symbole.flip_h = cote == "d"
+		symbole.flip_h = cote == "g"   # l'image de base est une aile DROITE (plumes vers la droite) : on retourne celle de gauche
 		symbole.scale = Vector2(2.6, 2.6)
 		symbole.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var halo_s := _sprite(_tex_lueur, symbole, Vector2.ZERO, true)

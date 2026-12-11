@@ -726,8 +726,8 @@ func _poser_objets() -> void:
 					add_child(fragment)
 					var quelle := "droite" if drapeau_gemme.ends_with("droite") else "gauche"
 					fragment.initialiser(drapeau_gemme, "Fragment de l'aile " + quelle + " obtenu !", _image("fragment_aile"))
-					if quelle == "droite":
-						fragment.scale.x = -1.0   # l'aile droite = l'aile gauche vue dans un miroir
+					if quelle == "gauche":
+						fragment.scale.x = -1.0   # l'image de base est une aile DROITE : celle de gauche est retournée
 						fragment.position.x += TUILE
 				"C":
 					_case_chanteur = Vector2i(x, y)

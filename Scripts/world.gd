@@ -1042,7 +1042,7 @@ func _creer_hud() -> void:
 		var icone := _sprite(plume, Vector2(4 + i * 11, 3), _hud)
 		_icones_plumes.append(icone)
 	_icone_fragment = _sprite(_texture("res://Assets/Gemini/tuiles/fragment_aile.png"), Vector2(62, 1), _hud)
-	if cote == "droite":   # l'aile droite = l'aile gauche dans un miroir
+	if cote == "gauche":   # l'image de base est une aile DROITE : celle de gauche est retournée
 		_icone_fragment.flip_h = true
 	_icone_cle = _sprite(_texture("res://Assets/Gemini/tuiles/cle.png"), Vector2(4, 16), _hud)
 	_hud.visible = donjon and cote in ["gauche", "droite"]   # les plumes ne s'affichent que dans les ailes du donjon
@@ -1101,7 +1101,7 @@ func _ceremonie_stele(cote_stele: String) -> void:
 	# 1) le symbole de l'aile vole du héros vers la niche de la stèle
 	var symbole := Sprite2D.new()
 	symbole.texture = _texture("res://Assets/Gemini/tuiles/fragment_aile.png")
-	symbole.flip_h = cote_stele == "droite"
+	symbole.flip_h = cote_stele == "gauche"
 	symbole.z_index = 5
 	symbole.position = joueur.position + Vector2(0, -14)
 	add_child(symbole)
