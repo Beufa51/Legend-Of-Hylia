@@ -47,7 +47,9 @@ class_name Room
 
 
 # Caractères qui bloquent le joueur (en plus des murs)
-const SOLIDES := "#SOBR~Imkc"
+# Décor de donjon isolé : lettre -> image (solide : & $ @ * =, traversable : % }).
+const DECOR_DONJON := {"%": "dj_os", "&": "dj_gravats", "$": "dj_tonneau", "@": "dj_colonne", "*": "dj_etagere", "=": "dj_bougies", "}": "dj_sac"}
+const SOLIDES := "#SOBR~Imkc&$@*="
 # Épaisseur des murs du bord (en tuiles)
 const EPAISSEUR := 2
 # Son d'une fausse note (pack Ninja Adventure)
@@ -506,6 +508,12 @@ func _poser_objets() -> void:
 					_poser(_nom_tapis(x, y), pos)
 				"S":
 					_poser("statue_chevalier", pos + Vector2(-3, TUILE - 34))
+				"%", "&", "$", "@", "*", "=", "}":   # décor de donjon isolé (Outils/traiter_donjon_isole.py) : posé bas-centre sur sa case
+					var nom_dj: String = DECOR_DONJON[layout[y][x]]
+					var img_dj := _image(nom_dj)
+					_poser(nom_dj, pos + Vector2(TUILE / 2.0 - img_dj.get_width() / 2.0, TUILE - img_dj.get_height()))
+					if layout[y][x] == "=":
+						_poser_lumiere(pos + Vector2(TUILE / 2.0, TUILE - 18), 30.0)   # les bougies éclairent autour d'elles
 				"O":
 					_poser("statue_oiseau", pos + Vector2(-3, TUILE - 34))
 				"m":
@@ -2465,7 +2473,7 @@ func _poser_vie_gouffre() -> void:
 
 
 # Ombres portées douces sous les objets fixes (statues, miroirs, braseros, piliers givrés...) : posées avant les objets, donc dessinées dessous.
-const LETTRES_A_OMBRE := "SOCIkcMNBLl"
+const LETTRES_A_OMBRE := "SOCIkcMNBLl&$@*=}"
 static var _tex_ombre: GradientTexture2D
 
 func _poser_ombres_portees() -> void:

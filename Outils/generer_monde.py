@@ -26,11 +26,13 @@ put(vest, 'K', (12, 7))
 RUNES_VEST = ['12 %d' % y for y in (6, 5, 4, 3, 2)]   # du cristal vers la porte
 put(vest, 'B', (9, 2), (15, 2))
 put(vest, 'V', (2, 11), (3, 11), (2, 10), (4, 11), (22, 2), (21, 2), (22, 3))
+put(vest, '&', (2, 2)); put(vest, '%', (3, 3)); put(vest, '$', (22, 10)); put(vest, '}', (21, 11))   # décor isolé (traiter_donjon_isole.py)
 
 # --- Entrée (0,0) : grande salle, porte au sud (vers le vestibule) et sortie à l'est (rangées 5-8)
 ent = vide(); sol(ent, 2, 22, 2, 11); sol(ent, 23, 24, 5, 8); sol(ent, 11, 13, 12, 13)
 put(ent, 'B', (3, 3), (21, 3), (3, 10), (21, 10)); put(ent, 'S', (5, 4)); put(ent, 'O', (19, 4))
 put(ent, 'V', (2, 11), (3, 11), (22, 11), (21, 11), (2, 6), (2, 7))
+put(ent, '&', (2, 2)); put(ent, '%', (4, 3)); put(ent, '=', (22, 2)); put(ent, '*', (2, 9))   # décor isolé
 for x in range(6, 19): put(ent, 'T', (x, 5), (x, 6), (x, 7))   # 3 rangées : l'emblème du coq (3x3) au centre
 
 
