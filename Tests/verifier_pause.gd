@@ -62,7 +62,7 @@ func _tester_coeurs() -> void:
 
 
 func _tester_sauvegarde(monde: Node, pause: Pause) -> void:
-	var fichiers := [Etat.FICHIER, Etat.FICHIER_MANUEL]
+	var fichiers := [Etat.fichier_auto(), Etat.fichier_manuel()]
 	for f in fichiers:
 		if FileAccess.file_exists(f):
 			DirAccess.remove_absolute(f)

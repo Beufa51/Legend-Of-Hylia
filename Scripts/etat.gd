@@ -22,8 +22,11 @@ signal serment_demande               # le capitaine lance la scène du serment (
 signal action_demandee(nom: String)  # une conversation lance une action spéciale (« livraison », « enquete »...) : voir quetes_village.gd
 signal pique(retour: Vector2)        # le joueur a marché sur des pics sortis : retour à `retour`
 
-const FICHIER := "user://sauvegarde.json"                      # sauvegarde AUTOMATIQUE (reprise au lancement)
-const FICHIER_MANUEL := "user://sauvegarde_manuelle.json"      # sauvegarde choisie par le joueur (menu pause)
+# PLUSIEURS PARTIES (profils 1 à NB_PROFILS) : chacune a sa sauvegarde AUTOMATIQUE et sa sauvegarde MANUELLE (menu pause).
+const NB_PROFILS := 3
+const FICHIER_PROFIL_ACTIF := "user://profil_actif.txt"       # dernier profil joué (repris au lancement, aussi en test direct d'une scène)
+var profil := 1                       # le profil en cours (1 à NB_PROFILS)
+var temps_jeu := 0.0                  # secondes jouées dans ce profil (affiché sur l'écran de choix de partie)
 
 var drapeaux := {}
 var rubis := 0                        # monnaie du jeu (herbes, pots, coffres) : sert à acheter des décors pour la maison
@@ -91,7 +94,9 @@ func _ready() -> void:
 	_appliquer_police()
 	_completer_manette()
 	Reglages.demarrer()   # volumes du joueur (bus « Musique »)
-	charger()
+	_migrer_ancienne_sauvegarde()
+	profil = _lire_profil_actif()
+	charger(fichier_auto())
 	drapeau_change.connect(_equipement_obtenu)
 
 
@@ -257,18 +262,88 @@ func memoriser_position(pos: Vector2) -> void:
 var sauvegarde_active := true         # faux pendant les tests automatiques (Tests/verifier_scenes.gd) : on ne touche pas au fichier
 
 
+func fichier_auto(p: int = 0) -> String:
+	return "user://partie_%d.json" % (p if p > 0 else profil)
+
+
+func fichier_manuel(p: int = 0) -> String:
+	return "user://partie_%d_manuelle.json" % (p if p > 0 else profil)
+
+
 func sauver() -> void:
-	_ecrire(FICHIER)
+	_ecrire(fichier_auto())
+
+
+## Avant les profils il n'y avait qu'une partie (sauvegarde.json) : elle devient la Partie 1 (rien n'est perdu).
+func _migrer_ancienne_sauvegarde() -> void:
+	for paire in [["user://sauvegarde.json", fichier_auto(1)], ["user://sauvegarde_manuelle.json", fichier_manuel(1)]]:
+		if FileAccess.file_exists(paire[0]) and not FileAccess.file_exists(paire[1]):
+			DirAccess.rename_absolute(paire[0], paire[1])
+
+
+func _lire_profil_actif() -> int:
+	if FileAccess.file_exists(FICHIER_PROFIL_ACTIF):
+		return clampi(int(FileAccess.get_file_as_string(FICHIER_PROFIL_ACTIF)), 1, NB_PROFILS)
+	return 1
+
+
+func _noter_profil_actif() -> void:
+	if not sauvegarde_active:
+		return
+	var f := FileAccess.open(FICHIER_PROFIL_ACTIF, FileAccess.WRITE)
+	if f != null:
+		f.store_string(str(profil))
+
+
+## Choisit la partie (1 à NB_PROFILS) : l'état en mémoire est vidé puis rempli avec sa sauvegarde automatique (vide si elle n'existe pas).
+func choisir_profil(n: int) -> void:
+	profil = clampi(n, 1, NB_PROFILS)
+	_noter_profil_actif()
+	_vider()
+	charger(fichier_auto())
+
+
+## Un coup d'œil sur une partie SANS la charger : renvoie { "existe", "insignes", "rubis", "temps", "aile_g", "aile_d", "fin" }.
+func resume_profil(n: int) -> Dictionary:
+	var r := {"existe": false, "insignes": 0, "rubis": 0, "temps": 0, "aile_g": false, "aile_d": false, "fin": false}
+	var chemin := fichier_auto(n)
+	if not FileAccess.file_exists(chemin):
+		return r
+	var donnees = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+	if not donnees is Dictionary:
+		return r
+	var noms: Array = donnees.get("drapeaux", [])
+	r["existe"] = donnees.get("scene", "") != "" or not noms.is_empty()
+	var n_ins := 0
+	for nom in noms:
+		if str(nom).begins_with("insigne_"):
+			n_ins += 1
+	r["insignes"] = n_ins
+	r["rubis"] = int(donnees.get("rubis", 0))
+	r["temps"] = int(donnees.get("temps", 0))
+	r["aile_g"] = noms.has("fragment_gauche")
+	r["aile_d"] = noms.has("fragment_droite")
+	r["fin"] = noms.has("serment_fait")
+	return r
+
+
+## Efface une partie (ses deux fichiers). Si c'est la partie en cours, la mémoire est vidée aussi.
+func supprimer_profil(n: int) -> void:
+	for chemin in [fichier_auto(n), fichier_manuel(n)]:
+		if FileAccess.file_exists(chemin):
+			DirAccess.remove_absolute(chemin)
+	if n == profil:
+		_vider()
 
 
 ## SAUVEGARDE MANUELLE (menu pause) : une copie de l'état actuel dans un fichier à part, que la sauvegarde automatique n'écrase pas.
 ## Renvoie faux si l'écriture a échoué.
 func sauver_manuel() -> bool:
-	return _ecrire(FICHIER_MANUEL)
+	return _ecrire(fichier_manuel())
 
 
 func a_sauvegarde_manuelle() -> bool:
-	return FileAccess.file_exists(FICHIER_MANUEL)
+	return FileAccess.file_exists(fichier_manuel())
 
 
 func _ecrire(chemin: String) -> bool:
@@ -289,6 +364,7 @@ func _ecrire(chemin: String) -> bool:
 		"peinture": peinture,
 		"papiers": papiers,
 		"version": 2,
+		"temps": int(temps_jeu),
 		"scene": scene_sauvee,
 		"ecran": ecran_sauve,
 		"case": [int(decalage_sauve.x / Ecran.TUILE), int(decalage_sauve.y / Ecran.TUILE)],
@@ -299,7 +375,9 @@ func _ecrire(chemin: String) -> bool:
 	return true
 
 
-func charger(chemin := FICHIER) -> void:
+func charger(chemin := "") -> void:
+	if chemin == "":
+		chemin = fichier_auto()
 	if not FileAccess.file_exists(chemin):
 		return
 	var donnees = JSON.parse_string(FileAccess.get_file_as_string(chemin))
@@ -309,6 +387,7 @@ func charger(chemin := FICHIER) -> void:
 		drapeaux[nom] = true
 	records = donnees.get("records", {})
 	rubis = int(donnees.get("rubis", 0))
+	temps_jeu = float(donnees.get("temps", 0))
 	decors = []
 	for d in donnees.get("decors", []):   # (le JSON rend des nombres à virgule : on les remet en entiers)
 		if d is Dictionary and Decors.CATALOGUE.has(str(d.get("id", ""))):
@@ -355,9 +434,19 @@ func charger(chemin := FICHIER) -> void:
 func charger_manuel() -> bool:
 	if not a_sauvegarde_manuelle():
 		return false
+	_vider()
+	charger(fichier_manuel())
+	sauver()
+	return true
+
+
+## Remet tout à zéro en mémoire (les fichiers ne sont pas touchés).
+func _vider() -> void:
 	drapeaux.clear()
 	records.clear()
 	rubis = 0
+	temps_jeu = 0.0
+	decors = []
 	graines = {}
 	jardin = {}
 	peinture = {"murs": 0, "sol": 0}
@@ -371,30 +460,19 @@ func charger_manuel() -> bool:
 	arrivee_texte = ""
 	arrivee_direction = ""
 	en_dialogue = false
-	charger(FICHIER_MANUEL)
-	sauver()
-	return true
 
 
-# Nouvelle partie : tout oublier (mode développeur).
+# Nouvelle partie : tout oublier dans la partie EN COURS (ses deux fichiers sont effacés ; les autres parties ne bougent pas).
 func effacer() -> void:
-	drapeaux.clear()
-	records.clear()
-	rubis = 0
-	decors = []
-	graines = {}
-	jardin = {}
-	peinture = {"murs": 0, "sol": 0}
-	papiers = [0]
-	visites.clear()
-	position_sauvee = Vector2.ZERO
-	scene_sauvee = ""
-	ecran_sauve = ""
-	decalage_sauve = Vector2.ZERO
-	if FileAccess.file_exists(FICHIER):
-		DirAccess.remove_absolute(FICHIER)
-	if FileAccess.file_exists(FICHIER_MANUEL):
-		DirAccess.remove_absolute(FICHIER_MANUEL)
+	_vider()
+	for chemin in [fichier_auto(), fichier_manuel()]:
+		if FileAccess.file_exists(chemin):
+			DirAccess.remove_absolute(chemin)
+
+
+func _process(delta: float) -> void:
+	if not get_tree().paused:
+		temps_jeu += delta
 
 
 # Enregistre un score de mini-jeu. Renvoie vrai s'il bat le record (ou s'il n'y en avait pas).
@@ -427,7 +505,7 @@ func texte_records() -> String:
 
 # Mode développeur : écrit une VIEILLE sauvegarde (v1, position en pixels) pour tester la migration.
 func simuler_ancienne_sauvegarde() -> void:
-	var f := FileAccess.open(FICHIER, FileAccess.WRITE)
+	var f := FileAccess.open(fichier_auto(), FileAccess.WRITE)
 	# ancienne grille : VillageEst (3,2), case (13,9)
 	f.store_string(JSON.stringify({"drapeaux": drapeaux.keys(), "records": records,
 		"x": 3 * 400 + 13 * 16 + 8.0, "y": 2 * 224 + 9 * 16 + 3.0, "scene": VILLAGE}))
