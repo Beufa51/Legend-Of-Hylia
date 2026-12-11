@@ -39,8 +39,9 @@ def chemin(g, x0, x1, y0, y1):
 # --- Emprises des objets (même table que Scripts/exterieur.gd::OBJETS_G) : sert à retirer/fermer proprement ---
 EMPRISES = {'A': (3, 3), 'a': (3, 3), 'P': (3, 3), 'r': (1, 1), 'W': (2, 2), 'e': (2, 1), 'j': (1, 2), 'b': (1, 1), 'B': (1, 1), 'o': (1, 1),
             'x': (1, 1), 'n': (1, 1), 'u': (1, 1), 'z': (1, 1), 'C': (6, 2), 'D': (6, 2), 'V': (3, 1), 'X': (3, 1), 'E': (3, 2), 'Q': (3, 3), '~': (1, 1),
-            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1)}
-NON_BLOQUANTS = set('fgw=')          # fleurs et pont : on marche dessus
+            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1),
+            '<': (1, 1), '>': (1, 1), '[': (2, 1), '^': (1, 1), ']': (1, 1)}
+NON_BLOQUANTS = set('fgw=^]')          # fleurs et pont : on marche dessus
 def emprise(c):
     if c in TAILLES_MAISONS: return TAILLES_MAISONS[c]
     return EMPRISES.get(c)
@@ -129,10 +130,10 @@ def casser_collines(g, terrasses, escaliers):
         esc = [tuple(int(v) for v in e.split()) for e in escaliers]
         loin = lambda x, y: all(abs(x - ex) > 2 or not (ey - 1 <= y <= ey + 5) for ex, ey in esc)
         # dessus : buissons aux deux coins du plateau (cases marchables, hors escalier), un rocher plus loin
-        for (x, y, c) in [(x0 + 1, y0 + 1, 'b'), (x0 + w - 2, y0 + 1, 'b'), (x0 + w - 2, y0 + h - 3, 'r')]:
+        for (x, y, c) in [(x0 + 1, y0 + 1, 'b'), (x0 + w - 2, y0 + 1, '^'), (x0 + w - 2, y0 + h - 3, '<'), (x0 + 2, y0 + h - 3, ']')]:
             if 0 <= x < W and 0 <= y < H and g[y][x] == '.' and loin(x, y): g[y][x] = c
         # pied : buisson / rocher sous la falaise (rangée juste dessous), décalés pour que le bord ne soit pas une ligne droite
-        for (x, y, c) in [(x0 + 1 + k % 2, y0 + h, 'b'), (x0 + w - 3, y0 + h, 'r'), (x0 + w, y0 + h - 2, 'b'), (x0 - 1, y0 + h - 3, 'b')]:
+        for (x, y, c) in [(x0 + 1 + k % 2, y0 + h, 'b'), (x0 + w - 3, y0 + h, '<'), (x0 + w, y0 + h - 2, '>'), (x0 - 1, y0 + h - 3, 'b')]:
             if libre(x, y) and loin(x, y): g[y][x] = c
 def sortie(g): return 'PackedStringArray(' + ', '.join('"' + ''.join(r) + '"' for r in g) + ')'
 

@@ -52,6 +52,12 @@ const OBJETS_G := {
 	"n": ["v_panneau", Vector2i(1, 1), true, 0.0],
 	"u": ["v_souche", Vector2i(1, 1), true, 0.0],
 	"r": ["v_roche", Vector2i(1, 1), true, 0.0],
+	# NATURE ISOLÉE (planche Gemini, Outils/traiter_nature_isolee.py) : décor des lisières de collines et des sous-bois
+	"<": ["v_nat_rochers", Vector2i(1, 1), true, 0.0],
+	">": ["v_nat_souche", Vector2i(1, 1), true, 0.0],
+	"[": ["v_nat_tronc", Vector2i(2, 1), true, 0.0],
+	"^": ["v_nat_fougeres", Vector2i(1, 1), false, 0.06],
+	"]": ["v_nat_champignons", Vector2i(1, 1), false, 0.0],
 	"j": ["v_banniere", Vector2i(1, 2), true, 0.1],
 	"W": ["v_puits", Vector2i(2, 2), true, 0.0],
 	"E": ["v_etal", Vector2i(3, 2), true, 0.0],   # étal de marché Gemini (table ronde + auvent rayé)
