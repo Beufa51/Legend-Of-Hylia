@@ -242,7 +242,7 @@ def vieillard(i, texte, drapeau):
     # un VIEUX SAGE (habitant OldMan, immobile) pose la devinette ; on lui parle (Espace), puis on frappe la bonne tablette
     cherche = [t.strip() for t in texte.replace('? ', '?. ').split('. ') if t.strip()]
     dit = ' // '.join(cherche)
-    ligne = ("OldMan 12 9 bas! | Le Sage | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la tablette qui porte la bonne réponse." % (drapeau, dit))
+    ligne = ("Master 12 9 bas! | Le Sage | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la tablette qui porte la bonne réponse." % (drapeau, dit))
     return 'PackedStringArray("%s")' % ligne.replace('"', "'")
 REP_X = (5, 9, 15, 19)
 def tablettes(mots, ligne=4):
