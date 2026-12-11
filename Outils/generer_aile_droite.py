@@ -246,7 +246,7 @@ def tablettes(mots, ligne=4):
 DEVINETTES = [
     # (mots, index de la bonne, texte)
     (['6', '12', '1', '7'], 2, "Six frères ont chacun une sœur. Combien de sœurs, en tout, dans cette famille ?"),
-    (['Un livre', 'La carte', 'Un rêve', 'Un miroir'], 1, "J'ai des villes sans maisons, des forêts sans arbres et des rivières sans eau. Que suis-je ?"),
+    (['La 1re', 'La 2e', 'La 3e', 'Aucune'], 2, "Trois salles : un immense brasier ; des bandits armés ; des lions morts de faim, sans rien manger depuis six mois. Laquelle traverser pour survivre ?"),
     (['À gauche', 'À droite', 'Au vent', 'Nulle part'], 3, "Un coq pond un œuf au sommet du toit. De quel côté tombe l'œuf ?"),
     (['L\'ombre', 'Le soleil', 'L\'escalier', 'Le vent'], 2, "Je monte et je descends, pourtant je ne bouge jamais. Que suis-je ?"),
     (['Lulu', 'Léa', 'Lyly', 'Lola'], 1, "Le père de Léa a cinq filles : Lala, Lele, Lili, Lolo, et la dernière. Comment s'appelle la dernière ?"),
