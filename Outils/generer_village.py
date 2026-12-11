@@ -117,6 +117,23 @@ def finaliser(g, sorties, profondeurs=None, terrasses=(), escaliers=()):
     degager_maisons(g)
     nettoyer_arbres(g, couvertes_ter)
     fermer_bords(g, sorties, couvertes_ter)
+    if COLLINES_NATURELLES: casser_collines(g, terrasses, escaliers)
+# COLLINES NATURELLES : buissons et rochers aux coins du dessus et au pied des collines, pour briser leur silhouette de plateau rectangulaire.
+# Remettre False pour revenir aux collines nues.
+COLLINES_NATURELLES = True
+def casser_collines(g, terrasses, escaliers):
+    _, couv = cases_relief(terrasses, escaliers)
+    def libre(x, y): return 0 <= x < W and 0 <= y < H and g[y][x] == '.' and (x, y) not in couv and (x, y) not in {(x + 0, y + 0)} and all(g[yy][xx] != ':' for yy in range(max(0, y - 1), min(H, y + 2)) for xx in range(max(0, x - 1), min(W, x + 2)))
+    for k, ligne in enumerate(terrasses):
+        x0, y0, w, h = (int(v) for v in ligne.split())
+        esc = [tuple(int(v) for v in e.split()) for e in escaliers]
+        loin = lambda x, y: all(abs(x - ex) > 2 or not (ey - 1 <= y <= ey + 5) for ex, ey in esc)
+        # dessus : buissons aux deux coins du plateau (cases marchables, hors escalier), un rocher plus loin
+        for (x, y, c) in [(x0 + 1, y0 + 1, 'b'), (x0 + w - 2, y0 + 1, 'b'), (x0 + w - 2, y0 + h - 3, 'r')]:
+            if 0 <= x < W and 0 <= y < H and g[y][x] == '.' and loin(x, y): g[y][x] = c
+        # pied : buisson / rocher sous la falaise (rangée juste dessous), décalés pour que le bord ne soit pas une ligne droite
+        for (x, y, c) in [(x0 + 1 + k % 2, y0 + h, 'b'), (x0 + w - 3, y0 + h, 'r'), (x0 + w, y0 + h - 2, 'b'), (x0 - 1, y0 + h - 3, 'b')]:
+            if libre(x, y) and loin(x, y): g[y][x] = c
 def sortie(g): return 'PackedStringArray(' + ', '.join('"' + ''.join(r) + '"' for r in g) + ')'
 
 
