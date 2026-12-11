@@ -8,6 +8,7 @@ const SON_ALLUME := "res://Assets/Ninja_adventure/Audio/Sounds/Magic & Skill/Mag
 var salle: Node2D          # la salle (Room) : on la prévient quand un brasero s'allume
 var duree := 14.0
 var allume := false
+var _braises: CPUParticles2D   # étincelles qui montent quand il brûle
 var verrouille := false    # vrai quand l'énigme est résolue
 var foyer := false         # mode « lance enflammée » : foyer allumé en permanence, il donne le feu à la lance
 var mode_feu := false      # mode « lance enflammée » : ne s'allume qu'avec une lance enflammée, puis reste allumé (et sert de relais)
@@ -43,6 +44,9 @@ func initialiser(une_salle: Node2D, secondes: float, eteint: Texture2D, flammes:
 	_lumiere = Lumiere.creer(Color(1.0, 0.72, 0.4), 1.5, 1.0)
 	_lumiere.position = Vector2(8, 6)
 	add_child(_lumiere)
+	_braises = Braises.creer_braises(Vector2(8, 2), 3.0)
+	_braises.emitting = false
+	add_child(_braises)
 	_regler_lumiere(false)
 
 
@@ -102,6 +106,8 @@ func eteindre() -> void:
 
 # Allumé : grande lueur. Éteint : une toute petite braise, pour qu'on repère le brasero dans le noir.
 func _regler_lumiere(allumee: bool) -> void:
+	if _braises != null:
+		_braises.emitting = allumee
 	_lumiere.texture_scale = 1.5 if allumee else 0.5
 	_lumiere.energy = 1.0 if allumee else 0.35
 

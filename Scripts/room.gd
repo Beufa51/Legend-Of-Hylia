@@ -541,6 +541,7 @@ func _poser_objets() -> void:
 				"B":
 					_poser_anime(BRASERO, pos + DECALAGE_BRASERO, x + y)
 					_poser_lumiere(pos + Vector2(8, 6), 44.0)
+					add_child(Braises.creer_braises(pos + Vector2(8, 2), 3.0))
 				"P", "p":   # p = marque GELÉE : posée sur la glace, un bloc qui glisse passe par-dessus sans s'arrêter
 					_boutons[Vector2i(x, y)] = _poser(_nom_bouton(false), pos)
 					_plaques.append(Vector2i(x, y))
@@ -2350,6 +2351,7 @@ func _poser_details() -> void:
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 2), 52.0)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 18), 44.0)   # flaque de lumière au sol, sous la torche
 			_lumieres[-1].scale.y *= 0.55
+			add_child(Braises.creer_braises(Vector2(x * TUILE + 8, EPAISSEUR * TUILE - 14), 2.0))
 
 
 # Petits décors collés au mur du haut (planche Gemini `decor_mural.jpg`) : chaînes, fissure, toile, grille, plaque, bannière en lambeaux.
