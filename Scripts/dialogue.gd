@@ -8,9 +8,16 @@ class_name Dialogue
 
 const SON := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Accept.wav"
 const VITESSE := 45.0   # lettres par seconde
+# Interlocuteur (nom affiché) -> portrait. Le héros n'en a pas : son visage change dans l'intro.
+const PORTRAITS := {
+	"Maman": "maman", "Capitaine Aubrac": "capitaine", "L'ermite": "ermite",
+	"Romane": "marchande", "La Magicienne": "magicienne",
+}
 
 var _boite: Panel
 var _nom: Label
+var _portrait: TextureRect        # visage de l'interlocuteur (Assets/HD/portrait_<id>.png, Outils/traiter_portraits.py)
+var _cadre: Panel
 var _texte: Label
 var _suite: Label
 var _lignes: PackedStringArray
@@ -39,6 +46,23 @@ func _ready() -> void:
 	_nom = _etiquette(Vector2(10, 4), Vector2(356, 14), Color(0.98, 0.84, 0.4))
 	_texte = _etiquette(Vector2(10, 19), Vector2(356, 40), Color.WHITE)
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_cadre = Panel.new()
+	_cadre.position = Vector2(6, 6)
+	_cadre.size = Vector2(54, 54)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.1, 0.1, 0.2)
+	st.set_border_width_all(1)
+	st.border_color = Color(0.93, 0.78, 0.35)
+	_cadre.add_theme_stylebox_override("panel", st)
+	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cadre.visible = false
+	_boite.add_child(_cadre)
+	_portrait = TextureRect.new()
+	_portrait.position = Vector2(1, 1)
+	_portrait.size = Vector2(52, 52)
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cadre.add_child(_portrait)
 	_suite = _etiquette(Vector2(350, 50), Vector2(20, 14), Color(0.98, 0.84, 0.4))
 	_suite.text = "▼"
 	_voix = AudioStreamPlayer.new()
@@ -83,9 +107,25 @@ func _ouvrir(nom: String, lignes: PackedStringArray) -> void:
 	_lignes = lignes
 	_index = 0
 	_nom.text = nom
+	_regler_portrait(nom)
 	_boite.visible = true
 	_geler_joueur(true)
 	_afficher_ligne()
+
+
+# Affiche le portrait de l'interlocuteur s'il en a un et décale le texte ; sinon boîte comme avant.
+func _regler_portrait(nom: String) -> void:
+	var chemin := "res://Assets/HD/portrait_%s.png" % PORTRAITS.get(nom, "")
+	var tex: Texture2D = null
+	if PORTRAITS.has(nom) and Ecran.existe(chemin):
+		tex = Ecran.charger_brut(chemin)
+	_portrait.texture = tex
+	_cadre.visible = tex != null
+	var dx := 68.0 if tex != null else 10.0
+	_nom.position.x = dx
+	_texte.position.x = dx
+	_nom.size.x = 366.0 - dx
+	_texte.size.x = 366.0 - dx
 
 
 func _afficher_ligne() -> void:
