@@ -18,7 +18,7 @@ const MARCHE := "res://Assets/Heros/pnj_%s_marche.png"
 const HD := "res://Assets/HD/pnj_%s"
 # Soldat et capitaine HD (Gemini) jugés peu naturels : ils reprennent leur version d'avant (Assets/Heros).
 const GARDES := ["Villager3", "KnightGold"]
-const FANTOMES := ["Master"]   # habitants-esprits (sage des devinettes) : translucides et flottants
+const FANTOMES := ["Sage"]   # habitants-esprits (sage des devinettes) : translucides et flottants
 const SANS_HD := []   # (les gardes passent aussi en HD : plus de « vieux gardes » en pixels qui jurent avec les autres habitants)
 const DIRECTIONS := ["bas", "haut", "gauche", "droite"]
 const PORTEE_PAROLE := 26.0   # px : distance maximale pour parler
@@ -48,6 +48,7 @@ var _n_marche := 6            # idem pour la marche
 var _temps := 0.0
 var _perso := ""            # nom du personnage (sert à reconnaître les gardes)
 var fixe := false             # un garde qui ne bouge pas de sa place (direction écrite avec un « ! » dans `pnjs`, ex. « haut! »)
+var _base_y := 0.0
 var _delai_marche := 0.0      # durée max d'une promenade (au cas où il se coince)
 
 
@@ -98,6 +99,7 @@ func initialiser(perso: String, nom: String, dialogues: Array, direction: String
 	else:
 		_sprite.texture = load(DOSSIER % perso)
 		_sprite.position = Vector2(0, -5)
+	_base_y = _sprite.position.y
 	_sprite.hframes = 4
 	_sprite.frame = _direction
 	add_child(_sprite)
@@ -138,7 +140,7 @@ func _montrer(image: int) -> void:
 
 func _process(delta: float) -> void:
 	if _perso in FANTOMES and _sprite != null:
-		_sprite.position.y = sin(Time.get_ticks_msec() * 0.003) * 1.6 - 6.0
+		_sprite.position.y = _base_y - 2.0 + sin(Time.get_ticks_msec() * 0.003) * 1.6
 		_sprite.modulate.a = 0.62 + 0.14 * sin(Time.get_ticks_msec() * 0.002)
 	if _ecran != Etat.salle_courante:
 		return
