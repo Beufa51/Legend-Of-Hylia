@@ -18,6 +18,8 @@ signal choix_demande(nom: String, lignes: PackedStringArray, options: PackedStri
 signal choix_fait(index: int)        # le joueur a choisi l'option n° index (0 = la première)
 signal stele_touchee(cote: String)   # le joueur s'approche d'une stèle-patte (parvis), "gauche" ou "droite" : world.gd lance le dépôt du symbole
 signal rubis_change(total: int)      # le nombre de rubis a changé (HUD)
+signal serment_demande               # le capitaine lance la scène du serment (serment.gd)
+signal action_demandee(nom: String)  # une conversation lance une action spéciale (« livraison », « enquete »...) : voir quetes_village.gd
 signal pique(retour: Vector2)        # le joueur a marché sur des pics sortis : retour à `retour`
 
 const FICHIER := "user://sauvegarde.json"                      # sauvegarde AUTOMATIQUE (reprise au lancement)
@@ -166,6 +168,10 @@ func appliquer_pose(pose: String) -> void:
 		if m[0] == "rubis" and m.size() == 2:
 			gagner_rubis(int(m[1]))
 			gains.append("+%d rubis" % int(m[1]))
+		elif action in ["livraison", "enquete"]:
+			action_demandee.emit(action)
+		elif action == "serment":
+			serment_demande.emit()
 		elif m[0] == "graine" and m.size() == 3:
 			graines[m[1]] = int(graines.get(m[1], 0)) + int(m[2])
 			gains.append("+%d graines de %s" % [int(m[2]), m[1]])

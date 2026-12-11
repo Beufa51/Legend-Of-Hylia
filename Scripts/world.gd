@@ -71,6 +71,8 @@ func _ready() -> void:
 	if not donjon:
 		add_child(Boutique.new())   # la boutique de Rosine (meubles pour la maison)
 		add_child(AchatMaison.new())   # la maison à vendre du village ouest
+		add_child(QuetesVillage.new())   # livraison chronométrée et enquête des pommes
+		add_child(Serment.new())   # scène de l'adoubement (serment sur le bouclier royal)
 	if not donjon:
 		var hud_village := HudVillage.new()   # cœurs + rubis
 		add_child(hud_village)

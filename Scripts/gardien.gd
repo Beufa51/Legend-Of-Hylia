@@ -4,7 +4,7 @@ class_name Gardien
 # Quand le héros s'approche, il lui propose un CHOIX :
 #   - « Combattre » : combat de boss. Sa garde est parfaite : un coup d'épée de face ne lui fait rien.
 #     Il marche vers le héros, se prépare (il brille), puis FONCE en ligne droite. S'il percute un mur ou une statue,
-#     il reste ÉTOURDI quelques secondes : c'est le moment de le frapper. 6 coups. À mi-vie (phase 2) il va plus vite
+#     il reste ÉTOURDI quelques secondes : c'est le moment de le frapper. 9 coups, 3 phases. Phase 2 (6 PV) il va plus vite
 #     et chaque choc contre un mur fait tomber des pierres du plafond (une ombre au sol prévient).
 #     Le héros a 5 cœurs (player.gd) ; à 0, le Gardien l'aide à se relever et propose à nouveau le choix.
 #   - « Baisser mon épée » : un garde ne choisit pas toujours la violence. Le Gardien est touché par ce choix.
@@ -15,14 +15,16 @@ const DOSSIER := "res://Assets/Ninja_adventure/Actor/Boss/GiantBlueSamurai/"
 const SONS := "res://Assets/Ninja_adventure/Audio/Sounds/"
 const MUSIQUE_COMBAT := "res://Assets/Musique/24_battle_theme_iv.ogg"
 const MUSIQUE_FIN := "res://Assets/Musique/28_holy_sanctuary.ogg"
-const PV_MAX := 6
-const PV_PHASE2 := 3           # à partir de là : phase 2 (plus rapide, pierres qui tombent)
+const PV_MAX := 9
+const PV_PHASE2 := 6           # à partir de là : phase 2 (plus rapide, pierres qui tombent)
+const PV_PHASE3 := 3           # phase 3 : encore plus vite, DEUX charges d'affilée, plus de pierres
 const DISTANCE_CHOIX := 80.0      # le Gardien parle quand le héros s'approche à cette distance
 const CASE_DEPART_HEROS := Vector2i(12, 11)
 const COEURS_HEROS := 8          # nombre maximal de cœurs affichables (voir Player.coeurs_max)
 
 enum { ATTENTE, PARLE, MARCHE, PREPARE, CHARGE, ETOURDI, KO, FINI }
 var etat := ATTENTE
+var _double := false
 var pv := PV_MAX
 var _temps := 0.0              # temps passé dans l'état actuel
 var _dir_charge := Vector2.ZERO
@@ -109,16 +111,17 @@ func _physics_process(delta: float) -> void:
 	_dernier_clang = maxf(_dernier_clang - delta, 0.0)
 	var vers_joueur: Vector2 = _joueur.global_position - global_position
 	var phase2 := pv <= PV_PHASE2
+	var phase3 := pv <= PV_PHASE3
 	match etat:
 		ATTENTE:
 			if vers_joueur.length() < DISTANCE_CHOIX:
 				_proposer_choix()
 		MARCHE:
 			_sprite.play("marche")
-			velocity = vers_joueur.normalized() * (46.0 if phase2 else 32.0)
+			velocity = vers_joueur.normalized() * (56.0 if phase3 else (46.0 if phase2 else 32.0))
 			move_and_slide()
 			_toucher_le_heros()
-			if _temps > (1.3 if phase2 else 2.0):
+			if _temps > (0.9 if phase3 else (1.3 if phase2 else 2.0)):
 				_changer(PREPARE)
 				_sprite.play("prepare_d" if vers_joueur.x >= 0 else "prepare_g")
 				_son("Whoosh & Slash/Whoosh2.wav", -4.0)
@@ -126,23 +129,29 @@ func _physics_process(delta: float) -> void:
 			# il brille de plus en plus : il va foncer !
 			var eclat := 1.0 + 0.6 * absf(sin(_temps * 18.0))
 			_sprite.modulate = Color(eclat, eclat, 1.0)
-			if _temps > (0.45 if phase2 else 0.75):
+			if _temps > (0.35 if phase3 else (0.45 if phase2 else 0.75)):
 				_sprite.modulate = Color.WHITE
 				_dir_charge = vers_joueur.normalized()
+				_double = phase3 and not _double
 				_sprite.play("charge_d" if _dir_charge.x >= 0 else "charge_g")
 				_son("Whoosh & Slash/Launch.wav", -2.0)
 				_changer(CHARGE)
 		CHARGE:
-			var choc := move_and_collide(_dir_charge * (250.0 if phase2 else 200.0) * delta)
+			var choc := move_and_collide(_dir_charge * (300.0 if phase3 else (250.0 if phase2 else 200.0)) * delta)
 			_toucher_le_heros()
 			if choc != null:
-				_percuter(phase2)
+				_double = false
+				_percuter(phase2, phase3)
 			elif _temps > 1.8:
-				_changer(MARCHE)
+				if _double:   # phase 3 : une seconde charge tout de suite, sans reprendre son souffle
+					_changer(PREPARE)
+					_sprite.play("prepare_d" if vers_joueur.x >= 0 else "prepare_g")
+				else:
+					_changer(MARCHE)
 		ETOURDI:
 			_sprite.play("etourdi")
 			_sprite.modulate = Color(0.75, 0.75, 1.0) if int(_temps * 6.0) % 2 == 0 else Color.WHITE
-			if _temps > (1.8 if phase2 else 2.4):
+			if _temps > (1.5 if phase3 else (1.8 if phase2 else 2.4)):
 				_sprite.modulate = Color.WHITE
 				_changer(MARCHE)
 	_borner_a_l_arene()
@@ -161,7 +170,7 @@ func _toucher_le_heros() -> void:
 
 
 # Il fonce dans un mur ou une statue : il reste étourdi (et en phase 2, des pierres tombent).
-func _percuter(phase2: bool) -> void:
+func _percuter(phase2: bool, phase3 := false) -> void:
 	_changer(ETOURDI)
 	_son("Hit & Impact/Impact5.wav", 0.0)
 	Etat.secousse.emit()
@@ -169,7 +178,7 @@ func _percuter(phase2: bool) -> void:
 		_conseil_donne = true
 		Etat.annoncer("Il s'est assommé contre le mur ! Frappe-le maintenant !")
 	if phase2:
-		for i in 3:
+		for i in (5 if phase3 else 3):
 			var p: Vector2 = _joueur.global_position + Vector2(randf_range(-40, 40), randf_range(-30, 30))
 			p = p.clamp(Vector2(40, 40), Vector2(360, 180))
 			if i == 0:
@@ -205,6 +214,9 @@ func frapper() -> void:
 		_vaincu()
 	elif pv == PV_PHASE2:
 		Etat.annoncer("Le Gardien se relève, plus rapide ! Gare aux pierres qui tombent !")
+		_changer(MARCHE)
+	elif pv == PV_PHASE3:
+		Etat.annoncer("Il est furieux : il charge deux fois de suite !")
 		_changer(MARCHE)
 
 
