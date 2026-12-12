@@ -8,6 +8,7 @@ class_name EcranTitre
 signal choisi(continuer: bool)
 
 const OR := Color(0.98, 0.84, 0.4)
+const TOUCHES := ["ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZÉÈÀÇ", "0123456789"]   # clavier virtuel (manette)
 const VIDEO_A := "res://Assets/Titre/titre_a.ogv"           # clip A + 2 s du clip B (12 s)
 const VIDEO_BOUCLE := "res://Assets/Titre/titre_boucle.ogv"   # boucle sans couture (8 s)
 const FOND := "res://Assets/Titre/fond_titre.jpg"             # repli si les vidéos manquent
@@ -30,6 +31,7 @@ var _question: Label
 var _profil_a_effacer := 1
 var _nommage: VBoxContainer       # saisie du nom d'une nouvelle partie
 var _champ_nom: LineEdit
+var _fond_nom: ColorRect
 var _profil_a_nommer := 1
 var _boutons: Array[Button] = []
 var _musique: AudioStreamPlayer
@@ -175,10 +177,18 @@ func _creer_menu() -> void:
 	_bouton_non = _ajouter_bouton(_confirmation, "Non, garder", _annuler_confirmation)
 	_ajouter_bouton(_confirmation, "Oui, effacer", _effacer_profil_demande)
 
-	# Nom d'une nouvelle partie (pour savoir à qui elle appartient).
+	# Nom d'une nouvelle partie : champ de texte (clavier physique / tactile) + CLAVIER VIRTUEL pour la manette
+	# (croix / stick = choisir une touche, A = taper, B = retour, X = effacer, Y = espace, Start = valider).
+	_fond_nom = ColorRect.new()
+	_fond_nom.color = Color(0.05, 0.04, 0.1, 0.82)
+	_fond_nom.position = Vector2(40, 22)
+	_fond_nom.size = Vector2(320, 190)
+	_fond_nom.visible = false
+	add_child(_fond_nom)
 	_nommage = VBoxContainer.new()
-	_nommage.position = Vector2(100, 112)
-	_nommage.size = Vector2(200, 90)
+	_nommage.position = Vector2(50, 28)
+	_nommage.size = Vector2(300, 168)
+	_nommage.add_theme_constant_override("separation", 3)
 	_nommage.visible = false
 	add_child(_nommage)
 	var invite := Label.new()
@@ -194,8 +204,30 @@ func _creer_menu() -> void:
 	_champ_nom.custom_minimum_size = Vector2(120, 22)
 	_champ_nom.text_submitted.connect(func(_t: String) -> void: _valider_nom())
 	_nommage.add_child(_champ_nom)
-	_ajouter_bouton(_nommage, "Commencer", _valider_nom)
-	_ajouter_bouton(_nommage, "Retour", _annuler_nommage)
+	for rangee in TOUCHES:
+		var ligne := HBoxContainer.new()
+		ligne.alignment = BoxContainer.ALIGNMENT_CENTER
+		ligne.add_theme_constant_override("separation", 2)
+		_nommage.add_child(ligne)
+		for c in rangee:
+			var touche := Button.new()
+			touche.text = c
+			touche.focus_mode = Control.FOCUS_ALL
+			touche.custom_minimum_size = Vector2(28, 17)
+			touche.add_theme_font_size_override("font_size", 14)
+			touche.pressed.connect(_taper.bind(c))
+			ligne.add_child(touche)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 3)
+	_nommage.add_child(actions)
+	for paire in [["Espace (Y)", func() -> void: _taper(" ")], ["Effacer (X)", _effacer_lettre], ["OK (Start)", _valider_nom], ["Retour (B)", _annuler_nommage]]:
+		var b := Button.new()
+		b.text = paire[0]
+		b.custom_minimum_size = Vector2(70, 18)
+		b.add_theme_font_size_override("font_size", 14)
+		b.pressed.connect(paire[1])
+		actions.add_child(b)
 
 
 # (Re)construit les trois lignes « Partie N » avec le résumé de chaque sauvegarde.
@@ -237,6 +269,8 @@ func _choisir_partie(n: int) -> void:
 	if not existe:   # nouvelle partie : on demande d'abord un nom
 		_profil_a_nommer = n
 		_menu.visible = false
+		_logo.visible = false
+		_fond_nom.visible = true
 		_nommage.visible = true
 		_champ_nom.text = ""
 		_champ_nom.placeholder_text = "Ton nom"
@@ -253,10 +287,28 @@ func _valider_nom() -> void:
 	Etat.choisir_profil(_profil_a_nommer)
 	Etat.nom_joueur = nom
 	_nommage.visible = false
+	_fond_nom.visible = false
 	_partir(false)
 
 
+# Une touche du clavier virtuel : majuscule en début de mot, minuscule ensuite.
+func _taper(c: String) -> void:
+	if _champ_nom.text.length() >= Etat.NOM_MAX:
+		return
+	var t := _champ_nom.text
+	var debut := t == "" or t.ends_with(" ") or t.ends_with("-") or t.ends_with("'")
+	_champ_nom.text = t + (c.to_upper() if debut else c.to_lower())
+	_champ_nom.caret_column = _champ_nom.text.length()
+
+
+func _effacer_lettre() -> void:
+	_champ_nom.text = _champ_nom.text.left(maxi(_champ_nom.text.length() - 1, 0))
+	_champ_nom.caret_column = _champ_nom.text.length()
+
+
 func _annuler_nommage() -> void:
+	_fond_nom.visible = false
+	_logo.visible = true
 	_nommage.visible = false
 	_menu.visible = true
 	_boutons[0].grab_focus()
@@ -376,6 +428,18 @@ func _afficher_menu(delai: float) -> void:
 
 # N'importe quelle touche / clic pendant le clip A : on saute au titre et au menu.
 func _input(evenement: InputEvent) -> void:
+	if _nommage != null and _nommage.visible:   # raccourcis de la manette pendant la saisie du nom
+		if evenement is InputEventJoypadButton and evenement.pressed:
+			match evenement.button_index:
+				JOY_BUTTON_X: _effacer_lettre()
+				JOY_BUTTON_Y: _taper(" ")
+				JOY_BUTTON_START: _valider_nom()
+				JOY_BUTTON_B: _annuler_nommage()
+			get_viewport().set_input_as_handled()
+		elif evenement.is_action_pressed("ui_cancel") and not (evenement is InputEventJoypadButton):
+			_annuler_nommage()
+			get_viewport().set_input_as_handled()
+		return
 	if _menu_montre or _parti:
 		return
 	var appui := false
