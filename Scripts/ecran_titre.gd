@@ -26,6 +26,8 @@ var _etincelles: CPUParticles2D
 var _menu: VBoxContainer
 var _confirmation: VBoxContainer
 var _bouton_non: Button
+var _question: Label
+var _profil_a_effacer := 1
 var _boutons: Array[Button] = []
 var _musique: AudioStreamPlayer
 var _noir: ColorRect
@@ -146,31 +148,83 @@ func _creer_logo() -> void:
 
 
 func _creer_menu() -> void:
-	# Menu : « Continuer » seulement s'il existe une partie sauvegardée.
+	# Menu : trois PARTIES (une par joueur). Cliquer une partie la lance (ou en commence une nouvelle si elle est vide) ;
+	# la petite croix à droite l'efface (après confirmation).
 	_menu = VBoxContainer.new()
-	_menu.position = Vector2(140, 142)
-	_menu.size = Vector2(120, 70)
+	_menu.position = Vector2(60, 136)
+	_menu.size = Vector2(280, 72)
 	_menu.visible = false
 	add_child(_menu)
-	if Etat.scene_sauvee != "":
-		_ajouter_bouton(_menu, "Continuer", func() -> void: _partir(true))
-	_ajouter_bouton(_menu, "Nouvelle partie", _nouvelle_partie)
+	_remplir_menu()
 
-	# Confirmation (affichée seulement si une sauvegarde existe et serait effacée).
+	# Confirmation d'effacement.
 	_confirmation = VBoxContainer.new()
 	_confirmation.position = Vector2(100, 132)
 	_confirmation.size = Vector2(200, 80)
 	_confirmation.visible = false
 	add_child(_confirmation)
-	var question := Label.new()
-	question.text = "Effacer la partie sauvegardée ?"
-	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	question.add_theme_color_override("font_color", OR)
-	question.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.02))
-	question.add_theme_constant_override("outline_size", 3)
-	_confirmation.add_child(question)
-	_bouton_non = _ajouter_bouton(_confirmation, "Non, continuer", _annuler_confirmation)
-	_ajouter_bouton(_confirmation, "Oui, effacer", func() -> void: _partir(false))
+	_question = Label.new()
+	_question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_question.add_theme_color_override("font_color", OR)
+	_question.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.02))
+	_question.add_theme_constant_override("outline_size", 3)
+	_confirmation.add_child(_question)
+	_bouton_non = _ajouter_bouton(_confirmation, "Non, garder", _annuler_confirmation)
+	_ajouter_bouton(_confirmation, "Oui, effacer", _effacer_profil_demande)
+
+
+# (Re)construit les trois lignes « Partie N » avec le résumé de chaque sauvegarde.
+func _remplir_menu() -> void:
+	for ligne in _menu.get_children():
+		_menu.remove_child(ligne)
+		ligne.queue_free()
+	_boutons.clear()
+	for n in range(1, Etat.NB_PROFILS + 1):
+		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 4)
+		_menu.add_child(ligne)
+		var b := _ajouter_bouton(ligne, _texte_partie(n), func() -> void: _choisir_partie(n))
+		b.custom_minimum_size = Vector2(250, 22)
+		if Etat.resume_profil(n)["existe"]:
+			var croix := _ajouter_bouton(ligne, "X", func() -> void: _demander_effacement(n))
+			croix.custom_minimum_size = Vector2(22, 22)
+		else:
+			var vide := Control.new()
+			vide.custom_minimum_size = Vector2(22, 22)
+			ligne.add_child(vide)
+
+
+func _texte_partie(n: int) -> String:
+	var r: Dictionary = Etat.resume_profil(n)
+	if not r["existe"]:
+		return "Partie %d : nouvelle partie" % n
+	var s := "Partie %d : %d/%d insignes" % [n, r["insignes"], Etat.TOTAL_INSIGNES]
+	if r["fin"]:
+		s += ", terminée"
+	var minutes: int = int(r["temps"]) / 60
+	if minutes > 0:
+		s += ", %d h %02d" % [minutes / 60, minutes % 60]
+	return s
+
+
+func _choisir_partie(n: int) -> void:
+	var existe: bool = Etat.resume_profil(n)["existe"]
+	Etat.choisir_profil(n)
+	_partir(existe)
+
+
+func _demander_effacement(n: int) -> void:
+	_profil_a_effacer = n
+	_question.text = "Effacer la partie %d ?" % n
+	_menu.visible = false
+	_confirmation.visible = true
+	_bouton_non.grab_focus()
+
+
+func _effacer_profil_demande() -> void:
+	Etat.supprimer_profil(_profil_a_effacer)
+	_remplir_menu()
+	_annuler_confirmation()
 
 
 func _lancer_musique() -> void:
@@ -289,16 +343,6 @@ func _input(evenement: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	_lancer_boucle()
 	_montrer_logo(true)
-
-
-# « Nouvelle partie » : s'il existe une sauvegarde, on demande d'abord confirmation (Non par défaut).
-func _nouvelle_partie() -> void:
-	if Etat.scene_sauvee == "" and not Etat.a_sauvegarde_manuelle():
-		_partir(false)
-		return
-	_menu.visible = false
-	_confirmation.visible = true
-	_bouton_non.grab_focus()
 
 
 func _annuler_confirmation() -> void:

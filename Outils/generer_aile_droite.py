@@ -36,6 +36,7 @@ for x in (11, 12, 13): vest[12][x] = 'H'; vest[13][x] = 'H'   # grande porte du 
 put(vest, 'B', (9, 2), (15, 2))   # braseros de part et d'autre de la porte
 put(vest, 'V', (22, 11), (21, 11), (22, 10), (20, 11), (2, 2), (3, 2), (2, 3), (21, 7), (21, 9))   # 2 grappes + 2 pots près du coffre
 put(vest, 'S', (9, 6)); put(vest, 'O', (15, 6))
+put(vest, '&', (2, 10)); put(vest, '$', (3, 5)); put(vest, '%', (22, 3))   # décor isolé
 for x in range(11, 14):
     for y in range(2, 12): put(vest, 'T', (x, y))
 
@@ -45,6 +46,7 @@ ent = vide(); sol(ent, 2, 22, 2, 11); sol(ent, 0, 1, 5, 8); sol(ent, 11, 13, 12,
 for y in range(5, 9): ent[y][1] = 'D'
 put(ent, 'B', (3, 3), (21, 3), (3, 10), (21, 10)); put(ent, 'O', (5, 4)); put(ent, 'S', (19, 4))
 put(ent, 'V', (2, 11), (3, 11), (22, 11), (21, 11), (22, 6), (22, 7))
+put(ent, '@', (2, 2)); put(ent, '%', (21, 4)); put(ent, '=', (22, 2)); put(ent, '}', (3, 9))   # décor isolé (traiter_donjon_isole.py)
 put(ent, 'J', (12, 2))   # levier contre le mur du haut, au centre
 for x in range(6, 19): put(ent, 'T', (x, 6), (x, 7))
 
@@ -326,9 +328,11 @@ for nom, (gx, gy), g, c, ex in salles:
     if m:
         n = int(m.group(1))
         if not nom.startswith('PlumeD3'): out += 'plumes_gravees = %d\n' % n   # D3 (glace) : pas de plumes gravées, elles jurent avec la neige
-        if nom.startswith('PlumeD') and n != 5: out += 'sol_style = "%s"\n' % {1: 'rouille', 2: 'marbre_sombre', 3: 'ardoise', 4: 'miroir_sombre', 5: 'rouille2'}[n]   # Outils/traiter_sols_droite.py
+        if nom.startswith('PlumeD5'): out += 'sol_style = "marbre_clair"\n'   # devinettes : marbre clair
+        elif nom.startswith('PlumeD') and n != 5: out += 'sol_style = "%s"\n' % {1: 'rouille', 2: 'marbre_sombre', 3: 'ardoise', 4: 'miroir_sombre', 5: 'rouille2'}[n]   # Outils/traiter_sols_droite.py
         # les plumes gravées deviennent dorées quand la plume de la colonne est ramassée (la 5e = le fragment)
         out += 'drapeau_plumes_gravees = "%s"\n' % (('%s%d' % (PREFIXE, n)) if n < 5 else FRAGMENT)
+    if nom.startswith(('Vestibule', 'Entree', 'Epine')): out += 'sol_style = "humide"\n'   # halls et épines : sol propre à chaque aile
     if nom.startswith('Epine'): out += 'fenetres = true\n'   # épine = le rempart de la façade : fenêtres en arche
     out += 'layout = %s\n' % sortie(g)
 out += '''

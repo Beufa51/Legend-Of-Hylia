@@ -40,11 +40,11 @@ passages = PackedStringArray("7 6 $stele_g", "8 6 $stele_g", "9 6 $stele_g", "15
 musique_ecran = "res://Assets/Musique/13_magic_temple.ogg"
 drapeau_revele = "corps_revele"
 teinte_revele = Color(0.5, 0.56, 0.85, 1.0)
-layout_revele = PackedStringArray("......P..bb:::ba..b.....b", "..fw.......:::......g.f.b", "....g......:::..........b", ".u.........:::......uw...", "...........:::...........", ".......V...:::.X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::..f.....a..", "a.....w....:::.....w.....", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
+layout_revele = PackedStringArray("......P..bb:::ba..b.....b", ".bfw^......:::......g.f^b", "....g......:::..........b", ".u.........:::......uw...", "...........:::...........", ".......V...:::.X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::..f.....a..", "a.....w....:::.....w.....", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
 passages_revele = PackedStringArray("7 6 $stele_g", "8 6 $stele_g", "9 6 $stele_g", "15 6 $stele_d", "16 6 $stele_d", "17 6 $stele_d")
 coffres = PackedStringArray("2 2 insigne_pa1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray("21 2 23 2 insigne_pa2 | Un insigne de la Garde ! (%d / 18)")
-layout = PackedStringArray("......P..a..A..a..b.....b", "..fw................g.f.b", "....g......A............b", ".u..................uw...", ".........................", ".......V.......X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::........a..", "a.....w....:::...........", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("......P..a..A..a..b.....b", ".bfw^...............g.f^b", "....g......A............b", ".u..................uw...", ".........................", ".......V.......X.........", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b.......f..:::........a..", "a.....w....:::...........", "a..P..A....:::.P..A.aa...", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="TempleDroit" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, -1)
@@ -88,10 +88,10 @@ animaux = PackedStringArray("c 8 6", "h 15 6")
 pnjs = PackedStringArray("OldMan 10 6 droite | Jardinier Anselme | [q_pommes_rendu] Bastien m'a apporté un panier de pommes, et un grand sourire gêné. Tu as un flair de garde ! ## [q_pommes_pris&!q_pommes_rendu] Alors, petit, qui a croqué mes pommes ? Réfléchis bien : un seul des trois ment. >> enquete ## [q_seau_rendu&!q_pommes_pris] Mes pommiers te remercient, et mon dos aussi ! // Mais voilà : quelqu'un a croqué mes pommes ! Trois suspects : Gaspard, Bastien et Colette. // Ils m'ont chacun dit quelque chose, mais un seul des trois ment. Va les interroger, puis reviens me dire qui est le coupable. >> q_pommes_pris ## [q_seau_rendu] Mes pommiers te remercient, et mon dos aussi ! // Ceux qui montent à la Forteresse par l'aile gauche passent toujours par ici. Prends ton temps : l'épreuve ne se gagne pas en courant. ## [q_seau_trouve] Mon seau ! Tu l'as retrouvé ! // Tiens, pour ta peine : des rubis et des graines de fleurs. Fais-les pousser dans ton jardin ! >> q_seau_rendu,rubis:25,graine:marguerite:2,insigne_q_seau ## [q_seau_pris] Mon seau doit traîner près de la rivière, au sud de la place. J'y ai fait boire mon âne hier. ## Mes arbres ont vu passer bien des recrues. // Dis-moi, petit : j'ai perdu mon seau en revenant de la rivière. Tu voudrais bien le chercher ? Il doit être près de l'eau, au sud de la place. >> q_seau_pris")
 terrasses = PackedStringArray("16 1 7 6")
 escaliers = PackedStringArray("18 4")
-herbes = PackedStringArray("14 1 2 12", "16 7 7 2")
+herbes = PackedStringArray("14 1 1 1", "15 1 1 1", "14 5 1 1", "15 5 1 1", "14 6 1 1", "15 6 1 1", "14 7 1 1", "15 7 1 1", "14 8 1 1", "15 8 1 1", "14 9 1 1", "15 9 1 1", "14 10 1 1", "15 10 1 1", "14 11 1 1", "15 11 1 1", "14 12 1 1", "15 12 1 1", "16 7 1 1", "17 7 1 1", "18 7 1 1", "19 7 1 1", "22 7 1 1", "16 8 1 1", "17 8 1 1", "18 8 1 1")
 coffres = PackedStringArray("21 3 insigne_vg1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray()
-layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::..........b", "...........:::...f.g.w..b", "A...a...A..:::....w..f..b", "...w...g...:::......g...b", "...g...w...:::..........b", "b..........:::..........b", "A...a...A..:::..........b", "...w...g...:::BA.....A..b", "...g...w...:::....P.....b", "b..........:::u.........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::..........b", "...........:::...f.g.w..b", "A...a...A..:::....w..f..b", "...w...g...:::......g<..b", "...g...w...:::..........b", "b..........:::..........b", "A...a...A..:::..........b", "...w...g...:::BA.....A..b", "...g...w...:::....P.....b", "b..........:::u.........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="GrandChemin" parent="." instance=ExtResource("2")]
 grille = Vector2i(2, 1)
@@ -99,10 +99,10 @@ texte_panneau = "Au nord : la Forteresse du Coq. Bonne chance, recrue !"
 animaux = PackedStringArray("c 10 4")
 terrasses = PackedStringArray("0 1 8 8", "17 1 8 8")
 escaliers = PackedStringArray("3 6", "20 6")
-herbes = PackedStringArray("14 8 6 3", "1 9 6 3")
+herbes = PackedStringArray("14 8 1 1", "15 8 1 1", "14 9 1 1", "15 9 1 1", "16 9 1 1", "14 10 1 1", "15 10 1 1", "16 10 1 1", "17 10 1 1", "1 9 1 1", "2 9 1 1", "3 9 1 1", "4 9 1 1", "5 9 1 1", "6 9 1 1", "1 10 1 1", "2 10 1 1", "3 10 1 1", "4 10 1 1", "5 10 1 1", "6 10 1 1", "1 11 1 1", "2 11 1 1", "5 11 1 1", "6 11 1 1")
 coffres = PackedStringArray("4 3 insigne_gc1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray("20 3 22 5 insigne_gc2 | Un insigne de la Garde ! (%d / 18)")
-layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "...........:::..........b", "....g......:::.....w...ub", "..f...w....:::....r..g...", "...w.....f.:::.....f..w..", "......f....:::...........", "..u..gr..w.:::....g....f.", "..........n:::...........", "...........:::.f.........", "A..........:::..........b", "...........:::.w........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "...........:::..........b", ".b..g.^....:::....bw...ub", "..f...w....:::....r..g...", "...w.....f.:::.....f..w..", "......f....:::...........", "..u..gr..w.:::....g....f.", "..........n:::...........", "...........:::.f.........", "A..........:::..........b", "...........:::.w........b", "a..P..A....:::.P..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="TerrainGarde" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, 1)
@@ -110,11 +110,11 @@ animaux = PackedStringArray("d 14 7")
 pnjs = PackedStringArray("Villager3 3 4 droite | Soldat Hugues | Un, deux ! Un, deux ! Le matin, la garde s'entraîne ici. // Les recrues ne sont pas obligées de venir. Mais les meilleures le font.")
 terrasses = PackedStringArray("1 2 8 7")
 escaliers = PackedStringArray("4 6")
-herbes = PackedStringArray("16 3 8 8", "1 9 9 2")
+herbes = PackedStringArray("16 3 1 1", "18 3 1 1", "19 3 1 1", "20 3 1 1", "21 3 1 1", "22 3 1 1", "23 3 1 1", "16 4 1 1", "17 4 1 1", "18 4 1 1", "19 4 1 1", "20 4 1 1", "21 4 1 1", "22 4 1 1", "23 4 1 1", "16 5 1 1", "17 5 1 1", "19 5 1 1", "16 6 1 1", "17 6 1 1", "18 6 1 1", "16 7 1 1", "17 7 1 1", "18 7 1 1", "19 7 1 1", "20 7 1 1", "16 8 1 1", "17 8 1 1", "18 8 1 1", "19 8 1 1", "20 8 1 1", "21 8 1 1", "22 8 1 1", "16 9 1 1", "18 9 1 1", "19 9 1 1", "20 9 1 1", "21 9 1 1", "22 9 1 1", "23 9 1 1", "19 10 1 1", "20 10 1 1", "21 10 1 1", "22 10 1 1", "23 10 1 1", "1 9 1 1", "2 9 1 1", "3 9 1 1", "4 9 1 1", "5 9 1 1", "6 9 1 1", "7 9 1 1", "9 9 1 1", "1 10 1 1", "2 10 1 1", "3 10 1 1", "4 10 1 1", "5 10 1 1")
 pots_village = PackedStringArray("2 1", "5 1", "22 9")
 coffres = PackedStringArray("5 4 insigne_tg1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray()
-layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.........g:::..A...a...b", "b.o...xo...:::f.........b", "b....w.....:::..........b", "b.xf...o...:::..........b", "b.....g...w:::.j.....j..b", "b..........:::..........b", "b..........:::wa........b", "b..........:::....A.....b", "b.........f:::..........b", "a..P..A....:::gP..A..a..b", "...........:::..........b", ".........bb:::b.........b")
+layout = PackedStringArray("bbbbbbbbbbb:::ba..P..a..b", "b..........:::..........b", "b.........g:::..A...a...b", "b.o...xo...:::f.........b", "b....w.....:::..........b", "b.xf...o...:::..........b", "b.....g<..w:::.j.....j..b", "b..........:::..........b", "b..........:::wa........b", "b..........:::....A.....b", "b.........f:::..........b", "a..P..A....:::gP..A..a..b", "...........:::..........b", ".........bb:::b.........b")
 
 [node name="Propriete" parent="." instance=ExtResource("2")]
 grille = Vector2i(-1, 4)
@@ -136,7 +136,7 @@ grille = Vector2i(1, 2)
 animaux = PackedStringArray("c 6 10", "h 20 7", "c 16 8")
 pnjs = PackedStringArray("Woman 10 9 haut | Colette | [q_pommes_pris&!q_pommes_rendu] Ce n'est pas moi qui ai pris les pommes, je te le jure ! ## [q_panier_rendu] Merci encore pour mon panier ! Tu es aussi serviable que ton père. ## [q_panier_trouve] Mon panier de linge ! Et pas une chaussette de perdue ! // Tiens, tu l'as bien mérité : des rubis, et un insigne de ma collection. >> q_panier_rendu,rubis:60,insigne_q_colette ## [q_panier_pris] Mon panier a été emporté par le vent, vers l'est de l'allée de la Forteresse. ## Oh, tu es la nouvelle recrue ! Tout le village parle de ton épreuve. // Dis-moi, le vent a emporté mon panier de linge jusque dans les bois, à l'est de l'allée de la Forteresse. // Personne n'ose y aller. Tu pourrais le chercher ? >> q_panier_pris", "OldMan 9 7 droite | Vieux Gaspard | [q_pommes_pris&!q_pommes_rendu] Les pommes d'Anselme ? C'est Bastien, j'en mettrais ma main au feu ! ## [fragment_gauche] Une aile entière... Ton père a eu du mal à dépasser la quatrième plume, tu sais. // Lui, il garde le royaume à Cocorico, maintenant. Il serait fier de toi. Moi aussi, petit. ## [plume3] Tu as réveillé le chant du coq, alors ? // Les cloches ne mentent jamais : écoute bien avant de frapper. ## Le coq chante chaque aube depuis mille ans. // S'il se taisait un jour, le royaume tremblerait. // J'ai bien connu ton père avant qu'il parte garder le mont du Péril à Cocorico. // Ça me rappelle le masque de Keaton qu'il t'avait offert, quand tu étais haut comme ça. Tu ne le quittais plus, c'était la mode à l'époque !", "Boy 20 8 gauche | Tom | [q_pot_rendu] Mon pot de fleurs trône sur ma fenêtre, grâce à toi ! // Un conseil : n'embête pas les poules. Elles se vengent. ## [q_pot_trouve] Mon pot de fleurs ! Maman ne me grondera pas ! // Tiens, pour toi : des rubis, et un insigne que j'avais trouvé. >> q_pot_rendu,rubis:30,insigne_q_tom ## [q_pot_pris] Des gamins m'ont caché mon pot ! On dit qu'un sentier caché part de l'allée de la Forteresse, vers l'ouest. Ils seraient bien capables de le cacher là-bas... ## Oh non, des gamins ont caché le pot de fleurs de Maman ! // Ils l'ont caché dans un bois dont personne ne connaît l'entrée. Tu peux le retrouver pour moi ? Tu as ton épée : les ronces, ça se coupe ! >> q_pot_pris", "Villager 14 9 bas | Cuisinière Odette | [q_plat_rendu] Le gratin de la caserne était parfait, grâce à toi ! // Une cuisine sans fleurs sur la table, ce n'est pas une cuisine : va voir Romane et Valentine pour des graines ! ## [q_plat_pris] Vite ! Le gratin refroidit : porte-le au soldat Gilles, à la caserne, à l'est de la place ! ## Ah, petit ! Le gratin de la caserne vient de sortir du four : il doit être mangé chaud ! // Porte-le au soldat Gilles. Mais cours : dans une minute et demie, il sera froid ! >> q_plat_pris,livraison")
 passages = PackedStringArray("5 6 ! La porte est fermée.", "17 6 InterieurStand 12 11")
-herbes = PackedStringArray("3 10 7 3", "3 3 7 1")
+herbes = PackedStringArray("9 11 1 1", "3 12 1 1", "4 12 1 1", "5 12 1 1", "6 12 1 1", "8 12 1 1", "9 12 1 1", "4 3 1 1", "5 3 1 1", "6 3 1 1", "8 3 1 1", "9 3 1 1")
 layout = PackedStringArray("A..a..P..bb:::ba..bbbbbbb", "...........:::..........b", "A..........:::......bbbbb", "..........g:::......bfgbb", "A..M.......:::.R....b7.bb", "..w........:::......b..bb", ".7.::::::::::::::::::::::", "b..::::::::::::::::::::::", "b..::::::::::::::::::::::", "b..........:::.bbb..bbb.b", "A...wg.....:::.bfgfgfgb.b", "a..f..g....:::.bwfwfwfb.b", "...........:::.bbbbbbbb.b", "...bbbbbbbb:::bbbbbbbbbbb")
 
 [node name="PlaceDuCoq" parent="." instance=ExtResource("2")]
@@ -144,7 +144,7 @@ grille = Vector2i(2, 2)
 animaux = PackedStringArray("c 9 9", "c 15 10", "h 14 4", "k 6 7", "d 17 8")
 pnjs = PackedStringArray("Vendeur 8 7 bas | Le vendeur | [maison_achetee] Alors, ça te plaît, ta maison ? Prends soin du jardin ! ## [terrain_nettoye] Tu as chassé tous les gobelins ?! Je ne m'y attendais pas... // Je n'aurais jamais pu la vendre sans toi, je te fais un prix d'ami : je te la laisse à 200 ! >> vendeur_calme ## Psst ! Je vends ma maison, au bout du sentier, au sud de chez Maman : 4000 rubis ! // Mais personne n'en veut : une bande de gobelins campe devant la porte. // Si quelqu'un les chassait, je lui ferais un prix (de toute façon, personne n'en veut)... | maison")
 passages = PackedStringArray("5 6 InterieurBoutique 12 11", "20 6 ! La porte est fermée.")
-herbes = PackedStringArray("16 3 8 1", "7 9 4 2", "15 9 3 2")
+herbes = PackedStringArray("16 3 1 1", "17 3 1 1", "18 3 1 1", "19 3 1 1", "10 9 1 1", "9 10 1 1", "10 10 1 1")
 pots_village = PackedStringArray("3 3", "5 3", "18 3", "21 3")
 layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::..........b", "A.......fw.:::.gw.......b", "........gf.:::..f.......b", "...M.1..:::Q;;:::gT.....b", "b.....:....;;;;;;::.....b", ":::::::....;;;;;;;:::::::", "::::::4;;;;;;;;;;;:::::::", "::::::::;%;;;;%;;::::::::", "A.....::::;;;;;:::W...f.b", "........:::::::::.....w.b", "ab.P..A....:::.P..A..a.bb", "...........:::..........b", ".........bb:::b.........b")
 
@@ -155,16 +155,16 @@ pnjs = PackedStringArray("KnightGold 16 7 gauche | Capitaine Aubrac | [serment_f
 passages = PackedStringArray("19 6 InterieurCaserne 12 11")
 terrasses = PackedStringArray("0 0 9 6")
 escaliers = PackedStringArray("3 3")
-herbes = PackedStringArray("1 9 9 4")
+herbes = PackedStringArray("1 9 1 1", "2 9 1 1", "3 9 1 1", "7 9 1 1", "8 9 1 1", "9 9 1 1", "1 10 1 1", "2 10 1 1", "3 10 1 1", "4 10 1 1", "7 10 1 1", "8 10 1 1", "9 10 1 1", "1 11 1 1", "2 11 1 1", "3 11 1 1", "4 11 1 1", "7 11 1 1", "8 11 1 1", "9 11 1 1", "2 12 1 1", "3 12 1 1", "4 12 1 1", "9 12 1 1")
 coffres = PackedStringArray("5 2 insigne_ve1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray()
-layout = PackedStringArray(".........bb:::ba..P..a..b", "....g.r....:::..........b", ".wf....u...:::..........b", "..u..wfg...:::....o.....b", "........w..:::.wK.......b", ".......f.g.:::..........b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "b.a........:::.bbb..bbb.b", "b..........:::.b6.6.88b.b", "a..P..A....:::.b7.7.9.b.b", "...........:::.bbbbbbbb.b", ".........bb:::bbbbbbbbbbb")
+layout = PackedStringArray(".........bb:::ba..P..a..b", ".b..g.r^...:::..........b", ".wf....u...:::..........b", "..u..wfg...:::....o.....b", "........w..:::.wK.......b", ".......f.g.:::..........b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "::::::::::::::::::::::..b", "b.a........:::.bbb..bbb.b", "b..........:::.b6.6.88b.b", "a..P..A....:::.b7.7.9.b.b", "...........:::.bbbbbbbb.b", ".........bb:::bbbbbbbbbbb")
 
 [node name="MaisonHeros" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 3)
 animaux = PackedStringArray("c 15 7", "k 10 6")
 passages = PackedStringArray("6 6 InterieurHeros 12 11")
-herbes = PackedStringArray("1 3 7 1", "4 9 12 2")
+herbes = PackedStringArray("1 3 1 1", "2 3 1 1", "3 3 1 1", "4 3 1 1", "5 3 1 1", "6 3 1 1", "7 3 1 1", "5 9 1 1", "6 9 1 1", "7 9 1 1", "8 9 1 1", "9 9 1 1", "10 9 1 1", "11 9 1 1", "14 9 1 1", "15 9 1 1", "6 10 1 1", "7 10 1 1", "8 10 1 1", "9 10 1 1", "10 10 1 1", "15 10 1 1")
 pots_village = PackedStringArray("6 3")
 layout = PackedStringArray("A..a..P..bb:::bbbbbbbbbbb", "...........:::bbbbbbbbb.b", "...........:::bfgwfgwfb.b", "b.......f..:::b7...7..b.b", "b...N......:::bwfgwfgwb.b", "b........g.:::bbb..bbbb.b", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b...w......:::....f.g.a..", "a.....g...f:::.......P...", "a..a..A.w..:::.P..Aa.a...", "...........:::..........b", ".........bb:::b.........b")
 
@@ -173,7 +173,7 @@ grille = Vector2i(2, 3)
 animaux = PackedStringArray("c 6 9", "d 19 6")
 pnjs = PackedStringArray("Villager4 6 5 haut | Pêcheur Bastien | [q_pommes_rendu] Bon, d'accord, c'est moi... Elles étaient tellement bonnes ! Dis à Anselme que je lui apporte un panier. ## [q_pommes_pris&!q_pommes_rendu] Moi, croquer les pommes d'Anselme ? Jamais ! C'est Colette, j'en suis sûr ! ## [q_jarre_rendu] Les poissons mordent comme jamais ! Merci, petit. ## [q_jarre_trouve] Ma jarre d'appâts ! Les vers sont tous là. // Les poissons vont se régaler. Tiens, ta part ! >> q_jarre_rendu,rubis:40,insigne_q_jarre ## [q_jarre_pris] Ma jarre d'appâts, je l'ai posée près de la ferme, à l'est de la rivière. Elle sent mauvais : tu la trouveras ! ## Chut ! Tu fais fuir les poissons. // Dis, tu ne pourrais pas me ramener ma jarre d'appâts ? Je l'ai oubliée près de la ferme, à l'est de la rivière. >> q_jarre_pris ## Chut ! Tu fais fuir les poissons. // Cette rivière coupe le pays en deux. Le pont est tout ce qu'il y a de plus sûr... enfin, je crois. // Au sud, c'est la route du royaume. Mais la garde en interdit l'accès aux recrues.")
 trouvailles = PackedStringArray("9 10 v_seau q_seau_pris q_seau_trouve | Tu as retrouvé le seau d'Anselme !")
-herbes = PackedStringArray("1 9 8 3", "14 9 9 3")
+herbes = PackedStringArray("1 9 1 1", "7 9 1 1", "8 9 1 1", "5 10 1 1", "6 10 1 1", "7 10 1 1", "8 10 1 1", "4 11 1 1", "5 11 1 1", "6 11 1 1", "7 11 1 1", "8 11 1 1", "19 9 1 1", "20 9 1 1", "21 9 1 1", "22 9 1 1", "14 10 1 1", "15 10 1 1", "20 10 1 1", "21 10 1 1", "22 10 1 1", "14 11 1 1", "15 11 1 1", "16 11 1 1", "17 11 1 1", "20 11 1 1", "21 11 1 1", "22 11 1 1")
 layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.......~~~~", "b...~~~~~~~===~~~~~~~~~~~", "~~~~~~~~~~~===~~~~~~~~~~~", "~~~~~~~~~~~===~~~~~~~...b", "~~~~....u.n:::..u.......b", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "b......g...:::........a..", "a......r...:::...r.......", ".....w...f.:::.......A...", "...........:::..........b", "bbbbbbbbbbb:::bbbbbbb...b")
 
 [node name="Champ" parent="." instance=ExtResource("2")]
@@ -199,15 +199,15 @@ layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.........
 grille = Vector2i(1, 4)
 passages = PackedStringArray("9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »")
 teinte = Color(0.88, 0.96, 0.9, 1.0)
-herbes = PackedStringArray("1 9 8 2", "14 9 8 2", "14 3 8 2")
+herbes = PackedStringArray("1 9 1 1", "2 9 1 1", "3 9 1 1", "4 9 1 1", "5 9 1 1", "2 10 1 1", "3 10 1 1", "4 10 1 1", "5 10 1 1", "16 9 1 1", "17 9 1 1", "18 9 1 1", "19 9 1 1", "20 9 1 1", "18 10 1 1", "19 10 1 1", "14 3 1 1", "19 3 1 1", "20 3 1 1", "21 3 1 1", "18 4 1 1", "19 4 1 1", "21 4 1 1")
 layout = PackedStringArray("A..a..P..bb:::ba..P..a..b", "...........:::.a.....A..b", "A..a..P..b.:::..........b", "...........:::..........b", "...........:::....P.....b", "b........n.:::.g.w......b", "::::::::::::::.......B..b", "::::::::::::::......r...b", "::::::::::::::..........b", "b..u.B..g.......u.b....bb", "bb....fr..b..br.........b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
 
 [node name="Sentier2" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 4)
 animaux = PackedStringArray("c 6 7")
-pnjs = PackedStringArray("Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_insigne_er1] Alors, ce petit trésor ? Les ronces gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : regarde au nord-ouest du sentier, tout contre les buissons. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu.")
+pnjs = PackedStringArray("Ermite 12 5 bas | L'ermite | [secret_insigne_er1] Alors, ce petit trésor ? Les ronces gardent bien leurs secrets. // Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [terrain_nettoye] Plus un monstre au bout du sentier, merci ! // Pour te remercier, un secret : regarde au nord-ouest du sentier, tout contre les buissons, là où brillent de petites paillettes dorées. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : regarde au nord-ouest du sentier, tout contre les buissons. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu.")
 teinte = Color(0.88, 0.96, 0.9, 1.0)
-herbes = PackedStringArray("2 9 7 2", "14 9 9 2", "2 3 7 2")
+herbes = PackedStringArray("2 9 1 1", "3 9 1 1", "2 10 1 1", "3 10 1 1", "8 10 1 1", "15 9 1 1", "16 9 1 1", "17 9 1 1", "18 9 1 1", "15 10 1 1", "16 10 1 1", "17 10 1 1", "18 10 1 1", "2 3 1 1", "3 3 1 1", "2 4 1 1", "3 4 1 1", "8 4 1 1")
 coffres = PackedStringArray()
 secrets = PackedStringArray("1 4 1 3 insigne_er1 | Un insigne de la Garde ! (%d / 18)")
 layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "...............A.....a..b", "...P..a..A..............b", "b.......................b", "b...........u...........b", "b.............B........bb", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", ":::::::::::::::::::::::::", "bb...uB....b.....b..fr..b", "b...b...b....r........w.b", "a..P..A..a..a..P..A..a..b", "........................b", "........................b")
@@ -219,10 +219,10 @@ animaux = PackedStringArray("c 9 6")
 pnjs = PackedStringArray("Villager3 12 9 bas | Garde de la route | [epreuve_reussie] Garde du royaume ! La route est ouverte pour toi... mais pas encore aujourd'hui : le capitaine veut te voir. ## Halte ! Cette route est fermée. // En même temps, ça fait tellement longtemps qu'elle est en travaux que je ne l'ai jamais vue ouverte.")
 terrasses = PackedStringArray("0 2 8 8", "17 2 8 8")
 escaliers = PackedStringArray("3 7", "20 7")
-herbes = PackedStringArray("1 5 9 5", "14 5 9 5")
+herbes = PackedStringArray("1 5 1 1", "2 5 1 1", "3 5 1 1", "4 5 1 1", "5 5 1 1", "6 5 1 1", "7 5 1 1", "8 5 1 1", "4 6 1 1", "5 6 1 1", "6 6 1 1", "7 6 1 1", "8 6 1 1", "9 6 1 1", "5 7 1 1", "6 7 1 1", "7 7 1 1", "8 7 1 1", "9 7 1 1", "6 8 1 1", "7 8 1 1", "8 8 1 1", "5 9 1 1", "6 9 1 1", "7 9 1 1", "8 9 1 1", "9 9 1 1", "14 5 1 1", "15 5 1 1", "16 5 1 1", "19 5 1 1", "20 5 1 1", "21 5 1 1", "22 5 1 1", "14 6 1 1", "15 6 1 1", "19 6 1 1", "20 6 1 1", "21 6 1 1", "22 6 1 1", "14 7 1 1", "15 7 1 1", "20 7 1 1", "21 7 1 1", "22 7 1 1", "16 8 1 1", "19 8 1 1", "20 8 1 1", "15 9 1 1", "16 9 1 1", "17 9 1 1", "18 9 1 1", "19 9 1 1", "20 9 1 1", "21 9 1 1")
 coffres = PackedStringArray("2 4 insigne_rs1 | Un insigne de la Garde ! (%d / 18)")
 secrets = PackedStringArray("19 4 22 5 insigne_rs2 | Un insigne de la Garde ! (%d / 18)")
-layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::..........b", "...........:::..........b", "..f...u....:::....u..f...", ".....g...f.:::........w..", "...w.......:::.....g.....", "..........w:::.f.........", "...........:::...........", ".........g.:::w..........", "...........:::...........", "b.........n:::..........b", "a..P....ze.e.e.e.zA..a..b", "........................b", "......bbbbbbbbbbbb......b")
+layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::..........b", "...........:::..........b", ".bf...u....:::....u..f.^.", ".....g...f.:::........w..", "...w.......:::.....g.....", "..........w:::.f.........", "......<....:::.........<.", ".........g.:::w..........", "...........:::...........", "b.........n:::..........b", "a..P....ze.e.e.e.zA..a..b", "........................b", "......bbbbbbbbbbbb......b")
 
 [node name="InterieurHeros" parent="." instance=ExtResource("4")]
 grille = Vector2i(4, 5)

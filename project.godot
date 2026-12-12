@@ -27,6 +27,10 @@ window/size/window_width_override=1200
 window/size/window_height_override=672
 window/stretch/mode="canvas_items"
 
+[gui]
+
+theme/custom_font="res://Assets/Polices/Jersey10-Regular.ttf"
+
 [input]
 
 move_left={

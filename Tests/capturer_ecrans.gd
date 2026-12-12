@@ -69,6 +69,9 @@ func _lancer() -> void:
 		if OS.get_environment("PORTE") != "":
 			var pc := OS.get_environment("PORTE").split(",")
 			ecran.ouvrir_porte(Vector2i(int(pc[0]), int(pc[1])), 6.0)
+		if OS.get_environment("DIALOGUE") != "":   # DIALOGUE=Nom : ouvre une boîte de dialogue de ce personnage
+			Etat.dialogue_demande.emit(OS.get_environment("DIALOGUE"), PackedStringArray(["Bonjour, mon petit ! Tu es prêt pour l'épreuve ?"]))
+			_attente = 1.5
 		monde._menu_dev = null
 		for i in 8:
 			await get_tree().process_frame

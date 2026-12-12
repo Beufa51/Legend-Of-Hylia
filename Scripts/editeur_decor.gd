@@ -30,7 +30,7 @@ const OBJETS := {
 const OBJETS_VILLAGE := {
 	"A": "arbre vert", "a": "arbre roux", "P": "arbre fleuri", "b": "buisson", "B": "buisson à baies",
 	"f": "tournesol", "g": "fleur rouge", "w": "marguerite", "o": "tonneau", "x": "caisse", "n": "panneau",
-	"u": "souche", "r": "rocher", "j": "bannière", "W": "puits", "E": "étal", "e": "clôture", "z": "poteau",
+	"u": "souche", "r": "rocher", "<": "tas de rochers", ">": "souche à racines", "[": "tronc couché", "^": "fougères", "]": "champignons", "j": "bannière", "W": "puits", "E": "étal", "e": "clôture", "z": "poteau",
 	"2": "étal de fruits", "3": "tonneau de pommes", "4": "caisse de légumes", "5": "panier d'œufs",
 	"6": "bûches", "7": "bac à fleurs", "%": "banc", "8": "jarres", "9": "échelle", "0": "panier de linge",
 	"c": "ronces", "y": "grosses ronces", "t": "mauvaises herbes", "v": "vieille brouette", "p": "panneau penché",

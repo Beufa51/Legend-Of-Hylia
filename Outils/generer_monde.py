@@ -26,11 +26,13 @@ put(vest, 'K', (12, 7))
 RUNES_VEST = ['12 %d' % y for y in (6, 5, 4, 3, 2)]   # du cristal vers la porte
 put(vest, 'B', (9, 2), (15, 2))
 put(vest, 'V', (2, 11), (3, 11), (2, 10), (4, 11), (22, 2), (21, 2), (22, 3))
+put(vest, '&', (2, 2)); put(vest, '%', (3, 3)); put(vest, '$', (22, 10)); put(vest, '}', (21, 11))   # décor isolé (traiter_donjon_isole.py)
 
 # --- Entrée (0,0) : grande salle, porte au sud (vers le vestibule) et sortie à l'est (rangées 5-8)
 ent = vide(); sol(ent, 2, 22, 2, 11); sol(ent, 23, 24, 5, 8); sol(ent, 11, 13, 12, 13)
 put(ent, 'B', (3, 3), (21, 3), (3, 10), (21, 10)); put(ent, 'S', (5, 4)); put(ent, 'O', (19, 4))
 put(ent, 'V', (2, 11), (3, 11), (22, 11), (21, 11), (2, 6), (2, 7))
+put(ent, '&', (2, 2)); put(ent, '%', (4, 3)); put(ent, '=', (22, 2)); put(ent, '*', (2, 9))   # décor isolé
 for x in range(6, 19): put(ent, 'T', (x, 5), (x, 6), (x, 7))   # 3 rangées : l'emblème du coq (3x3) au centre
 
 
@@ -256,17 +258,17 @@ salles = [
     ('Plume1', (1, -1), p1, (0.90, 0.96, 1.08), {'drapeau_plaque': 'p1_plaque', 'drapeau_porte': 'p1_plaque', 'drapeau_gemme': 'plume1'}),
     ('Epine2', (2, 0), e2, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume2'}),
     ('Plume2a', (2, -1), p2a, (1.0, 1.0, 1.0), {'sombre': 'true', 'drapeau_braseros': 'p2_braseros', 'drapeau_porte': 'p2_braseros', 'braseros_feu': 'true'}),
-    ('Plume2b', (2, -2), p2b, (1.04, 0.98, 0.9), {'drapeau_braseros': 'p2_barricades', 'drapeau_porte': 'p2_barricades', 'braseros_feu': 'true', 'drapeau_gemme': 'plume2'}),
+    ('Plume2b', (2, -2), p2b, (1.08, 0.98, 0.86), {'drapeau_braseros': 'p2_barricades', 'drapeau_porte': 'p2_barricades', 'braseros_feu': 'true', 'drapeau_gemme': 'plume2'}),
     ('Epine3', (3, 0), e3, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume3'}),
-    ('Plume3a', (3, -1), p3a, (1.04, 0.98, 0.9), {'melodie': '132', 'drapeau_melodie': 'p3_chant1', 'drapeau_porte': 'p3_chant1'}),
-    ('Plume3b', (3, -2), p3b, (1.02, 0.96, 0.92), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)'}),
-    ('Plume3c', (3, -3), p3c, (1.0, 0.97, 0.94), {'pics_doux': 'true', 'periode_pics': '2.8', 'colonnes_pics_fixes': 'PackedInt32Array(6, 7, 8)', 'trou_interrupteur': '10 9', 'melodie': '31524', 'drapeau_melodie': 'p3_chant3',
+    ('Plume3a', (3, -1), p3a, (0.94, 1.02, 0.94), {'melodie': '132', 'drapeau_melodie': 'p3_chant1', 'drapeau_porte': 'p3_chant1'}),
+    ('Plume3b', (3, -2), p3b, (0.93, 1.0, 0.95), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)'}),
+    ('Plume3c', (3, -3), p3c, (0.95, 1.02, 0.95), {'pics_doux': 'true', 'periode_pics': '2.8', 'colonnes_pics_fixes': 'PackedInt32Array(6, 7, 8)', 'trou_interrupteur': '10 9', 'melodie': '31524', 'drapeau_melodie': 'p3_chant3',
         'drapeau_porte': 'p3_chant3', 'drapeau_gemme': 'plume3'}),
     ('Epine4', (4, 0), e4, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume4'}),
-    ('Plume4a', (4, -1), p4a, (0.94, 0.96, 1.04), {'retour': retour_p4(1), 'drapeau_repos': REPOS_P4}),
-    ('Plume4b', (4, -2), p4b, (0.96, 0.95, 1.02), {'retour': retour_p4(2), 'drapeau_repos': REPOS_P4,
+    ('Plume4a', (4, -1), p4a, (0.95, 0.92, 1.08), {'retour': retour_p4(1), 'drapeau_repos': REPOS_P4}),
+    ('Plume4b', (4, -2), p4b, (0.96, 0.91, 1.08), {'retour': retour_p4(2), 'drapeau_repos': REPOS_P4,
         'periodes_sentinelles': 'PackedFloat32Array(2, 3)'}),
-    ('Plume4c', (4, -3), p4c, (0.98, 0.94, 1.0), {'retour': retour_p4(3), 'drapeau_repos': REPOS_P4, 'duree_bruit': '3.0'}),
+    ('Plume4c', (4, -3), p4c, (0.97, 0.92, 1.07), {'retour': retour_p4(3), 'drapeau_repos': REPOS_P4, 'duree_bruit': '3.0'}),
     ('Plume4d', (4, -4), p4d, (1.0, 1.0, 1.0), {'sombre': 'true', 'retour': retour_p4(4), 'drapeau_repos': REPOS_P4,
         'drapeau_gemme': 'plume4', 'duree_braseros': '14.0', 'duree_bruit': '3.6'}),
     ('Epine5', (5, 0), e5, (0.86, 0.90, 0.96), {}),
@@ -308,6 +310,7 @@ for nom, (gx, gy), g, c, ex in salles:
         if not nom.startswith('PlumeD') and n != 5: out += 'sol_style = "%s"\n' % {1: 'sable', 2: 'suie', 3: 'notes', 4: 'nuit', 5: 'gris'}[n]   # sol propre à chaque plume (Outils/traiter_lot4.py)
         # les plumes gravées deviennent dorées quand la plume de la colonne est ramassée (la 5e = le fragment)
         out += 'drapeau_plumes_gravees = "%s"\n' % (('%s%d' % (PREFIXE, n)) if n < 5 else FRAGMENT)
+    if nom.startswith(('Vestibule', 'Entree', 'Epine')): out += 'sol_style = "moussues"\n'   # halls et épines : sol propre à chaque aile
     if nom.startswith('Epine'): out += 'fenetres = true\n'   # épine = le rempart de la façade : fenêtres en arche
     out += 'layout = %s\n' % sortie(g)
 out += '''

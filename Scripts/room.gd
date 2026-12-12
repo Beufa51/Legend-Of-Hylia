@@ -47,7 +47,9 @@ class_name Room
 
 
 # Caractères qui bloquent le joueur (en plus des murs)
-const SOLIDES := "#SOBR~Imkc"
+# Décor de donjon isolé : lettre -> image (solide : & $ @ * =, traversable : % }).
+const DECOR_DONJON := {"%": "dj_os", "&": "dj_gravats", "$": "dj_tonneau", "@": "dj_colonne", "*": "dj_etagere", "=": "dj_bougies", "}": "dj_sac"}
+const SOLIDES := "#SOBR~Imkc&$@*="
 # Épaisseur des murs du bord (en tuiles)
 const EPAISSEUR := 2
 # Son d'une fausse note (pack Ninja Adventure)
@@ -506,6 +508,12 @@ func _poser_objets() -> void:
 					_poser(_nom_tapis(x, y), pos)
 				"S":
 					_poser("statue_chevalier", pos + Vector2(-3, TUILE - 34))
+				"%", "&", "$", "@", "*", "=", "}":   # décor de donjon isolé (Outils/traiter_donjon_isole.py) : posé bas-centre sur sa case
+					var nom_dj: String = DECOR_DONJON[layout[y][x]]
+					var img_dj := _image(nom_dj)
+					_poser(nom_dj, pos + Vector2(TUILE / 2.0 - img_dj.get_width() / 2.0, TUILE - img_dj.get_height()))
+					if layout[y][x] == "=":
+						_poser_lumiere(pos + Vector2(TUILE / 2.0, TUILE - 18), 30.0)   # les bougies éclairent autour d'elles
 				"O":
 					_poser("statue_oiseau", pos + Vector2(-3, TUILE - 34))
 				"m":
@@ -533,6 +541,7 @@ func _poser_objets() -> void:
 				"B":
 					_poser_anime(BRASERO, pos + DECALAGE_BRASERO, x + y)
 					_poser_lumiere(pos + Vector2(8, 6), 44.0)
+					add_child(Braises.creer_braises(pos + Vector2(8, 2), 3.0))
 				"P", "p":   # p = marque GELÉE : posée sur la glace, un bloc qui glisse passe par-dessus sans s'arrêter
 					_boutons[Vector2i(x, y)] = _poser(_nom_bouton(false), pos)
 					_plaques.append(Vector2i(x, y))
@@ -2335,12 +2344,40 @@ func _poser_details() -> void:
 		for x in (COLONNES_NICHES if niches else []):
 			if _mur_haut_libre(x) and _mur_haut_libre(x + 1):
 				pass   # plus de niche ni de meurtrière : elles ne s'intégraient pas au mur
+	_poser_decor_mural()
 	for x in COLONNES_TORCHES:
 		if _mur_haut_libre(x):
 			_poser_anime(TORCHE, Vector2(x * TUILE + 2, EPAISSEUR * TUILE - 24), x)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 2), 52.0)
 			_poser_lumiere(Vector2(x * TUILE + 8, EPAISSEUR * TUILE + 18), 44.0)   # flaque de lumière au sol, sous la torche
 			_lumieres[-1].scale.y *= 0.55
+			add_child(Braises.creer_braises(Vector2(x * TUILE + 8, EPAISSEUR * TUILE - 14), 2.0))
+
+
+# Petits décors collés au mur du haut (planche Gemini `decor_mural.jpg`) : chaînes, fissure, toile, grille, plaque, bannière en lambeaux.
+# Choix fixé par la position de la salle (jamais deux fois pareil de suite), jamais sur une torche, une bannière, une porte ou une salle d'énigme à fenêtres.
+const DECOR_MURAL := ["dm_chaines", "dm_fissure", "dm_grille", "dm_plaque", "dm_banniere", "dm_toile"]
+const HAUTEUR_MURALE := {"dm_chaines": 4, "dm_fissure": 2, "dm_grille": 8, "dm_plaque": 10, "dm_banniere": 4, "dm_toile": 1}
+func _poser_decor_mural() -> void:
+	var graine: int = absi(grille.x * 7919 + grille.y * 104729 + 13)
+	var libres: Array[int] = []
+	for x in range(3, 22):
+		if x in COLONNES_BANNIERES or x in COLONNES_TORCHES or (x - 1) in COLONNES_TORCHES or (x + 1) in COLONNES_TORCHES:
+			continue
+		if _mur_haut_libre(x) and _mur_haut_libre(x + 1):
+			libres.append(x)
+	if libres.is_empty():
+		return
+	for k in 2:
+		var nom: String = DECOR_MURAL[(graine + k * 3) % DECOR_MURAL.size()]
+		var x: int = libres[(graine / 3 + k * 7) % libres.size()]
+		var img: Texture2D = _image(nom)
+		if img == null:
+			continue
+		var pos := Vector2(x * TUILE + TUILE / 2.0 - img.get_width() / 2.0, EPAISSEUR * TUILE - 14 + HAUTEUR_MURALE[nom])
+		if nom == "dm_toile":
+			pos = Vector2(x * TUILE, EPAISSEUR * TUILE - 14)
+		_poser(nom, pos)
 
 
 # Décor des ailes repris de la FAÇADE : frise de runes dorées sur la corniche du mur du haut (elle scintille doucement),
@@ -2465,7 +2502,7 @@ func _poser_vie_gouffre() -> void:
 
 
 # Ombres portées douces sous les objets fixes (statues, miroirs, braseros, piliers givrés...) : posées avant les objets, donc dessinées dessous.
-const LETTRES_A_OMBRE := "SOCIkcMNBLl"
+const LETTRES_A_OMBRE := "SOCIkcMNBLl&$@*=}"
 static var _tex_ombre: GradientTexture2D
 
 func _poser_ombres_portees() -> void:

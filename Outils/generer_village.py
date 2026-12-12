@@ -39,8 +39,9 @@ def chemin(g, x0, x1, y0, y1):
 # --- Emprises des objets (même table que Scripts/exterieur.gd::OBJETS_G) : sert à retirer/fermer proprement ---
 EMPRISES = {'A': (3, 3), 'a': (3, 3), 'P': (3, 3), 'r': (1, 1), 'W': (2, 2), 'e': (2, 1), 'j': (1, 2), 'b': (1, 1), 'B': (1, 1), 'o': (1, 1),
             'x': (1, 1), 'n': (1, 1), 'u': (1, 1), 'z': (1, 1), 'C': (6, 2), 'D': (6, 2), 'V': (3, 1), 'X': (3, 1), 'E': (3, 2), 'Q': (3, 3), '~': (1, 1),
-            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1)}
-NON_BLOQUANTS = set('fgw=')          # fleurs et pont : on marche dessus
+            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1),
+            '<': (1, 1), '>': (1, 1), '[': (2, 1), '^': (1, 1), ']': (1, 1)}
+NON_BLOQUANTS = set('fgw=^]')          # fleurs et pont : on marche dessus
 def emprise(c):
     if c in TAILLES_MAISONS: return TAILLES_MAISONS[c]
     return EMPRISES.get(c)
@@ -117,6 +118,23 @@ def finaliser(g, sorties, profondeurs=None, terrasses=(), escaliers=()):
     degager_maisons(g)
     nettoyer_arbres(g, couvertes_ter)
     fermer_bords(g, sorties, couvertes_ter)
+    if COLLINES_NATURELLES: casser_collines(g, terrasses, escaliers)
+# COLLINES NATURELLES : buissons et rochers aux coins du dessus et au pied des collines, pour briser leur silhouette de plateau rectangulaire.
+# Remettre False pour revenir aux collines nues.
+COLLINES_NATURELLES = True
+def casser_collines(g, terrasses, escaliers):
+    _, couv = cases_relief(terrasses, escaliers)
+    def libre(x, y): return 0 <= x < W and 0 <= y < H and g[y][x] == '.' and (x, y) not in couv and (x, y) not in {(x + 0, y + 0)} and all(g[yy][xx] != ':' for yy in range(max(0, y - 1), min(H, y + 2)) for xx in range(max(0, x - 1), min(W, x + 2)))
+    for k, ligne in enumerate(terrasses):
+        x0, y0, w, h = (int(v) for v in ligne.split())
+        esc = [tuple(int(v) for v in e.split()) for e in escaliers]
+        loin = lambda x, y: all(abs(x - ex) > 2 or not (ey - 1 <= y <= ey + 5) for ex, ey in esc)
+        # dessus : buissons aux deux coins du plateau (cases marchables, hors escalier), un rocher plus loin
+        for (x, y, c) in [(x0 + 1, y0 + 1, 'b'), (x0 + w - 2, y0 + 1, '^'), (x0 + w - 2, y0 + h - 3, '<'), (x0 + 2, y0 + h - 3, ']')]:
+            if 0 <= x < W and 0 <= y < H and g[y][x] == '.' and loin(x, y): g[y][x] = c
+        # pied : buisson / rocher sous la falaise (rangée juste dessous), décalés pour que le bord ne soit pas une ligne droite
+        for (x, y, c) in [(x0 + 1 + k % 2, y0 + h, 'b'), (x0 + w - 3, y0 + h, '<'), (x0 + w, y0 + h - 2, '>'), (x0 - 1, y0 + h - 3, 'b')]:
+            if libre(x, y) and loin(x, y): g[y][x] = c
 def sortie(g): return 'PackedStringArray(' + ', '.join('"' + ''.join(r) + '"' for r in g) + ')'
 
 
@@ -269,7 +287,7 @@ put(sentier2, 'b', (1, 9), (8, 10), (11, 9), (17, 9), (23, 5), (0, 4), (4, 10));
 put(sentier2, 'w', (4, 5), (10, 5), (16, 10), (22, 10)); put(sentier2, 'g', (12, 9), (19, 5), (2, 9)); put(sentier2, 'f', (7, 5), (20, 9))
 passages_sentier1 = ["9 6 ! Un vieux panneau : « Terrain à vendre. Voir le vendeur. Bien isolé. »"]
 animaux_sentier = ['c 6 7']
-pnjs_sentier2 = ["Ermite 12 5 bas | L'ermite | [terrain_nettoye] Plus un monstre au bout du sentier ! Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [secret_insigne_er1] Alors, ce petit trésor ? Les ronces gardent bien leurs secrets. ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : regarde au nord-ouest du sentier, tout contre les buissons. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu."]
+pnjs_sentier2 = ["Ermite 12 5 bas | L'ermite | [secret_insigne_er1] Alors, ce petit trésor ? Les ronces gardent bien leurs secrets. // Je t'offrirais bien un champignon... mais ils sont tous à moi. Hi hi ! ## [terrain_nettoye] Plus un monstre au bout du sentier, merci ! // Pour te remercier, un secret : regarde au nord-ouest du sentier, tout contre les buissons, là où brillent de petites paillettes dorées. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! ## Hé hé ! Un visiteur dans mon sous-bois ! // Les gens vont à la propriété sans me dire bonjour. // Un conseil, petit garde : regarde au nord-ouest du sentier, tout contre les buissons. // Une touffe de ronces épaisses y cache un trésor. Coupe-les à l'épée ! // Et méfie-toi des gobelins : ils sont plus gentils qu'ils en ont l'air... un peu."]
 
 # --- VILLAGE EST (3,2) : la CASERNE de la garde royale (bâtiment beige au nord, bannières rouges).
 #     Entrée par l'ouest (la place). L'est mène à la maison du héros (pas encore construite) : fermé.
@@ -694,6 +712,25 @@ HERBES = {
     'Sentier1': ["1 9 8 2", "14 9 8 2", "14 3 8 2"],
     'Sentier2': ["2 9 7 2", "14 9 9 2", "2 3 7 2"],
 }
+# HERBES EN MASSIFS : chaque rectangle devient des TOUFFES GROUPÉES (taches organiques) au lieu d'une grille pleine (effet « moquette »).
+# Remettre False pour revenir aux rectangles pleins. Le Champ (mini-jeu) reste plein.
+HERBES_ORGANIQUES = True
+def _massifs(lignes, graine):
+    import math
+    out = []
+    for lg in lignes:
+        x0, y0, w, h = [int(v) for v in lg.split()]
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                v = (math.sin(x * 0.85 + graine) + math.sin(y * 1.05 + graine * 1.7)
+                     + math.sin((x + y) * 0.55 + graine * 0.6) + math.sin((x - y) * 0.7 + graine * 2.3))
+                if v > -0.9 + 0.35 * ((x * 7 + y * 13 + graine) % 3):   # lisière irrégulière
+                    out.append("%d %d 1 1" % (x, y))
+    return out
+if HERBES_ORGANIQUES:
+    for _i, _k in enumerate(list(HERBES)):
+        if _k != 'Champ':
+            HERBES[_k] = _massifs(HERBES[_k], _i + 1)
 POTS = {
     'PlaceDuCoq': ["3 3", "5 3", "18 3", "21 3"],
     'VillageOuest': ["3 12", "5 12"],

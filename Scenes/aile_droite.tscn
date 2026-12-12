@@ -19,7 +19,8 @@ niches = false
 drapeau_coffre = "d_cle_vestibule"
 drapeau_cle = "d_cle_vestibule"
 drapeau_serrure = "d_porte_vestibule"
-layout = PackedStringArray("###########EEE###########", "###########EEE###########", "##VV.....B.TTT.B.......##", "##V........TTT.........##", "##.........TTT.........##", "##.........TTT.........##", "##.......S.TTT.O.......##", "##.........TTT.......V.##", "##.........TTT.....Q...##", "##.........TTT.......V.##", "##.........TTT........V##", "##.........TTT......VVV##", "###########HHH###########", "###########HHH###########")
+sol_style = "humide"
+layout = PackedStringArray("###########EEE###########", "###########EEE###########", "##VV.....B.TTT.B.......##", "##V........TTT........%##", "##.........TTT.........##", "##.$.......TTT.........##", "##.......S.TTT.O.......##", "##.........TTT.......V.##", "##.........TTT.....Q...##", "##.........TTT.......V.##", "##&........TTT........V##", "##.........TTT......VVV##", "###########HHH###########", "###########HHH###########")
 
 [node name="Entree" parent="." instance=ExtResource("2")]
 teinte = Color(1.0, 0.94, 0.92, 1)
@@ -27,12 +28,14 @@ drapeau_levier = "d_levier_entree"
 drapeau_porte = "d_levier_entree"
 chemin_runes = PackedStringArray("12 3", "12 4", "12 5", "11 5", "10 5", "9 5", "8 5", "7 5", "6 5", "5 5", "4 5", "3 5", "2 5")
 drapeau_runes = "d_levier_entree"
-layout = PackedStringArray("#########################", "#########################", "##..........J..........##", "##.B.................B.##", "##...O.............S...##", ".D.....................##", ".D....TTTTTTTTTTTTT...V##", ".D....TTTTTTTTTTTTT...V##", ".D.....................##", "##.....................##", "##.B.................B.##", "##VV.................VV##", "###########...###########", "###########...###########")
+sol_style = "humide"
+layout = PackedStringArray("#########################", "#########################", "##@.........J.........=##", "##.B.................B.##", "##...O.............S.%.##", ".D.....................##", ".D....TTTTTTTTTTTTT...V##", ".D....TTTTTTTTTTTTT...V##", ".D.....................##", "##.}...................##", "##.B.................B.##", "##VV.................VV##", "###########...###########", "###########...###########")
 
 [node name="Epine1" parent="." instance=ExtResource("2")]
 grille = Vector2i(-1, 0)
 teinte = Color(0.9, 0.88, 0.98, 1)
 drapeau_porte = "plumeD1"
+sol_style = "humide"
 fenetres = true
 layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########...###########", ".D....B...........B......", ".D.......................", ".DTTTTTTTTT...TTTTTTTTT..", ".D.......................", "#########################", "#########################", "#########################", "#########################", "#########################")
 
@@ -50,6 +53,7 @@ grille = Vector2i(-2, 0)
 teinte = Color(0.9, 0.88, 0.98, 1)
 drapeau_porte = "plumeD2"
 retour = Vector2(-424, 99)
+sol_style = "humide"
 fenetres = true
 layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########...###########", ".D....B.........Z.BZ.....", ".D..............Z..Z.....", ".DTTTTTTTTT...TTZTTZTTT..", ".D..............Z..Z.....", "#########################", "#########################", "#########################", "#########################", "#########################")
 
@@ -82,6 +86,7 @@ layout = PackedStringArray("#########################", "#######################
 grille = Vector2i(-3, 0)
 teinte = Color(0.9, 0.88, 0.98, 1)
 drapeau_porte = "plumeD3"
+sol_style = "humide"
 fenetres = true
 layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########...###########", ".D....B...........B......", ".D.......................", ".DTTTTTTTTT...TTTTTTTTT..", ".D.......................", "#########################", "#########################", "#########################", "#########################", "#########################")
 
@@ -118,6 +123,7 @@ layout = PackedStringArray("#########################", "##########B.G.B########
 grille = Vector2i(-4, 0)
 teinte = Color(0.9, 0.88, 0.98, 1)
 drapeau_porte = "plumeD4"
+sol_style = "humide"
 fenetres = true
 layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########...###########", ".D....B...........B......", ".D.......................", ".DTTTTTTTTT...TTTTTTTTT..", ".D.......................", "#########################", "#########################", "#########################", "#########################", "#########################")
 
@@ -175,6 +181,7 @@ layout = PackedStringArray("#########################", "#######################
 [node name="Epine5" parent="." instance=ExtResource("2")]
 grille = Vector2i(-5, 0)
 teinte = Color(0.9, 0.88, 0.98, 1)
+sol_style = "humide"
 fenetres = true
 layout = PackedStringArray("###########...###########", "###########...###########", "###########...###########", "###########...###########", "###########...###########", "##....B...........B......", "##.......................", "##TTTTTTTTT...TTTTTTTTT..", "##.......................", "#########################", "#########################", "#########################", "#########################", "#########################")
 
@@ -187,6 +194,7 @@ reponses = PackedStringArray("5 4 6", "9 4 12", "15 4 1", "19 4 7")
 bonne_reponse = 2
 pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [d5_devinette1] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Six frères ont chacun une sœur // Combien de sœurs, en tout, dans cette famille ? // Frappe la tablette qui porte la bonne réponse.")
 plumes_gravees = 5
+sol_style = "marbre_clair"
 drapeau_plumes_gravees = "fragment_droite"
 layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
@@ -199,6 +207,7 @@ reponses = PackedStringArray("5 4 La 1re", "9 4 La 2e", "15 4 La 3e", "19 4 Aucu
 bonne_reponse = 2
 pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [d5_devinette2] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Trois salles : un immense brasier ; des bandits armés ; des lions morts de faim, sans rien manger depuis six mois // Laquelle traverser pour survivre ? // Frappe la tablette qui porte la bonne réponse.")
 plumes_gravees = 5
+sol_style = "marbre_clair"
 drapeau_plumes_gravees = "fragment_droite"
 layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
@@ -211,6 +220,7 @@ reponses = PackedStringArray("5 4 1re place", "9 4 2e place", "15 4 3e place", "
 bonne_reponse = 1
 pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [d5_devinette3] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Pendant une course, tu doubles le coureur qui est en deuxième position // À quelle place es-tu maintenant ? // Frappe la tablette qui porte la bonne réponse.")
 plumes_gravees = 5
+sol_style = "marbre_clair"
 drapeau_plumes_gravees = "fragment_droite"
 layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
@@ -223,6 +233,7 @@ reponses = PackedStringArray("5 4 0", "9 4 2", "15 4 4", "19 4 6")
 bonne_reponse = 0
 pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [d5_devinette4] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // La princesse Zeda prépare une omelette // Elle casse 2 œufs, en fait cuire 2, et en mange 2 // Combien reste-t-il d'œufs en tout à la fin ? // Frappe la tablette qui porte la bonne réponse.")
 plumes_gravees = 5
+sol_style = "marbre_clair"
 drapeau_plumes_gravees = "fragment_droite"
 layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 
@@ -236,6 +247,7 @@ bonne_reponse = 1
 pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [d5_devinette5] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Je suis le nombre d'yeux sur ton propre visage, et celui des ailes d'un oiseau de passage // Seul chiffre pair qui soit aussi premier, quel chiffre suis-je pour te récompenser ? // Frappe la tablette qui porte la bonne réponse.")
 drapeau_gemme = "fragment_droite"
 plumes_gravees = 5
+sol_style = "marbre_clair"
 drapeau_plumes_gravees = "fragment_droite"
 layout = PackedStringArray("#########################", "#########################", "#########B.....B#########", "#########...W...#########", "#########.......#########", "###########DDD###########", "##.....................##", "##..B...............B..##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
 

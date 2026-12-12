@@ -29,6 +29,7 @@ func initialiser(la_salle: Room) -> void:
 	_prochaine_chauve = _rnd.randf_range(20.0, 50.0)
 	_son_goutte = load(SON_GOUTTE) as AudioStream
 	_poser_details_du_sol()
+	_poser_decors_sol()
 	_poser_mur_du_haut()
 	_poser_toiles()
 	_poser_rayons()
@@ -115,6 +116,32 @@ func _poser_details_du_sol() -> void:
 				var o2 := base + Vector2(_rnd.randi_range(1, 8), _rnd.randi_range(1, 9))
 				for k in _rnd.randi_range(5, 9):
 					_pixel(o2 + Vector2(_rnd.randi_range(0, 6), _rnd.randi_range(0, 4)), Vector2(1, 1) if _rnd.randf() < 0.7 else Vector2(2, 1), vert[_rnd.randi() % 3])
+
+
+# Grands décors de sol (planche Gemini `decor_sol.jpg`) : 1 à 3 par salle, sur des cases de dalle nue, jamais deux fois le même de suite.
+const DECORS_SOL := ["ds_mousse", "ds_racines", "ds_eclats", "ds_suie", "ds_fissure", "ds_feuilles", "ds_ossements"]
+func _poser_decors_sol() -> void:
+	var cases := _cases_libres()
+	cases = cases.filter(func(c): return c.y > 3 and c.y < 12 and c.x > 2 and c.x < 22 and not (c.x in [11, 12, 13] and c.y > 9))
+	if cases.size() < 12:
+		return
+	var n: int = clampi(cases.size() / 40, 1, 3)
+	var dernier := -1
+	for i in n:
+		var k: int = _rnd.randi() % DECORS_SOL.size()
+		if k == dernier:
+			k = (k + 1) % DECORS_SOL.size()
+		dernier = k
+		var c: Vector2i = cases[_rnd.randi() % cases.size()]
+		var tex: Texture2D = salle._image(DECORS_SOL[k])
+		if tex == null:
+			continue
+		var s := Sprite2D.new()
+		s.texture = tex
+		s.centered = false
+		s.position = Vector2(c * TUILE) + Vector2(TUILE / 2.0 - tex.get_width() / 2.0, TUILE / 2.0 - tex.get_height() / 2.0)
+		s.modulate = Color(1, 1, 1, 0.9)
+		add_child(s)
 
 
 # Mousse et lianes qui pendent le long du mur du haut (au-dessus de la rangée du sol la plus haute).

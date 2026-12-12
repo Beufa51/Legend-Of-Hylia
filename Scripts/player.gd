@@ -246,6 +246,8 @@ func _bruit_de_pas(delta: float, court: bool) -> void:
 	var monde := get_parent()
 	if monde != null and monde.has_method("surface_pas"):
 		sol = monde.surface_pas(global_position)
+	if court and monde != null:
+		Braises.poussiere(monde, global_position + Vector2(0, 2), sol)   # petit nuage de poussière en courant
 	var flux = load("res://Assets/Sons/pas_%s.wav" % sol)
 	if flux == null:
 		return
