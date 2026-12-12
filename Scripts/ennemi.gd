@@ -22,7 +22,7 @@ const TYPES := {
 	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 128, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "anim": true, "decalage": Vector2(0, -6), "rayon": 8.0, "contact": 10.0},
 	# SQUELETTE (pack de Micaelle Britto, Outils/traiter_squelette.py) : surgit d'une mauvaise réponse des devinettes (room.gd::invoquer_squelettes).
 	# « sanction » : dans une aile, aucun dégât : son coup te renvoie au début de la salle (comme les pics et les sentinelles).
-	"squelette":       {"image": "res://Assets/Ennemis/squelette.png",       "case": 64, "pv": 2, "vitesse": 40.0, "vue": 400.0, "gain": 0, "images": [0, 1, 2, 3], "anim": true, "sanction": true, "decalage": Vector2(0, -7), "rayon": 6.0, "contact": 9.0},
+	"squelette":       {"image": "res://Assets/Ennemis/squelette.png",       "case": 64, "pv": 2, "vitesse": 40.0, "vue": 400.0, "gain": 0, "images": [0, 1, 2, 3], "anim": true, "sanction": true, "degat_fixe": 1, "decalage": Vector2(0, -7), "rayon": 6.0, "contact": 9.0},
 }
 const SON_COUP := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
 const SON_MORT := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit3.wav"
@@ -160,7 +160,7 @@ func frapper() -> void:
 		return
 	_immunite = 0.45
 	_atk = 0.0   # touché : son attaque est interrompue
-	pv -= Etat.degats()
+	pv -= _def.get("degat_fixe", Etat.degats())   # (le squelette perd toujours 1 PV : 2 coups, même avec la lame aiguisée)
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
 	if joueur != null:
 		_recul = (global_position - joueur.global_position).normalized() * 220.0

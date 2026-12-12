@@ -26,6 +26,8 @@ signal pique(retour: Vector2)        # le joueur a marché sur des pics sortis :
 const NB_PROFILS := 3
 const FICHIER_PROFIL_ACTIF := "user://profil_actif.txt"       # dernier profil joué (repris au lancement, aussi en test direct d'une scène)
 var profil := 1                       # le profil en cours (1 à NB_PROFILS)
+const NOM_MAX := 12
+var nom_joueur := ""                  # nom donné à la partie (écran titre) pour savoir à qui elle appartient
 var temps_jeu := 0.0                  # secondes jouées dans ce profil (affiché sur l'écran de choix de partie)
 
 var drapeaux := {}
@@ -305,7 +307,7 @@ func choisir_profil(n: int) -> void:
 
 ## Un coup d'œil sur une partie SANS la charger : renvoie { "existe", "insignes", "rubis", "temps", "aile_g", "aile_d", "fin" }.
 func resume_profil(n: int) -> Dictionary:
-	var r := {"existe": false, "insignes": 0, "rubis": 0, "temps": 0, "aile_g": false, "aile_d": false, "fin": false}
+	var r := {"existe": false, "nom": "", "insignes": 0, "rubis": 0, "temps": 0, "aile_g": false, "aile_d": false, "fin": false}
 	var chemin := fichier_auto(n)
 	if not FileAccess.file_exists(chemin):
 		return r
@@ -319,6 +321,7 @@ func resume_profil(n: int) -> Dictionary:
 		if str(nom).begins_with("insigne_"):
 			n_ins += 1
 	r["insignes"] = n_ins
+	r["nom"] = str(donnees.get("nom", ""))
 	r["rubis"] = int(donnees.get("rubis", 0))
 	r["temps"] = int(donnees.get("temps", 0))
 	r["aile_g"] = noms.has("fragment_gauche")
@@ -364,6 +367,7 @@ func _ecrire(chemin: String) -> bool:
 		"peinture": peinture,
 		"papiers": papiers,
 		"version": 2,
+		"nom": nom_joueur,
 		"temps": int(temps_jeu),
 		"scene": scene_sauvee,
 		"ecran": ecran_sauve,
@@ -388,6 +392,7 @@ func charger(chemin := "") -> void:
 	records = donnees.get("records", {})
 	rubis = int(donnees.get("rubis", 0))
 	temps_jeu = float(donnees.get("temps", 0))
+	nom_joueur = str(donnees.get("nom", ""))
 	decors = []
 	for d in donnees.get("decors", []):   # (le JSON rend des nombres à virgule : on les remet en entiers)
 		if d is Dictionary and Decors.CATALOGUE.has(str(d.get("id", ""))):
@@ -446,6 +451,7 @@ func _vider() -> void:
 	records.clear()
 	rubis = 0
 	temps_jeu = 0.0
+	nom_joueur = ""
 	decors = []
 	graines = {}
 	jardin = {}

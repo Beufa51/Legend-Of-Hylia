@@ -28,6 +28,9 @@ var _confirmation: VBoxContainer
 var _bouton_non: Button
 var _question: Label
 var _profil_a_effacer := 1
+var _nommage: VBoxContainer       # saisie du nom d'une nouvelle partie
+var _champ_nom: LineEdit
+var _profil_a_nommer := 1
 var _boutons: Array[Button] = []
 var _musique: AudioStreamPlayer
 var _noir: ColorRect
@@ -172,6 +175,28 @@ func _creer_menu() -> void:
 	_bouton_non = _ajouter_bouton(_confirmation, "Non, garder", _annuler_confirmation)
 	_ajouter_bouton(_confirmation, "Oui, effacer", _effacer_profil_demande)
 
+	# Nom d'une nouvelle partie (pour savoir à qui elle appartient).
+	_nommage = VBoxContainer.new()
+	_nommage.position = Vector2(100, 112)
+	_nommage.size = Vector2(200, 90)
+	_nommage.visible = false
+	add_child(_nommage)
+	var invite := Label.new()
+	invite.text = "Comment t'appelles-tu ?"
+	invite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	invite.add_theme_color_override("font_color", OR)
+	invite.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.02))
+	invite.add_theme_constant_override("outline_size", 3)
+	_nommage.add_child(invite)
+	_champ_nom = LineEdit.new()
+	_champ_nom.max_length = Etat.NOM_MAX
+	_champ_nom.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_champ_nom.custom_minimum_size = Vector2(120, 22)
+	_champ_nom.text_submitted.connect(func(_t: String) -> void: _valider_nom())
+	_nommage.add_child(_champ_nom)
+	_ajouter_bouton(_nommage, "Commencer", _valider_nom)
+	_ajouter_bouton(_nommage, "Retour", _annuler_nommage)
+
 
 # (Re)construit les trois lignes « Partie N » avec le résumé de chaque sauvegarde.
 func _remplir_menu() -> void:
@@ -198,7 +223,7 @@ func _texte_partie(n: int) -> String:
 	var r: Dictionary = Etat.resume_profil(n)
 	if not r["existe"]:
 		return "Partie %d : nouvelle partie" % n
-	var s := "Partie %d : %d/%d insignes" % [n, r["insignes"], Etat.TOTAL_INSIGNES]
+	var s := "%s : %d/%d insignes" % [r["nom"] if r["nom"] != "" else "Partie %d" % n, r["insignes"], Etat.TOTAL_INSIGNES]
 	if r["fin"]:
 		s += ", terminée"
 	var minutes: int = int(r["temps"]) / 60
@@ -209,8 +234,32 @@ func _texte_partie(n: int) -> String:
 
 func _choisir_partie(n: int) -> void:
 	var existe: bool = Etat.resume_profil(n)["existe"]
+	if not existe:   # nouvelle partie : on demande d'abord un nom
+		_profil_a_nommer = n
+		_menu.visible = false
+		_nommage.visible = true
+		_champ_nom.text = ""
+		_champ_nom.placeholder_text = "Ton nom"
+		_champ_nom.grab_focus()
+		return
 	Etat.choisir_profil(n)
 	_partir(existe)
+
+
+func _valider_nom() -> void:
+	var nom := _champ_nom.text.strip_edges()
+	if nom == "":
+		nom = "Joueur %d" % _profil_a_nommer
+	Etat.choisir_profil(_profil_a_nommer)
+	Etat.nom_joueur = nom
+	_nommage.visible = false
+	_partir(false)
+
+
+func _annuler_nommage() -> void:
+	_nommage.visible = false
+	_menu.visible = true
+	_boutons[0].grab_focus()
 
 
 func _demander_effacement(n: int) -> void:
