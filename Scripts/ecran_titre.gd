@@ -330,9 +330,14 @@ func _effacer_profil_demande() -> void:
 
 
 func _lancer_musique() -> void:
-	if not ResourceLoader.exists(MUSIQUE):
+	var flux = null
+	if ResourceLoader.exists(MUSIQUE):
+		flux = load(MUSIQUE)
+	elif FileAccess.file_exists(MUSIQUE):
+		flux = AudioStreamOggVorbis.load_from_file(MUSIQUE)   # pas encore importé par Godot (après un Pull) : on lit le fichier directement
+	if flux == null:
+		print("[titre] musique introuvable : ", MUSIQUE)
 		return
-	var flux = load(MUSIQUE)
 	if flux is AudioStreamOggVorbis:
 		flux.loop = true
 		flux.loop_offset = LOOP_OFFSET   # (les 4 dernières secondes sont fondues avec les 4 premières : boucle sans coupure)
