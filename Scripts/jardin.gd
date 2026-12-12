@@ -39,13 +39,14 @@ static func maintenant() -> float:
 
 
 # Les parcelles d'une zone ("x y largeur hauteur" en cases) dans l'écran `ecran`.
-static func creer(ecran: Node, zone: Rect2i) -> Jardin:
+static func creer(ecran: Node, zone: Rect2i, bac := false) -> Jardin:
 	var j := Jardin.new()
 	ecran.add_child(j)
 	for y in zone.size.y:
 		for x in zone.size.x:
 			var p := Parcelle.new()
 			p.case = Vector2i(zone.position.x + x, zone.position.y + y)
+			p.bac = bac
 			p.position = Vector2(p.case * Ecran.TUILE)
 			j.add_child(p)
 	return j
@@ -74,6 +75,7 @@ class Parcelle extends StaticBody2D:
 	const SON_RECOLTE := "res://Assets/Ninja_adventure/Audio/Sounds/Bonus/Coin.wav"
 	const HD_JARDIN := "res://Assets/HD/jardin_%s.png"   # images Gemini (Outils/traiter_hd2.py) : la terre 48x48 et 4 stades par plante (toile 80x96)
 	var case := Vector2i.ZERO
+	var bac := false   # parcelle d'un BAC À FLEURS : pas de terre visible (c'est le bac), pas de labour ; « remettre en herbe » = vider le bac
 	var _attente := 0.0
 	var _rafraichir := 0.0
 	var _sol: Sprite2D
@@ -129,7 +131,7 @@ class Parcelle extends StaticBody2D:
 		if cle == _cle_image:
 			return
 		_cle_image = cle
-		_sol.visible = cle != "vide"
+		_sol.visible = cle != "vide" and not bac
 		if _sol.visible and _sol.texture == null:
 			_sol.texture = Ecran.charger_brut(HD_JARDIN % "terre")
 		_plante.visible = cle != "vide" and cle != "terre"
@@ -169,6 +171,10 @@ class Parcelle extends StaticBody2D:
 			Etat.annoncer("Ce jardin n'est pas à toi... pas encore.")
 			return
 		var d = donnees()
+		if d == null and bac:   # un bac contient déjà de la terre : on passe directement au choix de la graine
+			Etat.jardin[cle()] = {"etat": "labouree", "graine": "", "t": 0.0}
+			Etat.sauver()
+			d = donnees()
 		if d == null:
 			_labourer()
 		elif d["etat"] == "labouree":
@@ -223,7 +229,7 @@ class Parcelle extends StaticBody2D:
 		for id in possedees:
 			var suite := "  (fleur)" if Jardin.est_fleur(id) else ""
 			entrees.append({"texte": "Planter : %s   x%d%s" % [Jardin.CULTURES[id]["nom"], int(Etat.graines[id]), suite], "couleur": Jardin.CULTURES[id]["couleur"]})
-		entrees.append({"texte": "Remettre en herbe"})
+		entrees.append({"texte": "Vider le bac" if bac else "Remettre en herbe"})
 		entrees.append({"texte": "Laisser comme ça"})
 		var titre := "Que faire de cette terre ?" if not possedees.is_empty() else "Plus de graines (Romane et Valentine en vendent)"
 		var menu := MenuListe.ouvrir(get_tree().current_scene, titre, entrees)

@@ -73,6 +73,7 @@ const OBJETS_G := {
 	# Décor de façade (planche Gemini, Outils/traiter_decor_facade.py) : toujours posé CONTRE un bâtiment ou autour d'une place
 	"6": ["v_buches", Vector2i(2, 1), true, 0.0],
 	"7": ["v_bac_fleurs", Vector2i(2, 1), true, 0.0],
+	"I": ["v_bac_vide", Vector2i(2, 1), true, 0.0],   # bac à fleurs VIDE : on y plante ses fleurs (export `bacs`, Outils/fabriquer_bac_vide.py)
 	"%": ["v_banc_place", Vector2i(2, 1), true, 0.0],
 	"8": ["v_jarres", Vector2i(1, 1), true, 0.0],
 	"9": ["v_echelle", Vector2i(2, 1), true, 0.0],
@@ -143,6 +144,7 @@ const ANIMAUX := {
 @export var pots_village: PackedStringArray
 @export var ennemis: PackedStringArray    # "type x y" (voir ennemi.gd) : des monstres optionnels dans l'écran
 @export var drapeau_ennemis := ""         # drapeau levé quand ils sont TOUS battus (ils ne reviennent plus ensuite)
+@export var bacs: PackedStringArray       # "x y" : coin gauche d'un bac à fleurs `I` (2 cases) où l'on plante ses fleurs (comme le jardin)
 @export var jardin: PackedStringArray     # "x y largeur hauteur" : zone de parcelles à labourer et cultiver (jardin.gd)
 @export var trouvailles: PackedStringArray   # QUÊTES : "x y image drapeau_requis drapeau_pris | message" = un objet perdu à ramasser (trouvaille.gd)
 
@@ -193,6 +195,11 @@ func _poser_ennemis_et_jardin() -> void:
 		if m.size() >= 4:
 			_zones_jardin.append(Rect2i(int(m[0]), int(m[1]), int(m[2]), int(m[3])))
 			Jardin.creer(self, _zones_jardin[-1])
+	for ligne in bacs:
+		var m := ligne.split(" ", false)
+		if m.size() >= 2:
+			_zones_jardin.append(Rect2i(int(m[0]), int(m[1]), 2, 1))
+			Jardin.creer(self, _zones_jardin[-1], true)
 
 
 func _ennemi_vaincu() -> void:

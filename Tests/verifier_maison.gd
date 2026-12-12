@@ -206,9 +206,29 @@ func _ready() -> void:
 
 	# --- le petit jardin de fleurs de la propriété ---
 	var jardin: Jardin = null
+	var jardin_bac: Jardin = null
 	for n in propriete.get_children():
 		if n is Jardin:
-			jardin = n
+			if n.get_child_count() == 2:
+				jardin_bac = n
+			else:
+				jardin = n
+	# BACS À FLEURS devant la maison : on y plante tout de suite (pas de labour), « vider » remet le bac à vide
+	_verifier(jardin_bac != null and jardin_bac.get_child(0).bac, "le bac à fleurs de la maison est plantable")
+	if jardin_bac != null:
+		var pb = jardin_bac.get_child(0)
+		var graines_avant: int = int(Etat.graines.get("rose", 0))
+		pb._attente = 0.0
+		pb.frapper()
+		var menu_bac := _menu_ouvert()
+		if menu_bac != null:
+			menu_bac.fermer(false)
+			await get_tree().create_timer(0.3).timeout
+		_verifier(Etat.jardin.has(pb.cle()) and Etat.jardin[pb.cle()]["etat"] == "labouree", "bac : un coup de lance prépare la terre sans labourer")
+		pb._semer("rose")
+		_verifier(Etat.jardin[pb.cle()]["etat"] == "plantee", "bac : une rose est plantée")
+		Etat.jardin.erase(pb.cle())
+		Etat.graines["rose"] = graines_avant
 	_verifier(jardin != null and jardin.get_child_count() == 10, "le jardin n'a plus que 10 parcelles")
 	var parcelle = jardin.get_child(0)
 	var cle: String = parcelle.cle()
@@ -406,11 +426,12 @@ func _tester_jardin_deco() -> void:
 	boutique.fermer()
 	await get_tree().create_timer(0.3).timeout
 	var prop: Exterieur = _ecran(monde, "Propriete")
-	_verifier(prop.decors_jardin and prop._brouette != null, "la propriété a sa brouette à décors")
+	_verifier(prop._brouette == null, "plus de brouette dans la propriété (demande de l'utilisateur)")
 	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
 	_verifier(maison._malle != null and not maison.decor_ici(_index("cloture_bois")), "la maison ignore les décors du jardin")
 	_verifier(prop._fixes.size() > 10 and prop._calque_jardin.get_child_count() > 10, "la clôture du jardin (lettre #) est dessinée (%d morceaux)" % prop._fixes.size())
 	_verifier(prop._image_raccord("", Vector2i(4, 3), prop._fixes) == "v_cloture_h" and prop._image_raccord("", Vector2i(2, 5), prop._fixes) == "v_cloture_poteau", "les morceaux de la clôture du plan se raccordent")
+	return   # (la suite posait des clôtures avec la brouette, supprimée)
 	monde.joueur.global_position = prop.global_position + Vector2(17 * 16 + 8, 7 * 16 + 8)
 	prop._brouette.frapper()
 	await get_tree().process_frame

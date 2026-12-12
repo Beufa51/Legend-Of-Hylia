@@ -121,15 +121,16 @@ grille = Vector2i(-1, 4)
 texte_panneau = "Jardin à fleurs. Frappe la terre à l'épée pour la labourer."
 passages = PackedStringArray("11 6 ?maison_achetee InterieurMaisonOuest 12 11")
 jardin = PackedStringArray("3 4 5 2")
+bacs = PackedStringArray("9 7", "13 7")
 ennemis = PackedStringArray("gobelin 5 9", "gobeline 9 9", "gobelin 15 9", "gobeline 21 8", "gobelin 3 8", "chef_gobelin 18 8")
 drapeau_ennemis = "terrain_nettoye"
 pnjs = PackedStringArray()
 decors_jardin = true
 drapeau_revele = "terrain_nettoye"
-layout_revele = PackedStringArray("A..a..P..a..A..a..P..a..b", "........................b", "........................b", "b.#######k....6...7..7..b", "b.#.....#M........gwfgw.b", "b.#.....#........iwfgwf.b", "b.##...##.:::....hf::::::", "b...:::::7:::7:::::::::::", "a...:::::::::::::::::::::", "....f..g.n.l.f...w.o.o..b", "...w..f....g...W......x.b", "a..P..A..a..a.....A..aA..", "........................b", "...............bbb......b")
+layout_revele = PackedStringArray("A..a..P..a..A..a..P..a..b", "........................b", "........................b", "b.#######k....6...7..7..b", "b.#.....#M........gwfgw.b", "b.#.....#........iwfgwf.b", "b.##...##.:::.....f::::::", "b...:::::I:::I:::::::::::", "a...:::::::::::::::::::::", "....f..g.n.l.f...w.o.o..b", "...w..f....g...W......x.b", "a..P..A..a..a.....A..aA..", "........................b", "...............bbb......b")
 passages_revele = PackedStringArray("11 6 ?maison_achetee InterieurMaisonOuest 12 11")
 pnjs_revele = PackedStringArray()
-layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "........................b", "........................b", "b.#######.....6...7..7..b", "bc#.....#M........gwfgw.b", "b.#.....#.........wfgwf.b", "b.##...##.:::....vf::::::", "b...:::::7:::7:::::::::::", "a...:::::::::::::::::::::", ".c..f..g.p...f...w.....cb", "...w..f....g...W........b", "a..Py.Ay.a..c.t...At.aA..", ".c..............t.......b", "............bbbbbb......b")
+layout = PackedStringArray("A..a..P..a..A..a..P..a..b", "........................b", "........................b", "b.#######.....6...7..7..b", "bc#.....#M........gwfgw.b", "b.#.....#.........wfgwf.b", "b.##...##.:::....of::::::", "b...:::::I:::I:::::::::::", "a...:::::::::::::::::::::", ".c..f..g.p...f...w.....cb", "...w..f....g...W........b", "a..Py.Ay.a..c.t...At.aA..", ".c..............t.......b", "............bbbbbb......b")
 
 [node name="VillageOuest" parent="." instance=ExtResource("2")]
 grille = Vector2i(1, 2)

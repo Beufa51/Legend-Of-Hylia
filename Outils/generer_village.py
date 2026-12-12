@@ -39,7 +39,7 @@ def chemin(g, x0, x1, y0, y1):
 # --- Emprises des objets (même table que Scripts/exterieur.gd::OBJETS_G) : sert à retirer/fermer proprement ---
 EMPRISES = {'A': (3, 3), 'a': (3, 3), 'P': (3, 3), 'r': (1, 1), 'W': (2, 2), 'e': (2, 1), 'j': (1, 2), 'b': (1, 1), 'B': (1, 1), 'o': (1, 1),
             'x': (1, 1), 'n': (1, 1), 'u': (1, 1), 'z': (1, 1), 'C': (6, 2), 'D': (6, 2), 'V': (3, 1), 'X': (3, 1), 'E': (3, 2), 'Q': (3, 3), '~': (1, 1),
-            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1),
+            'f': (1, 1), 'g': (1, 1), 'w': (1, 1), '6': (2, 1), '7': (2, 1), 'I': (2, 1), '%': (2, 1), '8': (1, 1), '9': (2, 1), '0': (1, 1), '#': (1, 1),
             '<': (1, 1), '>': (1, 1), '[': (2, 1), '^': (1, 1), ']': (1, 1)}
 NON_BLOQUANTS = set('fgw=^]')          # fleurs et pont : on marche dessus
 def emprise(c):
@@ -248,7 +248,7 @@ for x in range(2, 9): put(prop, '#', (x, 3))
 for x in (2, 3, 7, 8): put(prop, '#', (x, 6))
 for y in (4, 5): put(prop, '#', (2, y), (8, y))
 # BACS À FLEURS de chaque côté de la porte et un PARTERRE de fleurs à l'est de la maison
-put(prop, '7', (9, 7), (13, 7), (18, 3), (21, 3)); put(prop, '6', (14, 3))
+put(prop, 'I', (9, 7), (13, 7)); put(prop, '7', (18, 3), (21, 3)); put(prop, '6', (14, 3))   # 'I' = bacs à fleurs VIDES de chaque côté de la porte : on y plante ses fleurs (export bacs)
 for _y, _l in ((4, 'f'), (5, 'g'), (6, 'w')):
     for _x in range(18, 23): put(prop, 'fgw'[(_x + _y) % 3] if _l else _l, (_x, _y))
 put(prop, 'W', (15, 10)); put(prop, 'o', (19, 9), (21, 9)); put(prop, 'x', (22, 10))
@@ -257,10 +257,10 @@ put(prop, 'f', (4, 9), (13, 9), (6, 10)); put(prop, 'g', (7, 9), (11, 10)); put(
 put(prop, 'A', (22, 11)); put(prop, 'P', (0, 4)); put(prop, 'a', (0, 8))
 # TERRAIN REMIS EN ÉTAT (drapeau « terrain_nettoye », appliqué au chargement de l'écran) : brouette neuve, boîte aux lettres, banc, bois, arrosoir.
 prop_revele = copy.deepcopy(prop)
-put(prop_revele, 'h', (17, 6)); put(prop_revele, 'm', (23, 7)); put(prop_revele, 'l', (11, 9)); put(prop_revele, 'k', (9, 3)); put(prop_revele, 'i', (17, 5))
+put(prop_revele, 'm', (23, 7)); put(prop_revele, 'l', (11, 9)); put(prop_revele, 'k', (9, 3)); put(prop_revele, 'i', (17, 5))
 # TERRAIN ENVAHI (avant) : ronces, mauvaises herbes, vieille brouette, panneau penché.
 put(prop, 'y', (4, 11), (7, 11)); put(prop, 'c', (1, 4), (1, 9), (12, 11), (23, 9), (1, 12))
-put(prop, 't', (0, 6), (14, 11), (19, 11), (16, 12)); put(prop, 'v', (17, 6)); put(prop, 'p', (9, 9))
+put(prop, 't', (0, 6), (14, 11), (19, 11), (16, 12)); put(prop, 'p', (9, 9))
 jardin_prop = ["3 4 5 2"]                                    # 5 x 2 = 10 parcelles : on n'y plante que des FLEURS (bouquets pour la maison)
 ennemis_prop = ["gobelin 5 9", "gobeline 9 9", "gobelin 15 9", "gobeline 21 8", "gobelin 3 8", "chef_gobelin 18 8"]   # que des gobelins (les plantes carnivores sont retirées)
 pnjs_prop = []
@@ -681,7 +681,7 @@ ecrans = [
     ('GrandChemin', (2, 1), grand, {'texte_panneau': 'Au nord : la Forteresse du Coq. Bonne chance, recrue !', 'animaux': animaux_grand, 'terrasses': terrasses_grand, 'escaliers': escaliers_grand}),
     ('TerrainGarde', (3, 1), terrain, {'animaux': animaux_terrain, 'pnjs': pnjs_terrain, 'terrasses': terrasses_terrain, 'escaliers': escaliers_terrain}),
     # --- corps (y=2)
-    ('Propriete', (-1, 4), prop, {'texte_panneau': "Jardin à fleurs. Frappe la terre à l'épée pour la labourer.", 'passages': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
+    ('Propriete', (-1, 4), prop, {'texte_panneau': "Jardin à fleurs. Frappe la terre à l'épée pour la labourer.", 'passages': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'jardin': jardin_prop, 'bacs': ["9 7", "13 7"], 'ennemis': ennemis_prop, 'drapeau_ennemis': 'terrain_nettoye', 'pnjs': pnjs_prop, 'decors_jardin': True,
         'drapeau_revele': 'terrain_nettoye', 'layout_revele': prop_revele, 'passages_revele': ["11 6 ?maison_achetee InterieurMaisonOuest 12 11"], 'pnjs_revele': pnjs_prop}),
     ('VillageOuest', (1, 2), ouest, {'animaux': animaux_ouest, 'pnjs': pnjs_ouest, 'passages': ferme_ouest}),
     ('PlaceDuCoq', (2, 2), place, {'animaux': animaux_place, 'pnjs': pnjs_place, 'passages': ferme_place}),
