@@ -566,6 +566,15 @@ func _tester_scene(chemin: String) -> void:
 			else:
 				_erreurs.append("%s : devinette cassée (%d tablettes)" % [nom_d5, tablettes.size()])
 			et5.drapeaux.erase(d5.drapeau_porte)
+			d5.invoquer_squelettes(2)   # mauvaise réponse : 2 squelettes surgissent (4 au plus), ils disparaissent quand on les renvoie
+			d5.invoquer_squelettes(5)
+			var nb_sq := 0
+			for enfant in d5.get_children():
+				if enfant is Ennemi and enfant.type == "squelette":
+					nb_sq += 1
+			if nb_sq != 4:
+				_erreurs.append("%s : %d squelettes au lieu de 4" % [nom_d5, nb_sq])
+			d5.renvoyer_squelettes()
 		# PlumeD4c (le sablier) : bloc sur le bouton = orange baissé ; on retient l'instant ; le bloc tombe dans le gouffre ;
 		# le sablier remonte le temps : le bloc ressort du trou et revient sur le bouton, le joueur (de l'autre côté) ne bouge pas.
 		var d4 = scene.get_node_or_null("PlumeD4c")

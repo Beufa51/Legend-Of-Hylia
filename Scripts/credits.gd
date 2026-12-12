@@ -19,6 +19,8 @@ const LIGNES := [
 	"",
 	"Décors des salles de la Forteresse :",
 	"pack donjon de Craftpix.net",
+	"squelettes : « Free Skeleton Asset Pack »",
+	"(Micaelle Britto)",
 	"",
 	"Héros :",
 	"personnage composé avec le Universal LPC",

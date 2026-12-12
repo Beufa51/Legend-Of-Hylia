@@ -263,6 +263,8 @@ func _process(delta: float) -> void:
 	var courante := grille == Etat.salle_courante
 	if courante and not _etait_visitee and (not _eaux_a_combler.is_empty() or _sablier != null) and not _pont_fini and not _temps_resolu:
 		reinitialiser()      # comme dans les Zelda 2D : un puzzle de blocs non résolu se remet à zéro quand on quitte la salle puis qu'on y revient (évite les blocages)
+	if _etait_visitee and not courante:
+		renvoyer_squelettes()   # tu as quitté la salle : les squelettes retournent sous terre
 	_etait_visitee = courante
 	for a in _animes:
 		var images: Array = a["images"]
@@ -1020,7 +1022,66 @@ func drapeaux_a_rejouer() -> Array:
 	return liste
 
 
+# --- Squelettes (mauvaise réponse à une devinette : des squelettes surgissent du sol et te poursuivent) ---
+const SQUELETTES_MAX := 4
+
+func invoquer_squelettes(n: int) -> void:
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	var vivants := get_tree().get_nodes_in_group("squelettes").filter(func(e): return is_instance_valid(e) and e.get_parent() == self and not e._mort).size()
+	var libres: Array[Vector2] = []
+	for y in layout.size():
+		for x in layout[y].length():
+			var pos := Vector2(x * TUILE + 8, y * TUILE + 8)
+			if case_libre(Vector2i(x, y)) and (joueur == null or joueur.global_position.distance_to(global_position + pos) > 70.0):
+				libres.append(pos)
+	libres.shuffle()
+	for i in mini(n, SQUELETTES_MAX - vivants):
+		if i >= libres.size():
+			break
+		var e := Ennemi.creer(self, "squelette", libres[i])
+		e.add_to_group("squelettes")
+		_nuage_squelette(libres[i])
+	_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Magic & Skill/Magic2.wav", -4.0)
+
+
+# Petit nuage d'os et de poussière à l'endroit où un squelette surgit.
+func _nuage_squelette(pos: Vector2) -> void:
+	var p := CPUParticles2D.new()
+	p.position = pos
+	p.one_shot = true
+	p.emitting = true
+	p.amount = 16
+	p.lifetime = 0.6
+	p.explosiveness = 1.0
+	p.spread = 180.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = 14.0
+	p.initial_velocity_max = 40.0
+	p.scale_amount_min = 1.4
+	p.scale_amount_max = 2.6
+	p.color = Color(0.85, 0.85, 0.8, 0.8)
+	add_child(p)
+	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
+
+
+# Un squelette te touche : aucun dégât, retour au début de la salle ; ils s'effondrent (la devinette reste à résoudre).
+func sanction_squelette() -> void:
+	if retour == Vector2.ZERO or Etat.est(drapeau_porte):
+		return
+	Etat.annoncer("Les squelettes t'ont attrapé !")
+	var r := retour
+	renvoyer_squelettes()
+	Etat.pique.emit(r)
+
+
+func renvoyer_squelettes() -> void:
+	for e in get_tree().get_nodes_in_group("squelettes"):
+		if is_instance_valid(e) and e.get_parent() == self:
+			e.queue_free()
+
+
 func reinitialiser() -> void:
+	renvoyer_squelettes()
 	if _sablier != null:
 		if _temps_resolu:
 			return   # salle réussie : rien ne bouge plus (pont posé, plots baissés)

@@ -97,17 +97,17 @@ func frapper() -> void:
 		_punir()
 
 
-# PUNITION d'une mauvaise réponse : la foudre du sage te rejette à l'entrée de la salle (aucun dégât, comme les pics).
+# PUNITION d'une mauvaise réponse : des SQUELETTES surgissent du sol et te poursuivent (on peut les vaincre à l'épée ;
+# s'ils t'attrapent : retour à l'entrée de la salle, aucun dégât). Une bonne réponse peut toujours être donnée ensuite.
 func _punir() -> void:
 	var salle := get_parent()
-	if salle == null or not "retour" in salle or salle.retour == Vector2.ZERO:
+	if salle == null or not salle.has_method("invoquer_squelettes"):
 		return
-	Etat.annoncer("Faux ! La foudre de la magicienne te renvoie à l'entrée...")
 	Etat.secousse.emit()
-	var retour: Vector2 = salle.retour
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.5).timeout
 	if is_inside_tree() and not Etat.est(drapeau):
-		Etat.pique.emit(retour)
+		Etat.annoncer("Faux ! Des squelettes surgissent du sol...")
+		salle.invoquer_squelettes(2)
 
 
 func _son(chemin: String, hauteur: float) -> void:
