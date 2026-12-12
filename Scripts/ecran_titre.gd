@@ -13,7 +13,8 @@ const VIDEO_A := "res://Assets/Titre/titre_a.ogv"           # clip A + 2 s du cl
 const VIDEO_BOUCLE := "res://Assets/Titre/titre_boucle.ogv"   # boucle sans couture (8 s)
 const FOND := "res://Assets/Titre/fond_titre.jpg"             # repli si les vidéos manquent
 const LOGO := "res://Assets/Titre/logo_titre.png"
-const MUSIQUE := "res://Assets/Musique/03_royal_castle.ogg"
+const MUSIQUE := "res://Assets/Musique/titre.ogg"   # musique fournie par l'utilisateur (147 s) ; la fin fond dans le début : on reboucle à LOOP_OFFSET
+const LOOP_OFFSET := 4.0
 const JINGLE := "res://Assets/Ninja_adventure/Audio/Jingles/Secret2.wav"
 const DUREE_A := 12.0      # durée du clip A (la boucle prend le relais à la fin)
 const TEMPS_LOGO := 4.2    # seconde du clip A où le titre arrive (le village s'est posé)
@@ -334,6 +335,7 @@ func _lancer_musique() -> void:
 	var flux = load(MUSIQUE)
 	if flux is AudioStreamOggVorbis:
 		flux.loop = true
+		flux.loop_offset = LOOP_OFFSET   # (les 4 dernières secondes sont fondues avec les 4 premières : boucle sans coupure)
 	_musique = AudioStreamPlayer.new()
 	_musique.stream = flux
 	_musique.volume_db = -40.0
