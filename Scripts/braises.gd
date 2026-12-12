@@ -1,4 +1,3 @@
-class_name Braises
 extends Node
 ## Petits effets de particules très légers, sans collision : étincelles de braise qui montent d'un feu,
 ## et poussière soulevée par les pas en courant.

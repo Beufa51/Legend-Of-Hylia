@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const Braises := preload("res://Scripts/braises.gd")   # chargé directement (pas besoin du cache des classes de l'éditeur)
 # Joueur : déplacement dans 4 directions + animations (marche / repos) + coup de lance (touche Espace ou J).
 # Les animations sont construites ici à partir des planches du héros (Assets/Heros),
 # donc rien à configurer à la main dans l'éditeur.

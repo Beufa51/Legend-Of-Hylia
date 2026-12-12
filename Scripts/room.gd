@@ -1,5 +1,6 @@
 extends Ecran
 class_name Room
+const Braises := preload("res://Scripts/braises.gd")   # chargé directement (pas besoin du cache des classes de l'éditeur)
 # Une SALLE DE DONJON (voir ecran.gd pour ce qui est commun avec les écrans extérieurs).
 # Une salle de 25x14 tuiles de 16 px (= 400x224, la taille de l'écran).
 # Le plan de la salle est écrit en texte dans `layout` :

@@ -1,5 +1,6 @@
 extends StaticBody2D
 class_name Brasero
+const Braises := preload("res://Scripts/braises.gd")   # chargé directement (pas besoin du cache des classes de l'éditeur)
 # Un brasero à allumer d'un coup de lance (salle sombre). Il s'éteint tout seul au bout de `duree` secondes,
 # sauf si la salle est résolue (tous les braseros allumés en même temps) : alors il reste allumé.
 
