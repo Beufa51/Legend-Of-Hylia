@@ -12,7 +12,7 @@ const SON_FERME := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Move2.wav"
 const OR := Color(0.98, 0.84, 0.4)
 const ROUGE := Color(1.0, 0.45, 0.4)
 # Les RAYONS (onglets) : nom affiché, filtre.
-const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Jardin", "jardin"], ["Fleurs", "fleur"]]
+const RAYONS := [["Tout", ""], ["Meubles", "meuble"], ["Plantes", "plante"], ["Murs", "mural"], ["Tapis", "tapis"], ["Fleurs", "fleur"]]
 const PRIX_ARMURE := 400
 
 var _ouverte := false
@@ -78,7 +78,8 @@ func fermer() -> void:
 func _tous() -> Array:
 	var liste := []
 	for id in Decors.ORDRE:
-		liste.append(id)
+		if not Decors.est_jardin(id):   # plus de brouette dans la propriété : les clôtures, haies et massifs ne se vendent plus
+			liste.append(id)
 	for graine in Jardin.ORDRE_FLEURS:
 		liste.append("graine:" + graine)
 	if not Etat.est("armure_doree"):

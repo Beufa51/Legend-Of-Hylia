@@ -417,18 +417,13 @@ func _tester_jardin_deco() -> void:
 		if n is Boutique:
 			boutique = n
 	boutique.ouvrir()
-	boutique._rayon = Boutique.RAYONS.find(["Jardin", "jardin"])
-	boutique._choix = boutique._articles().find("cloture_bois")
-	boutique._acheter()
-	_verifier(Decors.nombre("cloture_bois") == 5 and Etat.rubis == 490, "un lot de clôture = 5 morceaux pour 10 rubis")
-	boutique._choix = boutique._articles().find("portillon")
-	boutique._acheter()
+	_verifier(Boutique.RAYONS.find(["Jardin", "jardin"]) == -1 and boutique._articles().find("cloture_bois") == -1, "plus de rayon Jardin : clôtures et haies ne se vendent plus")
 	boutique.fermer()
 	await get_tree().create_timer(0.3).timeout
 	var prop: Exterieur = _ecran(monde, "Propriete")
 	_verifier(prop._brouette == null, "plus de brouette dans la propriété (demande de l'utilisateur)")
 	var maison: Interieur = _ecran(monde, "InterieurMaisonOuest")
-	_verifier(maison._malle != null and not maison.decor_ici(_index("cloture_bois")), "la maison ignore les décors du jardin")
+	_verifier(maison._malle != null, "la maison a sa malle")
 	_verifier(prop._fixes.size() > 10 and prop._calque_jardin.get_child_count() > 10, "la clôture du jardin (lettre #) est dessinée (%d morceaux)" % prop._fixes.size())
 	_verifier(prop._image_raccord("", Vector2i(4, 3), prop._fixes) == "v_cloture_h" and prop._image_raccord("", Vector2i(2, 5), prop._fixes) == "v_cloture_poteau", "les morceaux de la clôture du plan se raccordent")
 	return   # (la suite posait des clôtures avec la brouette, supprimée)
