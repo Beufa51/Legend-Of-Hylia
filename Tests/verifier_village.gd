@@ -197,7 +197,10 @@ func _ready() -> void:
 		_verifier(not perdu.visible, "le seau est invisible tant que la quête n'est pas prise")
 		Etat.noter("q_seau_pris")
 		await get_tree().process_frame
-		_verifier(perdu.visible, "le seau apparaît quand la quête est prise")
+		_verifier(not perdu.visible, "le seau reste caché tant que la jarre n'est pas retrouvée")
+		Etat.noter("q_jarre_trouve")
+		await get_tree().process_frame
+		_verifier(perdu.visible, "le seau apparaît une fois la jarre retrouvée")
 		perdu._sur_corps(joueur)
 		_verifier(Etat.est("q_seau_trouve"), "ramasser le seau lève q_seau_trouve")
 
