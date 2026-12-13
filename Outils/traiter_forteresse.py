@@ -235,6 +235,18 @@ def plan_carrefour():
                   passages=[(11, 0, 13, 1), (0, 6, 1, 7), (23, 6, 24, 7)])
 
 
+def retouche_vestibule(im):
+    couloir(im, 11.2, 0, 13.8, 2.6, True)      # la grande arche du haut (vers la salle du Choix) : le héros s'y efface
+
+
+def plan_vestibule():
+    """Queue du coq : cinq allées séparées par des murs ; seule celle du milieu (tapis rouge) se marche, de l'arche du haut à la porte du bas.
+    Les 4 allées extérieures sont fermées par des tours à flamme (décor). Statues de coq contre les murs intérieurs."""
+    return grille(sol=[(11, 4, 13, 13), (10, 9, 14, 9), (10, 8, 14, 8)],
+                  murs=[(10, 8), (14, 8)],                          # socles des coqs de pierre
+                  passages=[(11, 0, 13, 4), (11, 11, 13, 13)])
+
+
 # (fichier, zoom, dy [ou (dy, "noir")], retouches, plan)
 SALLES = {
     "fond_choix": ("forteresse_choix.jpg", 1.0, (16, "noir"), retouche_choix, plan_choix()),
@@ -244,6 +256,7 @@ SALLES = {
     "fond_sagesse_1": ("forteresse_sagesse_1.jpg", 1.0, -4, retouche_sagesse(True, True, True), plan_sagesse(True, True, False, (8, 10, 14, 16), True)),
     "fond_sagesse_2": ("forteresse_sagesse_2.jpg", 1.0, 0, retouche_sagesse(False, True), plan_sagesse(False, True, True, (8, 10, 14, 16))),
     "fond_sagesse_3": ("forteresse_sagesse_3.jpg", 1.0, -3, retouche_sagesse(True, False), plan_sagesse(True, False, True, (9, 11, 13, 14))),
+    "fond_vestibule": ("forteresse_vestibule.jpg", 1.0, 0, retouche_vestibule, plan_vestibule()),
     "fond_carrefour": ("forteresse_carrefour.jpg", 1.23, -5, retouche_carrefour, plan_carrefour()),
 }
 

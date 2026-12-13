@@ -88,17 +88,7 @@ couloir = peinte('carrefour')
 # --- VESTIBULE (0,2) : la QUEUE du coq (voir Coq_forteresse.jpg) : CINQ COULOIRS DE TERRE qui se rejoignent à la porte d'entrée (en bas) et s'écartent
 # en éventail vers le donjon rond ; une flamme brûle au bout de chacun ; seul le couloir du milieu continue vers le corps.
 # L'éventail est PEINT (Outils/fabriquer_vestibule.py) : le plan ne sert qu'aux collisions ; tapis rouge sur le couloir du milieu, flammes au bout des 4 couloirs extérieurs.
-import sys
-sys.path.insert(0, os.path.dirname(__file__))
-import fabriquer_vestibule
-fabriquer_vestibule.fabriquer()
-vestibule = [list(r) for r in fabriquer_vestibule.plan()]
-for y in range(H):
-    for x in (11, 12, 13):
-        if vestibule[y][x] == '.':
-            vestibule[y][x] = 'T'
-for (x, y) in [(3, 10), (6, 10), (18, 10), (21, 10), (10, 10), (14, 10)]:
-    vestibule[y][x] = 'B'                      # flammes des 6 tours du bas, comme sur l'image
+vestibule = peinte('vestibule')   # image Gemini (Outils/traiter_forteresse.py) : 5 allées, 6 tours à flamme (feux peints), seule l'allée du milieu se marche
 passages_vestibule = ['%d 13 @village:Queue 12 12' % x for x in (11, 12, 13)]
 
 GARDIEN = (12 * 16 + 8, 3 * 16 + 11)     # au fond de la salle, pieds sur la case (12,3)
@@ -164,7 +154,7 @@ salles = [
     ('Arene', (0, 0), arene, (0.9, 0.95, 1.1), {'ciel_ouvert': 'true', 'ciel_etoile': 'true'}),
     ('Couloir', (0, 1), couloir, (1.0, 1.0, 1.0), proprietes_peintes('carrefour')),
     ('Choix', (0, 3), choix, (1.0, 1.0, 1.0), {**proprietes_peintes('choix'), 'discours': paquet(PAROLES), 'nom_discours': 'La voix de la Forteresse'}),
-    ('Vestibule', (0, 4), vestibule, (0.92, 0.95, 1.1), {'ciel_ouvert': 'true', 'fond_image': 'fond_vestibule', 'passages': 'PackedStringArray(%s)' % ', '.join('"%s"' % p for p in passages_vestibule)}),
+    ('Vestibule', (0, 4), vestibule, (1.0, 1.0, 1.0), {**proprietes_peintes('vestibule'), 'passages': 'PackedStringArray(%s)' % ', '.join('"%s"' % p for p in passages_vestibule)}),
     # voie de la FORCE (colonne x = -1) : la même arène d'entraînement, de plus en plus menaçante (trophées de crânes dans la 3e)
     ('Force1', (-1, 3), g1, (1.0, 1.0, 1.0), {**proprietes_peintes('force_1'), 'voie_si_entree': 'force', 'ennemis': paquet(ENNEMIS_G[0]), 'drapeau_ennemis': 'force_1', 'monstres_blessent': 'true', 'drapeau_porte': 'force_1', 'retour': pos(-1, 3, 22, 6)}),
     ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'monstres_blessent': 'true', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
