@@ -61,33 +61,56 @@ def copier(im, src_box, dst_xy, flip=None):
     im.paste(p, (px(dst_xy[0]), px(dst_xy[1])), masque)
 
 
+TUNNELS = []   # passages de côté de la salle en cours ("x0 y0 x1 y1 o|e", en cases)
+
+
 def couloir(im, x0, y0, x1, y1, vertical):
-    """Couloir sombre creusé dans le mur (de l'ouverture peinte jusqu'au bord de l'écran) : le passage continue."""
+    """Passage creusé dans le mur (de l'ouverture peinte jusqu'au bord de l'écran) : on voit le passage CONTINUER
+    dans l'ombre (sol de dalles + paroi de briques), de plus en plus sombre vers le bord. Bords fondus dans l'image."""
+    if not vertical:   # passage de côté : rien de peint (une bande sombre « flottait » sur le mur peint) ;
+        TUNNELS.append("%g %g %g %g %s" % (x0, y0, x1, y1, "o" if x0 <= 0 else "e"))   # le jeu fait s'effacer le héros dans l'arche
+        return
     b = (px(x0), px(y0), px(x1), px(y1))
-    d = ImageDraw.Draw(im)
     w, h = b[2] - b[0], b[3] - b[1]
-    sombre = Image.new("RGB", (w, h), (14, 13, 20))
-    g = ImageDraw.Draw(sombre)
-    if vertical:   # sol de dalles sombres qui s'éclaircit vers la salle, joints horizontaux
+    t = Image.new("RGB", (w, h), (30, 31, 42))
+    g = ImageDraw.Draw(t)
+    if vertical:   # couloir vers le nord : sol de dalles, parois sur les côtés
+        for j, y in enumerate(range(0, h, 24)):
+            dec = 0 if j % 2 else 24
+            for x in range(-48 + dec, w, 48):
+                g.rectangle((x + 1, y + 1, x + 46, y + 22), fill=(36, 38, 52))
+                g.line((x + 2, y + 1, x + 44, y + 1), fill=(48, 50, 66))
+        for x, c in ((0, (22, 22, 32)), (w - 7, (22, 22, 32))):
+            g.rectangle((x, 0, x + 6, h), fill=c)
+    else:          # couloir vers le côté : tunnel creusé dans l'épaisseur du mur, voûte de pierre en haut, sol dans l'ombre
         for y in range(h):
-            g.line((0, y, w, y), fill=(16 + y * 18 // h, 15 + y * 16 // h, 24 + y * 16 // h))
-        for y in range(0, h, T // 2):
-            g.line((4, y, w - 5, y), fill=(10, 10, 15))
-    else:
-        for y in range(h):
-            k = 1 - abs(y - h * 0.6) / (h * 0.6)
-            g.line((0, y, w, y), fill=(14 + int(16 * k), 13 + int(14 * k), 20 + int(16 * k)))
-        for x in range(0, w, T // 2):
-            g.line((x, 4, x, h - 5), fill=(10, 10, 15))
-    masque = Image.new("L", (w, h), 255)
-    im.paste(sombre, b[:2], masque)
-    # rebords de pierre de chaque côté du couloir (une arête claire + une ombre)
+            k = y / max(1, h - 1)
+            g.line((0, y, w, y), fill=(int(12 + 14 * k), int(12 + 14 * k), int(18 + 18 * k)))
+        g.rectangle((0, 0, w, 7), fill=(70, 74, 92))          # voûte (arête de pierre éclairée)
+        g.line((0, 0, w, 0), fill=(104, 110, 132))
+        g.rectangle((0, 8, w, 13), fill=(8, 8, 12))            # ombre portée sous la voûte
+        g.rectangle((0, h - 6, w, h), fill=(44, 46, 60))        # seuil de pierre
+    # ombre : le passage s'enfonce dans le noir vers le bord de l'écran
+    noir = Image.new("RGB", (w, h), (6, 6, 10))
+    f = Image.new("L", (w, h), 0)
+    fd = ImageDraw.Draw(f)
     if vertical:
-        for x, c in ((b[0], (96, 104, 124)), (b[2] - 4, (60, 64, 80))):
-            d.rectangle((x, b[1], x + 3, b[3]), fill=c)
+        for y in range(h):
+            fd.line((0, y, w, y), fill=int(255 * (0.85 - 0.55 * y / max(1, h - 1))))
     else:
-        d.rectangle((b[0], b[1], b[2], b[1] + 3), fill=(96, 104, 124))
-        d.rectangle((b[0], b[3] - 4, b[2], b[3]), fill=(50, 52, 66))
+        vers_gauche = x0 <= 0
+        for x in range(w):
+            k = x / max(1, w - 1)
+            if not vers_gauche: k = 1 - k
+            fd.line((x, 0, x, h), fill=int(255 * (0.88 - 0.6 * k)))
+    t = Image.composite(noir, t, f)
+    masque = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(masque)
+    if vertical:
+        md.rectangle((3, 0, w - 4, h - 3), fill=255)
+    else:
+        md.rectangle((0, 3, w, h - 4), fill=255)
+    im.paste(t, b[:2], masque.filter(ImageFilter.GaussianBlur(2)))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -305,10 +328,11 @@ def main():
         if isinstance(dy, tuple):
             dy, fond = dy[0], (22, 24, 36)
         im = charger(fichier, zoom, dy, fond)
+        TUNNELS.clear()
         retouche(im)
         im.save(os.path.join(R, "Assets", "HD", nom + ".png"), optimize=True)
         im.resize((400, 224), Image.LANCZOS).save(os.path.join(R, "Assets", "Gemini", "tuiles", nom + ".png"))
-        sortie[nom] = {"plan": g, "feux": feux(im)}
+        sortie[nom] = {"plan": g, "feux": feux(im), "tunnels": list(TUNNELS)}
         if apercu:
             a = im.copy().convert("RGBA")
             voile = Image.new("RGBA", a.size, (0, 0, 0, 0))

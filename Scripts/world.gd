@@ -73,6 +73,12 @@ func _ready() -> void:
 		add_child(AchatMaison.new())   # la maison à vendre du village ouest
 		add_child(QuetesVillage.new())   # livraison chronométrée et enquête des pommes
 		add_child(Serment.new())   # scène de l'adoubement (serment sur le bouclier royal)
+	if donjon and cote == "corps":
+		_hud_corps = HudVillage.new()   # voie de la force : les cœurs du héros, comme au village
+		add_child(_hud_corps)
+		_hud_corps.demarrer(joueur)
+		_hud_corps.visible = Etat.est("voie_force")
+		joueur.coeurs_change.connect(_sur_coeurs_corps)
 	if not donjon:
 		var hud_village := HudVillage.new()   # cœurs + rubis
 		add_child(hud_village)
@@ -96,6 +102,17 @@ func _ready() -> void:
 		create_tween().tween_property(_fondu, "modulate:a", 0.0, 0.8)
 		if texte != "":
 			get_tree().create_timer(1.0).timeout.connect(func(): Etat.annoncer(texte))
+
+
+var _hud_corps: CanvasLayer = null
+
+
+func _sur_coeurs_corps(coeurs: int, _maxi: int) -> void:
+	if coeurs > 0:
+		return
+	for e in get_children():
+		if e is Room and e.grille == salle_actuelle and e.monstres_blessent:
+			e.ko_dans_la_salle(joueur)
 
 
 # --- KO au village (poules en colère...) : plus de cœurs -> évanouissement, réveil dans son lit, cœurs rendus ---
@@ -170,6 +187,9 @@ func _process(delta: float) -> void:
 	if en_transition:
 		return
 	_surveiller_aide(delta)
+	_fondu_tunnel()
+	if _hud_corps != null:
+		_hud_corps.visible = Etat.est("voie_force")
 	var nouvelle := _salle_du_joueur()
 	if donjon and nouvelle == SORTIE_DONJON and Etat.est("fragment_" + cote):
 		if not Etat.est("vue_aerienne_" + cote):
@@ -193,6 +213,26 @@ func _process(delta: float) -> void:
 
 
 # Y a-t-il un écran (salle, extérieur, intérieur) à cette case de la grille ?
+# Passages de côté des salles peintes de la Forteresse : le héros s'efface dans l'ombre de l'arche en s'y enfonçant
+# (et réapparaît de même de l'autre côté), au lieu de marcher sur le mur peint.
+var _salle_tunnel: Node = null
+var _dans_tunnel := false
+func _fondu_tunnel() -> void:
+	if _salle_tunnel == null or not is_instance_valid(_salle_tunnel) or _salle_tunnel.grille != salle_actuelle:
+		_salle_tunnel = null
+		for e in get_children():
+			if e is Ecran and e.grille == salle_actuelle:
+				_salle_tunnel = e
+	var a := 1.0
+	if _salle_tunnel != null and _salle_tunnel.has_method("opacite_tunnel"):
+		a = _salle_tunnel.opacite_tunnel(joueur.position - _salle_tunnel.position)
+	if a >= 1.0 and not _dans_tunnel:
+		return
+	_dans_tunnel = a < 1.0
+	var l := lerpf(0.25, 1.0, a)
+	joueur.modulate = Color(l, l, minf(l * 1.08, 1.0), a)
+
+
 func _ecran_existe_en(salle: Vector2i) -> bool:
 	for e in get_children():
 		if e is Ecran and e.grille == salle:

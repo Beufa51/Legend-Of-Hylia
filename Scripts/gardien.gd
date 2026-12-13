@@ -69,9 +69,7 @@ func _ready() -> void:
 	_joueur = get_tree().get_first_node_in_group("joueur")
 	add_collision_exception_with(_joueur)   # il fonce à travers le héros (et le blesse au passage)
 	_joueur.coeurs_change.connect(_sur_coeurs)
-	if Etat.est("epreuve_reussie"):   # partie reprise après la fin : le Gardien veille, paisible
-		etat = FINI
-		_sprite.modulate = Color(0.8, 0.85, 1.0)
+	# (partie déjà finie : le Gardien attend quand même, l'épreuve se rejoue)
 
 
 # --- Images ------------------------------------------------------------------------------------
@@ -343,7 +341,7 @@ func _vaincu() -> void:
 # Le héros n'a plus de cœurs : le Gardien l'aide à se relever, et le choix revient.
 func _sur_coeurs(coeurs: int, maxi: int) -> void:
 	_maj_coeurs(coeurs, maxi)
-	if coeurs > 0 or etat == FINI:
+	if coeurs > 0 or not (etat in [MARCHE, PREPARE, CHARGE, ETOURDI]):
 		return
 	etat = KO
 	_hud.visible = false
@@ -433,6 +431,7 @@ func _creer_hud() -> void:
 		a.region = Rect2(64, 0, 16, 16)
 		c.texture = a
 		c.position = Vector2(4 + i * 14, 4)
+		c.visible = not Etat.est("voie_force")   # (voie de la force : les cœurs du héros sont déjà affichés en haut à gauche)
 		_hud.add_child(c)
 		_coeurs.append(c)
 	_cadre_barre = ColorRect.new()
@@ -456,7 +455,7 @@ func _creer_hud() -> void:
 
 func _maj_coeurs(coeurs: int, maxi: int) -> void:
 	for i in _coeurs.size():
-		_coeurs[i].visible = i < maxi
+		_coeurs[i].visible = i < maxi and not Etat.est("voie_force")
 		# Heart.png : 5 images de 16 px, de vide (0) à plein (4)
 		(_coeurs[i].texture as AtlasTexture).region = Rect2(64 if i < coeurs else 0, 0, 16, 16)
 

@@ -86,6 +86,8 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 @export var drapeau_plaque := ""   # levé quand TOUTES les plaques P portent un bloc
 @export var reponses := PackedStringArray()   # devinette : lignes "x y mot" (tablettes-réponses frappées à l'épée ; x et y en cases, fractions permises)
 @export var reponses_peintes := false          # vrai : les stèles sont PEINTES dans le fond (fond_image) : on n'écrit que le mot au-dessus
+@export var monstres_blessent := false   # salles de la force (Forteresse) : les monstres retirent des cœurs ; plus de cœurs = retour au début de la salle
+@export var tunnels := PackedStringArray()     # fond peint : passages de côté "x0 y0 x1 y1 o|e" (cases ; o = vers l'ouest) : le héros s'y efface (world.gd)
 @export var feux_peints := PackedStringArray() # fond peint : flammes de l'image "x y genre" (pixels ; o = feu orange, b = feu bleu, v = vitrail) -> lueur qui vacille (+ braises)
 @export var bonne_reponse := 0                # index (0, 1...) de la bonne tablette ; elle lève `drapeau_porte`
 @export var ennemis := PackedStringArray()   # salle de COMBAT (fin de la Forteresse) : lignes "type x y" ; les battre tous lève `drapeau_ennemis` (aucun dégât : un coup te ramène au début de la salle)
@@ -1109,7 +1111,7 @@ func _poser_ennemis() -> void:
 		if m.size() < 3:
 			continue
 		var e := Ennemi.creer(self, m[0], Vector2(int(m[1]), int(m[2])) * TUILE + Vector2(8, 8))
-		e.sanction_force = true
+		e.sanction_force = not monstres_blessent
 		e.vue_forcee = 400.0
 		e.add_to_group("monstres_salle")
 		e.vaincu.connect(_ennemi_de_salle_vaincu)
@@ -2780,3 +2782,34 @@ func _poser_halo_soleil(centre: Vector2) -> void:
 	var tw := halo.create_tween().set_loops()
 	tw.tween_property(halo, "scale", Vector2.ONE * 1.25, 1.1).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(halo, "scale", Vector2.ONE * 0.9, 1.1).set_trans(Tween.TRANS_SINE)
+
+
+# Opacité du héros dans un passage de côté peint (1 = hors du passage, 0 = au bord de l'écran).
+func opacite_tunnel(p: Vector2) -> float:
+	for ligne in tunnels:
+		var v := ligne.split(" ")
+		var x0 := float(v[0]) * TUILE
+		var x1 := float(v[2]) * TUILE
+		var y0 := float(v[1]) * TUILE - 8.0
+		var y1 := float(v[3]) * TUILE + 8.0
+		if p.y < y0 or p.y > y1:
+			continue
+		var long := maxf(x1 - x0 - 6.0, 8.0)
+		var prof := 0.0
+		if v[4] == "o":
+			prof = (x1 - p.x) / long
+		else:
+			prof = (p.x - x0) / long
+		if prof <= 0.0:
+			continue
+		return 1.0 - smoothstep(0.0, 1.0, clampf(prof, 0.0, 1.0))
+	return 1.0
+
+
+# Plus de cœurs dans une salle de la force : le héros s'évanouit et revient au début de la salle, cœurs rendus, monstres à leur place.
+func ko_dans_la_salle(joueur: Node) -> void:
+	if retour == Vector2.ZERO:
+		return
+	Etat.annoncer("Tu t'évanouis... Tu te relèves au début de la salle.")
+	joueur.soigner()
+	Etat.pique.emit(retour)

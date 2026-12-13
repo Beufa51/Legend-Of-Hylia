@@ -75,7 +75,11 @@ def feux(nom): return 'PackedStringArray(%s)' % ', '.join('"%s"' % f for f in PE
 
 
 def proprietes_peintes(nom):
-    return {'fond_image': 'fond_' + nom, 'feux_peints': feux(nom)}
+    t = PEINTES['fond_' + nom].get('tunnels', [])
+    p = {'fond_image': 'fond_' + nom, 'feux_peints': feux(nom)}
+    if t:
+        p['tunnels'] = 'PackedStringArray(%s)' % ', '.join('"%s"' % x for x in t)
+    return p
 
 
 # --- COULOIR (0,1) : le CARREFOUR en croix où les deux voies se rejoignent (on arrive par l'ouest ou par l'est), puis on monte vers la cour.
@@ -162,9 +166,9 @@ salles = [
     ('Choix', (0, 3), choix, (1.0, 1.0, 1.0), {**proprietes_peintes('choix'), 'discours': paquet(PAROLES), 'nom_discours': 'La voix de la Forteresse'}),
     ('Vestibule', (0, 4), vestibule, (0.92, 0.95, 1.1), {'ciel_ouvert': 'true', 'fond_image': 'fond_vestibule', 'passages': 'PackedStringArray(%s)' % ', '.join('"%s"' % p for p in passages_vestibule)}),
     # voie de la FORCE (colonne x = -1) : la même arène d'entraînement, de plus en plus menaçante (trophées de crânes dans la 3e)
-    ('Force1', (-1, 3), g1, (1.0, 1.0, 1.0), {**proprietes_peintes('force_1'), 'voie_si_entree': 'force', 'ennemis': paquet(ENNEMIS_G[0]), 'drapeau_ennemis': 'force_1', 'drapeau_porte': 'force_1', 'retour': pos(-1, 3, 22, 6)}),
-    ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
-    ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
+    ('Force1', (-1, 3), g1, (1.0, 1.0, 1.0), {**proprietes_peintes('force_1'), 'voie_si_entree': 'force', 'ennemis': paquet(ENNEMIS_G[0]), 'drapeau_ennemis': 'force_1', 'monstres_blessent': 'true', 'drapeau_porte': 'force_1', 'retour': pos(-1, 3, 22, 6)}),
+    ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'monstres_blessent': 'true', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
+    ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'monstres_blessent': 'true', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
     # voie de la SAGESSE (colonne x = 1) : salles de marbre, la Magicienne sur l'estrade, quatre stèles au fond
     ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes('sagesse_1', DEVINETTES[0][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage('sagesse_1', DEVINETTES[0][2], 'sagesse_1')}),
     ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_porte': 'sagesse_2', 'reponses': tablettes('sagesse_2', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage('sagesse_2', DEVINETTES[1][2], 'sagesse_2')}),
