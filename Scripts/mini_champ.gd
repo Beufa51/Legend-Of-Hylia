@@ -3,14 +3,21 @@ class_name MiniChamp
 # LE GRAND CHAMP (écran « Champ », à l'ouest de la maison du héros) : le paysan Léon fait repousser tout son champ d'herbe haute ;
 # en 40 secondes, coupe-en le plus possible à la lance : chaque touffe cache peut-être un rubis, et tu GARDES tout ce que tu ramasses.
 # Un RUBIS VIOLET (50) dort sous une seule touffe : elle scintille de temps en temps (indice visuel, aucun texte).
-# Score = rubis ramassés pendant la partie. Rubans : 25 = bronze, 45 = argent, 70 = or.
+# NOUVEAU : 6 touffes cachent un NID DE GUÊPES (petits points sombres qui tournent au-dessus : à repérer !) : les couper = bourdonnement,
+# -3 rubis. ENCHAÎNEMENT : couper 4 touffes de suite sans s'arrêter (moins de 1,1 s entre deux) fait jaillir un rubis de plus (Enchaînement !).
+# Score = rubis ramassés pendant la partie. Rubans : 28 = bronze, 50 = argent, 78 = or.
 # L'entrée du champ est fermée par une BARRIÈRE : elle ne s'ouvre que quand le joueur accepte le jeu (en parlant à Léon).
 # Les 40 secondes ne démarrent que quand le joueur franchit la clôture. À la fin : coup de SIFFLET, la barrière se referme
 # et Léon raccompagne le joueur devant le champ.
 
 const DUREE := 40.0
 const ZONE := Rect2i(2, 3, 14, 9)   # les cases du champ (mêmes que l'export `herbes` de l'écran Champ)
-const SEUILS := [25, 45, 70]
+const SEUILS := [28, 50, 78]
+const NB_NIDS := 6
+const PERTE_NID := 3
+const FENETRE_COUPES := 1.1
+const COUPES_ENCHAINEMENT := 4
+const SON_BZZ := "res://Assets/Ninja_adventure/Audio/Sounds/Creature/Wings2.wav"
 const PORTE_X := 16            # la barrière ferme l'ouverture de la clôture est : colonne 16, rangées 6 à 8
 const PORTE_Y := 6
 const SORTIE := Vector2i(18, 8)   # où l'on est reposé à la fin (devant Léon, hors du champ)
@@ -27,6 +34,9 @@ var _score := 0
 var _touffes: Array = []
 var _cachette: Herbe = null      # la touffe au rubis violet
 var _scintille := 0.0
+var _nids: Dictionary = {}       # touffe -> nuage de guêpes qui tourne au-dessus
+var _coupes := 0                 # coupes d'affilée
+var _derniere_coupe := -10.0
 var _portail: StaticBody2D
 var _vantail: Node2D
 var _ouvert := false
@@ -107,12 +117,60 @@ func _depart() -> void:
 		h._sur_coupe = _touffe_coupee.bind(h)
 	_cachette = _touffes[randi() % _touffes.size()] if not _touffes.is_empty() else null
 	_scintille = 1.0
-	Etat.annoncer("Entre dans le champ : les 40 secondes démarrent quand tu franchis la clôture ! Tu gardes tous les rubis.")
+	_coupes = 0
+	_derniere_coupe = -10.0
+	_poser_nids()
+	Etat.annoncer("Entre dans le champ : les 40 secondes démarrent quand tu franchis la clôture ! Évite les touffes où tournent des guêpes.")
+
+
+func _poser_nids() -> void:
+	_nids.clear()
+	var candidates := _touffes.filter(func(h): return h != _cachette and is_instance_valid(h))
+	candidates.shuffle()
+	for i in mini(NB_NIDS, candidates.size()):
+		var h: Herbe = candidates[i]
+		var guepes := CPUParticles2D.new()   # 4 petits points sombres qui tournent en rond au-dessus de la touffe
+		guepes.position = h.position + Vector2(8, -2)
+		guepes.z_index = 3
+		guepes.amount = 4
+		guepes.lifetime = 0.9
+		guepes.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		guepes.emission_sphere_radius = 6.0
+		guepes.direction = Vector2(1, 0)
+		guepes.spread = 180.0
+		guepes.initial_velocity_min = 18.0
+		guepes.initial_velocity_max = 32.0
+		guepes.orbit_velocity_min = 1.2
+		guepes.orbit_velocity_max = 1.8
+		guepes.gravity = Vector2.ZERO
+		guepes.scale_amount_min = 1.2
+		guepes.scale_amount_max = 1.8
+		guepes.color = Color(0.1, 0.08, 0.02)
+		ecran.add_child(guepes)
+		_nids[h] = guepes
 
 
 func _touffe_coupee(pos: Vector2, h: Herbe) -> void:
 	if not en_cours:
 		return
+	if _nids.has(h):   # nid de guêpes !
+		var essaim: CPUParticles2D = _nids[h]
+		if is_instance_valid(essaim):
+			essaim.queue_free()
+		_nids.erase(h)
+		_coupes = 0
+		_score = maxi(0, _score - PERTE_NID)
+		Etat.gagner_rubis(-PERTE_NID)
+		_jouer(SON_BZZ, -2.0)
+		Etat.annoncer("Des guêpes ! -%d rubis" % PERTE_NID)
+		return
+	_coupes = _coupes + 1 if _temps - _derniere_coupe < FENETRE_COUPES else 1
+	_derniere_coupe = _temps
+	if _coupes >= COUPES_ENCHAINEMENT:
+		_coupes = 0
+		Butin.creer(ecran, pos + Vector2(6, -4), "vert")
+		_jouer("res://Assets/Ninja_adventure/Audio/Sounds/Bonus/PowerUp1.wav", -8.0)
+		Etat.annoncer("Enchaînement ! Un rubis de plus.")
 	var genre := ""
 	if h == _cachette:
 		genre = "violet"
@@ -172,7 +230,7 @@ func _etincelle(pos: Vector2) -> void:
 func _texte_hud() -> String:
 	if not _entre:
 		return "Entre dans le champ !"
-	return "Rubis : %d    Temps : %d" % [_score, maxi(0, ceili(DUREE - _temps))]
+	return "Rubis : %d    %sTemps : %d" % [_score, ("Coupes x%d    " % _coupes) if _coupes >= 2 else "", maxi(0, ceili(DUREE - _temps))]
 
 
 func _fin() -> void:
@@ -203,4 +261,8 @@ func _nettoyer() -> void:
 			h.chance_coeur = 0.06
 			h._sur_coupe = Callable()
 	_touffes.clear()
+	for essaim in _nids.values():
+		if is_instance_valid(essaim):
+			essaim.queue_free()
+	_nids.clear()
 	_cachette = null

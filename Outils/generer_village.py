@@ -370,7 +370,7 @@ put(champ, 'n', (17, 5))                                       # panneau du cham
 put(champ, 'x', (18, 3), (19, 3)); put(champ, 'o', (21, 3))
 put(champ, 'A', (19, 9)); put(champ, 'a', (22, 0))
 put(champ, 'f', (17, 10), (23, 6)); put(champ, 'g', (18, 9), (22, 5)); put(champ, 'w', (17, 4), (23, 9), (20, 5))
-pnjs_champ = ["Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // Prêt ? C'est parti ! | champ"]
+pnjs_champ = ["Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // Mais méfie-toi : des guêpes ont fait leur nid dans six touffes. Si tu vois des points noirs tourner au-dessus, n'y touche pas ! // Et si tu coupes quatre touffes d'affilée sans t'arrêter, un rubis de plus ! Prêt ? | champ"]
 animaux_champ = ['h 20 7']
 
 # --- RIVIÈRE (2,3) : pattes du coq, au centre-sud. Une rivière (rangées 3-4) coupe la carte d'ouest en est ;
@@ -511,7 +511,7 @@ int_stand = interieur_cosy(12, [])
 DECORS_STAND = ["fenetre_volets 3 2", "fenetre_volets 19 2", "epees_croisees 7 2", "bouclier_coq 11 2", "epees_croisees 15 2", "pk_table_longue 5 9", "pk_chaise_bois 8 10", "pk_banc_pouf 15 10",
     "pk_lampadaire_allume 3 10", "pk_plante 21 9", "pk_tapis_ovale 11 8", "pk_commode 19 5", "pk_buffet 3 5", "p16_tabouret 11 10", "p16_tapis_ovale_beige 17 10"]
 for x in (7, 9, 11, 13, 15, 17): int_stand[5][x] = '&'   # '&' = emplacement d'un pot (marqueur invisible ; 'c' = comptoir de la boutique !)
-pnjs_int_stand = ["Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prêt ? C'est parti ! | tir"]
+pnjs_int_stand = ["Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // Mais attention : toutes les 10 secondes, je change la couleur à viser, bleu puis ocre ! // Casse un pot de l'autre couleur et tu perds des points. Les pots dorés, eux, comptent toujours. 30 secondes. Prêt ? | tir"]
 
 
 # --- LE CHEMIN DU TEMPLE : GRAND CHEMIN (2,1) -> PARVIS (2,0) -> TEMPLE DE L'AILE GAUCHE (1,0)

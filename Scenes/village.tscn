@@ -183,7 +183,7 @@ layout = PackedStringArray("bbbbbbbbbbb:::bbbbbbbbbbb", "b..........:::.......~~
 [node name="Champ" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 3)
 texte_panneau = "Le grand champ de Léon : de l'herbe à couper, des rubis à trouver !"
-pnjs = PackedStringArray("Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // Prêt ? C'est parti ! | champ")
+pnjs = PackedStringArray("Villager2 18 7 gauche | Paysan Léon | [ruban_champ_or] La terreur des herbes folles ! Tu en redemandes ? C'est parti ! ## Mon champ pousse plus vite que je ne le fauche ! // Coupe tout ce que tu peux en 40 secondes : chaque rubis trouvé est à toi. // Mais méfie-toi : des guêpes ont fait leur nid dans six touffes. Si tu vois des points noirs tourner au-dessus, n'y touche pas ! // Et si tu coupes quatre touffes d'affilée sans t'arrêter, un rubis de plus ! Prêt ? | champ")
 animaux = PackedStringArray("h 20 7")
 minijeu = "champ"
 herbes = PackedStringArray("2 3 14 9")
@@ -266,7 +266,7 @@ layout = PackedStringArray("                         ", "                       
 
 [node name="InterieurStand" parent="." instance=ExtResource("4")]
 grille = Vector2i(1, 5)
-pnjs = PackedStringArray("Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // 30 secondes, 8 pots pour le bronze, 14 pour l'argent, 20 pour l'or. Prêt ? C'est parti ! | tir")
+pnjs = PackedStringArray("Villager4 16 8 gauche | Maître Tirard | Approchez, approchez ! Le grand jeu du stand de la Garde ! // Des pots vont apparaître sur l'étagère du fond. Casse-les à coups d'épée avant qu'ils ne disparaissent ! // Mais attention : toutes les 10 secondes, je change la couleur à viser, bleu puis ocre ! // Casse un pot de l'autre couleur et tu perds des points. Les pots dorés, eux, comptent toujours. 30 secondes. Prêt ? | tir")
 passages = PackedStringArray("12 12 VillageOuest 17 7")
 minijeu = "tir"
 style = "cosy"
