@@ -33,6 +33,7 @@ func _commencer() -> void:
 	en_cours = true
 	_temps = 0.0
 	_creer_hud()
+	_musique_du_jeu(true)
 	_depart()
 
 
@@ -61,6 +62,13 @@ func _texte_hud() -> String:
 	return ""
 
 
+# Musique des mini-jeux (« The Ticking Gold Key ») pendant la partie ; la musique de l'écran revient à la fin.
+func _musique_du_jeu(debut: bool) -> void:
+	var monde = ecran.get_parent() if ecran != null else null
+	if monde != null and monde.has_method("musique_minijeu"):
+		monde.musique_minijeu(debut)
+
+
 func _nettoyer() -> void:   # appelé à la fin ou à l'abandon : retirer ce que le jeu a posé
 	pass
 
@@ -68,6 +76,7 @@ func _nettoyer() -> void:   # appelé à la fin ou à l'abandon : retirer ce que
 # --- Fin de partie ------------------------------------------------------------------------------------------
 func _abandonner() -> void:
 	en_cours = false
+	_musique_du_jeu(false)
 	_hud.visible = false
 	_nettoyer()
 	Etat.annoncer("Tu as quitté le jeu.")
@@ -91,6 +100,7 @@ static func texte_record(jeu: String) -> String:
 
 func _terminer(valeur: float, plus_grand: bool, seuils: Array, nom_ruban: String, unite: String) -> void:
 	en_cours = false
+	_musique_du_jeu(false)
 	_hud.visible = false
 	var rang := -1   # 0 bronze, 1 argent, 2 or
 	for i in seuils.size():
