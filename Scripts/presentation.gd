@@ -6,8 +6,8 @@ class_name Presentation
 
 signal fini
 
-const JINGLE := "res://Assets/Ninja_adventure/Audio/Jingles/Secret1.wav"
-const DUREE := 1.9
+const JINGLE := "res://Assets/Musique/jingle_objet.ogg"   # 9 s (début de « A Legend Unearthed », fondu à la fin)
+const DUREE := 3.6   # le héros reprend la main avant la fin du jingle, qui se termine tout seul
 
 var _joueur: Node2D
 var _sprite: Sprite2D
@@ -76,10 +76,12 @@ func _lancer(joueur: Node2D, texture: Texture2D, texte: String, jingle: String) 
 	e.color = Color(1.0, 0.92, 0.55)
 	add_child(e)
 	if jingle != "" and ResourceLoader.exists(jingle):
+		# le lecteur est posé à côté (pas dans la présentation) : le jingle va jusqu'au bout après la fin de l'animation
 		var lecteur := AudioStreamPlayer.new()
 		lecteur.stream = load(jingle)
 		lecteur.volume_db = -3.0
-		add_child(lecteur)
+		lecteur.finished.connect(lecteur.queue_free)
+		get_parent().add_child(lecteur)
 		lecteur.play()
 	if texte != "":
 		Etat.annoncer(texte)

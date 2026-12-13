@@ -86,7 +86,7 @@ func _sur_contact(corps: Node) -> void:
 	hide()
 	set_deferred("monitoring", false)
 	var tex: Texture2D = image.texture if image != null else null
-	var p := Presentation.jouer(corps as Node2D, tex, texte, "res://Assets/Ninja_adventure/Audio/Jingles/Secret2.wav")
+	var p := Presentation.jouer(corps as Node2D, tex, texte)
 	var drap := drapeau
 	p.fini.connect(func() -> void: Etat.poser(drap))
 	get_tree().create_timer(0.1).timeout.connect(queue_free)
