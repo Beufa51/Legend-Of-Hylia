@@ -1170,15 +1170,34 @@ func sanction_squelette() -> void:
 # --- Salle de combat : les monstres de la liste `ennemis` ; tous battus = drapeau_ennemis (la porte s'ouvre) ---
 var _ennemis_vivants := 0
 var _ennemis_salle: Array = []
+var _vagues: Array = []
+var _vague := 0
+var _generation_ennemis := 0
 
 func _poser_ennemis() -> void:
 	if ennemis.is_empty() or (drapeau_ennemis != "" and Etat.est(drapeau_ennemis)):
 		return
-	_ennemis_vivants = 0
+	_generation_ennemis += 1
+	# VAGUES : une ligne peut avoir un 4e mot = le numéro de la vague (0 par défaut). Une vague arrive quand la précédente est battue.
+	_vagues.clear()
 	for ligne in ennemis:
 		var m := ligne.split(" ", false)
 		if m.size() < 3:
 			continue
+		var n := int(m[3]) if m.size() >= 4 else 0
+		while _vagues.size() <= n:
+			_vagues.append([])
+		_vagues[n].append(ligne)
+	_vague = 0
+	_lancer_vague()
+
+
+func _lancer_vague() -> void:
+	_ennemis_vivants = 0
+	if _vagues.is_empty():
+		return
+	for ligne in _vagues[_vague]:
+		var m: PackedStringArray = ligne.split(" ", false)
 		var e := Ennemi.creer(self, m[0], Vector2(int(m[1]), int(m[2])) * TUILE + Vector2(8, 8))
 		e.sanction_force = not monstres_blessent
 		e.vue_forcee = 400.0
@@ -1189,7 +1208,19 @@ func _poser_ennemis() -> void:
 
 func _ennemi_de_salle_vaincu() -> void:
 	_ennemis_vivants -= 1
-	if _ennemis_vivants <= 0 and drapeau_ennemis != "":
+	if _ennemis_vivants > 0:
+		return
+	if _vague + 1 < _vagues.size():   # une vague de plus arrive dans un instant
+		var generation := _generation_ennemis
+		get_tree().create_timer(1.2).timeout.connect(func() -> void:
+			if generation != _generation_ennemis or not is_inside_tree():
+				return   # la salle a été remise à zéro entre-temps
+			_vague += 1
+			_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Whoosh & Slash/Whoosh2.wav", -4.0)
+			Etat.secousse.emit()
+			Etat.annoncer("Une nouvelle vague ! (%d / %d)" % [_vague + 1, _vagues.size()])
+			_lancer_vague())
+	elif drapeau_ennemis != "":
 		Etat.poser(drapeau_ennemis)
 
 
