@@ -1092,11 +1092,11 @@ func _maj_boutons() -> void:
 # Touche R : les blocs reviennent à leur place de départ.
 # Drapeaux d'énigme de CETTE salle déjà levés (pour la touche R dans une salle réussie, voir world.gd::_rejouer_salle).
 # Jamais les drapeaux de progression (plumes, fragments) : ce qui est ramassé reste ramassé.
-func drapeaux_a_rejouer() -> Array:
+func drapeaux_a_rejouer(tout := false) -> Array:   # tout = mode développeur : plumes et fragments aussi
 	var liste := []
-	for nom in [drapeau_sortie, drapeau_plaque, drapeau_porte, drapeau_cristal, drapeau_braseros, drapeau_melodie, drapeau_porte2, drapeau_rayon,
+	for nom in [drapeau_ennemis, drapeau_sortie, drapeau_plaque, drapeau_porte, drapeau_cristal, drapeau_braseros, drapeau_melodie, drapeau_porte2, drapeau_rayon,
 			drapeau_fragile, drapeau_coffre, drapeau_levier, drapeau_cle, drapeau_serrure, drapeau_reflet, drapeau_runes]:
-		if nom != "" and Etat.est(nom) and not nom.begins_with("plume") and not nom.begins_with("fragment") and not liste.has(nom):
+		if nom != "" and Etat.est(nom) and (tout or (not nom.begins_with("plume") and not nom.begins_with("fragment"))) and not liste.has(nom):
 			liste.append(nom)
 	var prefixe := "pont_%d_%d_" % [grille.x, grille.y]   # gouffre rebouché (plume 3b)
 	for nom in Etat.drapeaux.keys():

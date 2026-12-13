@@ -731,6 +731,12 @@ func _creer_menu_dev() -> void:
 		Etat.charger()
 		get_tree().change_scene_to_file("res://Scenes/demarrage.tscn"))
 	boite.add_child(bouton_vieille)
+	var bouton_zero := Button.new()
+	bouton_zero.text = "Remettre à zéro les énigmes de ce lieu (retester)"
+	bouton_zero.add_theme_font_size_override("font_size", 8)
+	bouton_zero.focus_mode = Control.FOCUS_NONE
+	bouton_zero.pressed.connect(_dev_remettre_a_zero)
+	boite.add_child(bouton_zero)
 	var bouton_effacer := Button.new()
 	bouton_effacer.text = "Effacer la sauvegarde (nouvelle partie)"
 	bouton_effacer.add_theme_font_size_override("font_size", 8)
@@ -776,6 +782,32 @@ func _dev_test_stele() -> void:
 		Etat.drapeaux.erase(nom)
 	Etat.sauver()
 	_changer_de_scene("@village:Parvis", Vector2i(12, 8), "Monte vers chaque stèle pour y déposer le symbole d'une aile.")
+
+
+# Mode développeur : efface TOUS les drapeaux d'énigme / de combat des salles de ce lieu (plumes et fragments compris),
+# ainsi que le choix de voie, les discours et la fin de l'épreuve : on peut tout refaire, voie de la force comme voie de la sagesse.
+func _dev_remettre_a_zero() -> void:
+	for enfant in get_children():
+		if enfant is Room:
+			for nom in enfant.drapeaux_a_rejouer(true):
+				Etat.drapeaux.erase(nom)
+	if cote == "corps":
+		for nom in ["voie_force", "voie_sagesse", "epreuve_reussie", "fin_paix", "fin_combat"]:
+			Etat.drapeaux.erase(nom)
+		for nom in Etat.drapeaux.keys():
+			if String(nom).begins_with("discours_"):
+				Etat.drapeaux.erase(nom)
+	Etat.sauver()
+	Etat.position_sauvee = Vector2.ZERO
+	var nom_salle := ""
+	for enfant in get_children():
+		if enfant is Ecran and enfant.grille == salle_actuelle:
+			nom_salle = enfant.name
+	Etat.arrivee_ecran = nom_salle
+	Etat.arrivee_case = Vector2i(12, 11)
+	Etat.arrivee_direction = "haut"
+	Etat.arrivee_texte = "[dev] énigmes remises à zéro"
+	get_tree().reload_current_scene()
 
 
 func _dev_nouvelle_partie() -> void:

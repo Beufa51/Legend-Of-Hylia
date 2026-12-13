@@ -29,7 +29,10 @@ const DISTANCE_ARRET := 46.0      # ... et s'arrête à cette distance pour parl
 const CASE_DEPART_HEROS := Vector2i(12, 11)
 const COEURS_HEROS := 8          # nombre maximal de cœurs affichables (voir Player.coeurs_max)
 
-enum { ATTENTE, PARLE, MARCHE, PREPARE, CHARGE, ETOURDI, KO, FINI, ABORDE }
+enum { ATTENTE, PARLE, MARCHE, PREPARE, CHARGE, ETOURDI, KO, FINI, ABORDE, BALAYE }
+const PORTEE_BALAYAGE := 40.0   # rayon du coup circulaire (annoncé par un cercle rouge au sol)
+const DEMI_TOUCHE := Vector2(17.0, 11.0)   # zone qui blesse le héros pendant la charge (un peu plus petite que le corps visible)
+var _recul_balayage := 0.0     # délai avant de pouvoir balayer à nouveau
 var etat := ATTENTE
 var _double := false
 var pv := PV_MAX
@@ -54,10 +57,10 @@ func _ready() -> void:
 	collision_layer = 1
 	collision_mask = 1
 	var forme := RectangleShape2D.new()
-	forme.size = Vector2(30, 14)
+	forme.size = Vector2(28, 24)   # tout le corps : un coup d'épée sur le torse compte (avant : 30x14 aux pieds seulement)
 	var collision := CollisionShape2D.new()
 	collision.shape = forme
-	collision.position = Vector2(0, -3)
+	collision.position = Vector2(0, -8)
 	add_child(collision)
 	_sprite = AnimatedSprite2D.new()
 	_sprite.sprite_frames = _animations()
@@ -114,6 +117,7 @@ func _physics_process(delta: float) -> void:
 	_temps += delta
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	_dernier_clang = maxf(_dernier_clang - delta, 0.0)
+	_recul_balayage = maxf(_recul_balayage - delta, 0.0)
 	var vers_joueur: Vector2 = _joueur.global_position - global_position
 	var phase2 := pv <= PV_PHASE2
 	var phase3 := pv <= PV_PHASE3
@@ -139,18 +143,37 @@ func _physics_process(delta: float) -> void:
 			_sprite.play("marche")
 			velocity = vers_joueur.normalized() * (56.0 if phase3 else (46.0 if phase2 else 32.0))
 			move_and_slide()
-			_toucher_le_heros()
-			if _temps > (0.9 if phase3 else (1.3 if phase2 else 2.0)):
-				_changer(PREPARE)
+			# (marcher ne blesse plus : seuls la charge et le balayage annoncé font mal)
+			if vers_joueur.length() < PORTEE_BALAYAGE + 6.0 and _recul_balayage <= 0.0:
+				_changer(BALAYE)
 				_sprite.play("prepare_d" if vers_joueur.x >= 0 else "prepare_g")
 				_son("Whoosh & Slash/Whoosh2.wav", -4.0)
+			elif _temps > (0.9 if phase3 else (1.3 if phase2 else 2.0)):
+				_preparer_charge(vers_joueur)
+		BALAYE:
+			# coup circulaire : le cercle rouge grossit pendant 0,55 s ; si tu es encore dedans quand il se remplit, 1 cœur. Après, il souffle un instant.
+			queue_redraw()
+			var duree := 0.45 if phase3 else 0.55
+			if _temps >= duree and _temps - delta < duree:
+				_sprite.modulate = Color(1.6, 1.2, 1.0)
+				_son("Hit & Impact/Impact.wav", -3.0)
+				if vers_joueur.length() < PORTEE_BALAYAGE:
+					_joueur.blesser(global_position)
+					_joueur.repousser(vers_joueur.normalized() * 140.0)
+			if _temps > duree + 0.6:
+				_sprite.modulate = Color.WHITE
+				_recul_balayage = 2.5
+				_changer(MARCHE)
+				queue_redraw()
 		PREPARE:
 			# il brille de plus en plus : il va foncer !
+			# la direction est VERROUILLÉE dès le début (la ligne rouge au sol montre où il va foncer : écarte-toi)
 			var eclat := 1.0 + 0.6 * absf(sin(_temps * 18.0))
 			_sprite.modulate = Color(eclat, eclat, 1.0)
-			if _temps > (0.35 if phase3 else (0.45 if phase2 else 0.75)):
+			queue_redraw()
+			if _temps > (0.5 if phase3 else (0.6 if phase2 else 0.85)):
 				_sprite.modulate = Color.WHITE
-				_dir_charge = vers_joueur.normalized()
+				queue_redraw()
 				_double = phase3 and not _double
 				_sprite.play("charge_d" if _dir_charge.x >= 0 else "charge_g")
 				_son("Whoosh & Slash/Launch.wav", -2.0)
@@ -163,8 +186,7 @@ func _physics_process(delta: float) -> void:
 				_percuter(phase2, phase3)
 			elif _temps > 1.8:
 				if _double:   # phase 3 : une seconde charge tout de suite, sans reprendre son souffle
-					_changer(PREPARE)
-					_sprite.play("prepare_d" if vers_joueur.x >= 0 else "prepare_g")
+					_preparer_charge(vers_joueur)
 				else:
 					_changer(MARCHE)
 		ETOURDI:
@@ -179,13 +201,38 @@ func _physics_process(delta: float) -> void:
 func _changer(nouvel: int) -> void:
 	etat = nouvel
 	_temps = 0.0
+	queue_redraw()
 
 
-# Contact avec le héros pendant qu'il marche ou fonce : 1 cœur.
+# Début de la charge : il se tourne vers le héros, VERROUILLE sa direction et la ligne rouge apparaît au sol.
+func _preparer_charge(vers_joueur: Vector2) -> void:
+	_dir_charge = vers_joueur.normalized()
+	_changer(PREPARE)
+	_sprite.play("prepare_d" if _dir_charge.x >= 0 else "prepare_g")
+	_son("Whoosh & Slash/Whoosh2.wav", -4.0)
+
+
+# Contact avec le héros pendant qu'il FONCE : 1 cœur (la zone est celle du corps visible, pas plus large).
 func _toucher_le_heros() -> void:
-	var d: Vector2 = _joueur.global_position - global_position
-	if absf(d.x) < 20.0 and absf(d.y) < 14.0:
+	var d: Vector2 = _joueur.global_position - (global_position + Vector2(0, -3))
+	if absf(d.x) < DEMI_TOUCHE.x and absf(d.y) < DEMI_TOUCHE.y:
 		_joueur.blesser(global_position)
+
+
+# Annonces dessinées au sol : la ligne de la charge (PREPARE) et le cercle du balayage (BALAYE).
+func _draw() -> void:
+	if etat == PREPARE:
+		var a := clampf(_temps / 0.5, 0.0, 1.0)
+		draw_set_transform(Vector2(0, -3), _dir_charge.angle())
+		draw_rect(Rect2(0, -10, 280, 20), Color(1.0, 0.15, 0.1, 0.12 + 0.2 * a))
+		draw_rect(Rect2(0, -10, 280, 20), Color(1.0, 0.3, 0.2, 0.5), false, 1.0)
+		draw_set_transform(Vector2.ZERO, 0.0)
+	elif etat == BALAYE:
+		var duree := 0.55
+		var f := clampf(_temps / duree, 0.0, 1.0)
+		draw_circle(Vector2(0, -3), PORTEE_BALAYAGE, Color(1.0, 0.15, 0.1, 0.10 + 0.12 * f))
+		draw_arc(Vector2(0, -3), PORTEE_BALAYAGE, 0.0, TAU, 40, Color(1.0, 0.35, 0.25, 0.7), 1.0)
+		draw_circle(Vector2(0, -3), PORTEE_BALAYAGE * f, Color(1.0, 0.25, 0.15, 0.25))
 
 
 # Il fonce dans un mur ou une statue : il reste étourdi (et en phase 2, des pierres tombent).
