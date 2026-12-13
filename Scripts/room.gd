@@ -50,7 +50,7 @@ const Braises := preload("res://Scripts/braises.gd")   # chargé directement (pa
 # Caractères qui bloquent le joueur (en plus des murs)
 # Décor de donjon isolé : lettre -> image (solide : & $ @ * =, traversable : % }).
 const DECOR_DONJON := {"%": "dj_os", "&": "dj_gravats", "$": "dj_tonneau", "@": "dj_colonne", "*": "dj_etagere", "=": "dj_bougies", "}": "dj_sac"}
-const SOLIDES := "#SOBR~Imkc&$@*="
+const SOLIDES := "#SOBR~Imkc&$@*=!"
 # Épaisseur des murs du bord (en tuiles)
 const EPAISSEUR := 2
 # Son d'une fausse note (pack Ninja Adventure)
@@ -176,6 +176,8 @@ var _lumieres_rayon: Array[PointLight2D] = []
 var _statue_au_soleil := false
 var _chanteur: Chanteur
 var _interrupteur: Dictionary = {}   # trou à interrupteur : {case, sprite}
+var _a_pivot := false       # la salle a un pivot (lettre !) : elle bascule
+var _pivot_en_cours := false
 var _pont_fini := false     # une colonne du gouffre est entièrement rebouchée : le pont est acquis (sauvegardé, plus remis à zéro)
 var _etait_visitee := false # la caméra était dans cette salle à l'image précédente
 var _eaux_a_combler := {}   # { case : {corps, pont} } eau « q » qu'un bloc comble
@@ -329,7 +331,7 @@ func _preparer_motif() -> void:
 func _process(delta: float) -> void:
 	_temps += delta
 	var courante := grille == Etat.salle_courante
-	if courante and not _etait_visitee and (not _eaux_a_combler.is_empty() or _sablier != null) and not _pont_fini and not _temps_resolu:
+	if courante and not _etait_visitee and (not _eaux_a_combler.is_empty() or _sablier != null or _a_pivot) and not _pont_fini and not _temps_resolu and not (_a_pivot and drapeau_porte != "" and Etat.est(drapeau_porte)):
 		reinitialiser()      # comme dans les Zelda 2D : un puzzle de blocs non résolu se remet à zéro quand on quitte la salle puis qu'on y revient (évite les blocages)
 	if courante and not _etait_visitee and voie_si_entree != "" and not Etat.est("voie_force") and not Etat.est("voie_sagesse"):
 		Etat.noter("voie_" + voie_si_entree)   # la porte franchie détermine l'issue de l'épreuve (le Gardien s'en souviendra)
@@ -669,6 +671,13 @@ func _poser_objets() -> void:
 					add_child(coffre)
 					coffre.initialiser(drapeau_coffre, texte_coffre, _images_serie("coffre_", 5), _image("cle"))
 					_occupe[Vector2i(x, y)] = coffre
+				"!":
+					var pivot := Pivot.new()
+					pivot.position = pos
+					add_child(pivot)
+					pivot.initialiser(self)
+					_occupe[Vector2i(x, y)] = pivot
+					_a_pivot = true
 				"j":
 					var borne := PlaqueReset.new()
 					borne.position = pos
@@ -751,6 +760,7 @@ func _poser_objets() -> void:
 				"X":
 					var bloc := Bloc.new()
 					add_child(bloc)
+					bloc.lourd = _layout_a_pivot()   # salle qui pivote : les blocs sont trop lourds pour être poussés à la main
 					bloc.initialiser(self, Vector2i(x, y), _image("bloc_pierre"), _image("bloc_pierre_actif"), _image("bloc_pierre_enfonce"))
 					_occupe[Vector2i(x, y)] = bloc
 					_blocs.append(bloc)
@@ -1357,9 +1367,65 @@ func remise_a_zero_joueur() -> void:
 	_case_pied = Vector2i(-1, -1)
 
 
+func _layout_a_pivot() -> bool:
+	for ligne in layout:
+		if ligne.contains("!"):
+			return true
+	return false
+
+
+# --- Salle qui pivote (plume D5) ------------------------------------------------------------
+# Le pivot bascule la salle dans la direction `dir` : chaque bloc glisse jusqu'à l'obstacle (mur, pilier, autre bloc, pivot, héros)
+# ou jusqu'à un trou, qu'il comble. Le bloc le plus avancé part le premier.
+func pivoter(dir: Vector2i) -> void:
+	if _pivot_en_cours:
+		return
+	_pivot_en_cours = true
+	Etat.secousse.emit()
+	_jouer_effet("res://Assets/Ninja_adventure/Audio/Sounds/Whoosh & Slash/Whoosh2.wav", -4.0)
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	var c_joueur := Vector2i(-99, -99)
+	if joueur != null:
+		var p := to_local(joueur.global_position)
+		c_joueur = Vector2i(floori(p.x / TUILE), floori(p.y / TUILE))
+	var actifs: Array[Bloc] = []
+	for b in _blocs:
+		if b.visible and not b.en_mouvement:
+			actifs.append(b)
+	actifs.sort_custom(func(a: Bloc, b: Bloc) -> bool: return a.case.x * dir.x + a.case.y * dir.y > b.case.x * dir.x + b.case.y * dir.y)
+	for b in actifs:
+		var cible := b.case
+		while true:
+			var suivant := cible + dir
+			if suivant == c_joueur or not case_libre(suivant):
+				break
+			cible = suivant
+			if _eaux_a_combler.has(suivant) and _eaux_a_combler[suivant]["pont"] == null:
+				break   # un trou : le bloc s'y arrête et le comble
+		if cible != b.case:
+			await b.glisser(cible)
+	_pivot_en_cours = false
+	_verifier_pivot()
+
+
+# Marques toutes couvertes ET trous tous rebouchés : la porte de la salle s'ouvre.
+func _verifier_pivot() -> void:
+	var fait := true
+	for plaque in _plaques:
+		if not (_occupe.get(plaque) is Bloc):
+			fait = false
+	for eau in _eaux_a_combler.values():
+		if eau["pont"] == null:
+			fait = false
+	if fait and drapeau_porte != "":
+		Etat.poser(drapeau_porte)
+
+
 func recommence_au_debut() -> bool:
 	if _sablier != null and not _temps_resolu:
 		return true   # on a pu se coincer (bloc dans le couloir, entre deux barrières) : R ramène au début
+	if _a_pivot and not Etat.est(drapeau_porte):
+		return true   # un bloc a pu rester coincé contre un mur : R ramène au début
 	return _a_glace or (_case_reflet.x >= 0 and not Etat.est(drapeau_reflet)) or (not _eaux_a_combler.is_empty() and not _pont_fini)
 
 
