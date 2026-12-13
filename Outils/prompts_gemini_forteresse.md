@@ -12,3 +12,13 @@ Joindre à chaque demande l'image `Coq_forteresse_bec.jpg` comme référence de 
 4. **Carrefour** (`carrefour.jpg`) : salle en croix où les deux voies se rejoignent : deux branches courtes à gauche et à droite, une montée au centre vers le HAUT (grand tapis rouge, arche monumentale), statues de gardes dans quatre alcôves.
 
 Règle de cohérence : les ouvertures (portes, arches) tombent toujours au centre du bord concerné (3 cases de large en haut / en bas, 4 cases de haut à gauche / à droite).
+
+## Vestibule de la queue (à refaire dans le style des salles peintes)
+
+À générer en 16:9 (1408x768), à déposer dans `Assets/Gemini/originaux/forteresse_vestibule.jpg`. Joindre en références : `Coq_forteresse_bec.jpg` (la queue y est en bas) ET `forteresse_choix.jpg` (même style de pierre, de torches et de lumière).
+
+> Même style que l'image jointe « forteresse_choix » : pixel art 16 bits, vue de dessus légèrement en perspective (3/4, comme Zelda A Link to the Past), pierre bleu-gris sombre, murs épais en briques, torches et braseros à flammes orange, bannières rouges au coq doré, runes dorées. Gros aplats lisibles (l'image sera réduite à 400x224 pixels). Aucun personnage, aucun texte.
+> Salle d'entrée de la queue d'un château en forme de coq : un ÉVENTAIL de CINQ couloirs de pierre séparés par des murs épais sur toute leur longueur. Les cinq couloirs sont étroits en HAUT (ils convergent vers une seule grande arche centrale, 3 cases de large, qui mène au reste du château) et s'ÉLARGISSENT vers le BAS. Les quatre couloirs extérieurs sont fermés en bas par une tour basse portant une grande flamme (braseros de pierre), et ne mènent nulle part. Le couloir du MILIEU est large, dallé, avec un tapis rouge bordé d'or, et descend jusqu'à une grande porte d'entrée en BAS (3 cases de large, bois et fer, herse relevée), au centre du bord inférieur. Six flammes en tout au bas de la salle (une sur chaque tour, et deux de part et d'autre de la porte). Lueurs chaudes sur le sol. Quelques détails de vie : pierres fissurées, mousse, toiles d'araignée dans les coins, deux statues de coq de pierre contre les cloisons.
+> Cadre : murs épais de 2 cases (environ 11 % de la hauteur) tout autour, arche du HAUT et porte du BAS exactement au centre du bord, sol dégagé pour marcher.
+
+Une fois l'image reçue : Claude l'ajoute à `traiter_forteresse.py` (fond + plan de collisions + tunnels), la branche dans `generer_corps.py` à la place de `fabriquer_vestibule.py`, et recale la lueur de sortie.
