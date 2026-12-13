@@ -5,6 +5,9 @@ class_name Pivot
 
 var _salle
 var _boussole: Node2D
+var _sprite: Sprite2D
+var _tex_off: Texture2D
+var _tex_on: Texture2D
 var _luit := 0.0
 var _dernier := 0
 var _cap := 0.0   # direction de la dernière bascule (radians), la rose des vents s'y tourne
@@ -19,6 +22,19 @@ func initialiser(salle) -> void:
 	collision.shape = forme
 	collision.position = Vector2(8, 9)
 	add_child(collision)
+	# images Gemini (Outils/traiter_pivot.py) : piédestal éteint / brillant ; repli sur le dessin en code si absentes
+	if Ecran.existe("res://Assets/HD/pivot.png"):
+		_tex_off = Ecran.charger_brut("res://Assets/HD/pivot.png")
+		_tex_on = Ecran.charger_brut("res://Assets/HD/pivot_on.png")
+		_sprite = Sprite2D.new()
+		_sprite.texture = _tex_off
+		_sprite.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
+		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_sprite.centered = false
+		var taille := _tex_off.get_size() / 3.0
+		_sprite.position = Vector2(8.0 - taille.x / 2.0, 16.0 - taille.y)
+		add_child(_sprite)
+		return
 	_boussole = Node2D.new()
 	_boussole.position = Vector2(8, 7)
 	_boussole.draw.connect(_dessiner)
@@ -44,6 +60,9 @@ func frapper() -> void:
 
 func _process(delta: float) -> void:
 	_luit = maxf(0.0, _luit - delta * 1.4)
+	if _sprite != null:
+		_sprite.texture = _tex_on if _luit > 0.0 else _tex_off
+		return
 	_boussole.rotation = lerp_angle(_boussole.rotation, _cap, minf(1.0, delta * 8.0))
 	_boussole.queue_redraw()
 
