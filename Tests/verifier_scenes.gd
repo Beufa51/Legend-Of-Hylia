@@ -760,7 +760,7 @@ func _tester_donjon_final() -> void:
 		for enfant in salle.get_children():
 			if enfant is Ennemi:
 				monstres.append(enfant)
-		var attendus: int = [3, 4, 5][i_f]
+		var attendus: int = [4, 6, 7][i_f]
 		var ok_f: bool = monstres.size() == attendus and not et.est(salle.drapeau_ennemis)
 		for m in monstres:
 			m.sanction_force = true

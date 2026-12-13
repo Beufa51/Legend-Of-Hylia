@@ -22,6 +22,10 @@ const TYPES := {
 	"chef_gobelin":    {"image": "res://Assets/Ennemis/chef_gobelin.png",    "case": 128, "pv": 4, "vitesse": 30.0, "vue": 90.0, "gain": 25, "images": [0, 1, 2, 3], "hd": true, "anim": true, "decalage": Vector2(0, -6), "rayon": 8.0, "contact": 10.0},
 	# SQUELETTE (pack de Micaelle Britto, Outils/traiter_squelette.py) : surgit d'une mauvaise réponse des devinettes (room.gd::invoquer_squelettes).
 	# « sanction » : dans une aile, aucun dégât : son coup te renvoie au début de la salle (comme les pics et les sentinelles).
+	# SLIMES (pack Craftpix, Outils/traiter_slimes.py) : vert (le plus simple), bleu (plus rapide), de feu (3 PV) : salles de la force (Forteresse).
+	"slime_vert":      {"image": "res://Assets/Ennemis/slime_1.png",         "case": 64, "pv": 2, "vitesse": 30.0, "vue": 400.0, "gain": 3, "images": [0, 1, 2, 3], "anim": true, "decalage": Vector2(0, -6), "rayon": 6.0, "contact": 8.0},
+	"slime_bleu":      {"image": "res://Assets/Ennemis/slime_2.png",         "case": 64, "pv": 2, "vitesse": 42.0, "vue": 400.0, "gain": 4, "images": [0, 1, 2, 3], "anim": true, "decalage": Vector2(0, -6), "rayon": 6.0, "contact": 8.0},
+	"slime_feu":       {"image": "res://Assets/Ennemis/slime_3.png",         "case": 64, "pv": 3, "vitesse": 34.0, "vue": 400.0, "gain": 6, "images": [0, 1, 2, 3], "anim": true, "decalage": Vector2(0, -6), "rayon": 6.5, "contact": 9.0},
 	"squelette":       {"image": "res://Assets/Ennemis/squelette.png",       "case": 64, "pv": 2, "vitesse": 40.0, "vue": 400.0, "gain": 0, "images": [0, 1, 2, 3], "anim": true, "sanction": true, "degat_fixe": 1, "decalage": Vector2(0, -7), "rayon": 6.0, "contact": 9.0},
 }
 const SON_COUP := "res://Assets/Ninja_adventure/Audio/Sounds/Hit & Impact/Hit2.wav"
@@ -154,7 +158,7 @@ func _physics_process(delta: float) -> void:
 # Son coup porte : 1 cœur, ou (squelettes d'une aile) retour au début de la salle sans aucun dégât.
 func _toucher(joueur: Node) -> void:
 	var salle := get_parent()
-	if (sanction_force or _def.get("sanction", false)) and salle.has_method("sanction_squelette"):
+	if (sanction_force or (_def.get("sanction", false) and not salle.get("monstres_blessent"))) and salle.has_method("sanction_squelette"):
 		salle.sanction_squelette()
 	else:
 		joueur.blesser(global_position)

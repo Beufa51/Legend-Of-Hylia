@@ -125,9 +125,9 @@ g1 = peinte('force_1', [(x, y) for x in (11, 12, 13) for y in (2, 3)])   # porte
 g2 = peinte('force_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
 g3 = peinte('force_3', [(22, 6), (22, 7)])                                 # porte de l'est, vers le carrefour
 ENNEMIS_G = [
-    ['squelette 6 6', 'squelette 6 9', 'squelette 12 5'],
-    ['squelette 5 6', 'squelette 19 6', 'gobelin 9 5', 'gobeline 15 5'],
-    ['chef_gobelin 12 6', 'gobelin 7 5', 'gobeline 17 5', 'squelette 5 8', 'squelette 19 8'],
+    ['squelette 6 6', 'squelette 12 5', 'slime_vert 8 8', 'slime_vert 15 8'],
+    ['squelette 5 6', 'squelette 19 6', 'gobelin 9 5', 'gobeline 15 5', 'slime_bleu 8 8', 'slime_bleu 16 8'],
+    ['chef_gobelin 12 6', 'gobelin 7 5', 'gobeline 17 5', 'squelette 5 8', 'squelette 19 8', 'slime_feu 9 8', 'slime_feu 15 8'],
 ]
 
 
