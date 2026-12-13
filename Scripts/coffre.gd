@@ -53,22 +53,13 @@ func frapper() -> void:
 	var tween := create_tween()
 	tween.tween_method(func(t: float): _sprite.texture = _images[mini(int(t), _images.size() - 1)], 0.0, float(_images.size()) - 0.01, 0.4)
 	_eclat_ouverture()
-	# L'objet trouvé jaillit, grossit un peu, flotte et pulse, puis s'efface (façon « trouvaille » de Zelda)
-	if _objet != null:
-		var objet := Sprite2D.new()
-		objet.texture = _objet
-		objet.position = Vector2(8, 2)
-		objet.scale = Vector2(0.4, 0.4)
-		objet.z_index = 3
-		add_child(objet)
-		var t2 := create_tween()
-		t2.tween_interval(0.25)   # le couvercle s'ouvre d'abord
-		t2.set_parallel(true)
-		t2.tween_property(objet, "position", Vector2(8, -20), 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t2.tween_property(objet, "scale", Vector2(1.5, 1.5), 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		t2.chain().tween_property(objet, "position:y", -23.0, 0.7).set_trans(Tween.TRANS_SINE)
-		t2.tween_property(objet, "modulate:a", 0.0, 0.3)
-		t2.tween_callback(objet.queue_free)
+	# L'objet trouvé est brandi au-dessus du héros avec son jingle (façon Zelda), après l'ouverture du couvercle
+	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	if _objet != null and joueur != null:
+		var tex := _objet
+		get_tree().create_timer(0.45).timeout.connect(func() -> void:
+			if is_instance_valid(joueur):
+				Presentation.jouer(joueur, tex, ""))
 	Etat.poser(drapeau)
 	if recompense != "":
 		Etat.appliquer_pose(recompense)

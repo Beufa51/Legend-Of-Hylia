@@ -68,15 +68,8 @@ func _sur_corps(corps: Node) -> void:
 		return
 	_ramasse = true
 	Etat.noter(pris)
-	Etat.annoncer(message)
-	var flux = load(SON)
-	if flux != null:
-		var lecteur := AudioStreamPlayer.new()
-		lecteur.stream = flux
-		get_parent().add_child(lecteur)
-		lecteur.play()
-		lecteur.finished.connect(lecteur.queue_free)
-	var t := create_tween().set_parallel(true)
-	t.tween_property(_sprite, "position:y", -22.0, 0.35)
-	t.tween_property(self, "modulate:a", 0.0, 0.35)
-	t.chain().tween_callback(queue_free)
+	var joueur := corps as Node2D
+	_sprite.visible = false
+	_lueur.visible = false
+	Presentation.jouer(joueur, _sprite.texture, message)   # l'objet est brandi au-dessus du héros, avec son jingle
+	get_tree().create_timer(0.1).timeout.connect(queue_free)
