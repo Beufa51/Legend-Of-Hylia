@@ -722,19 +722,90 @@ func _tester_garde_et_steles() -> void:
 	await get_tree().process_frame
 
 
-# Donjon final : vestibule (queue) -> couloir -> arène.
+# Donjon final : queue -> salle du choix -> voie de la force (3 salles de monstres) OU voie de la sagesse (3 devinettes) -> carrefour -> arène.
 func _tester_donjon_final() -> void:
+	var et = get_tree().root.get_node("Etat")
 	var scene := (load("res://Scenes/corps.tscn") as PackedScene).instantiate()
 	get_tree().root.add_child(scene)
 	await get_tree().process_frame
-	var attendu := {"Vestibule": Vector2i(0, 2), "Couloir": Vector2i(0, 1), "Arene": Vector2i(0, 0)}
+	var attendu := {"Vestibule": Vector2i(0, 4), "Choix": Vector2i(0, 3), "Force1": Vector2i(-1, 3), "Force2": Vector2i(-1, 2), "Force3": Vector2i(-1, 1),
+		"Sagesse1": Vector2i(1, 3), "Sagesse2": Vector2i(1, 2), "Sagesse3": Vector2i(1, 1), "Couloir": Vector2i(0, 1), "Arene": Vector2i(0, 0)}
 	for nom in attendu:
 		var e = scene.get_node_or_null(nom)
 		if e == null or e.grille != attendu[nom]:
 			_erreurs.append("Donjon final : écran %s manquant ou mal placé" % nom)
 	if scene.get_node("Vestibule").passages.size() != 3 or scene.get_node("Arene").passages.size() != 0:
 		_erreurs.append("Donjon final : le vestibule doit avoir 3 passages vers la queue, l'arène aucun")
-	print("OK  donjon final : vestibule, couloir, arène")
+	if scene.get_node("Choix").discours.size() < 4:
+		_erreurs.append("Donjon final : la salle du choix n'a pas son discours")
+	# le choix : franchir la porte de gauche pose voie_force (le 1er choix compte) ; la porte de droite voie_sagesse
+	et.drapeaux.erase("voie_force"); et.drapeaux.erase("voie_sagesse")
+	et.salle_courante = Vector2i(-1, 3)
+	for i in 4:
+		await get_tree().process_frame
+	var ok_voie: bool = et.est("voie_force") and not et.est("voie_sagesse")
+	et.salle_courante = Vector2i(0, 3)
+	await get_tree().process_frame
+	et.salle_courante = Vector2i(1, 3)
+	for i in 4:
+		await get_tree().process_frame
+	ok_voie = ok_voie and not et.est("voie_sagesse")   # (le premier choix reste : la force)
+	if not ok_voie:
+		_erreurs.append("Donjon final : le choix de la voie (le premier compte) ne se fait pas")
+	et.drapeaux.erase("voie_force"); et.drapeaux.erase("voie_sagesse")
+	# voie de la force : les monstres de chaque salle, battus = la porte s'ouvre
+	for i_f in 3:
+		var salle = scene.get_node("Force%d" % (i_f + 1))
+		var monstres: Array = []
+		for enfant in salle.get_children():
+			if enfant is Ennemi:
+				monstres.append(enfant)
+		var attendus: int = [3, 4, 5][i_f]
+		var ok_f: bool = monstres.size() == attendus and not et.est(salle.drapeau_ennemis)
+		for m in monstres:
+			m.sanction_force = true
+		for m in monstres:
+			for k in 6:
+				m._immunite = 0.0
+				m.frapper()
+		ok_f = ok_f and et.est(salle.drapeau_ennemis)
+		if ok_f:
+			print("OK  voie de la force, salle %d : %d monstres, tous battus = porte ouverte" % [i_f + 1, attendus])
+		else:
+			_erreurs.append("Force%d : %d monstres (attendu %d) ou la porte ne s'ouvre pas" % [i_f + 1, monstres.size(), attendus])
+		et.drapeaux.erase(salle.drapeau_ennemis)
+	# voie de la sagesse : 3 devinettes ; une fausse réponse fait surgir des squelettes, la bonne ouvre la porte
+	for i_s in 3:
+		var salle = scene.get_node("Sagesse%d" % (i_s + 1))
+		var tablettes: Array = []
+		for enfant in salle.get_children():
+			if enfant is Reponse:
+				tablettes.append(enfant)
+		var fausse = null
+		var bonne = null
+		for t in tablettes:
+			if t.bonne:
+				bonne = t
+			elif fausse == null:
+				fausse = t
+		var ok_s: bool = tablettes.size() == 4 and bonne != null and fausse != null
+		if ok_s:
+			salle.invoquer_squelettes(2)
+			var squelettes := 0
+			for enfant in salle.get_children():
+				if enfant is Ennemi and enfant.type == "squelette":
+					squelettes += 1
+			ok_s = squelettes == 2
+			salle.renvoyer_squelettes()
+			Reponse._bloque_jusqua = 0.0
+			bonne.frapper()
+			ok_s = ok_s and et.est(salle.drapeau_porte)
+		if ok_s:
+			print("OK  voie de la sagesse, salle %d : devinette (fausse = squelettes, bonne = porte)" % (i_s + 1))
+		else:
+			_erreurs.append("Sagesse%d : devinette cassée (%d tablettes)" % [i_s + 1, tablettes.size()])
+		et.drapeaux.erase(salle.drapeau_porte)
+	print("OK  donjon final : queue, choix, 2 voies de 3 salles, carrefour, arène")
 	scene.queue_free()
 	await get_tree().process_frame
 

@@ -21,22 +21,94 @@ layout = PackedStringArray("#########################", "#######################
 [node name="Couloir" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 1)
 teinte = Color(1.0, 0.93, 0.85, 1)
-fond_image = "fond_couloir"
-layout = PackedStringArray("###########TTT###########", "###########TTT###########", "###########TTT###########", "###########TTT###########", "###########TTT###########", "########B..TTT..B########", "########...TTT...########", "########.S.TTT.S.########", "########...TTT...########", "###########TTT###########", "###########TTT###########", "###########TTT###########", "###########TTT###########", "###########TTT###########")
+sol_style = "notes"
+layout = PackedStringArray("###########TTT###########", "###########TTT###########", "########...TTT...########", "########B..TTT..B########", "########.S.TTT.S.########", "...........TTT...........", "........TTTTTTTTT........", "........TTTTTTTTT........", "...........TTT...........", "########.S.TTT.S.########", "########B..TTT..B########", "########...TTT...########", "#########################", "#########################")
+
+[node name="Choix" parent="." instance=ExtResource("2")]
+grille = Vector2i(0, 3)
+teinte = Color(1.0, 0.95, 0.88, 1)
+discours = PackedStringArray("Bienvenue, recrue. Tu as déjoué les épreuves des pavillons de gauche et de droite.", "Mais être un garde, ce n'est pas seulement battre des ailes.", "Si tu penses qu'un garde doit avant tout être FORT, prends la porte de gauche.", "Si tu penses qu'un garde doit avant tout être SAGE, prends la porte de droite.", "Choisis. Le Gardien t'attend au bout de la Forteresse, et il se souviendra de ton choix.")
+nom_discours = "La voix de la Forteresse"
+layout = PackedStringArray("#########################", "#########################", "##.....................##", "##...B..B.......B..B...##", "##.S.................O.##", ".........................", "..TTTTTTTTTTTTTTTTTTTTT..", "..TTTTTTTTTTTTTTTTTTTTT..", "...........TTT...........", "##.S.......TTT.......O.##", "##...B.....TTT.....B...##", "##.........TTT.........##", "###########...###########", "###########...###########")
 
 [node name="Vestibule" parent="." instance=ExtResource("2")]
-grille = Vector2i(0, 2)
+grille = Vector2i(0, 4)
 teinte = Color(0.92, 0.95, 1.1, 1)
 ciel_ouvert = true
 fond_image = "fond_vestibule"
 passages = PackedStringArray("11 13 @village:Queue 12 12", "12 13 @village:Queue 12 12", "13 13 @village:Queue 12 12")
 layout = PackedStringArray("###########TTT###########", "###########TTT###########", "######..#.#TTT#.#..######", "######.##.#TTT#..#.######", "#####..#..#TTT#..#..#####", "#####.##.##TTT##.##.#####", "####..##.##TTT##..#..####", "####..#..##TTT##..#..####", "####.##..##TTT###.##..###", "###..#..###TTT###..#..###", "###B##B.##BTTTB##.B##B###", "###########TTT###########", "###########TTT###########", "###########TTT###########")
 
+[node name="Force1" parent="." instance=ExtResource("2")]
+grille = Vector2i(-1, 3)
+teinte = Color(1.1, 0.93, 0.88, 1)
+voie_si_entree = "force"
+ennemis = PackedStringArray("squelette 5 4", "squelette 5 9", "squelette 11 3")
+drapeau_ennemis = "force_1"
+drapeau_porte = "force_1"
+retour = Vector2(-40, 771)
+sol_style = "suie"
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##.....................##", "##..B...............B..##", "##.....................##", "##......S.......S........", "##.......................", "##.......................", "##......S.......S........", "##.....................##", "##..B...............B..##", "##.....................##", "#########################", "#########################")
+
+[node name="Force2" parent="." instance=ExtResource("2")]
+grille = Vector2i(-1, 2)
+teinte = Color(1.12, 0.92, 0.86, 1)
+ennemis = PackedStringArray("squelette 4 3", "squelette 20 10", "gobelin 10 6", "gobeline 14 6")
+drapeau_ennemis = "force_2"
+drapeau_porte = "force_2"
+retour = Vector2(-200, 627)
+sol_style = "suie"
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....S.........S.....##", "##.....................##", "##.B.................B.##", "##.....................##", "##.....................##", "##.....S.........S.....##", "##.....................##", "##.....................##", "###########...###########", "###########...###########")
+
+[node name="Force3" parent="." instance=ExtResource("2")]
+grille = Vector2i(-1, 1)
+teinte = Color(1.15, 0.9, 0.84, 1)
+ennemis = PackedStringArray("chef_gobelin 10 5", "gobelin 6 3", "gobeline 16 10", "squelette 4 10", "squelette 20 3")
+drapeau_ennemis = "force_3"
+drapeau_porte = "force_3"
+retour = Vector2(-200, 403)
+sol_style = "suie"
+layout = PackedStringArray("#########################", "#########################", "##.....................##", "##.B........B.....S....##", "##.....................##", "##....S................D.", "##.....................D.", "##.....................D.", "##....S................D.", "##.....................##", "##.B..............S....##", "##V...................V##", "###########...###########", "###########...###########")
+
+[node name="Sagesse1" parent="." instance=ExtResource("2")]
+grille = Vector2i(1, 3)
+teinte = Color(0.92, 0.97, 1.1, 1)
+voie_si_entree = "sagesse"
+drapeau_porte = "sagesse_1"
+reponses = PackedStringArray("5 4 L'or", "9 4 Le pain", "15 4 Le savoir", "19 4 Le gâteau")
+bonne_reponse = 2
+retour = Vector2(440, 771)
+pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [sagesse_1] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Plus je suis partagé, plus je grandis // Qui suis-je ? // Frappe la tablette qui porte la bonne réponse.")
+sol_style = "marbre_clair"
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", ".......................##", ".......................##", "..B...................B##", ".......................##", "##.....................##", "##.....................##", "##V...................V##", "#########################", "#########################")
+
+[node name="Sagesse2" parent="." instance=ExtResource("2")]
+grille = Vector2i(1, 2)
+teinte = Color(0.9, 0.95, 1.12, 1)
+drapeau_porte = "sagesse_2"
+reponses = PackedStringArray("5 4 Le bouclier", "9 4 Le serment", "15 4 Le courage", "19 4 Le silence")
+bonne_reponse = 1
+retour = Vector2(600, 627)
+pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [sagesse_2] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Je suis plus fort que l'épée, mais je ne pèse rien // On me donne, on me promet ; si je suis brisé, rien ne me répare // Qui suis-je ? // Frappe la tablette qui porte la bonne réponse.")
+sol_style = "marbre_clair"
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##V...................V##", "##.....................##", "##.....................##", "##.....................##", "##.....................##", "##B...................B##", "##.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
+
+[node name="Sagesse3" parent="." instance=ExtResource("2")]
+grille = Vector2i(1, 1)
+teinte = Color(0.88, 0.94, 1.15, 1)
+drapeau_porte = "sagesse_3"
+reponses = PackedStringArray("5 4 Le coq", "9 4 L'homme", "15 4 Le chien", "19 4 Le cheval")
+bonne_reponse = 1
+retour = Vector2(600, 403)
+pnjs = PackedStringArray("Sage 12 9 bas! | La Magicienne | [sagesse_3] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Quel être marche à quatre pattes le matin, sur deux à midi, et sur trois le soir ? // Frappe la tablette qui porte la bonne réponse.")
+sol_style = "marbre_clair"
+layout = PackedStringArray("#########################", "#########################", "##V...................V##", "##.....................##", "##.....................##", ".D.....................##", ".D.....................##", ".DB...................B##", ".D.....................##", "##.....................##", "##.....................##", "##V...................V##", "###########...###########", "###########...###########")
+
 [node name="Gardien" type="CharacterBody2D" parent="."]
 position = Vector2(200, 59)
 script = ExtResource("4")
 
 [node name="Player" parent="." instance=ExtResource("3")]
-position = Vector2(200, 627)
+position = Vector2(200, 1075)
 
 [node name="Camera2D" type="Camera2D" parent="."]
