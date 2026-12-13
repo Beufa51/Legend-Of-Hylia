@@ -1167,6 +1167,10 @@ func reinitialiser() -> void:
 	for bloc in _blocs:
 		if not _pont_fini:     # le pont est fait : les blocs ont servi, on ne les remet pas
 			bloc.reinitialiser()
+	if not _pont_fini:
+		for bloc in _blocs:   # un bloc a pu libérer la case de départ d'un autre : on les réinscrit tous
+			if bloc.visible:
+				occuper(bloc.case, bloc)
 	_maj_levres()
 	_maj_boutons()
 	_progression = 0
@@ -1280,6 +1284,13 @@ func a_de_la_glace() -> bool:
 # Salle où la touche R ramène le joueur au début (on peut s'y coincer : glace, reflet décalé).
 # Borne de remise à zéro (lettre `j`) : remet les dalles de couleur à leur départ (énigme non résolue seulement).
 func remise_a_zero_joueur() -> void:
+	if _dalles.is_empty():
+		for bloc in _blocs:   # salle de blocs : chacun reprend sa place de départ
+			bloc.reinitialiser()
+		for bloc in _blocs:   # un bloc a pu libérer la case de départ d'un autre : on les réinscrit tous
+			occuper(bloc.case, bloc)
+		_maj_boutons()
+		return
 	if _dalles_resolues():
 		return
 	for dalle in _dalles.values():

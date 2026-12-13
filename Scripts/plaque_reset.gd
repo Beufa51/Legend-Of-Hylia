@@ -35,6 +35,21 @@ func _dessiner() -> void:
 	_anneau.draw_rect(Rect2(-7, -8, 14, 16), Color(0.12, 0.13, 0.17))
 	_anneau.draw_rect(Rect2(-6, -7, 12, 14), Color(0.36, 0.40, 0.48))
 	_anneau.draw_rect(Rect2(-6, -7, 12, 2), Color(0.58, 0.63, 0.72))
+	if _salle != null and _salle._dalles.is_empty():
+		# salle de blocs : 3 petits blocs de pierre (ce que la borne remet en place)
+		for r in [Rect2(-4, -3.5, 3.5, 3.5), Rect2(0.5, -3.5, 3.5, 3.5), Rect2(-1.75, 0.5, 3.5, 3.5)]:
+			_anneau.draw_rect(r, Color(0.2, 0.22, 0.28))
+			_anneau.draw_rect(r.grow(-0.6), Color(0.62, 0.66, 0.74))
+		_anneau.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		_dessiner_dalles()
+	# flèche circulaire dorée qui tourne autour du mini-sol
+	var or_ := Color(1.0, 0.82, 0.35).lerp(Color.WHITE, _luit)
+	_anneau.draw_arc(Vector2.ZERO, 7.2, 0.3, 4.9, 14, or_, 1.4)
+	_anneau.draw_colored_polygon(PackedVector2Array([Vector2(7.2, -2.4), Vector2(10.4, 1.0), Vector2(5.0, 1.8)]), or_)
+
+
+func _dessiner_dalles() -> void:
 	# mini-sol : 2 dalles rouges et 2 bleues (ce que la borne remet en ordre)
 	var rouge := Color(0.82, 0.18, 0.2)
 	var bleu := Color(0.25, 0.5, 0.95)
@@ -43,10 +58,7 @@ func _dessiner() -> void:
 	_anneau.draw_rect(Rect2(-3.5, 0.5, 3, 3), bleu)
 	_anneau.draw_rect(Rect2(0.5, 0.5, 3, 3), rouge)
 	_anneau.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	# flèche circulaire dorée qui tourne autour du mini-sol
-	var or_ := Color(1.0, 0.82, 0.35).lerp(Color.WHITE, _luit)
-	_anneau.draw_arc(Vector2.ZERO, 7.2, 0.3, 4.9, 14, or_, 1.4)
-	_anneau.draw_colored_polygon(PackedVector2Array([Vector2(7.2, -2.4), Vector2(10.4, 1.0), Vector2(5.0, 1.8)]), or_)
+
 
 
 # Appelé par l'épée.

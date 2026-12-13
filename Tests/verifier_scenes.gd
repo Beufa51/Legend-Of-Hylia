@@ -790,8 +790,17 @@ func _tester_donjon_final() -> void:
 		for i in 20:
 			await get_tree().process_frame
 	ok_s1 = ok_s1 and _chemin_libre(s1, Vector2i(1, 7), Vector2i(12, 4))
+	# la borne (5,8) remet les blocs à leur place : le chemin se referme
+	var borne_s1 = s1._occupe.get(Vector2i(5, 8))
+	ok_s1 = ok_s1 and borne_s1 is PlaqueReset
+	if borne_s1 is PlaqueReset:
+		borne_s1.frapper()
+		await get_tree().process_frame
+		for bloc in blocs_s1.values():
+			ok_s1 = ok_s1 and bloc.case == bloc.depart and s1._occupe.get(bloc.case) == bloc
+		ok_s1 = ok_s1 and not _chemin_libre(s1, Vector2i(1, 7), Vector2i(12, 4))
 	if ok_s1:
-		print("OK  voie de la sagesse, salle 1 : 11 blocs, le chemin s'ouvre en 5 poussées (aucun bloc dans le couloir)")
+		print("OK  voie de la sagesse, salle 1 : 11 blocs, le chemin s'ouvre en 5 poussées, la borne remet tout en place")
 	else:
 		_erreurs.append("Sagesse1 : énigme des blocs cassée (%d blocs)" % blocs_s1.size())
 	s1.reinitialiser()

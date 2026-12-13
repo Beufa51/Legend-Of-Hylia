@@ -144,6 +144,8 @@ for y in range(0, 5):
 BLOCS_S1 = [(9, 5), (10, 5), (14, 5), (15, 5), (10, 6), (11, 6), (12, 6), (13, 6), (14, 6), (11, 7), (13, 7)]
 for (x, y) in BLOCS_S1:
     d1[y][x] = 'X'
+d1[8][5] = 'j'   # la borne qui remet les blocs à leur place
+BORNE_S1 = "5 9 ! Frappe la borne : les blocs reprendront leur place."
 # SAGESSE 2 = LES DALLES : retourner toutes les dalles en bleu d'un seul trajet (chaque pas retourne la dalle) ;
 # deux braseros au milieu du champ cassent le trajet « ligne par ligne » (244 trajets possibles, vérifiés).
 d2 = peinte('sagesse_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
@@ -189,10 +191,11 @@ salles = [
     ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'monstres_blessent': 'true', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
     ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'monstres_blessent': 'true', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
     # voie de la SAGESSE (colonne x = 1) : salles de marbre, la Magicienne sur l'estrade, quatre stèles au fond
-    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'retour': pos(1, 3, 2, 6)}),
+    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'retour': pos(1, 3, 2, 6),
+        'passages': 'PackedStringArray("%s")' % BORNE_S1}),
     ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_fragile': 'sagesse_2', 'drapeau_porte': 'sagesse_2', 'retour': pos(1, 2, 12, 11),
         'passages': 'PackedStringArray("%s")' % BORNE_S2}),
-    ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[2][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[2][2], 'sagesse_3')}),
+    ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[1][2], 'sagesse_3')}),
 ]
 
 out = '''[gd_scene load_steps=5 format=3]
