@@ -215,6 +215,64 @@ var _retours_en_attente := []   # blocs qui n'ont pas pu revenir (le joueur éta
 var _etait_courante := false
 
 
+# Une sortie vers une autre scène (ex. le vestibule de la Forteresse vers le village) : la lumière du jour entre par la porte,
+# pour que le joueur voie qu'on peut ressortir par là. Un halo doré qui respire, au bord de l'écran, sur les cases du passage.
+func _poser_lueur_sortie() -> void:
+	var cases: Array[Vector2i] = []
+	for ligne in passages:
+		var m := ligne.split(" ", false, 3)
+		if m.size() >= 3 and m[2].begins_with("@"):
+			cases.append(Vector2i(int(m[0]), int(m[1])))
+	if cases.is_empty():
+		return
+	var mini := Vector2(cases[0]) ; var maxi := Vector2(cases[0])
+	for c in cases:
+		mini = mini.min(Vector2(c)) ; maxi = maxi.max(Vector2(c))
+	var bas := maxi.y >= 13
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color(1.0, 0.92, 0.7, 0.0))
+	degrade.set_color(1, Color(1.0, 0.9, 0.62, 1.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = degrade
+	tex.width = 8
+	tex.height = 64
+	tex.fill_from = Vector2(0.5, 0.0) if bas else Vector2(0.5, 1.0)
+	tex.fill_to = Vector2(0.5, 1.0) if bas else Vector2(0.5, 0.0)
+	var lueur := Sprite2D.new()
+	lueur.texture = tex
+	lueur.centered = false
+	var largeur := (maxi.x - mini.x + 1.0) * TUILE + 8.0
+	var hauteur := 4.0 * TUILE
+	lueur.scale = Vector2(largeur / 8.0, hauteur / 64.0)
+	lueur.position = Vector2(mini.x * TUILE - 4.0, (maxi.y + 1.0) * TUILE - hauteur if bas else mini.y * TUILE)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	lueur.material = mat
+	lueur.z_index = 5
+	add_child(lueur)
+	var t := lueur.create_tween().set_loops()
+	t.tween_property(lueur, "modulate:a", 0.55, 1.4).set_trans(Tween.TRANS_SINE)
+	t.tween_property(lueur, "modulate:a", 1.0, 1.4).set_trans(Tween.TRANS_SINE)
+	# grains de lumière qui entrent par la porte
+	var grains := CPUParticles2D.new()
+	grains.amount = 16
+	grains.lifetime = 2.2
+	grains.position = Vector2((mini.x + maxi.x + 1.0) * 0.5 * TUILE, (maxi.y + 1.0) * TUILE if bas else mini.y * TUILE)
+	grains.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	grains.emission_rect_extents = Vector2(largeur * 0.5, 2)
+	grains.direction = Vector2(0, -1) if bas else Vector2(0, 1)
+	grains.spread = 15.0
+	grains.gravity = Vector2.ZERO
+	grains.initial_velocity_min = 6.0
+	grains.initial_velocity_max = 14.0
+	grains.scale_amount_min = 0.8
+	grains.scale_amount_max = 1.4
+	grains.color = Color(1.0, 0.95, 0.75, 0.7)
+	grains.material = mat
+	grains.z_index = 5
+	add_child(grains)
+
+
 func _ready() -> void:
 	# On place la salle à sa case de la grille (chaque case = une salle entière)
 	position = Vector2(grille * TAILLE_SALLE)
@@ -222,6 +280,7 @@ func _ready() -> void:
 	_creer_decor()
 	_creer_collisions()
 	_poser_passages()   # sorties vers un autre écran / une autre scène (ex. la porte du vestibule du donjon final vers le village)
+	_poser_lueur_sortie()
 	Etat.drapeau_change.connect(_sur_drapeau)
 	for d in [drapeau_porte, drapeau_porte2, drapeau_serrure]:
 		if Etat.est(d):
