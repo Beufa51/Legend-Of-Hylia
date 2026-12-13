@@ -40,6 +40,8 @@ var _temps := 0.0              # temps passé dans l'état actuel
 var _dir_charge := Vector2.ZERO
 var _invulnerable := 0.0       # après un coup reçu
 var _dernier_clang := 0.0      # anti-répétition du bruit « garde parfaite »
+var _eclat := 0.0              # éclat du bouclier quand un coup rebondit (1 -> 0)
+var _t_vis := 0.0              # horloge des animations du bouclier / des étoiles
 var _deja_parle := false       # le grand discours n'est fait qu'une fois
 var _conseil_donne := false
 var _depart := Vector2.ZERO
@@ -76,6 +78,10 @@ func _ready() -> void:
 
 
 # --- Images ------------------------------------------------------------------------------------
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0   # (au cas où la micro-pause d'un coup serait en cours)
+
+
 func _animations() -> SpriteFrames:
 	var f := SpriteFrames.new()
 	f.remove_animation("default")
@@ -118,6 +124,10 @@ func _physics_process(delta: float) -> void:
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	_dernier_clang = maxf(_dernier_clang - delta, 0.0)
 	_recul_balayage = maxf(_recul_balayage - delta, 0.0)
+	_eclat = maxf(_eclat - delta * 3.0, 0.0)
+	_t_vis += delta
+	if etat in [MARCHE, PREPARE, CHARGE, BALAYE, ETOURDI]:
+		queue_redraw()   # le bouclier / les étoiles s'animent
 	var vers_joueur: Vector2 = _joueur.global_position - global_position
 	var phase2 := pv <= PV_PHASE2
 	var phase3 := pv <= PV_PHASE3
@@ -221,6 +231,21 @@ func _toucher_le_heros() -> void:
 
 # Annonces dessinées au sol : la ligne de la charge (PREPARE) et le cercle du balayage (BALAYE).
 func _draw() -> void:
+	# BOUCLIER : tant qu'il n'est pas étourdi, une bulle bleue l'entoure = « invincible » (elle s'illumine quand un coup rebondit)
+	if etat in [MARCHE, PREPARE, CHARGE, BALAYE]:
+		var respire := 0.5 + 0.5 * sin(_t_vis * 4.0)
+		var a := 0.10 + 0.06 * respire + 0.55 * _eclat
+		draw_circle(Vector2(0, -10), 21.0, Color(0.45, 0.75, 1.0, a))
+		draw_arc(Vector2(0, -10), 21.0, 0.0, TAU, 36, Color(0.75, 0.92, 1.0, 0.45 + 0.5 * _eclat), 1.0 + 1.5 * _eclat)
+	elif etat == ETOURDI:
+		# VULNÉRABLE : plus de bouclier, un anneau doré qui pulse et des étoiles qui tournent au-dessus de la tête
+		var p := 0.5 + 0.5 * sin(_t_vis * 10.0)
+		draw_arc(Vector2(0, -10), 19.0 + 2.0 * p, 0.0, TAU, 32, Color(1.0, 0.85, 0.3, 0.35 + 0.4 * p), 1.5)
+		for i in 3:
+			var ang := _t_vis * 5.0 + i * TAU / 3.0
+			var c := Vector2(cos(ang) * 10.0, -30.0 + sin(ang) * 3.5)
+			draw_circle(c, 2.0, Color(1.0, 0.9, 0.3))
+			draw_circle(c, 3.2, Color(1.0, 0.9, 0.3, 0.3))
 	if etat == PREPARE:
 		var a := clampf(_temps / 0.5, 0.0, 1.0)
 		draw_set_transform(Vector2(0, -3), _dir_charge.angle())
@@ -263,6 +288,9 @@ func frapper() -> void:
 		if _dernier_clang <= 0.0:   # garde parfaite : la lance rebondit
 			_dernier_clang = 0.5
 			_son("Hit & Impact/Impact.wav", -2.0)
+			_eclat = 1.0
+			_etincelles(Color(0.7, 0.9, 1.0), 8)
+			_texte_volant("Bloqué !", Color(0.7, 0.9, 1.0))
 			_joueur.repousser((_joueur.global_position - global_position).normalized() * 160.0)
 			if not _conseil_donne:
 				Etat.annoncer("Sa garde est parfaite ! Fais-le foncer contre un mur...")
@@ -273,9 +301,14 @@ func frapper() -> void:
 	pv -= 1
 	_son("Hit & Impact/Hit3.wav", 0.0)
 	_maj_barre()
+	_etincelles(Color(1.0, 0.85, 0.3), 14)
+	_texte_volant("-1", Color(1.0, 0.35, 0.3))
+	Etat.secousse.emit()
+	_arret_sur_image()
 	var t := create_tween()
 	_sprite.modulate = Color(2.0, 0.6, 0.6)
 	t.tween_property(_sprite, "modulate", Color.WHITE, 0.3)
+	_temps = maxf(_temps - 0.4, 0.0)   # chaque coup réussi lui laisse un peu plus longtemps étourdi (le joueur peut enchaîner)
 	if pv <= 0:
 		_vaincu()
 	elif pv == PV_PHASE2:
@@ -284,6 +317,52 @@ func frapper() -> void:
 	elif pv == PV_PHASE3:
 		Etat.annoncer("Il est furieux : il charge deux fois de suite !")
 		_changer(MARCHE)
+
+
+# --- Retours visuels du combat : étincelles, texte qui s'envole, micro-pause à l'impact ---
+func _etincelles(couleur: Color, n: int) -> void:
+	var e := CPUParticles2D.new()
+	e.position = Vector2(0, -12)
+	e.emitting = false
+	e.one_shot = true
+	e.amount = n
+	e.lifetime = 0.35
+	e.explosiveness = 1.0
+	e.direction = Vector2(0, -1)
+	e.spread = 180.0
+	e.initial_velocity_min = 40.0
+	e.initial_velocity_max = 90.0
+	e.gravity = Vector2(0, 120)
+	e.scale_amount_min = 1.0
+	e.scale_amount_max = 2.0
+	e.color = couleur
+	e.z_index = 4
+	add_child(e)
+	e.emitting = true
+	get_tree().create_timer(0.6).timeout.connect(e.queue_free)
+
+
+func _texte_volant(texte: String, couleur: Color) -> void:
+	var l := Label.new()
+	l.text = texte
+	l.position = Vector2(-16, -44)
+	l.size = Vector2(32, 10)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", couleur)
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1))
+	l.add_theme_constant_override("outline_size", 3)
+	l.z_index = 5
+	add_child(l)
+	var t := l.create_tween().set_parallel(true)
+	t.tween_property(l, "position:y", l.position.y - 16.0, 0.7)
+	t.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.3)
+	t.chain().tween_callback(l.queue_free)
+
+
+func _arret_sur_image() -> void:   # 0,07 s au ralenti : on SENT le coup
+	Engine.time_scale = 0.15
+	get_tree().create_timer(0.07, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 
 
 # --- La voie choisie dans la Forteresse -------------------------------------------------------------
@@ -509,6 +588,9 @@ func _maj_coeurs(coeurs: int, maxi: int) -> void:
 
 func _maj_barre() -> void:
 	_barre.size.x = 118.0 * maxf(pv, 0) / PV_MAX
+	var t := create_tween()   # la barre clignote en blanc quand on le touche
+	_barre.color = Color(1, 1, 1)
+	t.tween_property(_barre, "color", Color(0.85, 0.2, 0.25), 0.25)
 
 
 func _son(chemin: String, volume_db: float) -> void:
