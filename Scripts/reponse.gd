@@ -19,6 +19,8 @@ var _luit := 0.0
 var _dessin: Node2D
 var _stele: Sprite2D
 var _ecart := 1.0
+var peinte := false   # la stèle est PEINTE dans le fond de la salle (donjon final) : on n'écrit que le mot, sur une plaque au-dessus
+var rang := 0         # rang de la tablette : les plaques sont décalées une sur deux en hauteur (les stèles peintes sont serrées)
 
 
 func initialiser(mot: String, est_bonne: bool, nom_drapeau: String) -> void:
@@ -41,6 +43,8 @@ func initialiser(mot: String, est_bonne: bool, nom_drapeau: String) -> void:
 	_stele.position = Vector2(0, -8)   # image 18x32 : le bas de la pierre tombe à y = +8
 	_stele.scale = Vector2(_ecart, 1.0)
 	add_child(_stele)
+	if peinte:
+		_stele.visible = false
 	_dessin = Node2D.new()
 	_dessin.draw.connect(_dessiner)
 	add_child(_dessin)
@@ -72,7 +76,36 @@ func _dessiner() -> void:
 	_stele.modulate = teinte
 	var police := ThemeDB.fallback_font
 	var tx := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7)
+	if peinte:
+		_dessiner_plaque(police, tx, teinte, gele)
+		return
 	_dessin.draw_string(police, Vector2(-tx.x / 2, -5.0), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, encre)
+
+
+# Stèle peinte : halo sur la pierre (or si juste, rouge si faux) et le mot sur une petite plaque de pierre au-dessus.
+func _dessiner_plaque(police: Font, tx: Vector2, teinte: Color, gele: bool) -> void:
+	var centre_pierre := Vector2(0, -8)
+	if _etat == 2:
+		_dessin.draw_circle(centre_pierre, 12.0, Color(1.0, 0.85, 0.3, 0.30))
+	elif _etat == 1 or _luit > 0.0:
+		_dessin.draw_circle(centre_pierre, 11.0, Color(1.0, 0.2, 0.15, 0.35 * clampf(_luit + 0.3, 0.0, 1.0)))
+	var y := -27.0 - (9.0 if rang % 2 == 1 else 0.0)
+	var boite := Rect2(-tx.x / 2 - 3, y - 7, tx.x + 6, 9)
+	var fond := Color(0.12, 0.13, 0.2, 0.92)
+	var bord := Color(0.85, 0.7, 0.35)
+	var encre := Color(1.0, 0.93, 0.72)
+	if _etat == 2:
+		bord = Color(1.0, 0.9, 0.4)
+		encre = Color(1.0, 0.95, 0.55)
+	elif _etat == 1 or _luit > 0.0:
+		bord = Color(0.9, 0.25, 0.2)
+	elif gele:
+		encre = Color(0.55, 0.55, 0.62)
+		bord = Color(0.45, 0.45, 0.5)
+	_dessin.draw_line(Vector2(0, y + 2), Vector2(0, -18), Color(bord, 0.5), 1.0)   # un fil relie la plaque à sa stèle
+	_dessin.draw_rect(boite, fond)
+	_dessin.draw_rect(boite, bord, false, 1.0)
+	_dessin.draw_string(police, Vector2(-tx.x / 2, y), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 7, encre)
 
 
 # Appelé par l'épée.

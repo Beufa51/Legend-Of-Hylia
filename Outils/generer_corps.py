@@ -57,21 +57,29 @@ def sol(g, x0, x1, y0, y1, c='.'):
             g[y][x] = c
 
 
-# --- COULOIR (0,1) : le CARREFOUR où les deux voies se rejoignent (on arrive par l'ouest ou par l'est) puis on monte vers la cour par un grand tapis rouge.
-couloir = [['#'] * W for _ in range(H)]
-sol(couloir, 8, 16, 2, 11)           # la salle centrale
-sol(couloir, 0, 7, 5, 8); sol(couloir, 17, 24, 5, 8)   # les deux branches (ouest : voie de la force, est : voie de la sagesse)
-sol(couloir, 11, 13, 0, 1)           # la montée vers la cour
-for y in range(0, 12):
-    for x in (11, 12, 13):
-        couloir[y][x] = 'T'
-for x in range(8, 17):
-    if couloir[6][x] == '.': couloir[6][x] = 'T'
-    if couloir[7][x] == '.': couloir[7][x] = 'T'
-for (x, y) in [(8, 3), (16, 3), (8, 10), (16, 10)]:
-    couloir[y][x] = 'B'              # flammes aux angles
-for (x, y) in [(9, 4), (15, 4), (9, 9), (15, 9)]:
-    couloir[y][x] = 'S'              # statues de gardes
+# --- Les salles PEINTES (images Gemini, Outils/traiter_forteresse.py) : choix, 3 salles de force, 3 de sagesse, carrefour.
+# Leurs plans de collisions et leurs flammes viennent de Outils/forteresse_plans.json (à relancer si une image change).
+import json
+PEINTES = json.load(open(os.path.join(os.path.dirname(__file__), 'forteresse_plans.json'), encoding='utf-8'))
+
+
+def peinte(nom, portes=()):
+    """Plan de la salle peinte `nom` (fond_<nom>), avec des portes D posées sur les cases données."""
+    g = [list(r) for r in PEINTES['fond_' + nom]['plan']]
+    for (x, y) in portes:
+        g[y][x] = 'D'
+    return g
+
+
+def feux(nom): return 'PackedStringArray(%s)' % ', '.join('"%s"' % f for f in PEINTES['fond_' + nom]['feux'])
+
+
+def proprietes_peintes(nom):
+    return {'fond_image': 'fond_' + nom, 'feux_peints': feux(nom)}
+
+
+# --- COULOIR (0,1) : le CARREFOUR en croix où les deux voies se rejoignent (on arrive par l'ouest ou par l'est), puis on monte vers la cour.
+couloir = peinte('carrefour')
 
 # --- VESTIBULE (0,2) : la QUEUE du coq (voir Coq_forteresse.jpg) : CINQ COULOIRS DE TERRE qui se rejoignent à la porte d'entrée (en bas) et s'écartent
 # en éventail vers le donjon rond ; une flamme brûle au bout de chacun ; seul le couloir du milieu continue vers le corps.
@@ -98,16 +106,7 @@ def pos(gx, gy, cx, cy):   # position dans le monde (point d'entrée d'une salle
 
 
 # --- CHOIX (0,3) : la salle où une voix demande « fort ou sage ? ». Entrée par le bas (la queue), porte de GAUCHE = la force, porte de DROITE = la sagesse.
-choix = [['#'] * W for _ in range(H)]
-sol(choix, 2, 22, 2, 11); sol(choix, 11, 13, 12, 13)
-sol(choix, 0, 1, 5, 8); sol(choix, 23, 24, 5, 8)      # les deux sorties : ouest (force), est (sagesse)
-for y in range(6, 8):
-    for x in range(2, 23): choix[y][x] = 'T'              # tapis qui va d'une porte à l'autre
-for y in range(8, 12):
-    for x in (11, 12, 13): choix[y][x] = 'T'              # et qui descend vers l'entrée
-for (x, y) in [(3, 4), (3, 9)]: choix[y][x] = 'S'         # côté force : chevaliers en armes
-for (x, y) in [(21, 4), (21, 9)]: choix[y][x] = 'O'       # côté sagesse : coqs de pierre
-for (x, y) in [(5, 3), (19, 3), (5, 10), (19, 10), (8, 3), (16, 3)]: choix[y][x] = 'B'
+choix = peinte('choix')
 PAROLES = [
     "Bienvenue, recrue. Tu as déjoué les épreuves des pavillons de gauche et de droite.",
     "Mais être un garde, ce n'est pas seulement battre des ailes.",
@@ -118,59 +117,39 @@ PAROLES = [
 
 # --- VOIE DE LA FORCE (gauche) : 3 salles de monstres. Entrée à l'est (G1) puis par le bas (G2, G3) ; porte du haut qui s'ouvre quand tous les monstres sont battus ;
 #     G3 sort par l'EST vers le carrefour. Aucun dégât : un monstre qui te touche te ramène à l'entrée de la salle.
-def salle_combat(entree='bas', sortie='haut', obstacles=()):
-    g = [['#'] * W for _ in range(H)]
-    sol(g, 2, 22, 2, 11)
-    if entree == 'bas': sol(g, 11, 13, 12, 13)
-    if entree == 'est': sol(g, 23, 24, 5, 8)
-    if sortie == 'haut':
-        sol(g, 11, 13, 0, 1)
-        for x in (11, 12, 13): g[0][x] = 'D'; g[1][x] = 'D'
-    if sortie == 'est':
-        sol(g, 23, 24, 5, 8)
-        for y in range(5, 9): g[y][23] = 'D'
-    for (c, x, y) in obstacles: g[y][x] = c
-    return g
-
-g1 = salle_combat('est', 'haut', [('S', 8, 5), ('S', 8, 8), ('S', 16, 5), ('S', 16, 8), ('B', 4, 3), ('B', 20, 3), ('B', 4, 10), ('B', 20, 10)])
-g2 = salle_combat('bas', 'haut', [('S', 7, 4), ('S', 17, 4), ('S', 7, 9), ('S', 17, 9), ('B', 3, 6), ('B', 21, 6), ('V', 2, 2), ('V', 22, 2)])
-g3 = salle_combat('bas', 'est', [('S', 6, 5), ('S', 6, 8), ('S', 18, 3), ('S', 18, 10), ('B', 3, 3), ('B', 3, 10), ('B', 12, 3), ('V', 2, 11), ('V', 22, 11)])
+g1 = peinte('force_1', [(x, y) for x in (11, 12, 13) for y in (2, 3)])   # porte du haut (herse), ouverte quand tous les monstres sont battus
+g2 = peinte('force_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
+g3 = peinte('force_3', [(22, 6), (22, 7)])                                 # porte de l'est, vers le carrefour
 ENNEMIS_G = [
-    ['squelette 5 4', 'squelette 5 9', 'squelette 11 3'],
-    ['squelette 4 3', 'squelette 20 10', 'gobelin 10 6', 'gobeline 14 6'],
-    ['chef_gobelin 10 5', 'gobelin 6 3', 'gobeline 16 10', 'squelette 4 10', 'squelette 20 3'],
+    ['squelette 6 6', 'squelette 6 9', 'squelette 12 5'],
+    ['squelette 5 6', 'squelette 19 6', 'gobelin 9 5', 'gobeline 15 5'],
+    ['chef_gobelin 12 6', 'gobelin 7 5', 'gobeline 17 5', 'squelette 5 8', 'squelette 19 8'],
 ]
 
 
 # --- VOIE DE LA SAGESSE (droite) : 3 salles de devinettes. Même mécanique que la dernière plume de l'aile droite :
 #     un sage (La Magicienne) pose la devinette ; on frappe, à l'épée, la tablette qui porte la bonne réponse. Une mauvaise réponse : des squelettes surgissent.
-def salle_devinette(entree='bas', sortie='haut'):
-    g = [['#'] * W for _ in range(H)]
-    sol(g, 2, 22, 2, 11)
-    if entree == 'bas': sol(g, 11, 13, 12, 13)
-    if entree == 'ouest': sol(g, 0, 1, 5, 8)
-    if sortie == 'haut':
-        sol(g, 11, 13, 0, 1)
-        for x in (11, 12, 13): g[0][x] = 'D'; g[1][x] = 'D'
-    if sortie == 'ouest':
-        sol(g, 0, 1, 5, 8)
-        for y in range(5, 9): g[y][1] = 'D'
-    for (x, y) in [(2, 7), (22, 7)]: g[y][x] = 'B'
-    for (x, y) in [(2, 11), (22, 11), (2, 2), (22, 2)]: g[y][x] = 'V'
-    return g
-
-d1 = salle_devinette('ouest', 'haut'); d2 = salle_devinette('bas', 'haut'); d3 = salle_devinette('bas', 'ouest')
-REP_X = (5, 9, 15, 19)
+d1 = peinte('sagesse_1', [(x, y) for x in (11, 12, 13) for y in (1, 2)])
+d2 = peinte('sagesse_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
+d3 = peinte('sagesse_3', [(1, 6), (1, 7)])                          # porte de l'ouest, vers le carrefour
+# Les quatre STÈLES sont peintes au fond de chaque salle : position de chacune (en cases, fractions permises) ; le mot s'écrit au-dessus.
+STELES = {
+    'sagesse_1': ((7.9, 9.5, 14.35, 15.95), 3.875),
+    'sagesse_2': ((7.75, 9.45, 14.4, 16.1), 4.125),
+    'sagesse_3': ((9.45, 11.1, 12.75, 14.4), 3.875),
+}
+SAGE = {'sagesse_1': (12, 6), 'sagesse_2': (12, 7), 'sagesse_3': (12, 7)}   # la Magicienne, au milieu de l'estrade ronde
 DEVINETTES = [
     (["L'or", 'Le pain', 'Le savoir', 'Le gâteau'], 2, "Plus je suis partagé, plus je grandis. Qui suis-je ?"),
     (['Le bouclier', 'Le serment', 'Le courage', 'Le silence'], 1, "Je suis plus fort que l'épée, mais je ne pèse rien. On me donne, on me promet ; si je suis brisé, rien ne me répare. Qui suis-je ?"),
     (['Le coq', "L'homme", 'Le chien', 'Le cheval'], 1, "Quel être marche à quatre pattes le matin, sur deux à midi, et sur trois le soir ?"),
 ]
-def tablettes(mots):
-    return 'PackedStringArray(%s)' % ', '.join('"%d 4 %s"' % (x, m) for x, m in zip(REP_X, mots))
-def sage(texte, drapeau):
+def tablettes(nom, mots):
+    xs, y = STELES[nom]
+    return 'PackedStringArray(%s)' % ', '.join('"%s %s %s"' % (x, y, m) for x, m in zip(xs, mots))
+def sage(nom, texte, drapeau):
     dit = ' // '.join(t.strip() for t in texte.replace('? ', '?. ').split('. ') if t.strip())
-    ligne = "Sage 12 9 bas! | La Magicienne | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la tablette qui porte la bonne réponse." % (drapeau, dit)
+    ligne = "Sage %d %d bas! | La Magicienne | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la stèle qui porte la bonne réponse." % (SAGE[nom][0], SAGE[nom][1], drapeau, dit)
     return 'PackedStringArray("%s")' % ligne.replace('"', "'")
 
 
@@ -179,17 +158,17 @@ def paquet(lignes): return 'PackedStringArray(%s)' % ', '.join('"%s"' % l.replac
 # (nom, grille, plan, teinte, propriétés supplémentaires)
 salles = [
     ('Arene', (0, 0), arene, (0.9, 0.95, 1.1), {'ciel_ouvert': 'true', 'ciel_etoile': 'true'}),
-    ('Couloir', (0, 1), couloir, (1.0, 0.93, 0.85), {'sol_style': 'notes'}),
-    ('Choix', (0, 3), choix, (1.0, 0.95, 0.88), {'discours': paquet(PAROLES), 'nom_discours': 'La voix de la Forteresse'}),
+    ('Couloir', (0, 1), couloir, (1.0, 1.0, 1.0), proprietes_peintes('carrefour')),
+    ('Choix', (0, 3), choix, (1.0, 1.0, 1.0), {**proprietes_peintes('choix'), 'discours': paquet(PAROLES), 'nom_discours': 'La voix de la Forteresse'}),
     ('Vestibule', (0, 4), vestibule, (0.92, 0.95, 1.1), {'ciel_ouvert': 'true', 'fond_image': 'fond_vestibule', 'passages': 'PackedStringArray(%s)' % ', '.join('"%s"' % p for p in passages_vestibule)}),
-    # voie de la FORCE (colonne x = -1)
-    ('Force1', (-1, 3), g1, (1.1, 0.93, 0.88), {'voie_si_entree': 'force', 'ennemis': paquet(ENNEMIS_G[0]), 'drapeau_ennemis': 'force_1', 'drapeau_porte': 'force_1', 'retour': pos(-1, 3, 22, 6), 'sol_style': 'suie'}),
-    ('Force2', (-1, 2), g2, (1.12, 0.92, 0.86), {'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11), 'sol_style': 'suie'}),
-    ('Force3', (-1, 1), g3, (1.15, 0.9, 0.84), {'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11), 'sol_style': 'suie'}),
-    # voie de la SAGESSE (colonne x = 1)
-    ('Sagesse1', (1, 3), d1, (0.92, 0.97, 1.1), {'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes(DEVINETTES[0][0]), 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage(DEVINETTES[0][2], 'sagesse_1'), 'sol_style': 'marbre_clair'}),
-    ('Sagesse2', (1, 2), d2, (0.9, 0.95, 1.12), {'drapeau_porte': 'sagesse_2', 'reponses': tablettes(DEVINETTES[1][0]), 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage(DEVINETTES[1][2], 'sagesse_2'), 'sol_style': 'marbre_clair'}),
-    ('Sagesse3', (1, 1), d3, (0.88, 0.94, 1.15), {'drapeau_porte': 'sagesse_3', 'reponses': tablettes(DEVINETTES[2][0]), 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage(DEVINETTES[2][2], 'sagesse_3'), 'sol_style': 'marbre_clair'}),
+    # voie de la FORCE (colonne x = -1) : la même arène d'entraînement, de plus en plus menaçante (trophées de crânes dans la 3e)
+    ('Force1', (-1, 3), g1, (1.0, 1.0, 1.0), {**proprietes_peintes('force_1'), 'voie_si_entree': 'force', 'ennemis': paquet(ENNEMIS_G[0]), 'drapeau_ennemis': 'force_1', 'drapeau_porte': 'force_1', 'retour': pos(-1, 3, 22, 6)}),
+    ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
+    ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
+    # voie de la SAGESSE (colonne x = 1) : salles de marbre, la Magicienne sur l'estrade, quatre stèles au fond
+    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes('sagesse_1', DEVINETTES[0][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage('sagesse_1', DEVINETTES[0][2], 'sagesse_1')}),
+    ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_porte': 'sagesse_2', 'reponses': tablettes('sagesse_2', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage('sagesse_2', DEVINETTES[1][2], 'sagesse_2')}),
+    ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[2][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[2][2], 'sagesse_3')}),
 ]
 
 out = '''[gd_scene load_steps=5 format=3]

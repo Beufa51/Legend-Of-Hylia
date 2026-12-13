@@ -58,6 +58,8 @@ func _lancer() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# 2) vraie instance, départ au vestibule
+	for nom in ["discours_Choix"]:   # (la voix du choix ne doit pas figer le bot)
+		Etat.drapeaux[nom] = true
 	Etat.arrivee_ecran = "Vestibule"
 	Etat.arrivee_case = Vector2i(12, 11)
 	monde = load(scene).instantiate()
@@ -169,6 +171,17 @@ func _marathon() -> void:
 	# 3) marche réelle
 	if OS.get_environment("MARA_PLUMES") != "":
 		await _parcours_plumes()
+		return
+	# donjon final (corps.tscn) : étapes « Ecran x y ; Ecran x y » (ex. passer par la voie de la force, puis le carrefour)
+	if OS.get_environment("BOT_ETAPES") != "":
+		for etape in OS.get_environment("BOT_ETAPES").split(";"):
+			var m := etape.strip_edges().split(" ")
+			for e in _ecrans():
+				if e.name == m[0]:
+					var c := Vector2i(e.grille.x * 25 + int(m[1]), e.grille.y * 14 + int(m[2]))
+					if not await _aller(c, etape):
+						return
+					print("étape atteinte : ", etape)
 		return
 	if cible.x == -9999:
 		_bug("aucune lettre W (fragment) dans l'aile")

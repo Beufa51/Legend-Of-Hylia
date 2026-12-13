@@ -84,7 +84,9 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 @export var ciel_etoile := false   # (avec ciel_ouvert) murs en CRÉNEAUX et CIEL ÉTOILÉ au-delà des remparts au lieu de briques pleines (arène du boss)
 @export var ciel_ouvert := false   # salle SANS TOIT (cour du château, couloirs de la queue) : ombres de nuages, oiseaux, lumière de lune, feuilles (Scripts/ciel_ouvert.gd)
 @export var drapeau_plaque := ""   # levé quand TOUTES les plaques P portent un bloc
-@export var reponses := PackedStringArray()   # devinette : lignes "x y mot" (tablettes-réponses frappées à l'épée)
+@export var reponses := PackedStringArray()   # devinette : lignes "x y mot" (tablettes-réponses frappées à l'épée ; x et y en cases, fractions permises)
+@export var reponses_peintes := false          # vrai : les stèles sont PEINTES dans le fond (fond_image) : on n'écrit que le mot au-dessus
+@export var feux_peints := PackedStringArray() # fond peint : flammes de l'image "x y genre" (pixels ; o = feu orange, b = feu bleu, v = vitrail) -> lueur qui vacille (+ braises)
 @export var bonne_reponse := 0                # index (0, 1...) de la bonne tablette ; elle lève `drapeau_porte`
 @export var ennemis := PackedStringArray()   # salle de COMBAT (fin de la Forteresse) : lignes "type x y" ; les battre tous lève `drapeau_ennemis` (aucun dégât : un coup te ramène au début de la salle)
 @export var drapeau_ennemis := ""
@@ -317,6 +319,7 @@ func _creer_decor() -> void:
 			_a_glace = true
 	if fond_image != "":
 		_poser(fond_image, Vector2.ZERO)
+		_poser_feux_peints()
 	for y in layout.size():
 		if fond_image != "":
 			break   # (le fond peint remplace les tuiles de sol et de mur)
@@ -770,7 +773,9 @@ func _poser_reponses() -> void:
 		if m.size() < 3:
 			continue
 		var tablette := Reponse.new()
-		tablette.position = Vector2(int(m[0]) * TUILE + 8, int(m[1]) * TUILE + 8)
+		tablette.position = Vector2(float(m[0]) * TUILE + 8, float(m[1]) * TUILE + 8)
+		tablette.peinte = reponses_peintes
+		tablette.rang = i
 		add_child(tablette)
 		tablette.initialiser(m[2], i == bonne_reponse, drapeau_porte)
 
@@ -812,6 +817,14 @@ func _poser_portes_lettre(lettre: String, liste: Array[Porte]) -> void:
 			add_child(porte)
 			# Arche animée du pack donjon : porte 3x2 du mur du haut, ou porte 3x1 dans un mur intérieur
 			var images: Array[Texture2D] = []
+			var herse_peinte := "herse_peinte_%dx%d" % [int(taille.x), int(taille.y)]
+			if fond_image != "" and (ResourceLoader.exists(DOSSIER + herse_peinte + ".png") or ResourceLoader.exists(DOSSIER_HD + herse_peinte + ".png")
+					or FileAccess.file_exists(DOSSIER + herse_peinte + ".png")):
+				porte.initialiser(taille, _image(herse_peinte))   # fond peint : une herse de fer qui se relève dans l'arche de l'image
+				liste.append(porte)
+				for c in groupe:
+					_suivre(porte, c)
+				continue
 			if taille == Vector2(48, 32) and haut_gauche.y == 0:
 				images = _images_serie("arche_bois_" if lettre == "E" else "arche_herse_", 5)
 			elif taille == Vector2(48, 16) and haut_gauche.y >= EPAISSEUR and haut_gauche.y < layout.size() - EPAISSEUR:
@@ -2683,6 +2696,24 @@ func _poser_lumiere(centre: Vector2, rayon: float) -> void:
 	lueur.scale = Vector2.ONE * (rayon * 2.0 / 64.0)
 	add_child(lueur)
 	_lumieres.append(lueur)
+
+
+# Fond peint : chaque flamme de l'image reçoit une lueur qui vacille (et des braises pour un vrai feu) : la peinture « vit ».
+func _poser_feux_peints() -> void:
+	for ligne in feux_peints:
+		var m := ligne.split(" ", false)
+		if m.size() < 3:
+			continue
+		var centre := Vector2(float(m[0]), float(m[1]))
+		var avant := _lumieres.size()
+		_poser_lumiere(centre + Vector2(0, 4), 22.0 if m[2] == "o" else 28.0)
+		if _lumieres.size() > avant and m[2] != "o":
+			_lumieres[-1].modulate = Color(0.35, 0.75, 1.6) if m[2] == "b" else Color(0.45, 0.6, 1.2, 0.7)
+		if m[2] != "v":
+			var braises := Braises.creer_braises(centre + Vector2(0, -2), 2.0)
+			if m[2] == "b":
+				braises.modulate = Color(0.4, 0.8, 1.6)
+			add_child(braises)
 
 
 # Pose un élément animé (alternance de plusieurs images).

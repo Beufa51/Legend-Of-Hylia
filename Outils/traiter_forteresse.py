@@ -1,0 +1,330 @@
+"""Outil de développement : fonds PEINTS des salles du donjon final (la Forteresse), d'après les images Gemini.
+Usage : python3 Outils/traiter_forteresse.py [--apercu]
+Entrées : Assets/Gemini/originaux/forteresse_*.jpg (choix, force, force_planche, sagesse_1..3, carrefour).
+Sorties : Assets/HD/fond_<salle>.png (1200x672 = 3 fois l'écran, affichée lissée par le jeu),
+          Assets/Gemini/tuiles/fond_<salle>.png (400x224, repli),
+          Outils/forteresse_plans.json (plan de collisions 25x14 et feux peints de chaque salle, lu par generer_corps.py),
+          Outils/apercus/forteresse_<salle>.png (avec --apercu : grille + cases bloquées en rouge).
+
+Règles de raccord (les salles voisines glissent l'une vers l'autre, les ouvertures doivent tomber au même endroit) :
+  - passage du haut / du bas : colonnes 11 à 13 ; passage de côté : rangées 6 et 7 (y 96 à 128, centre 112).
+  Chaque image est donc légèrement décalée (dy) ou agrandie (zoom), les ouvertures en trop sont murées (pièce copiée
+  ailleurs dans l'image), et un couloir sombre prolonge chaque ouverture jusqu'au bord de l'écran.
+"""
+import json
+import os
+import sys
+from PIL import Image, ImageDraw, ImageFilter
+
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SRC = os.path.join(R, "Assets", "Gemini", "originaux")
+K = 3                      # 1 pixel du jeu = 3 pixels HD
+W, H = 400 * K, 224 * K
+COLS, ROWS = 25, 14
+T = 16 * K                 # une case en pixels HD
+
+
+def charger(nom, zoom=1.0, dy=0, fond=None):
+    """Image source mise à l'échelle de l'écran (largeur = écran x zoom, centrée), décalée de dy pixels DU JEU vers le bas."""
+    src = Image.open(os.path.join(SRC, nom)).convert("RGB")
+    f = W / src.width * zoom
+    im = src.resize((round(src.width * f), round(src.height * f)), Image.LANCZOS)
+    x0 = (W - im.width) // 2
+    y0 = (H - im.height) // 2 + dy * K
+    toile = Image.new("RGB", (W, H), fond or im.getpixel((2, 2)))
+    toile.paste(im, (x0, y0))
+    if fond is None:   # bords découverts : miroir de l'image (briques qui continuent)
+        if y0 > 0:
+            bande = toile.crop((0, y0, W, y0 + y0)).transpose(Image.FLIP_TOP_BOTTOM)
+            toile.paste(bande, (0, 0))
+        bas = y0 + im.height
+        if bas < H:
+            n = H - bas
+            bande = toile.crop((0, bas - n, W, bas)).transpose(Image.FLIP_TOP_BOTTOM)
+            toile.paste(bande, (0, bas))
+    return toile
+
+
+def px(c):   # cases (fractions acceptées) -> pixels HD
+    return round(c * T)
+
+
+def copier(im, src_box, dst_xy, flip=None):
+    """Copie une pièce de l'image (en cases) ailleurs : sert à murer une ouverture avec un morceau de mur voisin."""
+    b = tuple(px(v) for v in src_box)
+    p = im.crop(b)
+    if flip == "h": p = p.transpose(Image.FLIP_LEFT_RIGHT)
+    if flip == "v": p = p.transpose(Image.FLIP_TOP_BOTTOM)
+    masque = Image.new("L", p.size, 0)
+    ImageDraw.Draw(masque).rectangle((3, 3, p.width - 4, p.height - 4), fill=255)
+    masque = masque.filter(ImageFilter.GaussianBlur(3))   # bords fondus : pas de couture visible
+    im.paste(p, (px(dst_xy[0]), px(dst_xy[1])), masque)
+
+
+def couloir(im, x0, y0, x1, y1, vertical):
+    """Couloir sombre creusé dans le mur (de l'ouverture peinte jusqu'au bord de l'écran) : le passage continue."""
+    b = (px(x0), px(y0), px(x1), px(y1))
+    d = ImageDraw.Draw(im)
+    w, h = b[2] - b[0], b[3] - b[1]
+    sombre = Image.new("RGB", (w, h), (14, 13, 20))
+    g = ImageDraw.Draw(sombre)
+    if vertical:   # sol de dalles sombres qui s'éclaircit vers la salle, joints horizontaux
+        for y in range(h):
+            g.line((0, y, w, y), fill=(16 + y * 18 // h, 15 + y * 16 // h, 24 + y * 16 // h))
+        for y in range(0, h, T // 2):
+            g.line((4, y, w - 5, y), fill=(10, 10, 15))
+    else:
+        for y in range(h):
+            k = 1 - abs(y - h * 0.6) / (h * 0.6)
+            g.line((0, y, w, y), fill=(14 + int(16 * k), 13 + int(14 * k), 20 + int(16 * k)))
+        for x in range(0, w, T // 2):
+            g.line((x, 4, x, h - 5), fill=(10, 10, 15))
+    masque = Image.new("L", (w, h), 255)
+    im.paste(sombre, b[:2], masque)
+    # rebords de pierre de chaque côté du couloir (une arête claire + une ombre)
+    if vertical:
+        for x, c in ((b[0], (96, 104, 124)), (b[2] - 4, (60, 64, 80))):
+            d.rectangle((x, b[1], x + 3, b[3]), fill=c)
+    else:
+        d.rectangle((b[0], b[1], b[2], b[1] + 3), fill=(96, 104, 124))
+        d.rectangle((b[0], b[3] - 4, b[2], b[3]), fill=(50, 52, 66))
+
+
+# ---------------------------------------------------------------------------------------------
+# Les salles : (nom du fond, image source, zoom, dy, retouches, couleurs de sol, cases forcées)
+#   retouches : fonction(im) qui mure / creuse ;
+#   sol : cases (x, y) sûres où l'on prend les couleurs du sol (le plan = les cases qui leur ressemblent) ;
+#   passages : cases toujours libres (ouvertures) ; murs : cases toujours bloquées (objets peints).
+
+def retouche_choix(im):
+    couloir(im, 0, 6, 3.6, 8, False)          # l'arche de la FORCE (à gauche) continue jusqu'au bord
+    couloir(im, 21.4, 6, 25, 8, False)        # l'arche de la SAGESSE (à droite)
+
+
+def retouche_force(sorties):
+    def f(im):
+        arche = im.crop((px(10.6), px(10.7), px(14.4), px(13.8))).transpose(Image.FLIP_TOP_BOTTOM)   # (prise avant de murer le bas)
+        if "ouest" not in sorties:   # murer l'arche de gauche avec le mur du dessus (même colonne)
+            copier(im, (0, 2.6, 3, 5.6), (0, 5.4))
+            copier(im, (0, 2.6, 3, 5.2), (0, 7.2))
+        if "est" not in sorties:
+            copier(im, (22, 2.6, 25, 5.6), (22, 5.4))
+            copier(im, (22, 2.6, 25, 5.2), (22, 7.2))
+        else:
+            couloir(im, 23.2, 6, 25, 8, False)
+        if "ouest" in sorties:
+            couloir(im, 0, 6, 1.8, 8, False)
+        if "bas" not in sorties:     # murer l'entrée du bas avec le mur voisin (entre deux piliers)
+            copier(im, (6.6, 10.6, 9.8, 14), (10.9, 10.6))
+            copier(im, (15.4, 10.6, 17.6, 14), (13.3, 10.6), flip="h")
+        if "trophees" in sorties:    # 3e salle, la plus menaçante : crânes et os en trophées au mur (planche Gemini, salle 3)
+            coller_source(im, "forteresse_force_planche.jpg", (968, 60, 1292, 178), (9.3, 1.3), 6.4)
+        if "haut" in sorties:        # creuser une arche dans le mur du fond : l'entrée du bas, retournée
+            copier(im, (6.0, 0.4, 9.6, 3.9), (10.7, 0.4))   # d'abord effacer les bannières du centre (mur nu)
+            m = Image.new("L", arche.size, 0)
+            ImageDraw.Draw(m).rectangle((4, 0, arche.width - 5, arche.height - 4), fill=255)
+            im.paste(arche, (px(10.6), px(1.0)), m.filter(ImageFilter.GaussianBlur(2)))
+            couloir(im, 11.2, 0, 13.8, 1.6, True)
+    return f
+
+
+def retouche_carrefour(im):
+    couloir(im, 11.25, 0, 13.75, 1.0, True)
+    # l'arche du BAS ne mène nulle part (la salle du choix n'est pas juste en dessous) : murée avec le mur voisin
+    for x in (10.9, 11.6, 12.3, 13.0):
+        copier(im, (9.2, 11.9, 10.45, 14), (x, 11.9))
+
+
+def coller_source(im, fichier, boite_src, dst, largeur):
+    """Colle un morceau d'une AUTRE image Gemini (boîte en pixels source), à la largeur voulue (en cases), bords fondus."""
+    src = Image.open(os.path.join(SRC, fichier)).convert("RGB").crop(boite_src)
+    l = px(largeur)
+    p = src.resize((l, round(src.height * l / src.width)), Image.LANCZOS)
+    m = Image.new("L", p.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle((6, 6, p.width - 7, p.height - 7), 10, fill=255)
+    im.paste(p, (px(dst[0]), px(dst[1])), m.filter(ImageFilter.GaussianBlur(5)))
+
+
+def retouche_sagesse(cote_ouest, haut, reparer=False):
+    def f(im):
+        if reparer:   # l'arche de gauche de cette image était mal dessinée : on reprend celle de la salle 3 (même mur)
+            autre = charger("forteresse_sagesse_3.jpg", 1.0, -3)
+            m = Image.new("L", (px(3.2), px(5.2)), 0)
+            ImageDraw.Draw(m).rectangle((0, 6, px(3.2) - 8, px(5.2) - 7), fill=255)
+            im.paste(autre.crop((0, px(4.3), px(3.2), px(9.5))), (0, px(4.3)), m.filter(ImageFilter.GaussianBlur(4)))
+        if haut:
+            couloir(im, 11.4, 0, 13.6, 1.9, True)
+        if cote_ouest:
+            couloir(im, 0, 6, 1.6, 8, False)
+    return f
+
+
+def grille(sol, murs=(), passages=()):
+    """Plan 25x14 : `sol` = rectangles de cases libres (x0, y0, x1, y1 inclus) ; `murs` = cases bloquées (objets peints) ;
+    `passages` = rectangles libres posés en dernier (ouvertures). Chaque mesure a été prise sur l'image, grille par-dessus."""
+    g = [["#"] * COLS for _ in range(ROWS)]
+    for (x0, y0, x1, y1) in sol:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                g[y][x] = "."
+    for (x, y) in murs:
+        g[y][x] = "#"
+    for (x0, y0, x1, y1) in passages:
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                g[y][x] = "."
+    return ["".join(r) for r in g]
+
+
+# --- Plans de collisions (mesurés sur les images, voir --apercu) ---
+def plan_choix():
+    return grille(sol=[(5, 5, 19, 11), (3, 6, 21, 10), (4, 11, 20, 11)],
+                  murs=[(5, 5), (5, 6), (6, 5), (6, 6), (3, 8), (3, 9), (4, 9), (3, 10),        # chevaliers et brasero rouge
+                        (18, 5), (18, 6), (19, 5), (19, 6), (21, 8), (21, 9), (20, 9), (21, 10)],  # coqs de pierre et brasero bleu
+                  passages=[(0, 6, 4, 7), (20, 6, 24, 7), (11, 11, 13, 13)])
+
+
+def plan_force(sorties):
+    murs = [(3, 4), (4, 4), (5, 4), (3, 5), (4, 5), (21, 4), (20, 4), (19, 4), (21, 5), (20, 5),   # braseros, mannequins
+            (7, 4), (8, 4), (9, 4), (15, 4), (16, 4), (17, 4),                                    # râteliers du fond
+            (3, 9), (3, 10), (4, 10), (21, 9), (21, 10), (20, 10),
+            (7, 10), (8, 10), (9, 10), (15, 10), (16, 10), (17, 10),                               # râteliers du bas
+            (6, 4), (10, 4), (14, 4), (18, 4)]                                                     # pieds des piliers
+    if "bas" not in sorties:
+        murs += [(10, 10), (11, 10), (12, 10), (13, 10), (14, 10)]   # râtelier posé devant l'entrée murée
+    passages = []
+    if "est" in sorties: passages.append((21, 6, 24, 7))
+    if "haut" in sorties: passages.append((11, 0, 13, 3))
+    if "bas" in sorties: passages.append((11, 11, 13, 13))
+    return grille(sol=[(3, 4, 21, 10)], murs=murs, passages=passages)
+
+
+def plan_sagesse(ouest, haut, bas, steles, meubles_bas=False):
+    murs = [(3, y) for y in range(4, 11)] + [(21, y) for y in range(4, 11)]   # pupitres de parchemins le long des murs
+    murs += [(4, 4), (20, 4), (6, 4), (18, 4), (6, 11), (18, 11)]              # bibliothèques, piliers
+    murs += [(8, 6), (9, 6), (15, 6), (16, 6), (8, 9), (9, 9), (15, 9), (16, 9)]   # braseros bleus
+    if meubles_bas:
+        murs += [(x, 10) for x in list(range(3, 10)) + list(range(15, 22))]
+    sol = [(3, 5, 21, 10), (4, 11, 20, 11)]    # (rangée 4 = le pied des stèles-réponses : on les frappe depuis la rangée 5)
+    if meubles_bas:
+        sol = [(3, 5, 21, 10)]
+    passages = []
+    if ouest: passages.append((0, 6, 3, 7))
+    if haut: passages.append((11, 0, 13, 4))
+    if bas: passages.append((11, 11, 13, 13))
+    return grille(sol=sol, murs=murs, passages=passages)
+
+
+def plan_carrefour():
+    return grille(sol=[(0, 5, 24, 8), (7, 9, 17, 10), (9, 11, 15, 11), (10, 2, 15, 4)],
+                  murs=[(1, 5), (2, 5), (1, 8), (2, 8), (22, 5), (23, 5), (22, 8), (23, 8), (0, 5), (0, 8), (24, 5), (24, 8),   # braseros des deux bras, bords des arches
+                        (9, 2), (10, 2), (14, 2), (15, 2),                                    # braseros du haut
+                        (7, 9), (7, 10), (17, 9), (17, 10), (8, 10), (9, 10), (15, 10), (16, 10)],   # gardes de pierre, braseros du bas
+                  passages=[(11, 0, 13, 1), (0, 6, 1, 7), (23, 6, 24, 7)])
+
+
+# (fichier, zoom, dy [ou (dy, "noir")], retouches, plan)
+SALLES = {
+    "fond_choix": ("forteresse_choix.jpg", 1.0, (16, "noir"), retouche_choix, plan_choix()),
+    "fond_force_1": ("forteresse_force.jpg", 1.0, 0, retouche_force({"est", "haut"}), plan_force({"est", "haut"})),
+    "fond_force_2": ("forteresse_force.jpg", 1.0, 0, retouche_force({"bas", "haut"}), plan_force({"bas", "haut"})),
+    "fond_force_3": ("forteresse_force.jpg", 1.0, 0, retouche_force({"bas", "est", "trophees"}), plan_force({"bas", "est"})),
+    "fond_sagesse_1": ("forteresse_sagesse_1.jpg", 1.0, -4, retouche_sagesse(True, True, True), plan_sagesse(True, True, False, (8, 10, 14, 16), True)),
+    "fond_sagesse_2": ("forteresse_sagesse_2.jpg", 1.0, 0, retouche_sagesse(False, True), plan_sagesse(False, True, True, (8, 10, 14, 16))),
+    "fond_sagesse_3": ("forteresse_sagesse_3.jpg", 1.0, -3, retouche_sagesse(True, False), plan_sagesse(True, False, True, (9, 11, 13, 14))),
+    "fond_carrefour": ("forteresse_carrefour.jpg", 1.23, -5, retouche_carrefour, plan_carrefour()),
+}
+
+
+def herses():
+    """Herses de fer dessinées pour les arches PEINTES (les arches du pack ne vont pas sur une image) : barreaux seuls,
+    la herse se relève (Scripts/porte.gd) ; 48x32 = arche du fond, 16x32 = arche de côté."""
+    for (w, h) in ((48, 32), (16, 32)):
+        im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        marge = 7 * K if w == 48 else 2 * K
+        fer, clair, ombre = (46, 44, 52, 255), (112, 108, 120, 255), (22, 20, 26, 255)
+        if w == 48:
+            xs = range(marge, w * K - marge, 5 * K)
+            for x in xs:
+                d.rectangle((x, 0, x + 2 * K - 1, h * K - 1), fill=fer)
+                d.rectangle((x, 0, x, h * K - 1), fill=clair)
+                d.polygon([(x, h * K - 1), (x + K, h * K + 2 * K), (x + 2 * K - 1, h * K - 1)], fill=fer)
+            for y in (6 * K, 16 * K, 26 * K):
+                d.rectangle((marge - K, y, w * K - marge + K, y + 2 * K - 1), fill=fer)
+                d.rectangle((marge - K, y + 2 * K - 1, w * K - marge + K, y + 2 * K), fill=ombre)
+        else:
+            for y in range(2 * K, h * K - K, 5 * K):
+                d.rectangle((0, y, w * K - 1, y + 2 * K - 1), fill=fer)
+                d.rectangle((0, y, w * K - 1, y), fill=clair)
+            for x in (4 * K, 11 * K):
+                d.rectangle((x, 0, x + 2 * K - 1, h * K - 1), fill=fer)
+        im.save(os.path.join(R, "Assets", "HD", "herse_peinte_%dx%d.png" % (w, h)))
+        im.resize((w, h), Image.LANCZOS).save(os.path.join(R, "Assets", "Gemini", "tuiles", "herse_peinte_%dx%d.png" % (w, h)))
+
+
+def feux(im):
+    """Flammes peintes (orange ou bleues) : centre de chaque tache très lumineuse -> lueur + braises dans le jeu."""
+    petit = im.resize((400, 224), Image.BOX)
+    vus = set()
+    res = []
+    for y in range(224):
+        for x in range(400):
+            r, g, b = petit.getpixel((x, y))
+            orange = r > 235 and g > 150 and b < 120
+            bleu = b > 235 and g > 200 and r < 170
+            if not (orange or bleu) or (x, y) in vus:
+                continue
+            pile, tache = [(x, y)], []
+            while pile:
+                p = pile.pop()
+                if p in vus or not (0 <= p[0] < 400 and 0 <= p[1] < 224):
+                    continue
+                r2, g2, b2 = petit.getpixel(p)
+                if not ((r2 > 220 and g2 > 120 and b2 < 140) or (b2 > 220 and g2 > 180 and r2 < 190)):
+                    continue
+                vus.add(p)
+                tache.append(p)
+                pile += [(p[0] + 1, p[1]), (p[0] - 1, p[1]), (p[0], p[1] + 1), (p[0], p[1] - 1)]
+            if len(tache) >= 4:
+                cx = sum(p[0] for p in tache) / len(tache)
+                cy = sum(p[1] for p in tache) / len(tache)
+                genre = ("v" if cy < 70 else "b") if bleu else "o"   # v = vitrail (bleu, en haut du mur : lueur sans braises)
+                if all((cx - a) ** 2 + (cy - b) ** 2 > 12 ** 2 for (a, b, _) in res):
+                    res.append((cx, cy, genre))
+    return ["%d %d %s" % (round(a), round(b), g) for (a, b, g) in res]
+
+
+def main():
+    apercu = "--apercu" in sys.argv
+    sortie = {}
+    os.makedirs(os.path.join(R, "Outils", "apercus"), exist_ok=True)
+    herses()
+    for nom, (fichier, zoom, dy, retouche, g) in SALLES.items():
+        fond = None
+        if isinstance(dy, tuple):
+            dy, fond = dy[0], (22, 24, 36)
+        im = charger(fichier, zoom, dy, fond)
+        retouche(im)
+        im.save(os.path.join(R, "Assets", "HD", nom + ".png"), optimize=True)
+        im.resize((400, 224), Image.LANCZOS).save(os.path.join(R, "Assets", "Gemini", "tuiles", nom + ".png"))
+        sortie[nom] = {"plan": g, "feux": feux(im)}
+        if apercu:
+            a = im.copy().convert("RGBA")
+            voile = Image.new("RGBA", a.size, (0, 0, 0, 0))
+            d = ImageDraw.Draw(voile)
+            for y, ligne in enumerate(g):
+                for x, c in enumerate(ligne):
+                    if c == "#":
+                        d.rectangle((x * T, y * T, x * T + T - 1, y * T + T - 1), fill=(255, 0, 0, 70))
+                    d.rectangle((x * T, y * T, x * T + T - 1, y * T + T - 1), outline=(255, 255, 0, 60))
+            for f in sortie[nom]["feux"]:
+                fx, fy, _ = f.split()
+                d.ellipse((int(fx) * K - 6, int(fy) * K - 6, int(fx) * K + 6, int(fy) * K + 6), outline=(0, 255, 0, 255), width=2)
+            Image.alpha_composite(a, voile).convert("RGB").save(os.path.join(R, "Outils", "apercus", "forteresse_%s.png" % nom[5:]))
+        print(nom, ":", len(sortie[nom]["feux"]), "feux")
+    json.dump(sortie, open(os.path.join(R, "Outils", "forteresse_plans.json"), "w"), indent=1, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main()
