@@ -114,11 +114,11 @@ fond_image = "fond_sagesse_3"
 feux_peints = PackedStringArray("143 31 v", "260 31 v", "197 32 v", "124 34 o", "157 34 o", "184 34 o", "215 34 o", "242 34 o", "275 34 o", "138 42 v", "202 43 v", "255 43 v", "34 56 o", "364 56 o", "145 85 b", "253 89 b", "364 107 o", "254 143 b", "145 143 b", "35 164 o", "364 165 o")
 tunnels = PackedStringArray("0 6 1.6 8 o")
 drapeau_porte = "sagesse_3"
-reponses = PackedStringArray("9.45 3.875 Le bouclier", "11.1 3.875 Le serment", "12.75 3.875 Le courage", "14.4 3.875 Le silence")
+reponses = PackedStringArray("9.45 3.875 Le bouclier", "11.1 3.875 La promesse", "12.75 3.875 Le courage", "14.4 3.875 Le silence")
 reponses_peintes = true
 bonne_reponse = 1
 retour = Vector2(600, 403)
-pnjs = PackedStringArray("Sage 12 7 bas! | La Magicienne | [sagesse_3] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Je suis plus fort que l'épée, mais je ne pèse rien // On me donne, on me promet ; si je suis brisé, rien ne me répare // Qui suis-je ? // Frappe la stèle qui porte la bonne réponse.")
+pnjs = PackedStringArray("Sage 12 7 bas! | La Magicienne | [sagesse_3] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Je suis plus forte que l'épée, mais je ne pèse rien // On me fait, on me tient ; si je suis brisée, rien ne me répare // Qui suis-je ? // Frappe la stèle qui porte la bonne réponse.")
 layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#########################", "####.................####", ".D......##.....##....####", ".D...................####", "####.................####", "####....##.....##....####", "####.................####", "####..#...........#..####", "###########...###########", "###########...###########")
 
 [node name="Gardien" type="CharacterBody2D" parent="."]

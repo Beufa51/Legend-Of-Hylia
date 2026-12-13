@@ -166,7 +166,7 @@ STELES = {
 SAGE = {'sagesse_1': (12, 6), 'sagesse_2': (12, 7), 'sagesse_3': (12, 7)}   # la Magicienne, au milieu de l'estrade ronde
 DEVINETTES = [
     (["L'or", 'Le pain', 'Le savoir', 'Le gâteau'], 2, "Plus je suis partagé, plus je grandis. Qui suis-je ?"),
-    (['Le bouclier', 'Le serment', 'Le courage', 'Le silence'], 1, "Je suis plus fort que l'épée, mais je ne pèse rien. On me donne, on me promet ; si je suis brisé, rien ne me répare. Qui suis-je ?"),
+    (['Le bouclier', 'La promesse', 'Le courage', 'Le silence'], 1, "Je suis plus forte que l'épée, mais je ne pèse rien. On me fait, on me tient ; si je suis brisée, rien ne me répare. Qui suis-je ?"),
     (['Le coq', "L'homme", 'Le chien', 'Le cheval'], 1, "Quel être marche à quatre pattes le matin, sur deux à midi, et sur trois le soir ?"),
 ]
 def tablettes(nom, mots):
