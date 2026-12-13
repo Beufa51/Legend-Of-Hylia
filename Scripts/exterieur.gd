@@ -132,6 +132,8 @@ const ANIMAUX := {
 
 # Animaux de l'écran : "lettre x y" (voir ANIMAUX)
 @export var animaux: PackedStringArray
+# CHIEN DE QUÊTE : "x y drapeau_requis drapeau_fini" = un chien qui n'apparaît que pendant la quête et file quand on s'approche (voir animal.gd)
+@export var chiens_quete: PackedStringArray
 # RELIEF : terrasses (plateaux d'herbe surélevés avec une falaise au sud), "x y largeur hauteur" en cases (largeur >= 3, hauteur >= 4 : rangée du haut, milieu, bord de falaise, falaise).
 # On marche sur le dessus ; le bord et la falaise bloquent. Les escaliers ("x y" = case du coin haut-gauche, ils font 2 cases de large et 4 de haut) percent la falaise : c'est le seul accès.
 # COFFRES : "x y drapeau | texte" (un coup de lance l'ouvre ; texte avec %d = nombre d'insignes). SECRETS : "sx sy cx cy drapeau | texte" = un rocher fissuré en (sx,sy) ; le briser à la lance fait apparaître un coffre en (cx,cy).
@@ -167,6 +169,7 @@ func _ready() -> void:
 	_creer_decor()
 	_creer_collisions()
 	_poser_animaux()
+	_poser_chiens_quete()
 	_poser_pnjs()
 	_poser_passages()
 	_poser_minijeu()
@@ -893,6 +896,22 @@ func _poser_animaux() -> void:
 		add_child(animal)
 		animal.initialiser(def[0], def[1], def[2], def[3], Rect2(Vector2(TUILE, TUILE), Vector2(TAILLE_SALLE) - Vector2(TUILE, TUILE) * 2))
 		animal.interdit = func(p: Vector2) -> bool: return sous_un_grand_objet(p, 2.0)   # jamais sous le feuillage d'un arbre
+
+
+func _poser_chiens_quete() -> void:
+	for ligne in chiens_quete:
+		var m := ligne.split(" ", false)
+		if m.size() != 4:
+			push_warning("Exterieur : chien de quête mal écrit : " + ligne)
+			continue
+		var def: Array = ANIMAUX["d"]
+		var chien := Animal.new()
+		chien.position = Vector2(int(m[0]) * TUILE + 8, int(m[1]) * TUILE + 10)
+		chien.quete_requis = m[2]
+		chien.quete_fini = m[3]
+		add_child(chien)
+		chien.initialiser(def[0], 30.0, false, "chien", Rect2(Vector2(TUILE, TUILE), Vector2(TAILLE_SALLE) - Vector2(TUILE, TUILE) * 2))
+		chien.interdit = func(p: Vector2) -> bool: return sous_un_grand_objet(p, 2.0)
 
 
 func _creer_collisions() -> void:

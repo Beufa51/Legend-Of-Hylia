@@ -39,6 +39,9 @@ var _renfort := false         # poule venue en renfort : disparaît après la co
 var _image_chrono := 0.0
 var _dernier_coup := -10.0
 var _plumes: CPUParticles2D
+var quete_requis := ""      # chien de QUÊTE : n'existe que tant que ce drapeau est levé et que `quete_fini` ne l'est pas (voir exterieur.gd `chiens_quete`)
+var quete_fini := ""
+var _aboie := 0.0
 var interdit: Callable        # position locale -> vrai : endroit interdit (sous un arbre, un toit...) ; l'animal n'y entre jamais (il peut en sortir)
 
 # Planche pixel (Ninja Adventure) -> sa version HD (Outils/traiter_hd.py::animaux), utilisée si le fichier existe.
@@ -189,6 +192,19 @@ func limiter(zone: Rect2) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if quete_requis != "":
+		var present := Etat.est(quete_requis) and not Etat.est(quete_fini)
+		visible = present
+		set_collision_layer_value(1, present)
+		if not present:
+			return
+		_aboie -= delta
+		var hero := _joueur()
+		if hero and hero.global_position.distance_to(global_position) < 64.0 and _fuite <= 0.0:
+			_fuite = 2.2   # il file bien avant qu'on le touche, en aboyant
+			if _aboie <= 0.0:
+				_aboie = 3.0
+				_crier()
 	_chrono -= delta
 	_fuite -= delta
 	var joueur := _joueur()
