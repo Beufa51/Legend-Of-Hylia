@@ -133,8 +133,27 @@ ENNEMIS_G = [
 
 # --- VOIE DE LA SAGESSE (droite) : 3 salles de devinettes. Même mécanique que la dernière plume de l'aile droite :
 #     un sage (La Magicienne) pose la devinette ; on frappe, à l'épée, la tablette qui porte la bonne réponse. Une mauvaise réponse : des squelettes surgissent.
-d1 = peinte('sagesse_1', [(x, y) for x in (11, 12, 13) for y in (1, 2)])
+# SAGESSE 1 = LES BLOCS : trouver le chemin vers l'arche du fond en poussant les bons blocs (5 poussées, vérifié par un solveur) ;
+# le geste évident (pousser le bloc du milieu vers le haut) enferme la sortie. Le couloir de sortie est en `,` : on y marche,
+# mais aucun bloc ne peut y entrer (il ne boucherait jamais la sortie). Solution : (13,7) à droite et (11,7) à gauche (depuis (12,7)),
+# (11,6) en haut, (13,6) en haut, puis (12,6) à droite (depuis (11,6)) -> (12,5) -> l'arche.
+d1 = peinte('sagesse_1')
+for y in range(0, 5):
+    for x in (11, 12, 13):
+        d1[y][x] = ','
+BLOCS_S1 = [(9, 5), (10, 5), (14, 5), (15, 5), (10, 6), (11, 6), (12, 6), (13, 6), (14, 6), (11, 7), (13, 7)]
+for (x, y) in BLOCS_S1:
+    d1[y][x] = 'X'
+# SAGESSE 2 = LES DALLES : retourner toutes les dalles en bleu d'un seul trajet (chaque pas retourne la dalle) ;
+# deux braseros au milieu du champ cassent le trajet « ligne par ligne » (244 trajets possibles, vérifiés).
 d2 = peinte('sagesse_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
+for y in range(5, 10):
+    for x in range(10, 15):
+        d2[y][x] = 'z'
+d2[6][11] = 'B'; d2[6][13] = 'B'
+d2[8][6] = 'j'   # la borne qui remet les dalles à zéro
+BORNE_S2 = "6 9 ! Frappe la borne : le sol redeviendra tel que tu l'as trouvé."
+
 d3 = peinte('sagesse_3', [(1, 6), (1, 7)])                          # porte de l'ouest, vers le carrefour
 # Les quatre STÈLES sont peintes au fond de chaque salle : position de chacune (en cases, fractions permises) ; le mot s'écrit au-dessus.
 STELES = {
@@ -170,8 +189,9 @@ salles = [
     ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'monstres_blessent': 'true', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
     ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'monstres_blessent': 'true', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
     # voie de la SAGESSE (colonne x = 1) : salles de marbre, la Magicienne sur l'estrade, quatre stèles au fond
-    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes('sagesse_1', DEVINETTES[0][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage('sagesse_1', DEVINETTES[0][2], 'sagesse_1')}),
-    ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_porte': 'sagesse_2', 'reponses': tablettes('sagesse_2', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage('sagesse_2', DEVINETTES[1][2], 'sagesse_2')}),
+    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'retour': pos(1, 3, 2, 6)}),
+    ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_fragile': 'sagesse_2', 'drapeau_porte': 'sagesse_2', 'retour': pos(1, 2, 12, 11),
+        'passages': 'PackedStringArray("%s")' % BORNE_S2}),
     ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[2][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[2][2], 'sagesse_3')}),
 ]
 

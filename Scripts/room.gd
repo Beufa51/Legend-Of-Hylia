@@ -2790,26 +2790,19 @@ func opacite_tunnel(p: Vector2) -> float:
 		var v := ligne.split(" ")
 		var x0 := float(v[0]) * TUILE
 		var x1 := float(v[2]) * TUILE
-		var y0 := float(v[1]) * TUILE - 8.0
-		var y1 := float(v[3]) * TUILE + 8.0
-		if p.y < y0 or p.y > y1:
-			continue
-		var long := maxf(x1 - x0 - 6.0, 8.0)
+		var y0 := float(v[1]) * TUILE
+		var y1 := float(v[3]) * TUILE
 		var prof := 0.0
-		if v[4] == "o":
-			prof = (x1 - p.x) / long
+		if v[4] == "n":   # vers le nord : du bas de l'arche (une case sous l'ombre peinte) jusqu'au bord du haut
+			if p.x < x0 - 8.0 or p.x > x1 + 8.0:
+				continue
+			prof = (y1 + TUILE - p.y) / maxf(y1 + TUILE - 4.0, 8.0)
 		else:
-			prof = (p.x - x0) / long
+			if p.y < y0 - 8.0 or p.y > y1 + 8.0:
+				continue
+			var long := maxf(x1 - x0 - 6.0, 8.0)
+			prof = (x1 - p.x) / long if v[4] == "o" else (p.x - x0) / long
 		if prof <= 0.0:
 			continue
 		return 1.0 - smoothstep(0.0, 1.0, clampf(prof, 0.0, 1.0))
 	return 1.0
-
-
-# Plus de cœurs dans une salle de la force : le héros s'évanouit et revient au début de la salle, cœurs rendus, monstres à leur place.
-func ko_dans_la_salle(joueur: Node) -> void:
-	if retour == Vector2.ZERO:
-		return
-	Etat.annoncer("Tu t'évanouis... Tu te relèves au début de la salle.")
-	joueur.soigner()
-	Etat.pique.emit(retour)

@@ -61,35 +61,23 @@ def copier(im, src_box, dst_xy, flip=None):
     im.paste(p, (px(dst_xy[0]), px(dst_xy[1])), masque)
 
 
-TUNNELS = []   # passages de côté de la salle en cours ("x0 y0 x1 y1 o|e", en cases)
+TUNNELS = []   # passages de la salle en cours ("x0 y0 x1 y1 o|e|n", en cases) : le héros s y efface dans le jeu
 
 
 def couloir(im, x0, y0, x1, y1, vertical):
     """Passage creusé dans le mur (de l'ouverture peinte jusqu'au bord de l'écran) : on voit le passage CONTINUER
     dans l'ombre (sol de dalles + paroi de briques), de plus en plus sombre vers le bord. Bords fondus dans l'image."""
-    if not vertical:   # passage de côté : rien de peint (une bande sombre « flottait » sur le mur peint) ;
-        TUNNELS.append("%g %g %g %g %s" % (x0, y0, x1, y1, "o" if x0 <= 0 else "e"))   # le jeu fait s'effacer le héros dans l'arche
-        return
+    # Rien de peint (une bande sombre « flottait » sur le mur peint) : le jeu fait s'effacer le héros dans l'arche.
+    TUNNELS.append("%g %g %g %g %s" % (x0, y0, x1, y1, "n" if vertical else ("o" if x0 <= 0 else "e")))
+    return
     b = (px(x0), px(y0), px(x1), px(y1))
     w, h = b[2] - b[0], b[3] - b[1]
     t = Image.new("RGB", (w, h), (30, 31, 42))
     g = ImageDraw.Draw(t)
-    if vertical:   # couloir vers le nord : sol de dalles, parois sur les côtés
-        for j, y in enumerate(range(0, h, 24)):
-            dec = 0 if j % 2 else 24
-            for x in range(-48 + dec, w, 48):
-                g.rectangle((x + 1, y + 1, x + 46, y + 22), fill=(36, 38, 52))
-                g.line((x + 2, y + 1, x + 44, y + 1), fill=(48, 50, 66))
-        for x, c in ((0, (22, 22, 32)), (w - 7, (22, 22, 32))):
-            g.rectangle((x, 0, x + 6, h), fill=c)
-    else:          # couloir vers le côté : tunnel creusé dans l'épaisseur du mur, voûte de pierre en haut, sol dans l'ombre
+    if vertical:   # couloir vers le nord : l'ombre de l'arche qui s'enfonce, sans bords francs (le héros s'y efface dans le jeu)
         for y in range(h):
             k = y / max(1, h - 1)
-            g.line((0, y, w, y), fill=(int(12 + 14 * k), int(12 + 14 * k), int(18 + 18 * k)))
-        g.rectangle((0, 0, w, 7), fill=(70, 74, 92))          # voûte (arête de pierre éclairée)
-        g.line((0, 0, w, 0), fill=(104, 110, 132))
-        g.rectangle((0, 8, w, 13), fill=(8, 8, 12))            # ombre portée sous la voûte
-        g.rectangle((0, h - 6, w, h), fill=(44, 46, 60))        # seuil de pierre
+            g.line((0, y, w, y), fill=(int(6 + 18 * k), int(6 + 18 * k), int(10 + 24 * k)))
     # ombre : le passage s'enfonce dans le noir vers le bord de l'écran
     noir = Image.new("RGB", (w, h), (6, 6, 10))
     f = Image.new("L", (w, h), 0)
@@ -107,7 +95,8 @@ def couloir(im, x0, y0, x1, y1, vertical):
     masque = Image.new("L", (w, h), 0)
     md = ImageDraw.Draw(masque)
     if vertical:
-        md.rectangle((3, 0, w - 4, h - 3), fill=255)
+        md.rectangle((10, 0, w - 11, h - 8), fill=255)
+        masque = masque.filter(ImageFilter.GaussianBlur(6))
     else:
         md.rectangle((0, 3, w, h - 4), fill=255)
     im.paste(t, b[:2], masque.filter(ImageFilter.GaussianBlur(2)))
@@ -260,30 +249,47 @@ SALLES = {
 
 
 def herses():
-    """Herses de fer dessinées pour les arches PEINTES (les arches du pack ne vont pas sur une image) : barreaux seuls,
-    la herse se relève (Scripts/porte.gd) ; 48x32 = arche du fond, 16x32 = arche de côté."""
+    """Herses de fer pour les arches PEINTES, dessinées en PIXEL ART (pixels du jeu agrandis x3 sans lissage, comme les images) :
+    gros barreaux ombrés à contour sombre, traverses rivetées, pointes en bas, haut arrondi comme l'arche.
+    La herse se relève (Scripts/porte.gd) ; 48x32 = arche du fond, 16x32 = arche de côté."""
+    contour, fer, clair, ombre, rivet = (14, 14, 22, 255), (44, 46, 60, 255), (104, 110, 132, 255), (28, 29, 40, 255), (150, 156, 176, 255)
     for (w, h) in ((48, 32), (16, 32)):
-        im = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        marge = 7 * K if w == 48 else 2 * K
-        fer, clair, ombre = (46, 44, 52, 255), (112, 108, 120, 255), (22, 20, 26, 255)
         if w == 48:
-            xs = range(marge, w * K - marge, 5 * K)
-            for x in xs:
-                d.rectangle((x, 0, x + 2 * K - 1, h * K - 1), fill=fer)
-                d.rectangle((x, 0, x, h * K - 1), fill=clair)
-                d.polygon([(x, h * K - 1), (x + K, h * K + 2 * K), (x + 2 * K - 1, h * K - 1)], fill=fer)
-            for y in (6 * K, 16 * K, 26 * K):
-                d.rectangle((marge - K, y, w * K - marge + K, y + 2 * K - 1), fill=fer)
-                d.rectangle((marge - K, y + 2 * K - 1, w * K - marge + K, y + 2 * K), fill=ombre)
+            x0, x1 = 9, 39                      # l'ouverture de l'arche peinte (~30 px)
+            cx, r = 24, 16                      # haut arrondi
+            def dedans(x, y):
+                return x0 <= x <= x1 and (y >= r or (x - cx) ** 2 + (y - r) ** 2 <= r * r)
+            barreaux = list(range(x0 + 2, x1 - 2, 6))
+            for x in barreaux:
+                for y in range(h - 2):
+                    for dx, c in ((0, contour), (1, clair), (2, ombre), (3, contour)):
+                        if dedans(x + dx, y):
+                            im.putpixel((x + dx, y), c)
+                for dx in (1, 2):   # pointe en bas
+                    im.putpixel((x + dx, h - 2), contour)
+            for y in (9, 21):                    # traverses rivetées
+                for x in range(barreaux[0], barreaux[-1] + 4):
+                    if dedans(x, y):
+                        d.point((x, y - 1), fill=contour)
+                        d.point((x, y), fill=clair)
+                        d.point((x, y + 1), fill=fer)
+                        d.point((x, y + 2), fill=contour)
+                for x in barreaux:
+                    if dedans(x + 1, y):
+                        d.point((x + 1, y), fill=rivet)
         else:
-            for y in range(2 * K, h * K - K, 5 * K):
-                d.rectangle((0, y, w * K - 1, y + 2 * K - 1), fill=fer)
-                d.rectangle((0, y, w * K - 1, y), fill=clair)
-            for x in (4 * K, 11 * K):
-                d.rectangle((x, 0, x + 2 * K - 1, h * K - 1), fill=fer)
-        im.save(os.path.join(R, "Assets", "HD", "herse_peinte_%dx%d.png" % (w, h)))
-        im.resize((w, h), Image.LANCZOS).save(os.path.join(R, "Assets", "Gemini", "tuiles", "herse_peinte_%dx%d.png" % (w, h)))
+            for y in range(1, h - 2, 5):         # barreaux horizontaux (arche de côté)
+                for dy, c in ((0, contour), (1, clair), (2, fer), (3, ombre), (4, contour)):
+                    d.line((2, y + dy, w - 3, y + dy), fill=c)
+            for x in (4, 10):
+                d.line((x, 0, x, h - 1), fill=contour)
+                d.line((x + 1, 0, x + 1, h - 1), fill=fer)
+                for y in range(3, h - 2, 5):
+                    d.point((x + 1, y), fill=rivet)
+        im.resize((w * K, h * K), Image.NEAREST).save(os.path.join(R, "Assets", "HD", "herse_peinte_%dx%d.png" % (w, h)))
+        im.save(os.path.join(R, "Assets", "Gemini", "tuiles", "herse_peinte_%dx%d.png" % (w, h)))
 
 
 def feux(im):

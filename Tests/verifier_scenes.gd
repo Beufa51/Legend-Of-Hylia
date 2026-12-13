@@ -774,40 +774,94 @@ func _tester_donjon_final() -> void:
 		else:
 			_erreurs.append("Force%d : %d monstres (attendu %d) ou la porte ne s'ouvre pas" % [i_f + 1, monstres.size(), attendus])
 		et.drapeaux.erase(salle.drapeau_ennemis)
-	# voie de la sagesse : 3 devinettes ; une fausse réponse fait surgir des squelettes, la bonne ouvre la porte
-	for i_s in 3:
-		var salle = scene.get_node("Sagesse%d" % (i_s + 1))
-		var tablettes: Array = []
+	# voie de la sagesse : 1) les blocs (trouver le chemin), 2) les dalles (tout en bleu d'un seul trait), 3) la devinette
+	var s1 = scene.get_node("Sagesse1")
+	var blocs_s1: Dictionary = {}
+	for enfant in s1.get_children():
+		if enfant is Bloc:
+			blocs_s1[enfant.case] = enfant
+	var ok_s1: bool = blocs_s1.size() == 11 and not s1.case_libre(Vector2i(12, 4)) and not _chemin_libre(s1, Vector2i(1, 7), Vector2i(12, 4))
+	for coup in [[Vector2i(13, 7), Vector2i.RIGHT], [Vector2i(11, 7), Vector2i.LEFT], [Vector2i(11, 6), Vector2i.UP], [Vector2i(13, 6), Vector2i.UP], [Vector2i(12, 6), Vector2i.RIGHT]]:
+		var bloc = blocs_s1.get(coup[0])
+		if bloc == null:
+			ok_s1 = false
+			break
+		bloc.pousser(coup[1])
+		for i in 20:
+			await get_tree().process_frame
+	ok_s1 = ok_s1 and _chemin_libre(s1, Vector2i(1, 7), Vector2i(12, 4))
+	if ok_s1:
+		print("OK  voie de la sagesse, salle 1 : 11 blocs, le chemin s'ouvre en 5 poussées (aucun bloc dans le couloir)")
+	else:
+		_erreurs.append("Sagesse1 : énigme des blocs cassée (%d blocs)" % blocs_s1.size())
+	s1.reinitialiser()
+	var s2 = scene.get_node("Sagesse2")
+	var heros_c = scene.get("joueur")
+	et.salle_courante = s2.grille
+	var trace := [Vector2i(11, 9), Vector2i(10, 9), Vector2i(10, 8), Vector2i(11, 8), Vector2i(12, 8), Vector2i(12, 9), Vector2i(13, 9), Vector2i(14, 9), Vector2i(14, 8),
+		Vector2i(13, 8), Vector2i(13, 7), Vector2i(14, 7), Vector2i(14, 6), Vector2i(14, 5), Vector2i(13, 5), Vector2i(12, 5), Vector2i(11, 5), Vector2i(10, 5),
+		Vector2i(10, 6), Vector2i(10, 7), Vector2i(11, 7), Vector2i(12, 7), Vector2i(12, 6)]
+	var porte_fermee: bool = not et.est("sagesse_2")
+	for c in trace:
+		heros_c.global_position = s2.to_global(Vector2(c * 16) + Vector2(8, 3))
+		s2._suivre_pas()
+	if porte_fermee and s2._dalles.size() == 23 and et.est("sagesse_2"):
+		print("OK  voie de la sagesse, salle 2 : 23 dalles autour de 2 braseros, un seul trait = porte")
+	else:
+		_erreurs.append("Sagesse2 : dalles cassées (%d dalles, porte %s)" % [s2._dalles.size(), et.est("sagesse_2")])
+	et.drapeaux.erase("sagesse_2")
+	var salle = scene.get_node("Sagesse3")
+	var tablettes: Array = []
+	for enfant in salle.get_children():
+		if enfant is Reponse:
+			tablettes.append(enfant)
+	var fausse = null
+	var bonne = null
+	for t in tablettes:
+		if t.bonne:
+			bonne = t
+		elif fausse == null:
+			fausse = t
+	var ok_s: bool = tablettes.size() == 4 and bonne != null and fausse != null
+	if ok_s:
+		salle.invoquer_squelettes(2)
+		var squelettes := 0
 		for enfant in salle.get_children():
-			if enfant is Reponse:
-				tablettes.append(enfant)
-		var fausse = null
-		var bonne = null
-		for t in tablettes:
-			if t.bonne:
-				bonne = t
-			elif fausse == null:
-				fausse = t
-		var ok_s: bool = tablettes.size() == 4 and bonne != null and fausse != null
-		if ok_s:
-			salle.invoquer_squelettes(2)
-			var squelettes := 0
-			for enfant in salle.get_children():
-				if enfant is Ennemi and enfant.type == "squelette":
-					squelettes += 1
-			ok_s = squelettes == 2
-			salle.renvoyer_squelettes()
-			Reponse._bloque_jusqua = 0.0
-			bonne.frapper()
-			ok_s = ok_s and et.est(salle.drapeau_porte)
-		if ok_s:
-			print("OK  voie de la sagesse, salle %d : devinette (fausse = squelettes, bonne = porte)" % (i_s + 1))
-		else:
-			_erreurs.append("Sagesse%d : devinette cassée (%d tablettes)" % [i_s + 1, tablettes.size()])
-		et.drapeaux.erase(salle.drapeau_porte)
+			if enfant is Ennemi and enfant.type == "squelette":
+				squelettes += 1
+		ok_s = squelettes == 2
+		salle.renvoyer_squelettes()
+		Reponse._bloque_jusqua = 0.0
+		bonne.frapper()
+		ok_s = ok_s and et.est(salle.drapeau_porte)
+	if ok_s:
+		print("OK  voie de la sagesse, salle 3 : devinette (fausse = squelettes, bonne = porte)")
+	else:
+		_erreurs.append("Sagesse3 : devinette cassée (%d tablettes)" % tablettes.size())
+	et.drapeaux.erase(salle.drapeau_porte)
 	print("OK  donjon final : queue, choix, 2 voies de 3 salles, carrefour, arène")
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+# Le héros peut-il marcher de `depart` à `but` (cases non solides du plan, sans bloc) ?
+func _chemin_libre(salle, depart: Vector2i, but: Vector2i) -> bool:
+	var vus := {depart: true}
+	var pile := [depart]
+	while not pile.is_empty():
+		var c: Vector2i = pile.pop_back()
+		if c == but:
+			return true
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
+			var n: Vector2i = c + d
+			if n.x < 0 or n.y < 0 or n.y >= salle.layout.size() or n.x >= salle.layout[n.y].length() or vus.has(n):
+				continue
+			var ch: String = salle.layout[n.y][n.x]
+			if Room.SOLIDES.contains(ch) or ch == "D" or salle._occupe.has(n):
+				continue
+			vus[n] = true
+			pile.append(n)
+	return false
 
 
 func _verifier_plan(chemin: String, e: Node) -> void:
