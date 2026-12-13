@@ -1,0 +1,14 @@
+# Prompts Gemini : les salles de la Forteresse (donjon final)
+
+À générer en **16:9** (1408x768), à déposer dans `Assets/Gemini/originaux/` (noms proposés entre parenthèses). Claude s'occupe ensuite de la découpe, de la réduction à 400x224 et des collisions.
+Joindre à chaque demande l'image `Coq_forteresse_bec.jpg` comme référence de style (mêmes pierres bleu-gris, mêmes torches, mêmes bannières rouges).
+
+**Bloc de style commun (à coller au début de chaque prompt)** :
+> Pixel art 16 bits, vue de dessus légèrement en perspective (3/4, comme Zelda A Link to the Past), intérieur d'une immense forteresse de pierre bleu-gris sombre, murs épais en briques avec créneaux, torches et braseros à flammes orange, bannières rouges ornées d'un coq doré, runes dorées gravées. Palette sobre, gros aplats lisibles, détails simples (l'image sera réduite à 400x224 pixels). Aucun personnage, aucun texte. Le sol est dégagé et plat au centre, les murs forment un cadre épais de 2 cases (environ 11 % de la hauteur) tout autour.
+
+1. **Salle du choix** (`choix.jpg`) : grande salle ronde-octogonale, entrée au centre en BAS (3 cases de large), une grande ARCHE à gauche (porte de la force : deux épées croisées sculptées au-dessus, statues de chevaliers, braseros rouges) et une grande ARCHE à droite (porte de la sagesse : un livre ouvert et une balance sculptés, statues de coqs de pierre, braseros bleutés). Large tapis rouge en T qui relie les deux arches et l'entrée.
+2. **Voie de la force, salles 1 à 3** (`force_1.jpg`, `force_2.jpg`, `force_3.jpg`) : arènes d'entraînement sombres, sol de dalles sombres et rougeoyantes, râteliers d'armes et mannequins d'entraînement le long des murs, braseros rouges, os et traces de combat, piliers de pierre. Salle 1 : entrée à DROITE, sortie en haut. Salle 2 : entrée en bas, sortie en haut, 4 statues de chevaliers. Salle 3 : plus grande et plus menaçante, entrée en bas, sortie à DROITE, trophées de crânes et étendards déchirés.
+3. **Voie de la sagesse, salles 1 à 3** (`sagesse_1.jpg`, `sagesse_2.jpg`, `sagesse_3.jpg`) : salles claires de marbre blanc, bibliothèques de parchemins, colonnes, vitraux bleus, quatre petites stèles de pierre alignées au fond (la rangée du haut), une estrade ronde au centre pour une magicienne, braseros bleutés. Salle 1 : entrée à GAUCHE, sortie en haut. Salle 2 : entrée en bas, sortie en haut. Salle 3 : entrée en bas, sortie à GAUCHE.
+4. **Carrefour** (`carrefour.jpg`) : salle en croix où les deux voies se rejoignent : deux branches courtes à gauche et à droite, une montée au centre vers le HAUT (grand tapis rouge, arche monumentale), statues de gardes dans quatre alcôves.
+
+Règle de cohérence : les ouvertures (portes, arches) tombent toujours au centre du bord concerné (3 cases de large en haut / en bas, 4 cases de haut à gauche / à droite).

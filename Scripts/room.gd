@@ -86,6 +86,11 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 @export var drapeau_plaque := ""   # levé quand TOUTES les plaques P portent un bloc
 @export var reponses := PackedStringArray()   # devinette : lignes "x y mot" (tablettes-réponses frappées à l'épée)
 @export var bonne_reponse := 0                # index (0, 1...) de la bonne tablette ; elle lève `drapeau_porte`
+@export var ennemis := PackedStringArray()   # salle de COMBAT (fin de la Forteresse) : lignes "type x y" ; les battre tous lève `drapeau_ennemis` (aucun dégât : un coup te ramène au début de la salle)
+@export var drapeau_ennemis := ""
+@export var voie_si_entree := ""   # « force » ou « sagesse » : la 1re fois qu'on entre ici, c'est le CHOIX de la voie (drapeau voie_force / voie_sagesse, le 1er choix compte)
+@export var discours := PackedStringArray()   # parole prononcée automatiquement à la 1re visite (boîte de dialogue) : lignes de texte
+@export var nom_discours := ""
 @export var drapeau_porte := ""    # les portes D de cette salle s'ouvrent quand ce drapeau est levé
 @export var drapeau_gemme := ""    # levé quand on ramasse la plume G de cette salle
 @export var drapeau_cristal := ""  # levé quand on frappe le cristal K de cette salle
@@ -263,8 +268,11 @@ func _process(delta: float) -> void:
 	var courante := grille == Etat.salle_courante
 	if courante and not _etait_visitee and (not _eaux_a_combler.is_empty() or _sablier != null) and not _pont_fini and not _temps_resolu:
 		reinitialiser()      # comme dans les Zelda 2D : un puzzle de blocs non résolu se remet à zéro quand on quitte la salle puis qu'on y revient (évite les blocages)
+	if courante and not _etait_visitee and voie_si_entree != "" and not Etat.est("voie_force") and not Etat.est("voie_sagesse"):
+		Etat.noter("voie_" + voie_si_entree)   # la porte franchie détermine l'issue de l'épreuve (le Gardien s'en souviendra)
 	if _etait_visitee and not courante:
 		renvoyer_squelettes()   # tu as quitté la salle : les squelettes retournent sous terre
+		_remettre_ennemis()     # (salle de combat non nettoyée : les monstres reviennent à leur place)
 	_etait_visitee = courante
 	for a in _animes:
 		var images: Array = a["images"]
@@ -338,6 +346,7 @@ func _creer_decor() -> void:
 		_poser("tapis_embleme_48", Vector2(int(xy[0]) * TUILE, int(xy[1]) * TUILE))
 	_poser_portes()
 	_poser_reponses()
+	_poser_ennemis()
 	_poser_pnjs()
 	_poser_details()
 	_poser_vie_gouffre()
@@ -1064,14 +1073,54 @@ func _nuage_squelette(pos: Vector2) -> void:
 	get_tree().create_timer(1.0).timeout.connect(p.queue_free)
 
 
-# Un squelette te touche : aucun dégât, retour au début de la salle ; ils s'effondrent (la devinette reste à résoudre).
+# Un squelette (ou un monstre de la Forteresse) te touche : aucun dégât, retour au début de la salle ; les monstres se relèvent / reviennent.
 func sanction_squelette() -> void:
 	if retour == Vector2.ZERO or Etat.est(drapeau_porte):
 		return
-	Etat.annoncer("Les squelettes t'ont attrapé !")
+	Etat.annoncer("Ils t'ont attrapé !")
 	var r := retour
 	renvoyer_squelettes()
 	Etat.pique.emit(r)
+
+
+# --- Salle de combat : les monstres de la liste `ennemis` ; tous battus = drapeau_ennemis (la porte s'ouvre) ---
+var _ennemis_vivants := 0
+var _ennemis_salle: Array = []
+
+func _poser_ennemis() -> void:
+	if ennemis.is_empty() or (drapeau_ennemis != "" and Etat.est(drapeau_ennemis)):
+		return
+	_ennemis_vivants = 0
+	for ligne in ennemis:
+		var m := ligne.split(" ", false)
+		if m.size() < 3:
+			continue
+		var e := Ennemi.creer(self, m[0], Vector2(int(m[1]), int(m[2])) * TUILE + Vector2(8, 8))
+		e.sanction_force = true
+		e.vue_forcee = 400.0
+		e.add_to_group("monstres_salle")
+		e.vaincu.connect(_ennemi_de_salle_vaincu)
+		_ennemis_vivants += 1
+
+
+func _ennemi_de_salle_vaincu() -> void:
+	_ennemis_vivants -= 1
+	if _ennemis_vivants <= 0 and drapeau_ennemis != "":
+		Etat.poser(drapeau_ennemis)
+
+
+func _renvoyer_ennemis_de_salle() -> void:
+	for e in get_tree().get_nodes_in_group("monstres_salle"):
+		if is_instance_valid(e) and e.get_parent() == self:
+			e.queue_free()
+
+
+# Les monstres reviennent à leur place (le joueur a été pris, a quitté la salle ou a recommencé) tant que la salle n'est pas nettoyée.
+func _remettre_ennemis() -> void:
+	if ennemis.is_empty() or (drapeau_ennemis != "" and Etat.est(drapeau_ennemis)):
+		return
+	_renvoyer_ennemis_de_salle()
+	_poser_ennemis()
 
 
 func renvoyer_squelettes() -> void:
@@ -1082,6 +1131,7 @@ func renvoyer_squelettes() -> void:
 
 func reinitialiser() -> void:
 	renvoyer_squelettes()
+	_remettre_ennemis()
 	if _sablier != null:
 		if _temps_resolu:
 			return   # salle réussie : rien ne bouge plus (pont posé, plots baissés)

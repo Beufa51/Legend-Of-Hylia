@@ -1,13 +1,18 @@
 extends CharacterBody2D
 class_name Gardien
 # Le GARDIEN du corps du coq (fin du jeu, scène corps.tscn, salle « Arene »).
-# Quand le héros s'approche, il lui propose un CHOIX :
-#   - « Combattre » : combat de boss. Sa garde est parfaite : un coup d'épée de face ne lui fait rien.
+# LE CHOIX SE FAIT AVANT, dans la Forteresse (salle du choix, Outils/generer_corps.py) : la porte de GAUCHE (la force : 3 salles de monstres)
+# = drapeau `voie_force`, la porte de DROITE (la sagesse : 3 salles d'énigmes) = drapeau `voie_sagesse`. Quand le héros arrive dans la cour,
+# le Gardien S'AVANCE vers lui, menaçant, puis :
+#   - voie de la FORCE : il parle puis c'est le combat (décrit ci-dessous) ;
+#   - voie de la SAGESSE : il félicite le héros de ne pas avoir foncé tête baissée (`_paix`), sans combat.
+# (Sans aucune voie, par exemple en test avec F1 : l'ancien CHOIX « Combattre / Baisser mon épée » est proposé.)
+#   - Combat de boss. Sa garde est parfaite : un coup d'épée de face ne lui fait rien.
 #     Il marche vers le héros, se prépare (il brille), puis FONCE en ligne droite. S'il percute un mur ou une statue,
 #     il reste ÉTOURDI quelques secondes : c'est le moment de le frapper. 9 coups, 3 phases. Phase 2 (6 PV) il va plus vite
 #     et chaque choc contre un mur fait tomber des pierres du plafond (une ombre au sol prévient).
 #     Le héros a 5 cœurs (player.gd) ; à 0, le Gardien l'aide à se relever et propose à nouveau le choix.
-#   - « Baisser mon épée » : un garde ne choisit pas toujours la violence. Le Gardien est touché par ce choix.
+#   - Paix : un garde ne choisit pas toujours la violence. Le Gardien est touché par ce choix.
 # Les DEUX issues réussissent l'épreuve (drapeau `epreuve_reussie`, + `fin_combat` ou `fin_paix`), puis la fin du jeu.
 # Images : pack Ninja Adventure, Actor/Boss/GiantBlueSamurai (cases 96x48 et 96x96).
 
@@ -18,11 +23,13 @@ const MUSIQUE_FIN := "res://Assets/Musique/28_holy_sanctuary.ogg"
 const PV_MAX := 9
 const PV_PHASE2 := 6           # à partir de là : phase 2 (plus rapide, pierres qui tombent)
 const PV_PHASE3 := 3           # phase 3 : encore plus vite, DEUX charges d'affilée, plus de pierres
-const DISTANCE_CHOIX := 80.0      # le Gardien parle quand le héros s'approche à cette distance
+const DISTANCE_CHOIX := 80.0      # (sans voie choisie) le Gardien parle quand le héros s'approche à cette distance
+const DISTANCE_ABORDE := 150.0    # il s'avance vers le héros dès que celui-ci est à cette distance (voie choisie)
+const DISTANCE_ARRET := 46.0      # ... et s'arrête à cette distance pour parler
 const CASE_DEPART_HEROS := Vector2i(12, 11)
 const COEURS_HEROS := 8          # nombre maximal de cœurs affichables (voir Player.coeurs_max)
 
-enum { ATTENTE, PARLE, MARCHE, PREPARE, CHARGE, ETOURDI, KO, FINI }
+enum { ATTENTE, PARLE, MARCHE, PREPARE, CHARGE, ETOURDI, KO, FINI, ABORDE }
 var etat := ATTENTE
 var _double := false
 var pv := PV_MAX
@@ -114,8 +121,22 @@ func _physics_process(delta: float) -> void:
 	var phase3 := pv <= PV_PHASE3
 	match etat:
 		ATTENTE:
-			if vers_joueur.length() < DISTANCE_CHOIX:
-				_proposer_choix()
+			if _voie() == "":
+				if vers_joueur.length() < DISTANCE_CHOIX:
+					_proposer_choix()
+			elif vers_joueur.length() < DISTANCE_ABORDE:
+				_changer(ABORDE)
+				_son("Whoosh & Slash/Whoosh2.wav", -4.0)
+				Etat.secousse.emit()
+		ABORDE:
+			# il s'avance, lentement, menaçant : le héros n'est pas blessé, mais il comprend qu'il ne passera pas sans lui parler
+			_sprite.play("marche")
+			if vers_joueur.length() > DISTANCE_ARRET and _temps < 4.0:
+				velocity = vers_joueur.normalized() * 34.0
+				move_and_slide()
+			else:
+				velocity = Vector2.ZERO
+				_parler_selon_la_voie()
 		MARCHE:
 			_sprite.play("marche")
 			velocity = vers_joueur.normalized() * (56.0 if phase3 else (46.0 if phase2 else 32.0))
@@ -191,7 +212,7 @@ func _percuter(phase2: bool, phase3 := false) -> void:
 
 # Coup de lance (player.gd appelle frapper() sur tout ce que touche la lance).
 func frapper() -> void:
-	if etat in [ATTENTE, PARLE, KO, FINI]:
+	if etat in [ATTENTE, ABORDE, PARLE, KO, FINI]:
 		return
 	if etat != ETOURDI:
 		if _dernier_clang <= 0.0:   # garde parfaite : la lance rebondit
@@ -220,7 +241,35 @@ func frapper() -> void:
 		_changer(MARCHE)
 
 
-# --- Le choix ------------------------------------------------------------------------------------
+# --- La voie choisie dans la Forteresse -------------------------------------------------------------
+func _voie() -> String:
+	if Etat.est("voie_sagesse"):
+		return "sagesse"
+	if Etat.est("voie_force"):
+		return "force"
+	return ""
+
+
+func _parler_selon_la_voie() -> void:
+	_changer(PARLE)
+	_sprite.play("repos")
+	if _voie() == "sagesse":
+		_paix()
+		return
+	var lignes: PackedStringArray
+	if not _deja_parle:
+		lignes = [
+			"Recrue... Tu as choisi la porte de la force, et tu as terrassé mes monstres. Voilà qui est digne d'un garde.",
+			"Je suis le Gardien de la Forteresse. Depuis des siècles, je mets à l'épreuve ceux qui veulent servir la Garde.",
+			"Montre-moi maintenant ce que vaut ton épée !"]
+	else:
+		lignes = ["Te revoilà debout. Reprenons, recrue !"]
+	_deja_parle = true
+	Etat.dialogue_fini.connect(_commencer_combat, CONNECT_ONE_SHOT)
+	Etat.dialogue_demande.emit("Le Gardien", lignes)
+
+
+# --- Le choix (seulement si aucune voie n'a été choisie : test depuis le menu développeur) --------------------------
 func _proposer_choix() -> void:
 	_changer(PARLE)
 	_sprite.play("repos")
@@ -259,9 +308,16 @@ func _paix() -> void:
 	etat = FINI
 	_son("Magic & Skill/Magic1.wav", -4.0)
 	Etat.dialogue_fini.connect(_fin.bind("paix"), CONNECT_ONE_SHOT)
-	Etat.dialogue_demande.emit("Le Gardien", PackedStringArray([
-		"... Tu baisses ton épée ?",
-		"Beaucoup de recrues ont foncé sur moi sans réfléchir. Toi, tu as choisi de comprendre avant de frapper.",
+	var debut: PackedStringArray
+	if _voie() == "sagesse":
+		debut = [
+			"... Tu ne lèves pas ton épée ?",
+			"Tu as choisi la porte de la sagesse, et tu as déjoué mes énigmes. Beaucoup de recrues ont foncé sur moi sans réfléchir : toi, tu as choisi de comprendre avant de frapper."]
+	else:
+		debut = [
+			"... Tu baisses ton épée ?",
+			"Beaucoup de recrues ont foncé sur moi sans réfléchir. Toi, tu as choisi de comprendre avant de frapper."]
+	Etat.dialogue_demande.emit("Le Gardien", debut + PackedStringArray([
 		"Un garde ne choisit pas toujours la violence pour tout résoudre. C'est la plus difficile des leçons.",
 		"Tu as réussi l'épreuve, recrue. Retourne au village : le capitaine t'attend."]))
 

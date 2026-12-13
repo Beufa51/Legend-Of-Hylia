@@ -225,6 +225,7 @@ func _glisser_vers(salle: Vector2i) -> void:
 	Etat.memoriser_position(joueur.position)   # sauvegarde : on reprendra à l'entrée de cette salle
 	joueur.set_physics_process(true)
 	en_transition = false
+	_dire_discours(salle)
 
 
 # --- Aide VISUELLE (les énigmes n'ont pas de texte) --------------------------------------------------
@@ -307,6 +308,18 @@ func _anneau_aide(cible: Node2D, decalage := Vector2(8, 0), taille := 1.0) -> vo
 
 # Indice d'une salle (export `indice` de Room) : affiché une seule fois, à la première visite.
 var _indices_vus := {}
+
+
+# Parole d'une salle (export `discours`, ex. la salle du choix de la Forteresse) : prononcée une seule fois par partie, à la 1re visite.
+func _dire_discours(salle: Vector2i) -> void:
+	for enfant in get_children():
+		if enfant is Room and enfant.grille == salle and not enfant.discours.is_empty():
+			var drapeau := "discours_%s" % enfant.name
+			if Etat.est(drapeau):
+				return
+			Etat.noter(drapeau)
+			Etat.dialogue_demande.emit(enfant.nom_discours, enfant.discours)
+			return
 
 
 func _montrer_indice(salle: Vector2i) -> void:

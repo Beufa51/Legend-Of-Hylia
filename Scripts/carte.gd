@@ -41,7 +41,7 @@ const NOMS_VILLAGE := {
 	"VillageOuest": "Village, côté ouest", "PlaceDuCoq": "Place du Coq", "VillageEst": "Village, côté est",
 	"MaisonHeros": "Chez Maman", "Propriete": "Ma propriété", "Sentier1": "Le sentier du sous-bois", "Sentier2": "Le sentier du sous-bois", "Riviere": "La rivière", "Ferme": "La ferme", "Champ": "Le grand champ", "RouteSud": "La route du sud", "BoisSecret": "Le bois secret", "SourceSecrete": "La source cachée",
 }
-const NOMS_CORPS := {"Vestibule": "La queue", "Couloir": "Le couloir", "Arene": "L'arène"}
+const NOMS_CORPS := {"Vestibule": "La queue", "Choix": "La salle du choix", "Couloir": "Le carrefour", "Arene": "L'arène", "Force1": "La voie de la force (1)", "Force2": "La voie de la force (2)", "Force3": "La voie de la force (3)", "Sagesse1": "La voie de la sagesse (1)", "Sagesse2": "La voie de la sagesse (2)", "Sagesse3": "La voie de la sagesse (3)"}
 
 var _monde: Node
 var _scene := ""

@@ -31,6 +31,9 @@ const IMAGES_MARCHE := [0, 1, 2, 1]
 const ATTAQUE_DUREE := 0.55   # secondes : il lève son arme (on a le temps de reculer), puis frappe vers la fin
 
 var type := "slime"
+var sanction_force := false   # vrai (monstres des salles de la Forteresse) : son coup ne retire pas de cœur, il te ramène au début de la salle
+var _exception_posee := false
+var vue_forcee := 0.0         # distance de vue imposée par la salle (0 = celle du type)
 var pv := 2
 var _def: Dictionary
 var _sprite: Sprite2D
@@ -103,8 +106,11 @@ func _physics_process(delta: float) -> void:
 	_temps += delta
 	_immunite = maxf(_immunite - delta, 0.0)
 	var joueur := get_tree().get_first_node_in_group("joueur") as Node2D
+	if not _exception_posee and joueur is PhysicsBody2D:
+		_exception_posee = true
+		add_collision_exception_with(joueur)   # (le héros peut arriver après la salle : on le retient ici s'il n'était pas encore là)
 	var vers := Vector2.ZERO
-	if joueur != null and not Etat.en_dialogue and joueur.global_position.distance_to(global_position) < _def["vue"]:
+	if joueur != null and not Etat.en_dialogue and joueur.global_position.distance_to(global_position) < maxf(_def["vue"], vue_forcee):
 		vers = (joueur.global_position - global_position).normalized() * _def["vitesse"]   # il t'a repéré : il te suit
 	else:
 		_changer -= delta
@@ -141,14 +147,14 @@ func _physics_process(delta: float) -> void:
 		_sprite.modulate = Color.WHITE
 	# contact : 1 cœur (le héros clignote ensuite 1,2 s, voir player.gd::blesser)
 	if not _def.get("anim", false) and joueur != null and joueur.has_method("blesser") and joueur.global_position.distance_to(global_position) < _def.get("contact", 11.0):   # il ne te blesse que s'il te touche vraiment
-		joueur.blesser(global_position)
+		_toucher(joueur)
 		_recul = (global_position - joueur.global_position).normalized() * 90.0
 
 
 # Son coup porte : 1 cœur, ou (squelettes d'une aile) retour au début de la salle sans aucun dégât.
 func _toucher(joueur: Node) -> void:
 	var salle := get_parent()
-	if _def.get("sanction", false) and salle.has_method("sanction_squelette"):
+	if (sanction_force or _def.get("sanction", false)) and salle.has_method("sanction_squelette"):
 		salle.sanction_squelette()
 	else:
 		joueur.blesser(global_position)
