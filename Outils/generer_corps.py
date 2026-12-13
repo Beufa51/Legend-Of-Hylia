@@ -142,12 +142,12 @@ STELES = {
     'sagesse_3': ((9.45, 11.1, 12.75, 14.4), 3.875),
 }
 SAGE = {'sagesse_1': (12, 6), 'sagesse_2': (12, 7), 'sagesse_3': (12, 7)}   # la Magicienne, au milieu de l'estrade ronde
-# TROIS FORMATS : 1 = devinette poétique (savoir), 2 = suite logique (nombres), 3 = devinette du Sphinx.
+# TROIS FORMATS : 1 = devinette poétique (savoir), 2 = suite logique (nombres), 3 = devinette de la confiance.
 # Chaque entrée : (réponses, index de la bonne, énoncé, phrase d'introduction de la Magicienne).
 DEVINETTES = [
     (["L'or", 'Le pain', 'Le savoir', 'Le gâteau'], 2, "Plus je suis partagé, plus je grandis. Qui suis-je ?", "Écoute ma devinette, jeune garde."),
     (['24', '30', '32', '20'], 2, "Regarde cette suite : 2, 4, 8, 16. Quel nombre vient ensuite ?", "Un garde sait compter : lis la suite que je te donne."),
-    (['Le coq', "L'homme", 'Le chien', 'Le cheval'], 1, "Quel être marche à quatre pattes le matin, sur deux à midi, et sur trois le soir ?", "Écoute ma devinette, jeune garde."),
+    (['La force', 'La confiance', 'La richesse', 'La peur'], 1, "Je mets des années à naître et une seconde à mourir. Un garde me donne et me reçoit : sans moi, aucun serment ne tient. Qui suis-je ?", "Écoute ma devinette, jeune garde."),
 ]
 def tablettes(nom, mots):
     xs, y = STELES[nom]
