@@ -332,7 +332,7 @@ for (x, y) in [(0, 2), (0, 10), (8, 11), (23, 10), (12, 11)]:
     put(ferme, 'A' if (x + y) % 4 == 0 else 'a', (x, y))
 put(ferme, 'x', (11, 5)); put(ferme, 'o', (11, 4))              # caisse et tonneau CONTRE le mur de la grange
 put(ferme, 'f', (8, 4), (13, 9), (20, 10), (8, 10)); put(ferme, 'g', (8, 3), (14, 10), (2, 7)); put(ferme, 'w', (10, 9), (2, 3), (19, 10), (22, 10))
-pnjs_ferme = ["Villager5 12 5 bas | Fermière Jeanne | Mes poules pondent comme jamais ! // Mais les œufs se cassent vite sur l'herbe... // Ramasse-les avant qu'ils éclatent : un œuf doré vaut trois points ! // 40 secondes. Prêt ? C'est parti ! | oeufs"]
+pnjs_ferme = ["Villager5 12 5 bas | Fermière Jeanne | Mes poules pondent comme jamais ! // Mais les œufs se cassent vite sur l'herbe... // Ramasse-les avant qu'ils éclatent ! // Une poule dorée pond un œuf doré, qui vaut trois points. // Mais une poule VERTE pond un œuf pourri : ne le touche pas ! // Et enchaîne les œufs vite : une belle série rapporte des points en plus. 40 secondes. Prêt ? | oeufs"]
 passages_ferme = ["5 6 ! La grange est fermée."]
 animaux_ferme = ['c 7 9', 'h 12 9']
 
