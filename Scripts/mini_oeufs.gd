@@ -136,7 +136,7 @@ func _pondre() -> void:
 		if a[0] == poule:
 			return
 	_annonces.append([poule, PREAVIS, type])
-	var teinte := {"dore": Color(1.6, 1.35, 0.5), "pourri": Color(0.65, 1.3, 0.55), "normal": Color(1.15, 1.1, 1.1)}[type]
+	var teinte: Color = {"dore": Color(1.6, 1.35, 0.5), "pourri": Color(0.65, 1.3, 0.55), "normal": Color(1.15, 1.1, 1.1)}[type]
 	poule.modulate = teinte   # la couleur de la poule annonce l'œuf
 	var point := Label.new()
 	point.text = "!"
