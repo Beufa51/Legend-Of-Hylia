@@ -48,6 +48,38 @@
 			"........................b",
 			"...............bbb......b"
 		],
+		"InterieurBoutique": [
+			"                         ",
+			"                         ",
+			" ####################### ",
+			" ####################### ",
+			" ####################### ",
+			" #...a...b....b..a.....# ",
+			" #..s..................# ",
+			" #..................n.s# ",
+			" #...d.........c.......# ",
+			" #......i..............# ",
+			" #j.f.e.........h......# ",
+			" #...................g.# ",
+			" ###########m########### ",
+			"                         "
+		],
+		"InterieurCaserne": [
+			"                         ",
+			"                         ",
+			" ####################### ",
+			" ####################### ",
+			" ####################### ",
+			" #...G..G..G...H....K..# ",
+			" #.....................# ",
+			" #..............J......# ",
+			" #...................D.# ",
+			" #.F..M................# ",
+			" #.....................# ",
+			" #.....................# ",
+			" ###########m########### ",
+			"                         "
+		],
 		"InterieurHeros": [
 			"                         ",
 			"                         ",
@@ -59,6 +91,22 @@
 			" #.....................# ",
 			" #.....................# ",
 			" #......k..............# ",
+			" #.....................# ",
+			" #.....................# ",
+			" ###########m########### ",
+			"                         "
+		],
+		"InterieurStand": [
+			"                         ",
+			"                         ",
+			" ####################### ",
+			" ####################### ",
+			" ####################### ",
+			" #.....&.&.&.&.&.&.....# ",
+			" #.....................# ",
+			" #.....................# ",
+			" #.....................# ",
+			" #.....................# ",
 			" #.....................# ",
 			" #.....................# ",
 			" ###########m########### ",
@@ -162,6 +210,29 @@
 		]
 	},
 	"village.tscn#decors": {
+		"InterieurBoutique": [
+			"fenetre_volets 4 2",
+			"fenetre_volets 19 2",
+			"enseigne 11 2",
+			"lanterne_murale 8 2",
+			"lanterne_murale 15 2",
+			"p16_tapis_or 11 11",
+			"p16_plante 2 5",
+			"p16_plante 22 5",
+			"p16_tabouret 13 9"
+		],
+		"InterieurCaserne": [
+			"fenetre_nue 4 2",
+			"fenetre_nue 10 2",
+			"fenetre_nue 20 2",
+			"banniere 7 2",
+			"banniere 13 2",
+			"banniere 17 2",
+			"pk_colonne 22 5",
+			"pk_armoire_brune 2 5",
+			"p16_tabouret 5 10",
+			"p16_tabouret_bas 10 10"
+		],
 		"InterieurHeros": [
 			"fenetre_rideaux_creme 19 2",
 			"pk_bibliotheque_pleine 16 5",
@@ -180,6 +251,24 @@
 			"pk_chaise_bois 19 7",
 			"pk_plante 22 11",
 			"pk_horloge 4 5"
+		],
+		"InterieurStand": [
+			"fenetre_volets 3 2",
+			"fenetre_volets 19 2",
+			"epees_croisees 7 2",
+			"bouclier_coq 11 2",
+			"epees_croisees 15 2",
+			"pk_table_longue 5 9",
+			"pk_chaise_bois 8 10",
+			"pk_banc_pouf 15 10",
+			"pk_lampadaire_allume 3 10",
+			"pk_plante 21 9",
+			"pk_tapis_ovale 11 8",
+			"pk_commode 19 5",
+			"pk_buffet 3 5",
+			"p16_tabouret 11 10",
+			"p16_tapis_ovale_beige 17 10",
+			"comptoir 15 6"
 		]
 	},
 	"village.tscn#herbes": {
@@ -426,7 +515,10 @@
 		}
 	},
 	"village.tscn#miroirs": {
-		"InterieurHeros": []
+		"InterieurBoutique": [],
+		"InterieurCaserne": [],
+		"InterieurHeros": [],
+		"InterieurStand": []
 	},
 	"village.tscn#sol": {
 		"Propriete#revele": {
