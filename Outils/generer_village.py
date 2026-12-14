@@ -755,8 +755,8 @@ interieurs = [
         'indice': "Tu te réveilles chez toi. Aujourd'hui, c'est ton adoubement ! Parle à Maman, puis rejoins le capitaine à la caserne (à l'est de la place du village)."}),
     ('InterieurMaisonOuest', (2, 5), int_maison, {'passages': ["12 12 Propriete 11 7"], 'decorable': True, 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'teinte': (1.0, 0.97, 0.92, 1.0), 'cases_vitales': VITALES_MAISON,
         'indice': "Ta maison ! Elle est encore bien nue... Un petit cadeau t'attend dans la malle : frappe-la avec ton épée pour décorer, changer le papier peint et le sol. Romane et Valentine vendent de quoi la rendre douillette !"}),
-    ('InterieurBoutique', (0, 5), int_boutique, {'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_BOUTIQUE, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
-    ('InterieurStand', (1, 5), int_stand, {'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir', 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_STAND, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
+    ('InterieurBoutique', (0, 5), int_boutique, {'musique_ecran': 'res://Assets/Musique/the_shopkeeper_s_welcome.mp3', 'pnjs': pnjs_int_boutique, 'passages': ["12 12 PlaceDuCoq 5 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_BOUTIQUE, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
+    ('InterieurStand', (1, 5), int_stand, {'musique_ecran': 'res://Assets/Musique/the_shopkeeper_s_welcome.mp3', 'pnjs': pnjs_int_stand, 'passages': ["12 12 VillageOuest 17 7"], 'minijeu': 'tir', 'style': 'cosy', 'papier_fixe': 10, 'sol_fixe': 'planches', 'decors_fixes': DECORS_STAND, 'teinte': (1.0, 0.97, 0.92, 1.0)}),
     ('InterieurCaserne', (3, 5), int_caserne, {'pnjs': pnjs_int_caserne, 'passages': ["12 12 VillageEst 19 7"], 'style': 'cosy', 'papier_fixe': 10, 'sol_pierre': True, 'decors_fixes': DECORS_CASERNE, 'teinte': (0.95, 0.98, 1.0, 1.0)}),
 ]
 depart = (4 * 400 + 7 * 16 + 8, 5 * 224 + 6 * 16 + 3)   # nouvelle partie : dans la maison du héros, à côté du lit
