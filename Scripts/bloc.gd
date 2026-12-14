@@ -11,6 +11,7 @@ var salle: Node2D       # la salle (Room) qui contient ce bloc
 var case: Vector2i      # case actuelle (colonne, ligne) dans la salle
 var depart: Vector2i    # case de départ (pour recommencer la salle)
 var en_mouvement := false
+var lourd := false   # salle qui pivote : on ne le pousse pas à la main
 var _collision: CollisionShape2D
 var _tween_chute: Tween
 var _tween_pousse: Tween
@@ -86,6 +87,8 @@ static func _texture_ombre() -> GradientTexture2D:
 func pousser(dir: Vector2i) -> void:
 	if en_mouvement:
 		return
+	if lourd:
+		return
 	var cible := case + dir
 	if not salle.case_libre(cible):
 		return
@@ -104,6 +107,25 @@ func pousser(dir: Vector2i) -> void:
 	tween.tween_property(self, "position", Vector2(case * TUILE), DUREE * (1.0 if cases == 1 else 0.6 * cases))
 	await tween.finished
 	en_mouvement = false
+	salle.verifier_plaques()
+	if salle.has_method("bloc_arrive"):
+		salle.bloc_arrive(self)
+
+
+# Glisse jusqu'à `cible` (salle qui pivote) : chaque case en 0,07 s, poussière à l'arrêt, puis comble le trou éventuel.
+func glisser(cible: Vector2i) -> void:
+	var cases := maxi(absi(cible.x - case.x), absi(cible.y - case.y))
+	salle.liberer(case)
+	salle.occuper(cible, self)
+	case = cible
+	en_mouvement = true
+	_jouer_son()
+	var tween := create_tween()
+	_tween_pousse = tween
+	tween.tween_property(self, "position", Vector2(case * TUILE), 0.07 * cases + 0.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tween.finished
+	en_mouvement = false
+	_poussiere()
 	salle.verifier_plaques()
 	if salle.has_method("bloc_arrive"):
 		salle.bloc_arrive(self)

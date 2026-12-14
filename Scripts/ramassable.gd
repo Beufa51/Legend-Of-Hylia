@@ -77,9 +77,19 @@ func _sur_contact(corps: Node) -> void:
 	if _pris or not corps.is_in_group("joueur"):
 		return
 	_pris = true
-	Etat.poser(drapeau)
-	Etat.annoncer(texte)
-	queue_free()
+	# l'objet est brandi au-dessus du héros (jingle), PUIS le drapeau est levé (les cinématiques de fin d'aile attendent la fin)
+	var image: Sprite2D = null
+	for enfant in get_children():
+		if enfant is Sprite2D and enfant.texture != null and not (enfant.material is CanvasItemMaterial):
+			image = enfant
+			break
+	hide()
+	set_deferred("monitoring", false)
+	var tex: Texture2D = image.texture if image != null else null
+	var p := Presentation.jouer(corps as Node2D, tex, texte)
+	var drap := drapeau
+	p.fini.connect(func() -> void: Etat.poser(drap))
+	get_tree().create_timer(0.1).timeout.connect(queue_free)
 
 
 # Disque sombre + rayons dorés qui tournent lentement derrière le fragment (il ressort sur n'importe quel sol, tapis compris).

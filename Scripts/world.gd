@@ -399,6 +399,17 @@ const MUSIQUE_INTERIEUR := "res://Assets/Ninja_adventure/Audio/Musics/27 - Chill
 var _piste_courante := ""
 
 
+const MUSIQUE_MINIJEU := "res://Assets/Musique/the_ticking_gold_key.mp3"
+var _piste_ecran := ""
+var _minijeu_musique := false
+
+
+# Mini-jeu : sa musique remplace celle de l'écran le temps de la partie, puis l'ambiance normale revient.
+func musique_minijeu(debut: bool) -> void:
+	_minijeu_musique = debut
+	_changer_musique(MUSIQUE_MINIJEU if debut else _piste_ecran)
+
+
 # Passe à une autre musique en fondu (rien si c'est déjà celle qui joue).
 func _changer_musique(chemin: String) -> void:
 	if _musique == null or chemin == _piste_courante or not ResourceLoader.exists(chemin):
@@ -585,7 +596,9 @@ func _regler_obscurite(salle: Vector2i) -> void:
 				piste = enfant.musique_ecran
 			elif dedans and not donjon:
 				piste = MUSIQUE_INTERIEUR
-	_changer_musique(piste)
+	_piste_ecran = piste
+	if not _minijeu_musique:
+		_changer_musique(piste)
 	if _ambiance:   # pas de vent ni de feuilles dans une maison
 		_ambiance.visible = not dedans
 		_ambiance.process_mode = Node.PROCESS_MODE_DISABLED if dedans else Node.PROCESS_MODE_INHERIT

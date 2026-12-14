@@ -114,10 +114,19 @@ PAROLES = [
 g1 = peinte('force_1', [(x, y) for x in (11, 12, 13) for y in (2, 3)])   # porte du haut (herse), ouverte quand tous les monstres sont battus
 g2 = peinte('force_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
 g3 = peinte('force_3', [(22, 6), (22, 7)])                                 # porte de l'est, vers le carrefour
+# Chaque ligne : "type x y vague". Les monstres d'une vague apparaissent quand la précédente est battue (cri + secousse).
+#  Force 1 : 2 vagues (les slimes d'abord, puis les squelettes sortent de l'ombre)
+#  Force 2 : 3 vagues (les créatures, puis l'EMBUSCADE par les bords, puis les gobelins)
+#  Force 3 : 3 vagues (la garde du chef, ses lieutenants, puis le CHEF seul, plus coriace)
 ENNEMIS_G = [
-    ['squelette 6 6', 'squelette 12 5', 'slime_vert 8 8', 'slime_vert 15 8'],
-    ['squelette 5 6', 'squelette 19 6', 'gobelin 9 5', 'gobeline 15 5', 'slime_bleu 8 8', 'slime_bleu 16 8'],
-    ['chef_gobelin 12 6', 'gobelin 7 5', 'gobeline 17 5', 'squelette 5 8', 'squelette 19 8', 'slime_feu 9 8', 'slime_feu 15 8'],
+    ['slime_vert 8 8 0', 'slime_vert 15 8 0', 'slime_vert 12 5 0',
+     'squelette 5 6 1', 'squelette 19 6 1', 'squelette 12 9 1'],
+    ['slime_bleu 8 8 0', 'slime_bleu 16 8 0', 'squelette 12 5 0',
+     'squelette 4 6 1', 'squelette 20 6 1', 'squelette 12 10 1', 'slime_bleu 12 7 1',
+     'gobelin 9 5 2', 'gobeline 15 5 2', 'squelette 5 9 2', 'squelette 19 9 2'],
+    ['slime_feu 9 8 0', 'slime_feu 15 8 0', 'squelette 12 5 0',
+     'gobelin 7 5 1', 'gobeline 17 5 1', 'squelette 5 8 1', 'squelette 19 8 1',
+     'chef_gobelin 12 6 2'],
 ]
 
 
@@ -133,17 +142,19 @@ STELES = {
     'sagesse_3': ((9.45, 11.1, 12.75, 14.4), 3.875),
 }
 SAGE = {'sagesse_1': (12, 6), 'sagesse_2': (12, 7), 'sagesse_3': (12, 7)}   # la Magicienne, au milieu de l'estrade ronde
+# TROIS FORMATS : 1 = devinette poétique (savoir), 2 = suite logique (nombres), 3 = devinette de la confiance.
+# Chaque entrée : (réponses, index de la bonne, énoncé, phrase d'introduction de la Magicienne).
 DEVINETTES = [
-    (["L'or", 'Le pain', 'Le savoir', 'Le gâteau'], 2, "Plus je suis partagé, plus je grandis. Qui suis-je ?"),
-    (['Le bouclier', 'La promesse', 'Le courage', 'Le silence'], 1, "Je suis plus forte que l'épée, mais je ne pèse rien. On me fait, on me tient ; si je suis brisée, rien ne me répare. Qui suis-je ?"),
-    (['Le coq', "L'homme", 'Le chien', 'Le cheval'], 1, "Quel être marche à quatre pattes le matin, sur deux à midi, et sur trois le soir ?"),
+    (["L'or", 'Le pain', 'Le savoir', 'Le gâteau'], 2, "Plus je suis partagé, plus je grandis. Qui suis-je ?", "Écoute ma devinette, jeune garde."),
+    (['24', '30', '32', '20'], 2, "Regarde cette suite : 2, 4, 8, 16. Quel nombre vient ensuite ?", "Un garde sait compter : lis la suite que je te donne."),
+    (['La force', 'La confiance', 'La richesse', 'La peur'], 1, "Je mets des années à naître et une seconde à mourir. Un garde me donne et me reçoit : sans moi, aucun serment ne tient. Qui suis-je ?", "Écoute ma devinette, jeune garde."),
 ]
 def tablettes(nom, mots):
     xs, y = STELES[nom]
     return 'PackedStringArray(%s)' % ', '.join('"%s %s %s"' % (x, y, m) for x, m in zip(xs, mots))
-def sage(nom, texte, drapeau):
+def sage(nom, texte, drapeau, intro):
     dit = ' // '.join(t.strip() for t in texte.replace('? ', '?. ').split('. ') if t.strip())
-    ligne = "Sage %d %d bas! | La Magicienne | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la stèle qui porte la bonne réponse." % (SAGE[nom][0], SAGE[nom][1], drapeau, dit)
+    ligne = "Sage %d %d bas! | La Magicienne | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## %s // %s // Frappe la stèle qui porte la bonne réponse." % (SAGE[nom][0], SAGE[nom][1], drapeau, intro, dit)
     return 'PackedStringArray("%s")' % ligne.replace('"', "'")
 
 
@@ -160,9 +171,9 @@ salles = [
     ('Force2', (-1, 2), g2, (1.04, 0.97, 0.95), {**proprietes_peintes('force_2'), 'ennemis': paquet(ENNEMIS_G[1]), 'drapeau_ennemis': 'force_2', 'monstres_blessent': 'true', 'drapeau_porte': 'force_2', 'retour': pos(-1, 2, 12, 11)}),
     ('Force3', (-1, 1), g3, (1.08, 0.94, 0.9), {**proprietes_peintes('force_3'), 'ennemis': paquet(ENNEMIS_G[2]), 'drapeau_ennemis': 'force_3', 'monstres_blessent': 'true', 'drapeau_porte': 'force_3', 'retour': pos(-1, 1, 12, 11)}),
     # voie de la SAGESSE (colonne x = 1) : salles de marbre, la Magicienne sur l'estrade, quatre stèles au fond
-    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes('sagesse_1', DEVINETTES[0][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage('sagesse_1', DEVINETTES[0][2], 'sagesse_1')}),
-    ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_porte': 'sagesse_2', 'reponses': tablettes('sagesse_2', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage('sagesse_2', DEVINETTES[1][2], 'sagesse_2')}),
-    ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[2][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[2][2], 'sagesse_3')}),
+    ('Sagesse1', (1, 3), d1, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_1'), 'voie_si_entree': 'sagesse', 'drapeau_porte': 'sagesse_1', 'reponses': tablettes('sagesse_1', DEVINETTES[0][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[0][1]), 'retour': pos(1, 3, 2, 6), 'pnjs': sage('sagesse_1', DEVINETTES[0][2], 'sagesse_1', DEVINETTES[0][3])}),
+    ('Sagesse2', (1, 2), d2, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_2'), 'drapeau_porte': 'sagesse_2', 'reponses': tablettes('sagesse_2', DEVINETTES[1][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[1][1]), 'retour': pos(1, 2, 12, 11), 'pnjs': sage('sagesse_2', DEVINETTES[1][2], 'sagesse_2', DEVINETTES[1][3])}),
+    ('Sagesse3', (1, 1), d3, (1.0, 1.0, 1.0), {**proprietes_peintes('sagesse_3'), 'drapeau_porte': 'sagesse_3', 'reponses': tablettes('sagesse_3', DEVINETTES[2][0]), 'reponses_peintes': 'true', 'bonne_reponse': str(DEVINETTES[2][1]), 'retour': pos(1, 1, 12, 11), 'pnjs': sage('sagesse_3', DEVINETTES[2][2], 'sagesse_3', DEVINETTES[2][3])}),
 ]
 
 out = '''[gd_scene load_steps=5 format=3]

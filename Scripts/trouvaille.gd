@@ -1,5 +1,6 @@
 extends Area2D
 class_name Trouvaille
+# (Si le drapeau `pris` commence par « ind_ » : simple INDICE sur la piste, ramassé sans présentation.)
 # Un OBJET PERDU à rapporter (quête d'un habitant). Il n'apparaît que quand la quête est prise (drapeau `requis`) et pas encore
 # faite (drapeau `pris` non levé) ; le héros le ramasse en marchant dessus. Il flotte doucement et brille pour qu'on le repère.
 
@@ -68,15 +69,20 @@ func _sur_corps(corps: Node) -> void:
 		return
 	_ramasse = true
 	Etat.noter(pris)
-	Etat.annoncer(message)
-	var flux = load(SON)
-	if flux != null:
+	var joueur := corps as Node2D
+	_sprite.visible = false
+	_lueur.visible = false
+	if pris.begins_with("ind_"):
+		# simple INDICE (bout de linge, trace...) : un petit bruit et une phrase, sans présentation ni gel du héros
 		var lecteur := AudioStreamPlayer.new()
-		lecteur.stream = flux
+		lecteur.stream = load(SON)
+		lecteur.volume_db = -8.0
+		lecteur.pitch_scale = 1.4
+		lecteur.finished.connect(lecteur.queue_free)
 		get_parent().add_child(lecteur)
 		lecteur.play()
-		lecteur.finished.connect(lecteur.queue_free)
-	var t := create_tween().set_parallel(true)
-	t.tween_property(_sprite, "position:y", -22.0, 0.35)
-	t.tween_property(self, "modulate:a", 0.0, 0.35)
-	t.chain().tween_callback(queue_free)
+		Etat.annoncer(message)
+		get_tree().create_timer(0.1).timeout.connect(queue_free)
+		return
+	Presentation.jouer(joueur, _sprite.texture, message)   # l'objet est brandi au-dessus du héros, avec son jingle
+	get_tree().create_timer(0.1).timeout.connect(queue_free)

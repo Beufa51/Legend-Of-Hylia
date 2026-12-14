@@ -231,40 +231,30 @@ put(p4d, 'K', (15, 10)); put(p4d, 'h', (9, 10)); put(p4d, 'S', (4, 9)); put(p4d,
 def retour_d5(n):   # bas de l'écran n de la plume D5 (case (12,11)), en position dans le monde
     return 'Vector2(%d, %d)' % (-5 * 400 + 12 * 16 + 8, -224 * n + 11 * 16 + 3)
 
-# PLUME D5 = LES DEVINETTES (retour utilisateur : « trop complexe, une énigme à réponse par salle »). Chaque salle : une stèle à
-#       inscription (case (12,9), on lit la devinette en marchant devant, case (12,10)), 4 TABLETTES-RÉPONSES au fond ; la bonne,
-#       frappée à l'épée, ouvre la porte du haut (une mauvaise : bruit, rouge, tablettes bloquées 2 s). Une devinette plus dure par salle.
-def salle_devinette(porte, fin=False):
+# PLUME D5 = LA SALLE QUI PIVOTE (retour utilisateur : nouveau style d'énigme, pas de doublon avec les devinettes de la Forteresse).
+#       Un PIVOT (lettre `!`, piédestal à rose des vents) : un coup d'épée fait basculer la salle à l'opposé du côté d'où l'on frappe,
+#       tous les blocs (trop lourds pour être poussés) glissent jusqu'au premier obstacle ; marques `P` à couvrir, trous `q` à combler.
+#       Plans trouvés par Outils/chercher_pivot.py (recherche + solveur) et lus dans Outils/pivot_plans.json.
+import json
+PLANS_PIVOT = json.load(open(os.path.join(RACINE, 'Outils', 'pivot_plans.json')))
+def salle_pivot(i, fin=False):
+    pl = PLANS_PIVOT[i]
     g = vide(); sol(g, 2, 22, 2, 11); sol(g, 11, 13, 12, 13)
     if not fin: sol(g, 11, 13, 0, 1)
-    for x in (11, 12, 13): g[0][x] = porte; g[1][x] = porte
-    put(g, 'B', (2, 7), (22, 7)); put(g, 'V', (2, 11), (22, 11), (2, 2), (22, 2))
+    for x in (11, 12, 13): g[0][x] = 'D'; g[1][x] = 'D'
+    if fin:
+        for y in range(0, 12): g[y] = ['#'] * W
+        sol(g, 2, 22, 6, 11); sol(g, 11, 13, 12, 13); sol(g, 9, 15, 2, 4)
+        put(g, 'W', (12, 3)); put(g, 'D', (11, 5), (12, 5), (13, 5))
+        put(g, 'B', (9, 2), (15, 2))
+    put(g, '!', tuple(pl['pivot']))
+    for c in pl['piliers']: put(g, '#', tuple(c))
+    for c in pl['blocs']: put(g, 'X', tuple(c))
+    for c in pl['marques']: put(g, 'P', tuple(c))
+    for c in pl['trous']: put(g, 'q', tuple(c))
     return g
-def vieillard(i, texte, drapeau):
-    # un VIEUX SAGE (habitant OldMan, immobile) pose la devinette ; on lui parle (Espace), puis on frappe la bonne tablette
-    cherche = [t.strip() for t in texte.replace('? ', '?. ').split('. ') if t.strip()]
-    dit = ' // '.join(cherche)
-    ligne = ("Sage 12 9 bas! | La Magicienne | [%s] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // %s // Frappe la tablette qui porte la bonne réponse." % (drapeau, dit))
-    return 'PackedStringArray("%s")' % ligne.replace('"', "'")
-REP_X = (5, 9, 15, 19)
-def tablettes(mots, ligne=4):
-    return 'PackedStringArray(%s)' % ', '.join('"%d %d %s"' % (x, ligne, m) for x, m in zip(REP_X, mots))
-DEVINETTES = [
-    # (mots, index de la bonne, texte)
-    (['6', '12', '1', '7'], 2, "Six frères ont chacun une sœur. Combien de sœurs, en tout, dans cette famille ?"),
-    (['La 1re', 'La 2e', 'La 3e', 'Aucune'], 2, "Trois salles : un immense brasier ; des bandits armés ; des lions morts de faim, sans rien manger depuis six mois. Laquelle traverser pour survivre ?"),
-    (['1re place', '2e place', '3e place', '4e place'], 1, "Pendant une course, tu doubles le coureur qui est en deuxième position. À quelle place es-tu maintenant ?"),
-    (['0', '2', '4', '6'], 0, "La princesse Zeda prépare une omelette. Elle casse 2 œufs, en fait cuire 2, et en mange 2. Combien reste-t-il d'œufs en tout à la fin ?"),
-    (['1', '2', '3', '4'], 1, "Je suis le nombre d'yeux sur ton propre visage, et celui des ailes d'un oiseau de passage. Seul chiffre pair qui soit aussi premier, quel chiffre suis-je pour te récompenser ?"),
-]
-p5a = salle_devinette('D'); p5b = salle_devinette('D'); p5c = salle_devinette('D'); p5d = salle_devinette('D')
-p5e = salle_devinette('D', fin=True)
-# alcôve du fragment (pointe de l'aile) : la porte est la rangée 5, rien au-dessus
-for y in range(0, 12): p5e[y] = ['#'] * W
-sol(p5e, 2, 22, 6, 11); sol(p5e, 11, 13, 12, 13); sol(p5e, 9, 15, 2, 4)
-put(p5e, 'W', (12, 3)); put(p5e, 'D', (11, 5), (12, 5), (13, 5))
-put(p5e, 'B', (9, 2), (15, 2), (4, 7), (20, 7)); put(p5e, 'V', (2, 11), (22, 11))
-
+p5a = salle_pivot(0); p5b = salle_pivot(1); p5c = salle_pivot(2); p5d = salle_pivot(3)
+p5e = salle_pivot(4, fin=True)
 # Chemin de runes de l'Entrée : du levier (12,2) vers la grille ouest (colonne 1), par le sol de la rangée 5.
 RUNES_ENT = ['12 3', '12 4'] + ['%d 5' % x for x in range(12, 1, -1)]
 RUNES_ENT_P = 'PackedStringArray(%s)' % ', '.join('"%s"' % r for r in RUNES_ENT)
@@ -290,16 +280,11 @@ salles = [
     ('PlumeD4c', (-4, -3), p4c, (0.94, 0.95, 1.08), {'retour': retour_d4(3), 'drapeau_sortie': 'd4_temps3', 'rangee_sortie': '2', 'duree_sablier': '8.0', 'colonne_pont': '12'}),
     ('PlumeD4d', (-4, -4), p4d, (0.96, 0.94, 1.06), {'retour': retour_d4(4), 'drapeau_sortie': 'd4_temps4', 'rangee_sortie': '3', 'duree_sablier': '12.0', 'colonne_pont': '12', 'drapeau_gemme': 'plumeD4'}),
     ('Epine5', (-5, 0), e5, (0.90, 0.88, 0.98), {}),
-    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_devinette1', 'reponses': tablettes(DEVINETTES[0][0], 4), 'bonne_reponse': str(DEVINETTES[0][1]),
-        'pnjs': vieillard(0, DEVINETTES[0][2], 'd5_devinette1')}),
-    ('PlumeD5b', (-5, -2), p5b, (0.95, 0.93, 1.06), {'retour': retour_d5(2), 'drapeau_porte': 'd5_devinette2', 'reponses': tablettes(DEVINETTES[1][0], 4), 'bonne_reponse': str(DEVINETTES[1][1]),
-        'pnjs': vieillard(1, DEVINETTES[1][2], 'd5_devinette2')}),
-    ('PlumeD5c', (-5, -3), p5c, (0.9, 0.97, 1.1), {'retour': retour_d5(3), 'drapeau_porte': 'd5_devinette3', 'reponses': tablettes(DEVINETTES[2][0], 4), 'bonne_reponse': str(DEVINETTES[2][1]),
-        'pnjs': vieillard(2, DEVINETTES[2][2], 'd5_devinette3')}),
-    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.97, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_devinette4', 'reponses': tablettes(DEVINETTES[3][0], 4), 'bonne_reponse': str(DEVINETTES[3][1]),
-        'pnjs': vieillard(3, DEVINETTES[3][2], 'd5_devinette4')}),
-    ('PlumeD5e', (-5, -5), p5e, (1.06, 1.0, 0.9), {'retour': retour_d5(5), 'drapeau_porte': 'd5_devinette5', 'reponses': tablettes(DEVINETTES[4][0], 7), 'bonne_reponse': str(DEVINETTES[4][1]),
-        'pnjs': vieillard(4, DEVINETTES[4][2], 'd5_devinette5'), 'drapeau_gemme': 'fragment_droite'}),
+    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_pivot1'}),
+    ('PlumeD5b', (-5, -2), p5b, (1.0, 0.95, 0.92), {'retour': retour_d5(2), 'drapeau_porte': 'd5_pivot2'}),
+    ('PlumeD5c', (-5, -3), p5c, (1.0, 0.95, 0.92), {'retour': retour_d5(3), 'drapeau_porte': 'd5_pivot3'}),
+    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.95, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_pivot4'}),
+    ('PlumeD5e', (-5, -5), p5e, (1.0, 0.95, 0.92), {'retour': retour_d5(5), 'drapeau_porte': 'd5_pivot5', 'drapeau_gemme': 'fragment_droite'}),
 ]
 depart = (200, 224 + 180)   # (seulement si on lance la scène directement : sinon on arrive par le temple)
 
