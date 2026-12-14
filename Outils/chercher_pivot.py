@@ -95,6 +95,49 @@ def glisser(bl, d, n, pivot, murs, trous, rem):
     return nb, nrem
 
 
+def impasses(pl, limite=60000):
+    """(nombre d'états atteignables, nombre d'états SANS ISSUE) : 0 sans issue = on ne peut jamais se coincer."""
+    regler(pl['y0'])
+    pivot=tuple(pl['pivot']); murs={tuple(x) for x in pl['piliers']}; trous={tuple(x) for x in pl['trous']}
+    marques={tuple(x) for x in pl['marques']}
+    def region(dep,b,rem):
+        vu={dep};f=deque([dep])
+        while f:
+            p=f.popleft()
+            for d in DIRS:
+                n=(p[0]+d[0],p[1]+d[1])
+                if n in vu or not(X0<=n[0]<=X1 and Y0<=n[1]<=Y1) or n in murs or n==pivot or n in b: continue
+                if n in trous and n not in rem: continue
+                vu.add(n);f.append(n)
+        return vu
+    def key(s):
+        return (s[0],s[1],min(region(s[2],s[0],s[1])))
+    start=(frozenset(tuple(x) for x in pl['blocs']),frozenset(),(12,11))
+    idx={key(start):0};etats=[start];succ=[[]];f=deque([0])
+    while f:
+        i=f.popleft();b,r,j=etats[i];reg=region(j,b,r)
+        for d in DIRS:
+            nn=(pivot[0]-d[0],pivot[1]-d[1])
+            if nn not in reg: continue
+            nb,nr=glisser(b,d,nn,pivot,murs,trous,r)
+            st=(frozenset(nb),frozenset(nr),nn);k=key(st)
+            if k not in idx:
+                idx[k]=len(etats);etats.append(st);succ.append([]);f.append(idx[k])
+                if len(etats)>limite: return None
+            succ[i].append(idx[k])
+    # gagnants
+    gagn=[i for i,(b,r,j) in enumerate(etats) if all(m in b for m in marques) and len(r)==len(trous)]
+    pred=[[] for _ in etats]
+    for i,ss in enumerate(succ):
+        for t in ss: pred[t].append(i)
+    ok=set(gagn);f=deque(gagn)
+    while f:
+        t=f.popleft()
+        for p in pred[t]:
+            if p not in ok: ok.add(p);f.append(p)
+    return len(etats),len(etats)-len(ok)
+
+
 def tirer(rng, nb, nm, nt, npil):
     """Tire une salle SOLUBLE : on place pivot, piliers et blocs, on joue quelques bascules au hasard,
     puis on pose les marques là où des blocs se sont arrêtés et les trous là où d'autres se sont arrêtés."""
@@ -133,7 +176,7 @@ LECONS = [
 NIVEAUX = [
     # (blocs, marques, trous, piliers, bascules mini, maxi)
     (2, 2, 0, 1, 3, 4),
-    (2, 0, 2, 1, 4, 5),
+    (2, 0, 2, 0, 3, 5),
     (3, 1, 2, 2, 6, 8),
 ]
 
@@ -166,6 +209,8 @@ def main():
             # un bloc déjà sur une marque / un trou plein de départ n'a pas d'intérêt : tirage sans recouvrement garanti
             n, chemin = resoudre(pivot, piliers, blocs, marques, trous, maxi, True)
             if n is None or n < mini: continue
+            etats, sans_issue = impasses(dict(y0=Y0, pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous))
+            if sans_issue > 0: continue   # on ne veut AUCUN état où le joueur serait coincé
             print("niveau %d : %d bascules après %d essais" % (i + 1, n, essais))
             plans.append(dict(y0=Y0, pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous, bascules=n,
                               solution=[list(d) for _, d in chemin]))
