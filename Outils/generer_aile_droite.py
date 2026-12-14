@@ -248,7 +248,7 @@ def salle_pivot(i, fin=False):
         put(g, 'W', (12, 3)); put(g, 'D', (11, 5), (12, 5), (13, 5))
         put(g, 'B', (9, 2), (15, 2))
     put(g, '!', tuple(pl['pivot']))
-    put(g, 'j', (11, 12))   # borne de remise à zéro (hors de l'aire de jeu : ne change rien aux plans)
+    put(g, 'j', tuple(pl['borne']))   # borne de remise à zéro : dans le coin haut-gauche de l'aire de jeu (comptée comme un mur par le solveur)
     for c in pl['piliers']: put(g, '#', tuple(c))
     for c in pl['blocs']: put(g, 'X', tuple(c))
     for c in pl['marques']: put(g, 'P', tuple(c))
@@ -256,7 +256,9 @@ def salle_pivot(i, fin=False):
     return g
 p5a = salle_pivot(0); p5b = salle_pivot(1); p5c = salle_pivot(2); p5d = salle_pivot(3)
 p5e = salle_pivot(4, fin=True)
-BORNE_D5 = 'PackedStringArray("11 13 ! Frappe la borne : les blocs reprennent leur place de départ.")'
+def borne_d5(i):
+    b = PLANS_PIVOT[i]['borne']
+    return 'PackedStringArray("%d %d ! Frappe la borne : les blocs reprennent leur place de départ.")' % (b[0], b[1] + 1)
 # Chemin de runes de l'Entrée : du levier (12,2) vers la grille ouest (colonne 1), par le sol de la rangée 5.
 RUNES_ENT = ['12 3', '12 4'] + ['%d 5' % x for x in range(12, 1, -1)]
 RUNES_ENT_P = 'PackedStringArray(%s)' % ', '.join('"%s"' % r for r in RUNES_ENT)
@@ -282,11 +284,11 @@ salles = [
     ('PlumeD4c', (-4, -3), p4c, (0.94, 0.95, 1.08), {'retour': retour_d4(3), 'drapeau_sortie': 'd4_temps3', 'rangee_sortie': '2', 'duree_sablier': '8.0', 'colonne_pont': '12'}),
     ('PlumeD4d', (-4, -4), p4d, (0.96, 0.94, 1.06), {'retour': retour_d4(4), 'drapeau_sortie': 'd4_temps4', 'rangee_sortie': '3', 'duree_sablier': '12.0', 'colonne_pont': '12', 'drapeau_gemme': 'plumeD4'}),
     ('Epine5', (-5, 0), e5, (0.90, 0.88, 0.98), {}),
-    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_pivot1', 'passages': BORNE_D5}),
-    ('PlumeD5b', (-5, -2), p5b, (1.0, 0.95, 0.92), {'retour': retour_d5(2), 'drapeau_porte': 'd5_pivot2', 'passages': BORNE_D5}),
-    ('PlumeD5c', (-5, -3), p5c, (1.0, 0.95, 0.92), {'retour': retour_d5(3), 'drapeau_porte': 'd5_pivot3', 'passages': BORNE_D5}),
-    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.95, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_pivot4', 'passages': BORNE_D5}),
-    ('PlumeD5e', (-5, -5), p5e, (1.0, 0.95, 0.92), {'retour': retour_d5(5), 'drapeau_porte': 'd5_pivot5', 'drapeau_gemme': 'fragment_droite', 'passages': BORNE_D5}),
+    ('PlumeD5a', (-5, -1), p5a, (1.0, 0.95, 0.92), {'retour': retour_d5(1), 'drapeau_porte': 'd5_pivot1', 'passages': borne_d5(0)}),
+    ('PlumeD5b', (-5, -2), p5b, (1.0, 0.95, 0.92), {'retour': retour_d5(2), 'drapeau_porte': 'd5_pivot2', 'passages': borne_d5(1)}),
+    ('PlumeD5c', (-5, -3), p5c, (1.0, 0.95, 0.92), {'retour': retour_d5(3), 'drapeau_porte': 'd5_pivot3', 'passages': borne_d5(2)}),
+    ('PlumeD5d', (-5, -4), p5d, (1.0, 0.95, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_pivot4', 'passages': borne_d5(3)}),
+    ('PlumeD5e', (-5, -5), p5e, (1.0, 0.95, 0.92), {'retour': retour_d5(5), 'drapeau_porte': 'd5_pivot5', 'drapeau_gemme': 'fragment_droite', 'passages': borne_d5(4)}),
 ]
 depart = (200, 224 + 180)   # (seulement si on lance la scène directement : sinon on arrive par le temple)
 

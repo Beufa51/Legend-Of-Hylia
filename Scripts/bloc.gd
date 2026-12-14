@@ -139,8 +139,11 @@ func tomber() -> void:
 	_collision.set_deferred("disabled", true)
 	var tween := create_tween()
 	_tween_chute = tween
-	tween.tween_property(self, "position", position + Vector2(0, 9), 0.2).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(self, "modulate", Color(0.45, 0.5, 0.68), 0.2)
+	# il s'enfonce derrière la lèvre, rapetisse (il s'éloigne) et s'assombrit : on sent la profondeur du trou
+	tween.tween_property(self, "position", position + Vector2(0, 11), 0.26).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(self, "scale", Vector2(0.82, 0.82), 0.26)
+	tween.parallel().tween_property(self, "rotation", randf_range(-0.12, 0.12), 0.26)
+	tween.parallel().tween_property(self, "modulate", Color(0.22, 0.26, 0.42), 0.26)
 	tween.tween_callback(_poussiere)
 	tween.tween_property(self, "modulate:a", 0.0, 0.08)
 	tween.tween_callback(hide)

@@ -6,16 +6,22 @@ import os, random
 from PIL import Image, ImageDraw
 
 SORTIE = os.path.join(os.path.dirname(__file__), "..", "Assets", "Gemini", "tuiles")
-CONTOUR, LEVRE, LEVRE_OMBRE = (26, 28, 40), (112, 124, 148), (84, 94, 118)
-FOND = (38, 44, 66)
-FOND_CLAIR, FOND_SOMBRE, VEINE = (52, 60, 86), (28, 32, 50), (70, 108, 176)
-BRIQUE, BRIQUE2, JOINT = (60, 68, 94), (48, 55, 78), (30, 34, 52)
+CONTOUR, LEVRE, LEVRE_OMBRE = (20, 22, 34), (118, 130, 154), (80, 90, 114)
+LEVRE_CLAIRE = (160, 172, 194)
+# le fond est TRÈS sombre (presque noir bleuté) : c'est ce contraste avec le sol clair qui donne la profondeur
+FOND = (15, 17, 29)
+FOND_CLAIR, FOND_SOMBRE, VEINE = (24, 27, 44), (9, 10, 18), (60, 96, 170)
+BRIQUE, BRIQUE2, JOINT = (74, 84, 112), (60, 69, 96), (30, 34, 52)
 HAUT_PAROI = 3
-HAUTEUR_PAROI = 9
+HAUTEUR_PAROI = 11
 
 
 def assombrir(c, f):
     return tuple(int(v * f) for v in c)
+
+
+def eclaircir(c, f):
+    return tuple(min(255, int(v + (255 - v) * f)) for v in c)
 
 
 def trou(bits, variante):
@@ -23,55 +29,66 @@ def trou(bits, variante):
     rnd = random.Random(bits * 31 + variante * 7 + 5)
     t = Image.new("RGBA", (16, 16), FOND + (255,))
     d = ImageDraw.Draw(t)
-    # le FOND : éboulis (grains clairs et sombres, quelques cailloux, une veine luminescente)
-    for _ in range(46):
-        d.point((rnd.randrange(16), rnd.randrange(16)), fill=rnd.choice((FOND_CLAIR, FOND_SOMBRE, FOND_CLAIR)) + (255,))
-    for _ in range(3):
+    # le FOND : éboulis très sombre (quelques grains seulement), une veine luminescente rare
+    for _ in range(26):
+        d.point((rnd.randrange(16), rnd.randrange(16)), fill=rnd.choice((FOND_CLAIR, FOND_SOMBRE, FOND_SOMBRE)) + (255,))
+    for _ in range(2):
         x, y = rnd.randrange(2, 13), rnd.randrange(2, 13)
-        d.rectangle((x, y, x + 2, y + 1), fill=(58, 66, 94, 255))
-        d.point((x, y), fill=(86, 98, 134, 255))
-        d.point((x + 1, y + 2), fill=(22, 25, 40, 255))
-    if rnd.random() < 0.7:
-        x, y = rnd.randrange(3, 13), rnd.randrange(4, 13)
-        d.point((x, y), fill=VEINE + (255,)); d.point((x + 1, y), fill=assombrir(VEINE, 0.6) + (255,))
-    # la PAROI nord du trou (briques sombres vues de face) quand il n'y a pas de gouffre au nord
+        d.rectangle((x, y, x + 2, y + 1), fill=(30, 34, 54, 255))
+        d.point((x, y), fill=(48, 54, 80, 255))
+    if rnd.random() < 0.55:
+        x, y = rnd.randrange(3, 13), rnd.randrange(5, 13)
+        d.point((x, y), fill=VEINE + (255,)); d.point((x + 1, y), fill=assombrir(VEINE, 0.55) + (255,))
+    # OMBRE D'OCCLUSION : le fond s'assombrit contre chaque paroi (rien n'est éclairé au pied d'un mur)
+    def ombrer(x0, y0, x1, y1, f):
+        for yy in range(y0, y1 + 1):
+            for xx in range(x0, x1 + 1):
+                base = t.getpixel((xx, yy))[:3]
+                d.point((xx, yy), fill=assombrir(base, f) + (255,))
+    # la PAROI nord du trou (briques vues de face, hautes) quand il n'y a pas de gouffre au nord
     if not n:
         for y in range(HAUT_PAROI, HAUT_PAROI + HAUTEUR_PAROI):
             ligne = y - HAUT_PAROI
-            facteur = 1.0 - 0.38 * ligne / HAUTEUR_PAROI     # de plus en plus sombre vers le bas
+            facteur = 1.0 - 0.72 * (ligne / HAUTEUR_PAROI) ** 0.85    # la lumière du haut s'éteint vers le fond
             decal = 4 if (ligne // 4) % 2 else 0
             for x in range(16):
                 joint = ligne % 4 == 3 or (x + decal) % 8 == 7
                 base = JOINT if joint else (BRIQUE if ((x + decal) // 8 + ligne // 4) % 2 == 0 else BRIQUE2)
                 d.point((x, y), fill=assombrir(base, facteur) + (255,))
-        # l'ombre portée de la paroi sur le fond
-        for y in range(HAUT_PAROI + HAUTEUR_PAROI, HAUT_PAROI + HAUTEUR_PAROI + 3):
-            for x in range(16):
-                base = t.getpixel((x, y))[:3]
-                d.point((x, y), fill=assombrir(base, 0.62 + 0.12 * (y - HAUT_PAROI - HAUTEUR_PAROI)) + (255,))
-        d.rectangle((0, 0, 15, 0), fill=LEVRE + (255,)); d.rectangle((0, 1, 15, 1), fill=LEVRE_OMBRE + (255,))
+        # une ligne de lumière rasante tout en haut de la paroi, juste sous le rebord
+        for x in range(16):
+            d.point((x, HAUT_PAROI), fill=eclaircir(assombrir(BRIQUE, 1.0), 0.18) + (255,))
+        # l'ombre portée de la paroi sur le fond : dégradé sur 5 px
+        for i, f in enumerate((0.45, 0.58, 0.72, 0.86)):
+            y = HAUT_PAROI + HAUTEUR_PAROI + i
+            if y < 16:
+                ombrer(0, y, 15, y, f)
+        # rebord : face supérieure claire, arête, puis ombre
+        d.rectangle((0, 0, 15, 0), fill=LEVRE_CLAIRE + (255,)); d.rectangle((0, 1, 15, 1), fill=LEVRE + (255,))
         d.rectangle((0, 2, 15, 2), fill=CONTOUR + (255,))
     if not o:
-        for x in (3, 4):
-            for y in range(HAUT_PAROI if not n else 0, 16):
-                base = t.getpixel((x, y))[:3]
-                d.point((x, y), fill=assombrir(base, 0.7) + (255,))
-        d.rectangle((0, 0, 0, 15), fill=LEVRE + (255,)); d.rectangle((1, 0, 1, 15), fill=LEVRE_OMBRE + (255,)); d.rectangle((2, 0, 2, 15), fill=CONTOUR + (255,))
+        ombrer(3, HAUT_PAROI if not n else 0, 7, 15, 0.8)
+        ombrer(3, HAUT_PAROI if not n else 0, 4, 15, 0.7)
+        d.rectangle((0, 0, 0, 15), fill=LEVRE_CLAIRE + (255,)); d.rectangle((1, 0, 1, 15), fill=LEVRE + (255,)); d.rectangle((2, 0, 2, 15), fill=CONTOUR + (255,))
     if not e:
-        for x in (11, 12):
-            for y in range(HAUT_PAROI if not n else 0, 16):
-                base = t.getpixel((x, y))[:3]
-                d.point((x, y), fill=assombrir(base, 0.7) + (255,))
+        ombrer(8, HAUT_PAROI if not n else 0, 12, 15, 0.82)
+        ombrer(11, HAUT_PAROI if not n else 0, 12, 15, 0.72)
         d.rectangle((15, 0, 15, 15), fill=LEVRE + (255,)); d.rectangle((14, 0, 14, 15), fill=LEVRE_OMBRE + (255,)); d.rectangle((13, 0, 13, 15), fill=CONTOUR + (255,))
+    if not s:
+        ombrer(0, 11, 15, 15, 0.62)   # l'ombre de la lèvre sud (sprite séparé) sur le fond
     return t         # la lèvre SUD est un sprite séparé (trou_levre.png), posé AU-DESSUS des blocs : un bloc poussé dans le trou passe derrière
 
 
 for b in range(16):
     for v in range(3):
         trou(b, v).save(os.path.join(SORTIE, "trou_%d_%d.png" % (b, v)))
-levre = Image.new("RGBA", (16, 3), (0, 0, 0, 0))
+levre = Image.new("RGBA", (16, 6), (0, 0, 0, 0))
 dl = ImageDraw.Draw(levre)
-dl.rectangle((0, 0, 15, 0), fill=CONTOUR + (255,)); dl.rectangle((0, 1, 15, 1), fill=LEVRE_OMBRE + (255,)); dl.rectangle((0, 2, 15, 2), fill=LEVRE + (255,))
+dl.rectangle((0, 0, 15, 0), fill=CONTOUR + (255,))                  # arête intérieure (le trou)
+dl.rectangle((0, 1, 15, 1), fill=LEVRE_OMBRE + (255,))
+dl.rectangle((0, 2, 15, 2), fill=LEVRE + (255,))
+for i, a_ in enumerate((90, 60, 34)):                              # ombre portée de la lèvre sur le sol (translucide)
+    dl.rectangle((0, 3 + i, 15, 3 + i), fill=(10, 12, 24, a_))
 levre.save(os.path.join(SORTIE, "trou_levre.png"))
 # la case COMBLÉE : une dalle de pierre qui affleure le sol (comme un trou rebouché dans un Zelda 2D : on ne garde pas le bloc, la case redevient du sol),
 # avec un biseau clair en haut/à gauche, ombre en bas/à droite, joints, quelques éclats : elle se lit comme du sol rapporté, pas comme une texture plate

@@ -11,6 +11,7 @@ W, H = 25, 14
 X0, X1, Y0, Y1 = 2, 22, 2, 11          # zone de jeu (cases de sol)
 DEPART = (12, 11)
 SORTIE = (12, 2)
+BORNE = (2, 2)   # la borne de remise à zéro : dans le COIN haut-gauche de l'aire de jeu (solide : les blocs la contournent)
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
@@ -98,7 +99,7 @@ def glisser(bl, d, n, pivot, murs, trous, rem):
 def impasses(pl, limite=60000):
     """(nombre d'états atteignables, nombre d'états SANS ISSUE) : 0 sans issue = on ne peut jamais se coincer."""
     regler(pl['y0'])
-    pivot=tuple(pl['pivot']); murs={tuple(x) for x in pl['piliers']}; trous={tuple(x) for x in pl['trous']}
+    pivot=tuple(pl['pivot']); murs={tuple(x) for x in pl['piliers']} | {BORNE}; trous={tuple(x) for x in pl['trous']}
     marques={tuple(x) for x in pl['marques']}
     def region(dep,b,rem):
         vu={dep};f=deque([dep])
@@ -142,14 +143,14 @@ def tirer(rng, nb, nm, nt, npil):
     """Tire une salle SOLUBLE : on place pivot, piliers et blocs, on joue quelques bascules au hasard,
     puis on pose les marques là où des blocs se sont arrêtés et les trous là où d'autres se sont arrêtés."""
     cases = [(x, y) for x in range(X0, X1 + 1) for y in range(Y0, Y1 + 1)]
-    interdit = {(x, y) for x in range(10, 15) for y in (9, 10, 11)} | {(x, Y0) for x in range(11, 14)} | {(x, Y0 + 1) for x in range(11, 14)}
+    interdit = {BORNE} | {(x, y) for x in range(10, 15) for y in (9, 10, 11)} | {(x, Y0) for x in range(11, 14)} | {(x, Y0 + 1) for x in range(11, 14)}
     cases = [c for c in cases if c not in interdit]
     rng.shuffle(cases)
     pivot = cases.pop()
     if not (4 <= pivot[0] <= 20 and Y0 + 1 <= pivot[1] <= 10): return None
     piliers = [cases.pop() for _ in range(npil)]
     depart = [cases.pop() for _ in range(nb)]
-    bl = set(depart); murs = set(piliers)
+    bl = set(depart); murs = set(piliers) | {BORNE}
     for _ in range(rng.randint(3, 6)):
         d = rng.choice(DIRS)
         n = (pivot[0] - d[0], pivot[1] - d[1])
@@ -182,9 +183,10 @@ NIVEAUX = [
 
 
 def regler(y0):
-    global Y0, SORTIE
+    global Y0, SORTIE, BORNE
     Y0 = y0
     SORTIE = (12, y0)
+    BORNE = (X0, y0)
 
 
 def main():
@@ -193,10 +195,10 @@ def main():
     plans = []
     for lc in LECONS:
         regler(lc['y0'])
-        n, chemin = resoudre(lc['pivot'], lc['piliers'], lc['blocs'], lc['marques'], lc['trous'], 6, True)
+        n, chemin = resoudre(lc['pivot'], lc['piliers'] + [BORNE], lc['blocs'], lc['marques'], lc['trous'], 6, True)
         assert n is not None, lc
         print("leçon : %d bascules" % n)
-        plans.append(dict(lc, pivot=list(lc['pivot']), piliers=[list(c) for c in lc['piliers']], blocs=[list(c) for c in lc['blocs']],
+        plans.append(dict(lc, borne=list(BORNE), pivot=list(lc['pivot']), piliers=[list(c) for c in lc['piliers']], blocs=[list(c) for c in lc['blocs']],
                           marques=[list(c) for c in lc['marques']], trous=[], bascules=n, solution=[list(d) for _, d in chemin]))
     for i, (nb, nm, nt, npil, mini, maxi) in enumerate(NIVEAUX):
         regler(6 if i == 2 else 2)   # la dernière salle a l'alcôve du fragment en haut : on joue sur les rangées 6 à 11
@@ -207,12 +209,12 @@ def main():
             if t is None: continue
             pivot, piliers, blocs, marques, trous = t
             # un bloc déjà sur une marque / un trou plein de départ n'a pas d'intérêt : tirage sans recouvrement garanti
-            n, chemin = resoudre(pivot, piliers, blocs, marques, trous, maxi, True)
+            n, chemin = resoudre(pivot, piliers + [BORNE], blocs, marques, trous, maxi, True)
             if n is None or n < mini: continue
             etats, sans_issue = impasses(dict(y0=Y0, pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous))
             if sans_issue > 0: continue   # on ne veut AUCUN état où le joueur serait coincé
             print("niveau %d : %d bascules après %d essais" % (i + 1, n, essais))
-            plans.append(dict(y0=Y0, pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous, bascules=n,
+            plans.append(dict(y0=Y0, borne=list(BORNE), pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous, bascules=n,
                               solution=[list(d) for _, d in chemin]))
             break
     out = os.path.join(os.path.dirname(__file__), 'pivot_plans.json')
