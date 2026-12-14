@@ -22,19 +22,7 @@ func initialiser(salle) -> void:
 	collision.shape = forme
 	collision.position = Vector2(8, 9)
 	add_child(collision)
-	# images Gemini (Outils/traiter_pivot.py) : piédestal éteint / brillant ; repli sur le dessin en code si absentes
-	if Ecran.existe("res://Assets/HD/pivot.png"):
-		_tex_off = Ecran.charger_brut("res://Assets/HD/pivot.png")
-		_tex_on = Ecran.charger_brut("res://Assets/HD/pivot_on.png")
-		_sprite = Sprite2D.new()
-		_sprite.texture = _tex_off
-		_sprite.scale = Vector2(1.0 / 3.0, 1.0 / 3.0)
-		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		_sprite.centered = false
-		var taille := _tex_off.get_size() / 3.0
-		_sprite.position = Vector2(8.0 - taille.x / 2.0, 16.0 - taille.y)
-		add_child(_sprite)
-		return
+	# piédestal dessiné en code : même pierre bleu-gris que les blocs, 4 flèches dorées (celle du dernier coup s'allume)
 	_boussole = Node2D.new()
 	_boussole.position = Vector2(8, 7)
 	_boussole.draw.connect(_dessiner)
@@ -55,31 +43,65 @@ func frapper() -> void:
 	_dernier = maintenant
 	_luit = 1.0
 	_cap = Vector2(dir).angle()
+	_souffle(dir)
 	_salle.pivoter(dir)
 
 
 func _process(delta: float) -> void:
 	_luit = maxf(0.0, _luit - delta * 1.4)
-	if _sprite != null:
-		_sprite.texture = _tex_on if _luit > 0.0 else _tex_off
-		return
-	_boussole.rotation = lerp_angle(_boussole.rotation, _cap, minf(1.0, delta * 8.0))
 	_boussole.queue_redraw()
 
 
 func _dessiner() -> void:
 	var c := Vector2.ZERO
-	_boussole.draw_set_transform(Vector2.ZERO, -_boussole.rotation, Vector2.ONE)
-	_boussole.draw_rect(Rect2(-7, -7, 14, 15), Color(0.10, 0.11, 0.15))
-	_boussole.draw_rect(Rect2(-6, -6, 12, 13), Color(0.34, 0.38, 0.47))
-	_boussole.draw_rect(Rect2(-6, -6, 12, 2), Color(0.58, 0.63, 0.74))
-	_boussole.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	var or_ := Color(1.0, 0.8, 0.3).lerp(Color.WHITE, _luit)
-	# rose des vents : 4 pointes, la pointe « est » (le sens de la dernière bascule) est la plus longue
+	# socle de pierre (mêmes tons que les blocs et les murs)
+	_boussole.draw_rect(Rect2(-8, -6, 16, 15), Color(0.09, 0.11, 0.21))
+	_boussole.draw_rect(Rect2(-7, -7, 14, 14), Color(0.23, 0.33, 0.42))
+	_boussole.draw_rect(Rect2(-7, -7, 14, 2), Color(0.45, 0.58, 0.68))
+	_boussole.draw_rect(Rect2(-7, 5, 14, 2), Color(0.12, 0.18, 0.28))
+	var dernier := int(round(_cap / (PI / 2.0))) & 3   # 0 est, 1 sud, 2 ouest, 3 nord
 	for i in 4:
-		var a := i * PI / 2.0
-		var l := 5.2 if i == 0 else 3.6
-		var u := Vector2.from_angle(a)
-		var p := Vector2.from_angle(a + PI / 2.0)
-		_boussole.draw_colored_polygon(PackedVector2Array([c + u * l, c + p * 1.5, c - p * 1.5]), or_ if i == 0 else Color(0.8, 0.65, 0.3))
-	_boussole.draw_circle(c, 1.2, Color(0.16, 0.14, 0.1))
+		var u := Vector2.from_angle(i * PI / 2.0)
+		var p := Vector2(-u.y, u.x)
+		var allume := _luit > 0.0 and i == dernier
+		var couleur := Color(1.0, 0.95, 0.6).lerp(Color(1.0, 0.8, 0.3), 1.0 - _luit) if allume else Color(0.75, 0.6, 0.28)
+		_boussole.draw_colored_polygon(PackedVector2Array([c + u * 6.2, c + u * 2.2 + p * 2.6, c + u * 2.2 - p * 2.6]), couleur)
+	_boussole.draw_circle(c, 1.6, Color(0.95, 0.8, 0.35) if _luit > 0.0 else Color(0.5, 0.42, 0.2))
+
+
+# Le « souffle » : des chevrons dorés traversent toute la salle dans le sens où les blocs vont glisser.
+func _souffle(dir: Vector2i) -> void:
+	var s := Souffle.new()
+	s.dir = Vector2(dir)
+	s.z_index = 4
+	_salle.add_child(s)
+	var tw := s.create_tween()
+	tw.tween_property(s, "t", 1.0, 0.6)
+	tw.tween_callback(s.queue_free)
+
+
+class Souffle extends Node2D:
+	var dir := Vector2.RIGHT
+	var t := 0.0
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var zone := Rect2(32, 32, 336, 160)
+		var u := dir
+		var p := Vector2(-u.y, u.x)
+		var alpha := sin(t * PI) * 0.55
+		var couleur := Color(1.0, 0.85, 0.4, alpha)
+		var horizontal := absf(u.x) > 0.5
+		var voies := 5 if horizontal else 10
+		var long := zone.size.x if horizontal else zone.size.y
+		for j in voies:
+			var lateral := (zone.position.y + 16.0 + j * 32.0) if horizontal else (zone.position.x + 16.0 + j * 32.0)
+			for i in 5:
+				var avance := fposmod(i * 72.0 + t * 110.0, long)
+				var along := avance if (u.x + u.y) > 0.0 else long - avance
+				var pos := Vector2(zone.position.x + along, lateral) if horizontal else Vector2(lateral, zone.position.y + along)
+				if not zone.has_point(pos):
+					continue
+				draw_polyline(PackedVector2Array([pos - u * 4.0 + p * 6.0, pos + u * 4.0, pos - u * 4.0 - p * 6.0]), couleur, 2.0)

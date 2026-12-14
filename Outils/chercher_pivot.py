@@ -14,7 +14,7 @@ SORTIE = (12, 2)
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
-def resoudre(pivot, murs, blocs, marques, trous, limite=14):
+def resoudre(pivot, murs, blocs, marques, trous, limite=14, sans_astuce=False):
     """BFS : retourne le plus petit nombre de bascules (ou None) et la liste des (voisin, direction)."""
     murs = set(murs); marques = set(marques)
 
@@ -66,6 +66,10 @@ def resoudre(pivot, murs, blocs, marques, trous, limite=14):
                         nrem.add(s); tombe = True; break
                     c = s
                 if not tombe: nb.add(c)
+            if sans_astuce:
+                # on refuse les bascules où le CORPS du héros arrête un bloc (astuce peu lisible pour le joueur)
+                sb, sr = glisser(bl, d, (-9, -9), pivot, murs, trous, rem)
+                if sb != nb or sr != nrem: continue
             etat = (frozenset(nb), frozenset(nrem), n)
             reg_n = region(n, etat[0], etat[1])
             cle = (etat[0], etat[1], min(reg_n))
@@ -120,13 +124,17 @@ def tirer(rng, nb, nm, nt, npil):
     return pivot, piliers, depart, marques, trous
 
 
+# Les 2 premières salles sont des LEÇONS dessinées à la main (1 puis 2 coups, le bloc finit dans un coin) ;
+# les 3 autres sont tirées au hasard, SANS l'astuce du corps du héros.
+LECONS = [
+    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 6)], marques=[(22, 6)], trous=[]),
+    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 6)], marques=[(22, 11)], trous=[]),
+]
 NIVEAUX = [
     # (blocs, marques, trous, piliers, bascules mini, maxi)
-    (1, 1, 0, 0, 3, 4),
-    (2, 2, 0, 1, 4, 6),
-    (2, 0, 2, 1, 4, 6),
-    (3, 1, 2, 1, 6, 8),
-    (4, 2, 2, 2, 8, 11),
+    (2, 2, 0, 1, 3, 4),
+    (2, 0, 2, 1, 4, 5),
+    (3, 1, 2, 2, 6, 8),
 ]
 
 
@@ -140,8 +148,15 @@ def main():
     graine = int(sys.argv[1]) if len(sys.argv) > 1 else 7
     rng = random.Random(graine)
     plans = []
+    for lc in LECONS:
+        regler(lc['y0'])
+        n, chemin = resoudre(lc['pivot'], lc['piliers'], lc['blocs'], lc['marques'], lc['trous'], 6, True)
+        assert n is not None, lc
+        print("leçon : %d bascules" % n)
+        plans.append(dict(lc, pivot=list(lc['pivot']), piliers=[list(c) for c in lc['piliers']], blocs=[list(c) for c in lc['blocs']],
+                          marques=[list(c) for c in lc['marques']], trous=[], bascules=n, solution=[list(d) for _, d in chemin]))
     for i, (nb, nm, nt, npil, mini, maxi) in enumerate(NIVEAUX):
-        regler(6 if i == 4 else 2)   # la dernière salle a l'alcôve du fragment en haut : on joue sur les rangées 6 à 11
+        regler(6 if i == 2 else 2)   # la dernière salle a l'alcôve du fragment en haut : on joue sur les rangées 6 à 11
         essais = 0
         while True:
             essais += 1
@@ -149,7 +164,7 @@ def main():
             if t is None: continue
             pivot, piliers, blocs, marques, trous = t
             # un bloc déjà sur une marque / un trou plein de départ n'a pas d'intérêt : tirage sans recouvrement garanti
-            n, chemin = resoudre(pivot, piliers, blocs, marques, trous, maxi)
+            n, chemin = resoudre(pivot, piliers, blocs, marques, trous, maxi, True)
             if n is None or n < mini: continue
             print("niveau %d : %d bascules après %d essais" % (i + 1, n, essais))
             plans.append(dict(y0=Y0, pivot=pivot, piliers=piliers, blocs=blocs, marques=marques, trous=trous, bascules=n,
