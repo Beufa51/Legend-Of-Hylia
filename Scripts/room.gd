@@ -1384,6 +1384,9 @@ func a_de_la_glace() -> bool:
 # Salle où la touche R ramène le joueur au début (on peut s'y coincer : glace, reflet décalé).
 # Borne de remise à zéro (lettre `j`) : remet les dalles de couleur à leur départ (énigme non résolue seulement).
 func remise_a_zero_joueur() -> void:
+	if _a_pivot:
+		reinitialiser()   # blocs à leur place, trous rouverts
+		return
 	if _dalles.is_empty():
 		for bloc in _blocs:   # salle de blocs : chacun reprend sa place de départ
 			bloc.reinitialiser()

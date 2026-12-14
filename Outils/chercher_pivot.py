@@ -124,11 +124,11 @@ def tirer(rng, nb, nm, nt, npil):
     return pivot, piliers, depart, marques, trous
 
 
-# Les 2 premières salles sont des LEÇONS dessinées à la main (1 puis 2 coups, le bloc finit dans un coin) ;
+# Les 2 premières salles sont des LEÇONS dessinées à la main (1 puis 2 coups) ; la marque est dans un COIN : de n'importe où le bloc peut y revenir en 2 coups (jamais coincé) ;
 # les 3 autres sont tirées au hasard, SANS l'astuce du corps du héros.
 LECONS = [
-    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 6)], marques=[(22, 6)], trous=[]),
-    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 6)], marques=[(22, 11)], trous=[]),
+    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 2)], marques=[(22, 2)], trous=[]),
+    dict(y0=2, pivot=(4, 6), piliers=[], blocs=[(9, 6)], marques=[(2, 11)], trous=[]),
 ]
 NIVEAUX = [
     # (blocs, marques, trous, piliers, bascules mini, maxi)
