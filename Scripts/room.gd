@@ -1004,8 +1004,13 @@ func _maj_levres() -> void:
 
 func _afficher_dalle(c: Vector2i) -> void:
 	if _eaux_a_combler.has(c) and _eaux_a_combler[c]["pont"] != null:
-		_eaux_a_combler[c]["dalle"].visible = true
+		var dalle: CanvasItem = _eaux_a_combler[c]["dalle"]
+		dalle.visible = true
 		_eaux_a_combler[c]["sprite"].visible = false
+		# « thud » : la dalle rebouchée s'éclaire un instant (choc) puis retrouve sa teinte, et le sol tremble à peine
+		dalle.modulate = Color(1.9, 1.9, 2.1)
+		create_tween().tween_property(dalle, "modulate", Color.WHITE, 0.35)
+		Etat.secousse.emit()
 
 
 func _trou_ou_mur(x: int, y: int) -> bool:
