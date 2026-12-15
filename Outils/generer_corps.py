@@ -134,7 +134,7 @@ ENNEMIS_G = [
 #     un sage (La Magicienne) pose la devinette ; on frappe, à l'épée, la tablette qui porte la bonne réponse. Une mauvaise réponse : des squelettes surgissent.
 d1 = peinte('sagesse_1', [(x, y) for x in (11, 12, 13) for y in (1, 2, 3)])   # l'arche peinte descend jusqu'au sol : herse de 3 rangées (48x48)
 d2 = peinte('sagesse_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
-d3 = peinte('sagesse_3', [(1, 6), (1, 7), (2, 6), (2, 7)])                          # porte de l'ouest, vers le carrefour
+d3 = peinte('sagesse_3', [(x, y) for x in (1, 2) for y in (6, 7, 8)])   # tunnel mure par un morceau de mur (herse_peinte_32x48)                          # porte de l'ouest, vers le carrefour
 # Les quatre STÈLES sont peintes au fond de chaque salle : position de chacune (en cases, fractions permises) ; le mot s'écrit au-dessus.
 STELES = {
     'sagesse_1': ((7.9, 9.5, 14.35, 15.95), 3.875),
