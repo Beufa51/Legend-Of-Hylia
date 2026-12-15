@@ -60,17 +60,19 @@ for x in range(xl, xr + 1):
         out[y, x - xl, 3] = 0
 grille = Image.fromarray(out)
 
-def poser(taille_jeu, ouv, contenu, nom):
+def poser(taille_jeu, ouv, contenu, nom, en_haut=False):
     w, h = taille_jeu
     toile = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
     ow, oh = ouv
     g = contenu.resize((ow * K, oh * K), Image.LANCZOS)
-    toile.alpha_composite(g, ((w - ow) * K // 2, (h - oh) * K))
+    toile.alpha_composite(g, ((w - ow) * K // 2, 0 if en_haut else (h - oh) * K))
     toile.save(os.path.join(R, "Assets", "HD", "herse_peinte_%dx%d.png" % (w, h)))
     toile.resize((w, h), Image.BOX).save(os.path.join(R, "Assets", "Gemini", "tuiles", "herse_peinte_%dx%d.png" % (w, h)))
 
 # 48x32 : ouverture de l'arche peinte ~30 px de large, toute la hauteur
 poser((48, 32), (30, 32), grille, "48x32")
+# 48x48 : arche haute (Sagesse 1, porte de 3 rangées) ; la voûte de l'image est calée sur le haut de la porte
+poser((48, 48), (30, 42), grille, "48x48", en_haut=True)
 # 16x32 : bande étroite (3 barreaux centraux) pour les arches de côté
 c = grille.width // 2
 bande = grille.crop((c - grille.width // 5, 0, c + grille.width // 5, grille.height))

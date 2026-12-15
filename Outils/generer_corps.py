@@ -132,7 +132,7 @@ ENNEMIS_G = [
 
 # --- VOIE DE LA SAGESSE (droite) : 3 salles de devinettes. Même mécanique que la dernière plume de l'aile droite :
 #     un sage (La Magicienne) pose la devinette ; on frappe, à l'épée, la tablette qui porte la bonne réponse. Une mauvaise réponse : des squelettes surgissent.
-d1 = peinte('sagesse_1', [(x, y) for x in (11, 12, 13) for y in (1, 2)])
+d1 = peinte('sagesse_1', [(x, y) for x in (11, 12, 13) for y in (1, 2, 3)])   # l'arche peinte descend jusqu'au sol : herse de 3 rangées (48x48)
 d2 = peinte('sagesse_2', [(x, y) for x in (11, 12, 13) for y in (2, 3)])
 d3 = peinte('sagesse_3', [(1, 6), (1, 7)])                          # porte de l'ouest, vers le carrefour
 # Les quatre STÈLES sont peintes au fond de chaque salle : position de chacune (en cases, fractions permises) ; le mot s'écrit au-dessus.
