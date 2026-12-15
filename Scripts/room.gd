@@ -1004,11 +1004,11 @@ func _maj_levres() -> void:
 
 func _afficher_dalle(c: Vector2i) -> void:
 	if _eaux_a_combler.has(c) and _eaux_a_combler[c]["pont"] != null:
-		var dalle: CanvasItem = _eaux_a_combler[c]["dalle"]
+		var dalle: Sprite2D = _eaux_a_combler[c]["dalle"]
 		dalle.visible = true
 		_eaux_a_combler[c]["sprite"].visible = false
 		# relais du bloc : la dalle apparaît à la taille et à la teinte du bloc au fond du trou, puis se déploie à la taille de la case
-		var fin := dalle.position
+		var fin: Vector2 = dalle.position
 		dalle.scale = Vector2(Bloc.FIN_CHUTE, Bloc.FIN_CHUTE)
 		dalle.position = fin + Vector2(8, 8) * (1.0 - Bloc.FIN_CHUTE)
 		dalle.modulate = Bloc.TEINTE_CHUTE
