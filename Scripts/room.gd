@@ -1008,7 +1008,7 @@ func _afficher_dalle(c: Vector2i) -> void:
 		dalle.visible = true
 		_eaux_a_combler[c]["sprite"].visible = false
 		# « thud » : la dalle rebouchée s'éclaire un instant (choc) puis retrouve sa teinte, et le sol tremble à peine
-		dalle.modulate = Color(1.9, 1.9, 2.1)
+		dalle.modulate = Color(1.3, 1.3, 1.4)
 		create_tween().tween_property(dalle, "modulate", Color.WHITE, 0.35)
 		Etat.secousse.emit()
 
@@ -1039,7 +1039,7 @@ func bloc_arrive(bloc: Bloc) -> void:
 		c.set_deferred("disabled", true)
 	trou["pont"] = bloc
 	_maj_levres()
-	get_tree().create_timer(0.5).timeout.connect(_afficher_dalle.bind(cellule))
+	get_tree().create_timer(0.28).timeout.connect(_afficher_dalle.bind(cellule))   # juste après la fin de l'enfoncement du bloc (0,28 s)
 	if _colonne_rebouchee(cellule.x):
 		_pont_fini = true
 		Etat.noter("pont_%d_%d_%d" % [grille.x, grille.y, cellule.x])     # sauvegardé : au rechargement, le pont est déjà là

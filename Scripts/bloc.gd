@@ -138,20 +138,20 @@ func tomber() -> void:
 	z_index = 0
 	_ombre.visible = false
 	_collision.set_deferred("disabled", true)
-	var depart_pos := _sprite.position
-	var centre := Vector2(TUILE / 2.0, TUILE / 2.0)   # le bloc rapetisse VERS LE CENTRE de son trou (il s'éloigne dans la profondeur)
+	# Le bloc S'ENFONCE d'un seul geste jusqu'à affleurer le sol : sa hauteur s'écrase de 21 px à 16 px, sa face du haut descend
+	# à la place exacte du trou. Au dernier instant il est remplacé par la dalle rebouchée (même face, même taille) :
+	# plus de bloc qui disparaît puis d'aplat qui ressurgit (la dalle est montrée par Room._afficher_dalle au même moment).
+	var haut := float(_sprite.texture.get_height())
+	var depart_y := _sprite.position.y
 	var tween := create_tween()
 	_tween_chute = tween
-	# 1) il bascule au-dessus du vide (0,10 s), 2) il plonge : rapetisse vers le centre, s'assombrit, descend un peu (0,30 s), 3) poussière et fondu
-	tween.tween_property(_sprite, "rotation", randf_range(-0.14, 0.14), 0.10)
+	tween.tween_property(_sprite, "rotation", randf_range(-0.05, 0.05), 0.06)
 	tween.tween_method(func(t: float) -> void:
-		var e := 1.0 - 0.55 * t
-		_sprite.scale = Vector2(e, e)
-		_sprite.position = centre - (centre - depart_pos) * e + Vector2(0, 5.0 * t)
-		_sprite.modulate = Color(1, 1, 1).lerp(Color(0.2, 0.24, 0.4), t)
-		, 0.0, 1.0, 0.30).set_ease(Tween.EASE_IN)
+		_sprite.scale = Vector2(1.0, lerpf(1.0, TUILE / haut, t))
+		_sprite.position.y = lerpf(depart_y, 0.0, t)
+		_sprite.rotation = lerpf(_sprite.rotation, 0.0, t)
+		, 0.0, 1.0, 0.22).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_poussiere)
-	tween.tween_property(_sprite, "modulate:a", 0.0, 0.10)
 	tween.tween_callback(hide)
 
 
