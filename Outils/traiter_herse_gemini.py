@@ -73,6 +73,8 @@ def poser(taille_jeu, ouv, contenu, nom, en_haut=False):
 poser((48, 32), (30, 32), grille, "48x32")
 # 48x48 : arche haute (Sagesse 1, porte de 3 rangées) ; la voûte de l'image est calée sur le haut de la porte
 poser((48, 48), (30, 42), grille, "48x48", en_haut=True)
+# 32x32 : bouche du tunnel peint de Sagesse 3 (porte de côté sur 2 colonnes), ouverture ~24x32 décalée de 6 px
+poser((32, 32), (24, 32), grille, "32x32")
 # 16x32 : bande étroite (3 barreaux centraux) pour les arches de côté
 c = grille.width // 2
 bande = grille.crop((c - grille.width // 5, 0, c + grille.width // 5, grille.height))
