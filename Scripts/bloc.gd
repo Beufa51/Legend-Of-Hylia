@@ -131,6 +131,9 @@ func glisser(cible: Vector2i) -> void:
 		salle.bloc_arrive(self)
 
 
+const FIN_CHUTE := 0.7                        # taille du bloc quand il est au fond du trou (le trou est plus étroit que la case)
+const TEINTE_CHUTE := Color(0.62, 0.68, 0.78)   # même teinte que la dalle au moment du relais
+
 # Le bloc TOMBE dans le trou : il s'enfonce derrière le bord (la lèvre est dessinée devant lui), s'assombrit, soulève de la poussière
 # puis disparaît ; la case devient une dalle de sol (voir Room.bloc_arrive).
 func tomber() -> void:
@@ -138,19 +141,23 @@ func tomber() -> void:
 	z_index = 0
 	_ombre.visible = false
 	_collision.set_deferred("disabled", true)
-	# Le bloc S'ENFONCE d'un seul geste jusqu'à affleurer le sol : sa hauteur s'écrase de 21 px à 16 px, sa face du haut descend
-	# à la place exacte du trou. Au dernier instant il est remplacé par la dalle rebouchée (même face, même taille) :
-	# plus de bloc qui disparaît puis d'aplat qui ressurgit (la dalle est montrée par Room._afficher_dalle au même moment).
+	# Le bloc ENTRE dans le trou : le trou est plus étroit que la case (rebord de 3 px), donc il rapetisse vers le CENTRE de la case
+	# (x0,7 : il tient dans l'ouverture), descend et s'assombrit comme s'il s'enfonçait. Au dernier instant la dalle rebouchée
+	# prend le relais à la même taille et la même teinte, puis se déploie (Room._afficher_dalle) : pas de bloc trop gros, pas de saut.
+	var larg := float(_sprite.texture.get_width())
 	var haut := float(_sprite.texture.get_height())
-	var depart_y := _sprite.position.y
+	var depart_pos := _sprite.position
+	var centre := Vector2(TUILE / 2.0, TUILE / 2.0)
 	var tween := create_tween()
 	_tween_chute = tween
-	tween.tween_property(_sprite, "rotation", randf_range(-0.05, 0.05), 0.06)
 	tween.tween_method(func(t: float) -> void:
-		_sprite.scale = Vector2(1.0, lerpf(1.0, TUILE / haut, t))
-		_sprite.position.y = lerpf(depart_y, 0.0, t)
-		_sprite.rotation = lerpf(_sprite.rotation, 0.0, t)
-		, 0.0, 1.0, 0.22).set_ease(Tween.EASE_IN)
+		var e := lerpf(1.0, FIN_CHUTE, t)
+		_sprite.scale = Vector2(e, e)
+		var taille := Vector2(larg, haut) * e
+		var fin_pos := centre - taille / 2.0
+		_sprite.position = depart_pos.lerp(fin_pos, t)
+		_sprite.modulate = Color(1, 1, 1).lerp(TEINTE_CHUTE, t)
+		, 0.0, 1.0, 0.26).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_poussiere)
 	tween.tween_callback(hide)
 
