@@ -131,35 +131,30 @@ func glisser(cible: Vector2i) -> void:
 		salle.bloc_arrive(self)
 
 
-const FIN_CHUTE := 0.7                        # taille du bloc quand il est au fond du trou (le trou est plus étroit que la case)
-const TEINTE_CHUTE := Color(0.62, 0.68, 0.78)   # même teinte que la dalle au moment du relais
-
-# Le bloc TOMBE dans le trou : il s'enfonce derrière le bord (la lèvre est dessinée devant lui), s'assombrit, soulève de la poussière
-# puis disparaît ; la case devient une dalle de sol (voir Room.bloc_arrive).
-func tomber() -> void:
+# Le bloc TOMBE dans le trou et RESTE VISIBLE : il s'enfonce d'un cran (sa hauteur s'écrase de 21 à 16 px, sa face du haut descend à
+# la place exacte du trou, un léger rebond), puis prend l'aspect de la dalle rebouchée (`texture_finale`, la même image que la dalle de
+# la salle : on le retrouve à l'identique au rechargement). Il ne disparaît jamais : on voit le bloc devenir le pont.
+func tomber(texture_finale: Texture2D = null) -> void:
 	_comble = true
 	z_index = 0
 	_ombre.visible = false
 	_collision.set_deferred("disabled", true)
-	# Le bloc ENTRE dans le trou : le trou est plus étroit que la case (rebord de 3 px), donc il rapetisse vers le CENTRE de la case
-	# (x0,7 : il tient dans l'ouverture), descend et s'assombrit comme s'il s'enfonçait. Au dernier instant la dalle rebouchée
-	# prend le relais à la même taille et la même teinte, puis se déploie (Room._afficher_dalle) : pas de bloc trop gros, pas de saut.
-	var larg := float(_sprite.texture.get_width())
 	var haut := float(_sprite.texture.get_height())
-	var depart_pos := _sprite.position
-	var centre := Vector2(TUILE / 2.0, TUILE / 2.0)
+	var depart_y := _sprite.position.y
 	var tween := create_tween()
 	_tween_chute = tween
 	tween.tween_method(func(t: float) -> void:
-		var e := lerpf(1.0, FIN_CHUTE, t)
-		_sprite.scale = Vector2(e, e)
-		var taille := Vector2(larg, haut) * e
-		var fin_pos := centre - taille / 2.0
-		_sprite.position = depart_pos.lerp(fin_pos, t)
-		_sprite.modulate = Color(1, 1, 1).lerp(TEINTE_CHUTE, t)
-		, 0.0, 1.0, 0.26).set_ease(Tween.EASE_IN)
+		_sprite.scale = Vector2(1.0, lerpf(1.0, TUILE / haut, t))
+		_sprite.position.y = lerpf(depart_y, 2.0, t)          # il passe 2 px sous le niveau du sol...
+		_sprite.modulate = Color(1, 1, 1).lerp(Color(0.85, 0.9, 1.0), t)
+		, 0.0, 1.0, 0.20).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_poussiere)
-	tween.tween_callback(hide)
+	tween.tween_callback(func() -> void:
+		if texture_finale != null:
+			_sprite.texture = texture_finale
+		_sprite.scale = Vector2.ONE
+		_sprite.modulate = Color(1, 1, 1))
+	tween.tween_property(_sprite, "position:y", 0.0, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)   # ...puis se cale au niveau du sol
 
 
 # Le bloc tombe au fond d'un puits à interrupteur : il rapetisse (perspective : il s'éloigne du bord), s'assombrit un peu,

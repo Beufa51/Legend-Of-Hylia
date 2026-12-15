@@ -1007,15 +1007,7 @@ func _afficher_dalle(c: Vector2i) -> void:
 		var dalle: Sprite2D = _eaux_a_combler[c]["dalle"]
 		dalle.visible = true
 		_eaux_a_combler[c]["sprite"].visible = false
-		# relais du bloc : la dalle apparaît à la taille et à la teinte du bloc au fond du trou, puis se déploie à la taille de la case
-		var fin: Vector2 = dalle.position
-		dalle.scale = Vector2(Bloc.FIN_CHUTE, Bloc.FIN_CHUTE)
-		dalle.position = fin + Vector2(8, 8) * (1.0 - Bloc.FIN_CHUTE)
-		dalle.modulate = Bloc.TEINTE_CHUTE
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(dalle, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(dalle, "position", fin, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(dalle, "modulate", Color.WHITE, 0.25)
+		# le bloc reste visible par-dessus et finit avec la même image que cette dalle : le pont se lit comme fait du bloc
 		Etat.secousse.emit()
 
 
@@ -1039,13 +1031,13 @@ func bloc_arrive(bloc: Bloc) -> void:
 		return
 	var trou: Dictionary = _eaux_a_combler[cellule]
 	liberer(cellule)
-	bloc.tomber()
+	bloc.tomber(trou["dalle"].texture)
 	trou["corps"].process_mode = Node.PROCESS_MODE_DISABLED
 	for c in trou["corps"].get_children():
 		c.set_deferred("disabled", true)
 	trou["pont"] = bloc
 	_maj_levres()
-	get_tree().create_timer(0.26).timeout.connect(_afficher_dalle.bind(cellule))   # juste après la fin de l'enfoncement du bloc (0,26 s)
+	get_tree().create_timer(0.3).timeout.connect(_afficher_dalle.bind(cellule))   # juste après la fin de l'enfoncement du bloc (0,26 s)
 	if _colonne_rebouchee(cellule.x):
 		_pont_fini = true
 		Etat.noter("pont_%d_%d_%d" % [grille.x, grille.y, cellule.x])     # sauvegardé : au rechargement, le pont est déjà là
