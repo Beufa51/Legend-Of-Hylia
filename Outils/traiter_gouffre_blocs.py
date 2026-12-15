@@ -49,8 +49,32 @@ for y in range(21):
             r, g, b, _ = px[x, y]
             px[x, y] = (min(255, r // 2 + 140), min(255, g // 2 + 110), b // 3, 255)
 act.save(OUT + "bloc_pierre_actif.png")
-# dalle rebouchée = face de la plaque, rognée du cadre de pierre
-w, h = plaque.size
-face = plaque.crop((int(w * .2), int(h * .2), int(w * .8), int(h * .8))).convert("RGBA")
-face.resize((16, 16), Image.LANCZOS).save(OUT + "trou_comble.png")
+# dalle rebouchée = DALLE DE PIERRE EN RELIEF (dessinée en pixels, même pierre bleu-gris que le bloc) : biseau clair en haut / à gauche,
+# face avant plus sombre en bas (l'épaisseur de la dalle), joints, panneau creux, fissure et éclats : plus d'aplat uni
+import random
+rnd = random.Random(7)
+d = Image.new("RGBA", (16, 16), (0, 0, 0, 255)); q = d.load()
+CONTOUR, CLAIR, FACE, CREUX, EPAIS, EPAIS2 = (34, 44, 62), (158, 180, 196), (112, 136, 154), (96, 118, 138), (72, 90, 110), (54, 68, 88)
+for y in range(16):
+    for x in range(16):
+        c = FACE
+        if y >= 13: c = EPAIS if y < 15 else EPAIS2        # tranche de la dalle (3 px)
+        elif 3 <= x <= 12 and 3 <= y <= 11: c = CREUX     # panneau légèrement creusé
+        if y == 0 or x == 0: c = CLAIR                     # biseau éclairé (haut / gauche)
+        if y == 12 and x > 0: c = (84, 104, 124)            # arête avant
+        if x == 15 or y == 15: c = CONTOUR                  # contour sombre (droite / bas)
+        if x == 14 and y < 13: c = (88, 108, 128)           # ombre intérieure droite
+        # panneau : bord haut/gauche plus sombre (creux), bas/droite plus clair
+        if 3 <= x <= 12 and 3 <= y <= 11:
+            if y == 3 or x == 3: c = (78, 98, 118)
+            if y == 11 or x == 12: c = (128, 152, 168)
+        q[x, y] = c + (255,)
+for _ in range(28):                                         # grain de pierre
+    x, y = rnd.randrange(1, 14), rnd.randrange(1, 12)
+    r, g, b, _a = q[x, y]; k = rnd.choice((-9, 7)); q[x, y] = (r + k, g + k, b + k, 255)
+for (x, y) in ((5, 5), (6, 6), (6, 7), (7, 8), (8, 8), (9, 9)):   # fissure
+    q[x, y] = (62, 78, 98, 255)
+for (x, y) in ((2, 2), (13, 2), (2, 12), (13, 12)):         # rivets / éclats aux coins
+    q[x, y] = (176, 196, 208, 255) if (x, y) != (13, 12) else (60, 76, 96, 255)
+d.save(OUT + "trou_comble.png")
 print("ok")
