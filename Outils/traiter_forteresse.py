@@ -227,6 +227,17 @@ def plan_sagesse(ouest, haut, bas, steles, meubles_bas=False):
     return grille(sol=sol, murs=murs, passages=passages)
 
 
+def plan_arene():
+    """Cour du Gardien (image 16:9 sans retouche) : herbe octogonale ; la tour du fond (herse fermée) et les remparts bloquent ;
+    6 braseros, 4 statues de chevaliers / coqs et 2 piliers = obstacles ; entrée voûtée du bas = colonnes 11-13."""
+    murs = [(4, 5), (20, 5), (3, 7), (22, 7), (4, 11), (20, 11),          # braseros
+            (7, 7), (7, 8), (17, 7), (17, 8),                              # chevaliers de pierre
+            (9, 4), (9, 5), (15, 4), (15, 5),                              # coqs de pierre devant la tour
+            (6, 4), (18, 4)]                                               # piliers du rempart
+    return grille(sol=[(3, 5, 22, 10), (4, 11, 21, 11), (5, 4, 9, 4), (15, 4, 19, 4)],
+                  murs=murs, passages=[(11, 5, 13, 5), (11, 11, 13, 13)])
+
+
 def plan_carrefour():
     return grille(sol=[(0, 5, 24, 8), (7, 9, 17, 10), (9, 11, 15, 11), (10, 2, 15, 4)],
                   murs=[(1, 5), (2, 5), (1, 8), (2, 8), (22, 5), (23, 5), (22, 8), (23, 8), (0, 5), (0, 8), (24, 5), (24, 8),   # braseros des deux bras, bords des arches
@@ -257,6 +268,7 @@ SALLES = {
     "fond_sagesse_2": ("forteresse_sagesse_2.jpg", 1.0, 0, retouche_sagesse(False, True), plan_sagesse(False, True, True, (8, 10, 14, 16))),
     "fond_sagesse_3": ("forteresse_sagesse_3.jpg", 1.0, -3, retouche_sagesse(True, False), plan_sagesse(True, False, True, (9, 11, 13, 14))),
     "fond_vestibule": ("forteresse_vestibule.jpg", 1.0, 0, retouche_vestibule, plan_vestibule()),
+    "fond_arene": ("forteresse_arene.jpg", 1.0, 0, lambda im: None, plan_arene()),
     "fond_carrefour": ("forteresse_carrefour.jpg", 1.23, -5, retouche_carrefour, plan_carrefour()),
 }
 
