@@ -136,16 +136,22 @@ func glisser(cible: Vector2i) -> void:
 func tomber() -> void:
 	_comble = true
 	z_index = 0
+	_ombre.visible = false
 	_collision.set_deferred("disabled", true)
+	var depart_pos := _sprite.position
+	var centre := Vector2(TUILE / 2.0, TUILE / 2.0)   # le bloc rapetisse VERS LE CENTRE de son trou (il s'éloigne dans la profondeur)
 	var tween := create_tween()
 	_tween_chute = tween
-	# il s'enfonce derrière la lèvre, rapetisse (il s'éloigne) et s'assombrit : on sent la profondeur du trou
-	tween.tween_property(self, "position", position + Vector2(0, 11), 0.26).set_ease(Tween.EASE_IN)
-	tween.parallel().tween_property(self, "scale", Vector2(0.82, 0.82), 0.26)
-	tween.parallel().tween_property(self, "rotation", randf_range(-0.12, 0.12), 0.26)
-	tween.parallel().tween_property(self, "modulate", Color(0.22, 0.26, 0.42), 0.26)
+	# 1) il bascule au-dessus du vide (0,10 s), 2) il plonge : rapetisse vers le centre, s'assombrit, descend un peu (0,30 s), 3) poussière et fondu
+	tween.tween_property(_sprite, "rotation", randf_range(-0.14, 0.14), 0.10)
+	tween.tween_method(func(t: float) -> void:
+		var e := 1.0 - 0.55 * t
+		_sprite.scale = Vector2(e, e)
+		_sprite.position = centre - (centre - depart_pos) * e + Vector2(0, 5.0 * t)
+		_sprite.modulate = Color(1, 1, 1).lerp(Color(0.2, 0.24, 0.4), t)
+		, 0.0, 1.0, 0.30).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_poussiere)
-	tween.tween_property(self, "modulate:a", 0.0, 0.08)
+	tween.tween_property(_sprite, "modulate:a", 0.0, 0.10)
 	tween.tween_callback(hide)
 
 
@@ -213,6 +219,8 @@ func reinitialiser() -> void:
 	modulate = Color(1, 1, 1)
 	_ombre.visible = true
 	_sprite.scale = Vector2.ONE
+	_sprite.rotation = 0.0
+	_sprite.modulate = Color(1, 1, 1)
 	_comble = false
 	visible = true
 	_sprite.texture = _texture_normale
@@ -236,6 +244,9 @@ func revenir(cible: Vector2i) -> void:
 	visible = true
 	z_index = 0
 	_sprite.scale = Vector2.ONE
+	_sprite.rotation = 0.0
+	_sprite.modulate = Color(1, 1, 1)
+	_ombre.visible = true
 	_sprite.texture = _texture_normale
 	_sprite.position = Vector2(0, TUILE - _texture_normale.get_height())
 	_collision.set_deferred("disabled", false)
