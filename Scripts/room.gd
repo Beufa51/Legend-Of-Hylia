@@ -724,7 +724,11 @@ func _poser_objets() -> void:
 					coll.position = Vector2(TUILE / 2.0, TUILE / 2.0)
 					corps.add_child(coll)
 					add_child(corps)
-					var sprite_dalle := _poser("trou_comble", pos)     # la case rebouchée (cachée tant que le trou est ouvert), SOUS les blocs
+					if sprite_trou.texture.get_size() == Vector2(TUILE, TUILE) and FileAccess.file_exists("res://Assets/HD/trou_gem_vide.png"):
+						_agrandir_puits(sprite_trou, pos)
+					var sprite_dalle := _poser("trou_comble", pos)
+					if FileAccess.file_exists("res://Assets/HD/trou_gem_vide.png"):
+						_agrandir_puits(sprite_dalle, pos)     # la case rebouchée (cachée tant que le trou est ouvert), SOUS les blocs
 					sprite_dalle.visible = false
 					_eaux_a_combler[Vector2i(x, y)] = {"corps": corps, "pont": null, "sprite": sprite_trou, "dalle": sprite_dalle}
 					if trou_interrupteur != "" and Vector2i(x, y) == _case_interrupteur():
@@ -1000,6 +1004,14 @@ func _maj_levres() -> void:
 			e["levre"].visible = false     # les puits Gemini ont leur propre cadre de pierre : plus de lèvres rajoutées
 			e["levre_o"].visible = false
 			e["levre_e"].visible = false
+
+
+# Les puits Gemini sont dessinés un peu plus grands que leur case (x1,3, centrés) : l'ouverture est assez large pour le bloc.
+const ECHELLE_PUITS := 1.3
+
+func _agrandir_puits(sprite: Sprite2D, pos: Vector2) -> void:
+	sprite.scale = Vector2(ECHELLE_PUITS, ECHELLE_PUITS)
+	sprite.position = pos - Vector2(TUILE, TUILE) * (ECHELLE_PUITS - 1.0) / 2.0
 
 
 # Remet l'image du puits vide (après une animation de remplissage interrompue ou une remise à zéro).

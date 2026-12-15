@@ -39,7 +39,10 @@ taille(detoure(boites[1]), (48, 48)).save(OUT + "trou_gem_2.png")
 taille(detoure(boites[2]), (48, 48)).save(OUT + "trou_comble.png")
 taille(detoure(boites[5]), (48, 48)).save(OUT + "trou_gem_6.png")
 taille(detoure(boites[6]), (48, 48)).save(OUT + "trou_gem_7.png")
-bloc = taille(detoure(boites[3]), (48, 63))
+BLOC_ECHELLE = 0.8    # le bloc est un peu plus petit que la case : il rentre à l'aise dans l'ouverture du puits
+petit = taille(detoure(boites[3]), (round(48 * BLOC_ECHELLE), round(63 * BLOC_ECHELLE)))
+bloc = Image.new("RGBA", (48, 63), (0, 0, 0, 0))
+bloc.alpha_composite(petit, ((48 - petit.width) // 2, 63 - petit.height))   # centré, pieds en bas de la case
 bloc.save(OUT + "bloc_pierre.png")
 act = bloc.copy(); px = act.load()
 al = np.array(act.getchannel("A")) > 0
