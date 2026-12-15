@@ -714,7 +714,7 @@ func _poser_objets() -> void:
 					if _trou_ou_mur(x, y + 1): bits_trou |= 2
 					if _trou_ou_mur(x - 1, y): bits_trou |= 4
 					if _trou_ou_mur(x + 1, y): bits_trou |= 8
-					var sprite_trou := _poser("trou_%d_%d" % [bits_trou, (x * 5 + y * 3) % 3], pos)
+					var sprite_trou := _poser("trou_gem_vide" if FileAccess.file_exists("res://Assets/HD/trou_gem_vide.png") else "trou_%d_%d" % [bits_trou, (x * 5 + y * 3) % 3], pos)   # puits à cadre de pierre (planche Gemini telle quelle)
 					var corps := StaticBody2D.new()
 					corps.position = pos
 					var forme := RectangleShape2D.new()
@@ -997,9 +997,30 @@ func _maj_levres() -> void:
 		var e: Dictionary = _eaux_a_combler[c]
 		var rempli: bool = e["pont"] != null
 		if e.has("levre"):
-			e["levre"].visible = (not rempli) and not _trou_vide(c + Vector2i(0, 1)) and (_interrupteur.is_empty() or c != _interrupteur["case"])
-			e["levre_o"].visible = rempli and _trou_vide(c + Vector2i(-1, 0))
-			e["levre_e"].visible = rempli and _trou_vide(c + Vector2i(1, 0))
+			e["levre"].visible = false     # les puits Gemini ont leur propre cadre de pierre : plus de lèvres rajoutées
+			e["levre_o"].visible = false
+			e["levre_e"].visible = false
+
+
+# Remet l'image du puits vide (après une animation de remplissage interrompue ou une remise à zéro).
+func _puits_vide(puits: Sprite2D) -> void:
+	if FileAccess.file_exists("res://Assets/HD/trou_gem_vide.png"):
+		puits.texture = _image("trou_gem_vide")
+
+
+# Le puits se remplit avec les images de la planche Gemini : le bloc au fond (très loin, puis plus près, puis presque à fleur), puis le puits comblé.
+func _remplir_puits(c: Vector2i) -> void:
+	if not (_eaux_a_combler.has(c) and _eaux_a_combler[c]["pont"] != null):
+		return
+	var puits: Sprite2D = _eaux_a_combler[c]["sprite"]
+	for nom in ["trou_gem_7", "trou_gem_6", "trou_gem_2"]:
+		if not FileAccess.file_exists("res://Assets/HD/%s.png" % nom):
+			break
+		puits.texture = _image(nom)
+		await get_tree().create_timer(0.09).timeout
+		if not is_instance_valid(puits) or _eaux_a_combler[c]["pont"] == null:
+			return    # la salle a été remise à zéro pendant l'animation
+	_afficher_dalle(c)
 
 
 func _afficher_dalle(c: Vector2i) -> void:
@@ -1037,7 +1058,7 @@ func bloc_arrive(bloc: Bloc) -> void:
 		c.set_deferred("disabled", true)
 	trou["pont"] = bloc
 	_maj_levres()
-	get_tree().create_timer(0.3).timeout.connect(_afficher_dalle.bind(cellule))   # juste après la fin de l'enfoncement du bloc (0,26 s)
+	get_tree().create_timer(0.14).timeout.connect(_remplir_puits.bind(cellule))   # juste après la fin de l'enfoncement du bloc (0,26 s)
 	if _colonne_rebouchee(cellule.x):
 		_pont_fini = true
 		Etat.noter("pont_%d_%d_%d" % [grille.x, grille.y, cellule.x])     # sauvegardé : au rechargement, le pont est déjà là
@@ -1261,6 +1282,7 @@ func reinitialiser() -> void:
 			if eau["pont"] != null:
 				eau["pont"] = null
 				eau["sprite"].visible = true
+				_puits_vide(eau["sprite"])
 				eau["dalle"].visible = false
 				eau["corps"].process_mode = Node.PROCESS_MODE_INHERIT
 				for c in eau["corps"].get_children():
@@ -1640,6 +1662,7 @@ func _rouvrir_trou(c: Vector2i) -> void:
 	var trou: Dictionary = _eaux_a_combler[c]
 	trou["pont"] = null
 	trou["sprite"].visible = true
+	_puits_vide(trou["sprite"])
 	trou["dalle"].visible = false
 	trou["corps"].process_mode = Node.PROCESS_MODE_INHERIT
 	for k in trou["corps"].get_children():

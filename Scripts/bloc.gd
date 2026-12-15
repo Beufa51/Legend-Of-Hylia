@@ -131,30 +131,27 @@ func glisser(cible: Vector2i) -> void:
 		salle.bloc_arrive(self)
 
 
-# Le bloc TOMBE dans le trou et RESTE VISIBLE : il s'enfonce d'un cran (sa hauteur s'écrase de 21 à 16 px, sa face du haut descend à
-# la place exacte du trou, un léger rebond), puis prend l'aspect de la dalle rebouchée (`texture_finale`, la même image que la dalle de
-# la salle : on le retrouve à l'identique au rechargement). Il ne disparaît jamais : on voit le bloc devenir le pont.
-func tomber(texture_finale: Texture2D = null) -> void:
+# Le bloc TOMBE dans le puits : il rapetisse vers le centre de la case (il tient dans l'ouverture du cadre de pierre) en s'assombrissant,
+# puis la salle prend le relais avec les images de la planche Gemini (Room._remplir_puits : le bloc au fond, de plus en plus près).
+func tomber(_texture_finale: Texture2D = null) -> void:
 	_comble = true
 	z_index = 0
 	_ombre.visible = false
 	_collision.set_deferred("disabled", true)
+	var larg := float(_sprite.texture.get_width())
 	var haut := float(_sprite.texture.get_height())
-	var depart_y := _sprite.position.y
+	var depart_pos := _sprite.position
+	var centre := Vector2(TUILE / 2.0, TUILE / 2.0)
 	var tween := create_tween()
 	_tween_chute = tween
 	tween.tween_method(func(t: float) -> void:
-		_sprite.scale = Vector2(1.0, lerpf(1.0, TUILE / haut, t))
-		_sprite.position.y = lerpf(depart_y, 2.0, t)          # il passe 2 px sous le niveau du sol...
-		_sprite.modulate = Color(1, 1, 1).lerp(Color(0.85, 0.9, 1.0), t)
-		, 0.0, 1.0, 0.20).set_ease(Tween.EASE_IN)
+		var e := lerpf(1.0, 0.45, t)
+		_sprite.scale = Vector2(e, e)
+		_sprite.position = depart_pos.lerp(centre - Vector2(larg, haut) * e / 2.0, t)
+		_sprite.modulate = Color(1, 1, 1).lerp(Color(0.3, 0.35, 0.5), t)
+		, 0.0, 1.0, 0.14).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_poussiere)
-	tween.tween_callback(func() -> void:
-		if texture_finale != null:
-			_sprite.texture = texture_finale
-		_sprite.scale = Vector2.ONE
-		_sprite.modulate = Color(1, 1, 1))
-	tween.tween_property(_sprite, "position:y", 0.0, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)   # ...puis se cale au niveau du sol
+	tween.tween_callback(hide)
 
 
 # Le bloc tombe au fond d'un puits à interrupteur : il rapetisse (perspective : il s'éloigne du bord), s'assombrit un peu,
