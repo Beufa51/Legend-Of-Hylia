@@ -73,6 +73,30 @@ def poser(taille_jeu, ouv, contenu, nom, en_haut=False):
 poser((48, 32), (30, 32), grille, "48x32")
 # 48x48 : arche haute (Sagesse 1, porte de 3 rangées) ; la voûte de l'image est calée sur le haut de la porte
 poser((48, 48), (30, 42), grille, "48x48", en_haut=True)
+# 32x32 : bouche du tunnel peint de Sagesse 3 (mur de GAUCHE : la grille se voit DE CÔTÉ) = la herse en perspective de la planche
+def grille_de_cote():
+    from PIL import ImageDraw
+    lab2, _ = ndimage.label(mag0)
+    fond2 = lab2 == lab2[0, W - 1]
+    tr2 = mag0 & ~fond2 & (lab2 != 0)
+    ys2, xs2 = np.nonzero(tr2)
+    x0, x1, y0, y1 = xs2.min() - 70, xs2.max() + 90, ys2.min() - 40, ys2.max() + 110
+    sub = a[y0:y1, x0:x1]
+    r, g, b = sub[..., 0], sub[..., 1], sub[..., 2]
+    fer = (b - r > 22) & (r < 140)
+    pol = Image.new("L", (sub.shape[1], sub.shape[0]), 0)
+    ImageDraw.Draw(pol).polygon([(66, 235), (75, 190), (110, 115), (150, 60), (200, 28), (245, 20), (272, 25), (272, 630), (215, 690), (150, 715), (100, 735), (68, 680)], fill=255)
+    m = np.array(pol) > 0
+    frange = (r > g + 40) & (b > g + 40)              # liseré rose du fond magenta
+    o = np.zeros(sub.shape[:2] + (4,), np.uint8)
+    o[m] = (*FOND, 255)
+    k = m & fer & ~frange
+    o[k, :3] = sub[k]
+    return Image.fromarray(o).crop((66, 20, 273, 740))
+
+mag0 = (a[:, :, 0] > 190) & (a[:, :, 2] > 190) & (a[:, :, 1] < 110)
+mag0[:, :int(W * 0.62)] = False
+poser((32, 32), (16, 32), grille_de_cote(), "32x32")
 # 16x32 : bande étroite (3 barreaux centraux) pour les arches de côté
 c = grille.width // 2
 bande = grille.crop((c - grille.width // 5, 0, c + grille.width // 5, grille.height))

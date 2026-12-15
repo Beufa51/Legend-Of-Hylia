@@ -126,7 +126,7 @@ reponses_peintes = true
 bonne_reponse = 1
 retour = Vector2(600, 403)
 pnjs = PackedStringArray("Sage 12 7 bas! | La Magicienne | [sagesse_3] Bien répondu, jeune garde. La porte t'est ouverte. ## Écoute ma devinette, jeune garde. // Je mets des années à naître et une seconde à mourir // Un garde me donne et me reçoit : sans moi, aucun serment ne tient // Qui suis-je ? // Frappe la stèle qui porte la bonne réponse.")
-layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#########################", "####.................####", ".D......##.....##....####", ".D...................####", "####.................####", "####....##.....##....####", "####.................####", "####..#...........#..####", "###########...###########", "###########...###########")
+layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#########################", "####.................####", ".DD.....##.....##....####", ".DD..................####", "#DD#.................####", "####....##.....##....####", "####.................####", "####..#...........#..####", "###########...###########", "###########...###########")
 
 [node name="Gardien" type="CharacterBody2D" parent="."]
 position = Vector2(200, 59)
