@@ -13,10 +13,11 @@ musique = "res://Assets/Ninja_adventure/Audio/Musics/24 - Final Area.ogg"
 cote = "corps"
 
 [node name="Arene" parent="." instance=ExtResource("2")]
-teinte = Color(0.9, 0.95, 1.1, 1)
+teinte = Color(1.0, 1.0, 1.0, 1)
+fond_image = "fond_arene"
+feux_peints = PackedStringArray("173 53 o", "226 54 o", "68 75 o", "331 75 o", "44 104 o", "355 103 o", "68 165 o", "331 165 o")
 ciel_ouvert = true
-ciel_etoile = true
-layout = PackedStringArray("#########################", "#########################", "#####.;.O.;...;.O.;.#####", "####.................####", "###.B;;;;;;...;;;;;;B.###", "##...;S;;;;...;;;;S;...##", "##;B.;;;;;;...;;;;;;.B;##", "##...;;;;;;...;;;;;;...##", "##..;;S;;;;...;;;;S;;..##", "###.B;;;;;;...;;;;;;B.###", "####..;...;...;...;..####", "#####...............#####", "###########...###########", "###########...###########")
+layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#####.#..#######..#.#####", "###.#....#.....#....#..##", "###....................##", "####...#.........#....###", "###....#.........#.....##", "###....................##", "###....................##", "#####...............#.###", "###########...###########", "###########...###########")
 
 [node name="Couloir" parent="." instance=ExtResource("2")]
 grille = Vector2i(0, 1)
@@ -32,7 +33,7 @@ teinte = Color(1.0, 1.0, 1.0, 1)
 fond_image = "fond_choix"
 feux_peints = PackedStringArray("273 56 o", "126 56 o", "174 56 o", "224 56 o", "296 91 b", "18 124 o", "380 125 o", "340 147 b", "125 220 o", "274 220 o")
 tunnels = PackedStringArray("0 6 3.6 8 o", "21.4 6 25 8 e")
-discours = PackedStringArray("Bienvenue, recrue. Tu as déjoué les épreuves des pavillons de gauche et de droite.", "Mais être un garde, ce n'est pas seulement battre des ailes.", "Si tu penses qu'un garde doit avant tout être FORT, prends la porte de gauche.", "Si tu penses qu'un garde doit avant tout être SAGE, prends la porte de droite.", "Choisis. Le Gardien t'attend au bout de la Forteresse, et il se souviendra de ton choix.")
+discours = PackedStringArray("Bienvenue, recrue. Tu as déjoué les épreuves de l'aile gauche et de l'aile droite.", "Mais être un garde, ce n'est pas seulement battre des ailes.", "Si tu penses qu'un garde doit avant tout être FORT, prends la porte de gauche.", "Si tu penses qu'un garde doit avant tout être SAGE, prends la porte de droite.", "Choisis. Le Gardien t'attend. Un garde est jugé sur ce qu'il protège, pas sur ce qu'il abat.")
 nom_discours = "La voix de la Forteresse"
 layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#########################", "#######...........#######", ".....##...........##.....", ".........................", "####.................####", "#####...............#####", "####.................####", "####.................####", "###########...###########", "###########...###########")
 
@@ -129,7 +130,7 @@ pnjs = PackedStringArray("Sage 12 7 bas! | La Magicienne | [sagesse_3] Bien rép
 layout = PackedStringArray("#########################", "#########################", "#########################", "#########################", "#########################", "####.................####", ".DD.....##.....##....####", ".DD..................####", "#DD#.................####", "####....##.....##....####", "####.................####", "####..#...........#..####", "###########...###########", "###########...###########")
 
 [node name="Gardien" type="CharacterBody2D" parent="."]
-position = Vector2(200, 59)
+position = Vector2(200, 91)
 script = ExtResource("4")
 
 [node name="Player" parent="." instance=ExtResource("3")]

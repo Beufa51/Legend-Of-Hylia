@@ -91,7 +91,7 @@ couloir = peinte('carrefour')
 vestibule = peinte('vestibule')   # image Gemini (Outils/traiter_forteresse.py) : 5 allées, 6 tours à flamme (feux peints), seule l'allée du milieu se marche
 passages_vestibule = ['%d 13 @village:Queue 12 12' % x for x in (11, 12, 13)]
 
-GARDIEN = (12 * 16 + 8, 3 * 16 + 11)     # au fond de la salle, pieds sur la case (12,3)
+GARDIEN = (12 * 16 + 8, 5 * 16 + 11)     # devant la herse de la tour du fond, pieds sur la case (12,5)
 JOUEUR = (12 * 16 + 8, 4 * 224 + 11 * 16 + 3)   # case (12,11) du vestibule (seulement si on lance la scène directement)
 
 
@@ -102,11 +102,11 @@ def pos(gx, gy, cx, cy):   # position dans le monde (point d'entrée d'une salle
 # --- CHOIX (0,3) : la salle où une voix demande « fort ou sage ? ». Entrée par le bas (la queue), porte de GAUCHE = la force, porte de DROITE = la sagesse.
 choix = peinte('choix')
 PAROLES = [
-    "Bienvenue, recrue. Tu as déjoué les épreuves des pavillons de gauche et de droite.",
+    "Bienvenue, recrue. Tu as déjoué les épreuves de l'aile gauche et de l'aile droite.",
     "Mais être un garde, ce n'est pas seulement battre des ailes.",
     "Si tu penses qu'un garde doit avant tout être FORT, prends la porte de gauche.",
     "Si tu penses qu'un garde doit avant tout être SAGE, prends la porte de droite.",
-    "Choisis. Le Gardien t'attend au bout de la Forteresse, et il se souviendra de ton choix."]
+    "Choisis. Le Gardien t'attend. Un garde est jugé sur ce qu'il protège, pas sur ce qu'il abat."]
 
 
 # --- VOIE DE LA FORCE (gauche) : 3 salles de monstres. Entrée à l'est (G1) puis par le bas (G2, G3) ; porte du haut qui s'ouvre quand tous les monstres sont battus ;
@@ -162,7 +162,7 @@ def paquet(lignes): return 'PackedStringArray(%s)' % ', '.join('"%s"' % l.replac
 
 # (nom, grille, plan, teinte, propriétés supplémentaires)
 salles = [
-    ('Arene', (0, 0), arene, (0.9, 0.95, 1.1), {'ciel_ouvert': 'true', 'ciel_etoile': 'true'}),
+    ('Arene', (0, 0), peinte('arene'), (1.0, 1.0, 1.0), {**proprietes_peintes('arene'), 'ciel_ouvert': 'true'}),   # cour peinte (image Gemini) ; nuages / oiseau / feuilles par-dessus
     ('Couloir', (0, 1), couloir, (1.0, 1.0, 1.0), proprietes_peintes('carrefour')),
     ('Choix', (0, 3), choix, (1.0, 1.0, 1.0), {**proprietes_peintes('choix'), 'discours': paquet(PAROLES), 'nom_discours': 'La voix de la Forteresse'}),
     ('Vestibule', (0, 4), vestibule, (1.0, 1.0, 1.0), {**proprietes_peintes('vestibule'), 'passages': 'PackedStringArray(%s)' % ', '.join('"%s"' % p for p in passages_vestibule)}),

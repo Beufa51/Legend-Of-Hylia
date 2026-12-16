@@ -436,11 +436,13 @@ func _paix() -> void:
 	if _voie() == "sagesse":
 		debut = [
 			"... Tu ne lèves pas ton épée ?",
-			"Tu as choisi la porte de la sagesse, et tu as déjoué mes énigmes. Beaucoup de recrues ont foncé sur moi sans réfléchir : toi, tu as choisi de comprendre avant de frapper."]
+			"Tu as choisi la porte de la sagesse, et tu as déjoué mes énigmes. Beaucoup de recrues ont foncé sur moi sans réfléchir : toi, tu as choisi de comprendre avant de frapper.",
+			"Ton père a choisi cette porte, lui aussi."]
 	else:
 		debut = [
 			"... Tu baisses ton épée ?",
-			"Beaucoup de recrues ont foncé sur moi sans réfléchir. Toi, tu as choisi de comprendre avant de frapper."]
+			"Beaucoup de recrues ont foncé sur moi sans réfléchir. Toi, tu as choisi de comprendre avant de frapper.",
+			"Ton père a pris la porte de la force. Il a failli y rester."]
 	Etat.dialogue_demande.emit("Le Gardien", debut + PackedStringArray([
 		"Un garde ne choisit pas toujours la violence pour tout résoudre. C'est la plus difficile des leçons.",
 		"Tu as réussi l'épreuve, recrue. Retourne au village : le capitaine t'attend."]))
@@ -460,6 +462,7 @@ func _vaincu() -> void:
 	Etat.dialogue_fini.connect(_fin.bind("combat"), CONNECT_ONE_SHOT)
 	Etat.dialogue_demande.emit("Le Gardien", PackedStringArray([
 		"Hm... Tu as vu ma faiblesse : je fonce sans réfléchir. Toi, tu as observé, puis frappé au bon moment.",
+		"Peu de recrues la voient. Ton père l'a vue aussi.",
 		"C'est cela, la force d'un garde : pas la colère, le discernement.",
 		"Tu as réussi l'épreuve, recrue. Retourne au village : le capitaine t'attend."]))
 
@@ -529,7 +532,7 @@ func _fin(issue: String) -> void:
 	texte.add_theme_color_override("font_color", Color(0.98, 0.86, 0.45))
 	var morale := "Tu as vaincu le Gardien par l'observation et le courage." if issue == "combat" \
 		else "Tu as baissé ton épée : un garde ne choisit pas toujours la violence."
-	texte.text = "L'ÉPREUVE DE LA GARDE EST RÉUSSIE\n\n" + morale + "\n\nLes deux ailes et le corps du coq sont réunis.\nAu village, on prépare ton adoubement...\n\n(Espace pour continuer)"
+	texte.text = "L'ÉPREUVE EST RÉUSSIE\n\n" + morale + "\n\nLa Forteresse est entière.\nAu village, on prépare ton adoubement...\n\n(Espace pour continuer)"
 	texte.modulate.a = 0.0
 	noir.add_child(texte)
 	_joueur.set_physics_process(false)

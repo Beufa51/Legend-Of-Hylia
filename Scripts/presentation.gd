@@ -6,8 +6,8 @@ class_name Presentation
 
 signal fini
 
-const JINGLE := "res://Assets/Musique/jingle_objet.ogg"   # 9 s (début de « A Legend Unearthed », fondu à la fin)
-const DUREE := 3.6   # le héros reprend la main avant la fin du jingle, qui se termine tout seul
+const JINGLE := "res://Assets/Musique/jingle_objet.ogg"   # 4,2 s (jingle fourni par l utilisateur)
+const DUREE := 4.0   # le héros reprend la main avant la fin du jingle, qui se termine tout seul
 
 var _joueur: Node2D
 var _sprite: Sprite2D
@@ -40,7 +40,7 @@ func _lancer(joueur: Node2D, texture: Texture2D, texte: String, jingle: String) 
 	Etat.en_dialogue = true   # les monstres ne bougent pas pendant la présentation
 	# halo : disque sombre + rayons dorés qui tournent
 	_halo = Node2D.new()
-	_halo.position = Vector2(0, -30)
+	_halo.position = Vector2(0, -46)
 	_halo.draw.connect(_dessiner_halo)
 	_halo.modulate.a = 0.0
 	add_child(_halo)
@@ -54,7 +54,7 @@ func _lancer(joueur: Node2D, texture: Texture2D, texte: String, jingle: String) 
 	if texture != null and texture.get_height() > 0:
 		hauteur = clampf(22.0 / float(texture.get_height()), 0.6, 1.8)   # les petites images sont agrandies, les grandes réduites
 	var t := create_tween().set_parallel(true)
-	t.tween_property(_sprite, "position:y", -32.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_sprite, "position:y", -46.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_sprite, "scale", Vector2(hauteur, hauteur), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.tween_property(_halo, "modulate:a", 1.0, 0.35)
 	var fin := create_tween()
@@ -63,7 +63,7 @@ func _lancer(joueur: Node2D, texture: Texture2D, texte: String, jingle: String) 
 	fin.tween_callback(_terminer)
 	# étincelles autour de l'objet
 	var e := CPUParticles2D.new()
-	e.position = Vector2(0, -32)
+	e.position = Vector2(0, -46)
 	e.amount = 18
 	e.lifetime = 1.0
 	e.direction = Vector2(0, -1)
