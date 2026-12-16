@@ -308,7 +308,6 @@ put(est, '6', (16, 10), (18, 10)); put(est, '8', (20, 10), (21, 10))
 put(est, '7', (16, 11), (18, 11)); put(est, '9', (20, 11))
 pnjs_est = [
     "KnightGold 16 7 gauche | Capitaine Aubrac | [serment_fait] Garde du royaume ! Tu portes l'armure du roi, et le village entier est fier de toi. // Ton père saura bientôt ce que tu as accompli. La route du sud t'attend, le jour où tu voudras partir. ## [fin_paix&voie_sagesse] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu as déjoué ses énigmes sans lever ton épée : il faut plus de courage pour comprendre que pour frapper. // Suis-moi dans la caserne : un garde se fait adouber devant le bouclier royal. >> serment ## [fin_paix] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu as baissé ton épée devant lui... Il faut plus de courage pour cela que pour frapper. // Suis-moi dans la caserne : un garde se fait adouber devant le bouclier royal. >> serment ## [fin_combat] Recrue ! Le Gardien de la Forteresse m'a parlé de toi. // Tu l'as vaincu en l'observant, sans colère. C'est ainsi que se bat un garde. // Suis-moi dans la caserne : un garde se fait adouber devant le bouclier royal. >> serment ## [fragment_gauche] Une aile complète ! Je n'y croyais plus. // Mais ce n'est que la moitié du blason : l'aile droite t'attend, et au centre, l'épreuve finale. // Repose-toi, recrue. Tu l'as mérité. ## [capitaine_vu] Alors, cette épreuve ? La Forteresse est au nord du village. // Souviens-toi : observer, réfléchir, et frapper seulement ce qui doit l'être. ## Te voilà enfin, recrue ! L'épreuve d'adoubement t'attend à la Forteresse, au nord du village. // Deux ailes et un corps : voilà la forme de la Forteresse. Observe, réfléchis. // Un garde ne se bat pas pour rien : il comprend d'abord. Ton père a quitté cette caserne pour Cocorico. Il disait : « Un garde, ça commence par un serment. » // Va, et reviens avec l'honneur. >> capitaine_vu",
-    "Villager3 7 7 droite | Soldat Merle | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Dix ans de garde, et la plus grande menace que j'aie vue, c'est une poule. // Les plumes de l'aile gauche sont de plus en plus longues, dit-on. Mystère !",
 ]
 animaux_est = ['d 20 7', 'c 12 11']
 passages_est = ["19 6 InterieurCaserne 12 11"]   # porte de la caserne (maison beige en (10,2)) ; l'intérieur est en bas de la carte
@@ -447,7 +446,7 @@ put(terrain, 'j', (15, 6), (21, 6))
 for k, (x, y) in enumerate([(15, 8), (18, 9), (21, 7), (16, 2), (20, 2)]):
     put(terrain, 'A' if k % 2 else 'a', (x, y))
 put(terrain, 'f', (10, 10), (14, 3), (3, 5)); put(terrain, 'g', (10, 2), (14, 11), (6, 6)); put(terrain, 'w', (14, 8), (10, 6), (5, 4))
-pnjs_terrain = ["Villager3 3 4 droite | Soldat Hugues | Un, deux ! Un, deux ! Le matin, la garde s'entraîne ici. // Les recrues ne sont pas obligées de venir. Mais les meilleures le font."]
+pnjs_terrain = ["Villager3 3 4 droite | Soldat Hugues | [plume4] La quatrième plume ? Des sentinelles qui tournent la tête ? Brr. Reste dans l'ombre, c'est le conseil d'un vétéran. ## Un, deux ! Un, deux ! Le matin, la garde s'entraîne ici. // Dix ans de garde, et la plus grande menace que j'aie vue, c'est une poule. // Les recrues ne sont pas obligées de venir. Mais les meilleures le font."]
 animaux_terrain = ['d 14 7']
 
 
