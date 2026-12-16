@@ -175,6 +175,12 @@ func frapper() -> void:
 	if joueur != null:
 		_recul = (global_position - joueur.global_position).normalized() * 220.0
 	_son(SON_COUP)
+	var sens := (global_position - joueur.global_position) if joueur != null else Vector2.ZERO
+	Impact.jouer(get_parent(), global_position + Vector2(0, -4), sens, 1.7 if pv <= 0 else 1.0)   # étincelles, éclat, arrêt sur image : le coup se SENT
+	var ecrase := create_tween()   # le monstre s'écrase sous le coup puis reprend sa forme
+	var base: Vector2 = Vector2.ONE / Ecran.FACTEUR_HD if _def.get("hd", false) else Vector2.ONE
+	_sprite.scale = base * Vector2(1.3, 0.75)
+	ecrase.tween_property(_sprite, "scale", base, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if pv <= 0:
 		_mourir()
 
