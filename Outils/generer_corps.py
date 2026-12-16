@@ -102,11 +102,11 @@ def pos(gx, gy, cx, cy):   # position dans le monde (point d'entrée d'une salle
 # --- CHOIX (0,3) : la salle où une voix demande « fort ou sage ? ». Entrée par le bas (la queue), porte de GAUCHE = la force, porte de DROITE = la sagesse.
 choix = peinte('choix')
 PAROLES = [
-    "Bienvenue, recrue. Tu as déjoué les épreuves des pavillons de gauche et de droite.",
+    "Bienvenue, recrue. Tu as déjoué les épreuves de l'aile gauche et de l'aile droite.",
     "Mais être un garde, ce n'est pas seulement battre des ailes.",
     "Si tu penses qu'un garde doit avant tout être FORT, prends la porte de gauche.",
     "Si tu penses qu'un garde doit avant tout être SAGE, prends la porte de droite.",
-    "Choisis. Le Gardien t'attend au bout de la Forteresse, et il se souviendra de ton choix."]
+    "Choisis. Le Gardien t'attend. Un garde est jugé sur ce qu'il protège, pas sur ce qu'il abat."]
 
 
 # --- VOIE DE LA FORCE (gauche) : 3 salles de monstres. Entrée à l'est (G1) puis par le bas (G2, G3) ; porte du haut qui s'ouvre quand tous les monstres sont battus ;

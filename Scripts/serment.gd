@@ -12,7 +12,7 @@ const EPILOGUE := [   # [image, légende] : les images sont à déposer dans Ass
 	["fin_2", "Maman écrivit une longue lettre, et la confia au vent du sud."],
 	["fin_3", "Au lever du jour, le héros regarda la route qui menait à Cocorico."],
 	["fin_4", "Là-bas, un garde reconnut l'écriture de sa femme... et sourit."],
-	["fin_5", "Le coq veille sur le royaume. Et l'histoire ne fait que commencer."]]
+	["fin_5", "Le coq chante à l'aube, et chaque matin le royaume lui répond."]]
 
 var monde
 var _salle: Node2D
@@ -57,7 +57,7 @@ func _jouer() -> void:
 	monde.en_transition = false
 	_en_cours = false
 	monde.joueur.set_physics_process(true)
-	await monde._ramener("@village:VillageEst", Vector2i(19, 7), "Garde du royaume ! La route du sud sera bientôt ouverte...")
+	await monde._ramener("@village:VillageEst", Vector2i(19, 7), "Garde du royaume ! La route du sud t'attend, le jour où tu voudras partir.")
 
 
 # --- Décor et personnages -----------------------------------------------------------------------

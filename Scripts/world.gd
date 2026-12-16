@@ -551,7 +551,7 @@ func _creer_messages() -> void:
 	Etat.message.connect(_afficher_message)
 	# Rappel des touches au début
 	await get_tree().create_timer(0.8).timeout
-	Etat.annoncer((Noms.VILLAGE if not donjon else Noms.TITRE_JEU) + " — Flèches/ZQSD ou stick : bouger   Maj/K ou B : courir   Espace/J ou A : épée   Échap/Start : pause")
+	Etat.annoncer((Noms.VILLAGE if not donjon else Noms.FORTERESSE) + " — Flèches/ZQSD ou stick : bouger   Maj/K ou B : courir   Espace/J ou A : épée   Échap/Start : pause")
 
 
 func _afficher_message(texte: String) -> void:
