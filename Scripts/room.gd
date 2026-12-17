@@ -139,6 +139,7 @@ const HAUTEUR_RAYON := -4.0   # le rayon est dessiné 4 px au-dessus du centre d
 # Quand `drapeau_runes` est levé, l'énergie court d'une rune à l'autre (elles se remplissent d'or), PUIS les portes s'ouvrent.
 @export var chemin_runes: PackedStringArray
 @export var drapeau_runes := ""
+@export var aide_etapes := PackedStringArray()   # AIDE GUIDÉE : la solution de l'énigme en étapes (voir aide_guidee.gd pour la liste des mots) ; écrite par les générateurs d'ailes
 
 # Lueur des flammes (texture et matériau partagés par toutes les lumières)
 static var _tex_lumiere: GradientTexture2D
@@ -175,6 +176,7 @@ var _calque_rayon: Node2D
 var _lumieres_rayon: Array[PointLight2D] = []
 var _statue_au_soleil := false
 var _chanteur: Chanteur
+var aide: AideGuidee   # aide guidée de la salle (si `aide_etapes` est renseigné)
 var _interrupteur: Dictionary = {}   # trou à interrupteur : {case, sprite}
 var _a_pivot := false       # la salle a un pivot (lettre !) : elle bascule
 var _pivot_en_cours := false
@@ -297,6 +299,10 @@ func _ready() -> void:
 		for cloche in _cloches.values():
 			cloche.dorer()
 	_preparer_motif()
+	if not aide_etapes.is_empty():
+		aide = AideGuidee.new()
+		add_child(aide)
+		aide.initialiser(self, aide_etapes)
 	if _sablier != null:
 		_maj_poids()     # au chargement (sans onde) : un bloc posé d'emblée sur un bouton baisse les plots
 		if Etat.est(drapeau_sortie):
@@ -325,6 +331,68 @@ func _preparer_motif() -> void:
 		_tableau.motif = motif
 		_tableau.origine = mini
 		_tableau.taille = maxi - mini + Vector2i.ONE
+
+
+# --- Aide guidée : questions que se pose aide_guidee.gd sur l'état de la salle -------------------------
+# Le drapeau qui dit « cette salle est finie » : la plume / le fragment si la salle en donne un, sinon ce qui ouvre la porte.
+func aide_drapeau_final() -> String:
+	for d in [drapeau_gemme, drapeau_porte, drapeau_sortie, drapeau_serrure, drapeau_levier, drapeau_coffre]:
+		if d != "":
+			return d
+	return ""
+
+
+# Un bloc est arrivé sur la case `c` (ou le trou `c` est comblé, ou le bloc a enfoncé l'interrupteur du trou).
+func aide_case_faite(c: Vector2i) -> bool:
+	if _eaux_a_combler.has(c):
+		return _eaux_a_combler[c]["pont"] != null
+	if not _interrupteur.is_empty() and c == _interrupteur["case"]:
+		return _interrupteur.get("actionne", false) or Etat.est("interr_%d_%d" % [grille.x, grille.y])
+	for b in _blocs:
+		if b.case == c and b.visible:
+			return true
+	return false
+
+
+func aide_bloc_en(c: Vector2i) -> bool:
+	for b in _blocs:
+		if b.case == c and b.visible:
+			return true
+	return false
+
+
+# Le bloc qui est sur le trajet « de `depart`, `n` cases dans la direction `dir` » (le plus avancé d'abord) ; null s'il n'y en a plus.
+func aide_bloc_sur_chemin(depart: Vector2i, dir: Vector2i, n: int) -> Bloc:
+	for k in range(n, -1, -1):
+		var c := depart + dir * k
+		if _eaux_a_combler.has(c) and _eaux_a_combler[c]["pont"] != null:
+			continue
+		for b in _blocs:
+			if b.case == c and b.visible:
+				return b
+	return null
+
+
+func aide_plot(c: Vector2i) -> Plot:
+	for p in _plots:
+		if p.case == c:
+			return p
+	return null
+
+
+# Case du brasero allumé (ou du foyer) le plus proche de `cible` : là où reprendre le feu.
+func aide_source_de_feu(cible: Vector2i) -> Vector2i:
+	var meilleur := cible
+	var d_min := INF
+	for c in _occupe:
+		var b := _occupe[c] as Brasero
+		if b == null or not b.allume or c == cible:
+			continue
+		var d: float = Vector2(c).distance_to(Vector2(cible))
+		if d < d_min:
+			d_min = d
+			meilleur = c
+	return meilleur
 
 
 # Anime torches et braseros en alternant leurs images.
@@ -1281,6 +1349,8 @@ func renvoyer_squelettes() -> void:
 
 
 func reinitialiser() -> void:
+	if aide != null:
+		aide.remettre()   # l'aide guidée reprend au début du plan
 	renvoyer_squelettes()
 	_remettre_ennemis()
 	if _sablier != null:

@@ -270,7 +270,9 @@ func _glisser_vers(salle: Vector2i) -> void:
 
 # --- Aide VISUELLE (les énigmes n'ont pas de texte) --------------------------------------------------
 # Si le joueur reste 50 s dans une salle du donjon sans rien déclencher (aucun coup d'épée, aucun drapeau, pas de changement de salle),
-# les objets à frapper de la salle émettent un anneau doré (toutes les 25 s tant qu'il ne fait rien). Dans la salle des cloches, seule la statue du coq pulse.
+# ou s'il demande « Un indice » dans le menu pause, l'AIDE GUIDÉE de la salle (aide_guidee.gd) affiche un marqueur doré sur le PROCHAIN GESTE à faire
+# (frapper tel objet, pousser tel bloc, aller à telle case...) et passe au suivant dès qu'il est réussi. Les salles sans plan d'aide gardent l'ancien anneau
+# doré sur les objets à frapper ; les devinettes (stèles-réponses) n'ont AUCUNE aide, volontairement.
 const DELAI_AIDE := 50.0
 const REPETITION_AIDE := 25.0
 var _inactif := 0.0
@@ -297,6 +299,13 @@ func _aide_visuelle(a_la_demande := false) -> void:
 			ecran = enfant
 	if ecran == null:
 		return
+	if ecran is Room:
+		var salle_aidee := ecran as Room
+		if not salle_aidee.reponses.is_empty():
+			return   # devinette : on ne donne pas la réponse
+		if salle_aidee.aide != null and salle_aidee.aide.possede_etapes():
+			salle_aidee.aide.activer()   # le marqueur suit le joueur étape par étape jusqu'à la fin de la salle
+			return
 	if "drapeau_porte" in ecran and ecran.drapeau_porte != "" and Etat.est(ecran.drapeau_porte):
 		return   # la salle est déjà résolue
 	var dalles: bool = ecran is Room and (ecran as Room).aide_dalles()

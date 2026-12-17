@@ -21,6 +21,7 @@ signal rubis_change(total: int)      # le nombre de rubis a changé (HUD)
 signal serment_demande               # le capitaine lance la scène du serment (serment.gd)
 signal action_demandee(nom: String)  # une conversation lance une action spéciale (« livraison », « enquete »...) : voir quetes_village.gd
 signal pique(retour: Vector2)        # le joueur a marché sur des pics sortis : retour à `retour`
+signal coup_porte(noeud: Node)      # un coup d'épée vient de toucher `noeud` (l'aide guidée des énigmes suit ainsi la progression : aide_guidee.gd)
 
 # PLUSIEURS PARTIES (profils 1 à NB_PROFILS) : chacune a sa sauvegarde AUTOMATIQUE et sa sauvegarde MANUELLE (menu pause).
 const NB_PROFILS := 3

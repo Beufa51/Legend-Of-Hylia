@@ -14,7 +14,7 @@ DIRS = {'H': (0, -1), 'B': (0, 1), 'G': (-1, 0), 'D': (1, 0)}
 MURS = set('#VSOBK~kcIR')
 
 
-def resoudre(plan, depart, buts, maxi=400000, sans=None):
+def resoudre(plan, depart, buts, maxi=400000, sans=None, avec_etats=False):
     """plan : liste de chaînes. sans : lettre à remplacer avant de chercher (ex. 'X' -> glace, 'K' -> mur) pour prouver qu'elle est nécessaire."""
     plan = [list(r) for r in plan]
     H, W = len(plan), len(plan[0])
@@ -56,8 +56,11 @@ def resoudre(plan, depart, buts, maxi=400000, sans=None):
         if p in buts and (ouvert or not portes):
             chemin = []
             while vus[etat] is not None:
+                apres = etat
                 etat, m = vus[etat]
-                chemin.append(m)
+                chemin.append((m, apres) if avec_etats else m)
+            if avec_etats:
+                return debut, chemin[::-1]
             return chemin[::-1]
         suivants = []
         for k, d in DIRS.items():
@@ -93,6 +96,36 @@ def resoudre(plan, depart, buts, maxi=400000, sans=None):
                 file.append(e)
         if len(vus) > maxi: return None
     return None
+
+
+
+def etapes_aide(plan, depart, buts):
+    """Traduit la solution la plus courte en lignes d'AIDE GUIDÉE (voir Scripts/aide_guidee.gd) : « aller! x y » = s'arrêter là en glissant,
+    « pousser x y dir n » = le bloc qui part de (x,y), « frapper x y depuis dir » = le cristal. Utilisé par generer_aile_droite.py."""
+    res = resoudre(plan, depart, buts, avec_etats=True)
+    if res is None:
+        raise SystemExit("glace : aucune solution")
+    debut, chemin = res
+    noms = {(0, -1): 'haut', (0, 1): 'bas', (-1, 0): 'gauche', (1, 0): 'droite'}
+    lignes, avant = [], debut
+    for m, apres in chemin:
+        if m in DIRS:
+            lignes.append("aller! %d %d" % apres[0])
+        elif m.startswith('pousse'):
+            d = DIRS[m[-1]]
+            partis = avant[1] - apres[1]
+            arrives = apres[1] - avant[1]
+            (fx, fy), (tx, ty) = list(partis)[0], list(arrives)[0]
+            lignes.append("pousser %d %d %s %d" % (fx, fy, noms[d], abs(tx - fx) + abs(ty - fy)))
+        else:   # cristal : celui qui est voisin du joueur
+            px, py = avant[0]
+            for k, d in DIRS.items():
+                x, y = px + d[0], py + d[1]
+                if 0 <= y < len(plan) and 0 <= x < len(plan[0]) and plan[y][x] == 'K':
+                    lignes.append("frapper %d %d %s" % (x, y, noms[(-d[0], -d[1])]))
+                    break
+        avant = apres
+    return lignes
 
 
 if __name__ == "__main__":

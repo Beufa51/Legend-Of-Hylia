@@ -290,6 +290,31 @@ salles = [
     ('PlumeD5d', (-5, -4), p5d, (1.0, 0.95, 0.92), {'retour': retour_d5(4), 'drapeau_porte': 'd5_pivot4', 'passages': borne_d5(3)}),
     ('PlumeD5e', (-5, -5), p5e, (1.0, 0.95, 0.92), {'retour': retour_d5(5), 'drapeau_porte': 'd5_pivot5', 'drapeau_gemme': 'fragment_droite', 'passages': borne_d5(4)}),
 ]
+
+# --- AIDE GUIDÉE (Scripts/aide_guidee.gd) : la solution de chaque énigme en étapes (le marqueur doré montre le prochain geste).
+#     La glace et les pivots sont calculés par les solveurs (resoudre_glace.py, pivot_plans.json) : l'aide suit toujours les plans.
+from aide_etapes import aide, serpentin, trait_unique, ligne_dalles, etapes_pivot, etapes_glace
+_but_haut = {(11, 2), (12, 2), (13, 2)}
+_trait_2b = trait_unique((10, 14, 6, 10), [(11, 7), (13, 9)], (10, 7))
+AIDES = {
+    'Vestibule': aide('frapper 19 8', 'aller 12 2'),
+    'Entree': aide('frapper 12 2'),
+    'PlumeD1': aide('frapper 12 9 bas', 'aller 12 8', 'frapper 12 9 haut', 'aller 12 3'),
+    'PlumeD2a': aide(ligne_dalles(serpentin(10, 14, 4, 7))),
+    'PlumeD2b': aide(ligne_dalles(_trait_2b), 'aller 12 3'),
+    'PlumeD3a': aide(etapes_glace('PlumeD3a', (12, 11), _but_haut)),
+    'PlumeD3b': aide(etapes_glace('PlumeD3b', (12, 11), _but_haut), 'fin -'),
+    'PlumeD3c': aide(etapes_glace('PlumeD3c', (12, 11), {(11, 3), (12, 3), (13, 3)}), 'aller 12 1'),
+    'PlumeD4a': aide('frapper 10 9', 'pousser 6 7 haut 5', 'bloc_en 6 7', 'aller 12 1'),
+    'PlumeD4b': aide('frapper 9 10', 'frapper 15 10', 'aller 12 6', 'plot 12 4 baisse', 'aller 12 3'),
+    'PlumeD4c': aide('pousser 12 10 haut 2', 'frapper 8 9', 'pousser 12 8 haut 2', 'aller 12 5', 'bloc_en 12 8', 'aller 12 2'),
+    'PlumeD4d': aide('frapper 15 10', 'frapper 9 10', 'frapper 15 10', 'pousser 12 10 haut 4', 'aller 12 5', 'plot 12 4 baisse', 'aller 12 2'),
+}
+for _i, _lettre in enumerate('abcde'):
+    AIDES['PlumeD5' + _lettre] = aide(etapes_pivot(PLANS_PIVOT[_i]), 'aller 12 3' if _lettre == 'e' else [])
+for _nom, _, _, _, _ex in salles:
+    if _nom in AIDES: _ex['aide_etapes'] = AIDES[_nom]
+
 depart = (200, 224 + 180)   # (seulement si on lance la scène directement : sinon on arrive par le temple)
 
 out = '''[gd_scene load_steps=4 format=3]

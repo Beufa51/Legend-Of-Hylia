@@ -560,6 +560,7 @@ func _attaquer() -> void:
 func _frapper_ce_quon_touche() -> void:
 	for corps in zone.get_overlapping_bodies():
 		if corps.has_method("frapper"):
+			Etat.coup_porte.emit(corps)   # AVANT le coup : l'objet peut disparaître en étant frappé
 			corps.frapper()
 
 

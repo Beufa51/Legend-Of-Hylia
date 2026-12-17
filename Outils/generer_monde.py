@@ -280,6 +280,40 @@ salles = [
     ('Plume5e', (5, -5), p5e, (1.08, 1.0, 0.88), {'chanteur_au_soleil': 'true', 'melodie': '3142', 'drapeau_melodie': 'p5_chant',
         'drapeau_porte': 'p5_chant', 'drapeau_gemme': 'fragment_gauche', 'passages': 'PackedStringArray("%s")' % ENIGME_5E}),
 ]
+
+# --- AIDE GUIDÉE (Scripts/aide_guidee.gd) : la solution de chaque énigme en étapes (le marqueur doré montre le prochain geste).
+#     Vocabulaire : voir l'en-tête de aide_guidee.gd. Les salles sans plan d'aide (4b : rythme des sentinelles) gardent l'ancien anneau doré.
+from aide_etapes import aide, chemin_sur
+def aide_4a():
+    """Passage de 4a : plus court chemin hors du regard de la sentinelle (même géométrie que le jeu, Outils/simuler_sentinelles.py)."""
+    try:
+        import simuler_sentinelles as sim
+        g, _ = sim.lire_salles()['Plume4a']
+        vues = sim.cases_vues(g, [(s, sim.angle_a(c, 0, 0)) for s, c in sim.sentinelles(g)])
+        return chemin_sur(g, vues, (12, 12), (12, 1)) + ['fin -']
+    except Exception as erreur:
+        print("aide 4a ignorée :", erreur)
+        return None
+AIDES = {
+    'Vestibule': aide('frapper 12 7'),
+    'Plume1': aide('pousser 12 10 haut 3', 'pousser 9 10 haut 1', 'pousser 15 10 haut 1', 'aller 12 3'),
+    'Plume2a': aide('allumer 15 10', 'allumer 20 10', 'allumer 4 10', 'allumer 4 3', 'allumer 12 3', 'allumer 20 3'),
+    'Plume2b': aide('bruler 7 10', 'allumer 3 8', 'bruler 17 5', 'allumer 21 9', 'aller 12 2'),
+    'Plume3a': aide('chant', 'melodie'),
+    'Plume3b': aide('chant', 'pousser 17 8 haut 2', 'pousser 14 8 droite 3', 'pousser 17 8 haut 3', 'pousser 20 9 gauche 3', 'pousser 17 9 haut 5', 'melodie'),
+    'Plume3c': aide('chant', 'pousser 10 6 bas 3', 'melodie', 'aller 12 2'),
+    'Plume4c': aide('aller 16 11', 'frapper 17 7 gauche', 'aller 12 4', 'aller 11 3', 'aller 11 1', 'fin -'),
+    'Plume4d': aide('frapper 3 10', 'aller 20 11', 'frapper 21 10 gauche', 'aller 12 5', 'aller 12 3'),
+    'Plume5a': aide('miroir 17 4 antislash'),
+    'Plume5b': aide('miroir 8 6 antislash', 'miroir 8 10 antislash', 'miroir 15 4 slash'),
+    'Plume5c': aide('miroir 18 4 antislash', 'pousser 18 6 droite 3'),
+    'Plume5d': aide('miroir 10 9 antislash', 'miroir 16 9 slash', 'miroir 7 9 slash'),
+    'Plume5e': aide('pousser 3 10 haut 1', 'miroir 7 7 slash', 'miroir 21 7 antislash', 'melodie', 'aller 12 2'),
+}
+if aide_4a(): AIDES['Plume4a'] = aide(aide_4a())
+for _nom, _, _, _, _ex in salles:
+    if _nom in AIDES: _ex['aide_etapes'] = AIDES[_nom]
+
 depart = (200, 224 + 180)   # le joueur commence dans le vestibule (0,1)
 
 out = '''[gd_scene load_steps=4 format=3]
