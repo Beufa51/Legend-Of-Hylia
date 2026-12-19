@@ -110,11 +110,12 @@ melodie = "2413"
 drapeau_melodie = "p3_chant2"
 drapeau_porte = "p3_chant2"
 retour = Vector2(1400, -254)
+passages = PackedStringArray("22 9 ! Frappe la borne : les blocs reprennent leur place et le gouffre se rouvre.")
 aide_etapes = PackedStringArray("chant", "pousser 17 8 haut 2", "pousser 14 8 droite 3", "pousser 17 8 haut 3", "pousser 20 9 gauche 3", "pousser 17 9 haut 5", "melodie")
 plumes_gravees = 3
 sol_style = "notes"
 drapeau_plumes_gravees = "plume3"
-layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##.O.....B.....B.3.....##", "##.....................##", "##qqqqqqqqqqqqqqqqqqqqq##", "##qqqqqqqqqqqqqqqqqqqqq##", "##qqqqqqqqqqqqqqqqqqqqq##", "##.....................##", "##............X..X.....##", "##V..2......C.......X..##", "##VV.......TTT.........##", "##VV.1.....TTT......4..##", "###########...###########", "###########...###########")
+layout = PackedStringArray("###########DDD###########", "###########DDD###########", "##.O.....B.....B.3.....##", "##.....................##", "##qqqqqqqqqqqqqqqqqqqqq##", "##qqqqqqqqqqqqqqqqqqqqq##", "##qqqqqqqqqqqqqqqqqqqqq##", "##.....................##", "##............X..X....j##", "##V..2......C.......X..##", "##VV.......TTT.........##", "##VV.1.....TTT......4..##", "###########...###########", "###########...###########")
 
 [node name="Plume3c" parent="." instance=ExtResource("2")]
 grille = Vector2i(3, -3)

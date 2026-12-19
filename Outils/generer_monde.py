@@ -122,6 +122,7 @@ for y in (4, 5, 6):
 put(p3b, '3', (17, 2))                                                      # la cloche 3, au nord du gouffre
 put(p3b, 'X', (17, 8), (14, 8), (20, 9))                                    # les 3 blocs (au sud)
 put(p3b, '2', (5, 9)); put(p3b, '1', (5, 11)); put(p3b, '4', (20, 11))   # les cloches sont hautes (34 px) : loin du gouffre, sinon elles le chevauchent
+put(p3b, 'j', (22, 8))                                                      # borne de remise à zéro (visible, pour le joueur)
 put(p3b, 'V', (2, 11), (3, 11), (2, 10), (3, 10), (2, 9)); put(p3b, 'O', (3, 2)); put(p3b, 'B', (9, 2), (15, 2))   # pots regroupés à l'ouest, loin des blocs (pas de coin mort à l'est)
 
 # 3c (la pointe) : « LE CHANT ENTRE LES PICS » = combinaison des cloches (3a) et du bloc (3b) + rapidité.
@@ -261,7 +262,7 @@ salles = [
     ('Plume2b', (2, -2), p2b, (1.08, 0.98, 0.86), {'drapeau_braseros': 'p2_barricades', 'drapeau_porte': 'p2_barricades', 'braseros_feu': 'true', 'drapeau_gemme': 'plume2'}),
     ('Epine3', (3, 0), e3, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume3'}),
     ('Plume3a', (3, -1), p3a, (0.94, 1.02, 0.94), {'melodie': '132', 'drapeau_melodie': 'p3_chant1', 'drapeau_porte': 'p3_chant1'}),
-    ('Plume3b', (3, -2), p3b, (0.93, 1.0, 0.95), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)'}),
+    ('Plume3b', (3, -2), p3b, (0.93, 1.0, 0.95), {'melodie': '2413', 'drapeau_melodie': 'p3_chant2', 'drapeau_porte': 'p3_chant2', 'retour': 'Vector2(1400, -254)', 'passages': 'PackedStringArray("22 9 ! Frappe la borne : les blocs reprennent leur place et le gouffre se rouvre.")'}),
     ('Plume3c', (3, -3), p3c, (0.95, 1.02, 0.95), {'pics_doux': 'true', 'periode_pics': '2.8', 'colonnes_pics_fixes': 'PackedInt32Array(6, 7, 8)', 'trou_interrupteur': '10 9', 'melodie': '31524', 'drapeau_melodie': 'p3_chant3',
         'drapeau_porte': 'p3_chant3', 'drapeau_gemme': 'plume3'}),
     ('Epine4', (4, 0), e4, (0.86, 0.90, 0.96), {'drapeau_porte': 'plume4'}),
