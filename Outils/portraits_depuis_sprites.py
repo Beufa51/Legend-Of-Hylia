@@ -8,7 +8,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HD = os.path.join(RACINE, "Assets", "HD")
 # id du portrait -> (planche, taille d'une case, couleur du fond)
 PORTRAITS = {
-    "maman": ("pnj_Woman_repos.png", 96, (214, 160, 120)),
+    "maman": ("pnj_Maman_repos.png", 96, (214, 160, 120)),
     "colette": ("pnj_Woman_repos.png", 96, (150, 190, 150)),
     "heros": ("heros_rogue_hd.png", 128, (120, 140, 170)),
     "ermite": ("pnj_Ermite_repos.png", 96, (120, 160, 120)),
