@@ -9,11 +9,7 @@ class_name Dialogue
 const SON := "res://Assets/Ninja_adventure/Audio/Sounds/Menu/Accept.wav"
 const VITESSE := 45.0   # lettres par seconde
 # Interlocuteur (nom affiché) -> portrait (« Toi » = le héros, dans le serment). Pas de portrait pour le capitaine ni les gardes (capuche du héros).
-const PORTRAITS := {
-	"Maman": "maman", "Toi": "heros", "L'ermite": "ermite",
-	"Romane": "marchande", "La Magicienne": "magicienne",
-	"Valentine": "valentine", "Colette": "colette", "Paysan Léon": "leon", "Jardinier Anselme": "anselme", "Anselme": "anselme",
-}
+const PORTRAITS := {}   # portraits retirés (décision utilisateur) ; ajouter "Nom": "id" + Assets/HD/portrait_<id>.png pour en remettre
 
 var _boite: Panel
 var _nom: Label

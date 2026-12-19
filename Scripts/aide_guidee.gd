@@ -30,6 +30,7 @@ var salle: Room
 var etapes: Array[Dictionary] = []
 var _etape := 0
 var _actif := false
+var _auto_donnee := false
 var _ecart := false
 var _chante := false
 var _t := 0.0
@@ -108,14 +109,21 @@ func possede_etapes() -> bool:
 	return not etapes.is_empty()
 
 
-# Le joueur demande de l'aide (ou 50 s se sont écoulées) : le marqueur reste affiché jusqu'à la fin de la salle.
-func activer() -> void:
+# Le joueur demande de l'aide (ou 50 s se sont écoulées) : le marqueur montre UN SEUL geste (l'étape en cours) et s'éteint dès qu'il est fait.
+# Pour voir le geste suivant il faut REDEMANDER un indice (menu pause). L'aide automatique (50 s) ne se déclenche qu'une fois par salle.
+func activer(a_la_demande := true) -> void:
+	if not a_la_demande:
+		if _auto_donnee:
+			return
+		_auto_donnee = true
 	_actif = true
 
 
 # La salle est remise à zéro (R, borne, retour dans la salle) : on reprend au début du plan.
 func remettre() -> void:
 	_etape = 0
+	_actif = false
+	_auto_donnee = false
 	_ecart = false
 	_repos = 0.0
 	for e in etapes:
@@ -155,6 +163,7 @@ func _avancer() -> void:
 		_ecart = false
 	if _etape > avant and _actif and not _resolue():
 		_ding()
+		_actif = false   # un seul indice à la fois : le suivant se redemande
 
 
 func _ding() -> void:
