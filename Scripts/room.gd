@@ -2761,7 +2761,7 @@ func _poser_details() -> void:
 
 # Petits décors collés au mur du haut (planche Gemini `decor_mural.jpg`) : chaînes, fissure, toile, grille, plaque, bannière en lambeaux.
 # Choix fixé par la position de la salle (jamais deux fois pareil de suite), jamais sur une torche, une bannière, une porte ou une salle d'énigme à fenêtres.
-const DECOR_MURAL := ["dm_chaines", "dm_fissure", "dm_grille", "dm_plaque", "dm_banniere", "dm_toile"]
+const DECOR_MURAL := ["dm_chaines", "dm_fissure", "dm_plaque", "dm_banniere", "dm_toile"]
 const HAUTEUR_MURALE := {"dm_chaines": 4, "dm_fissure": 2, "dm_grille": 8, "dm_plaque": 10, "dm_banniere": 4, "dm_toile": 1}
 func _poser_decor_mural() -> void:
 	var graine: int = absi(grille.x * 7919 + grille.y * 104729 + 13)
