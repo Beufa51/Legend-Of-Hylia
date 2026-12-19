@@ -33,6 +33,7 @@ var _actif := false
 var _auto_donnee := false
 var _ecart := false
 var _chante := false
+var _prog_vue := -1   # progression de la mélodie au moment où l'indice a été demandé
 var _t := 0.0
 var _t_evt := -10.0
 var _case_joueur_connue := Vector2i(-99, -99)
@@ -117,6 +118,7 @@ func activer(a_la_demande := true) -> void:
 			return
 		_auto_donnee = true
 	_actif = true
+	_prog_vue = salle._progression   # mélodie : on se souvient de la cloche montrée
 
 
 # La salle est remise à zéro (R, borne, retour dans la salle) : on reprend au début du plan.
@@ -164,6 +166,11 @@ func _avancer() -> void:
 	if _etape > avant and _actif and not _resolue():
 		_ding()
 		_actif = false   # un seul indice à la fois : le suivant se redemande
+	# Mélodie : l'étape dure jusqu'à la dernière cloche, mais l'indice ne montre QU'UNE cloche :
+	# dès que la progression bouge (bonne ou mauvaise note), il s'éteint.
+	elif _actif and _etape < etapes.size() and etapes[_etape]["v"] == "melodie" and salle._progression != _prog_vue:
+		_ding()
+		_actif = false
 
 
 func _ding() -> void:
